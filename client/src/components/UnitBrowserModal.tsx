@@ -13,6 +13,7 @@ interface UnitBrowserModalProps {
   initialRoleFilter?: string;
   includeLegends?: boolean;
   factionId?: string;
+  factionName?: string | null;
   subFactionName?: string | null;
   onToggleLegends?: (enabled: boolean) => void;
   onAddUnit: (datasheet: Datasheet) => void;
@@ -27,6 +28,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
   initialRoleFilter = 'All',
   includeLegends = false,
   factionId = '',
+  factionName = null,
   subFactionName = null,
   onAddUnit
 }) => {
@@ -190,6 +192,8 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
       {/* Datasheet Inspection Modal */}
       <DatasheetModal
         unit={inspectDatasheet}
+        factionName={factionName}
+        subFactionName={subFactionName}
         isOpen={!!inspectDatasheet}
         onClose={() => setInspectDatasheet(null)}
       />
