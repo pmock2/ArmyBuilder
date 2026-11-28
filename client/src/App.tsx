@@ -1077,6 +1077,8 @@ export const App: React.FC = () => {
           allUnitsInRoster={activeRoster.units}
           availableEnhancements={factionData.enhancements}
           selectedDetachments={activeRoster.detachments}
+          factionName={activeRoster.factionName}
+          subFactionName={activeRoster.subFactionName}
           isPlayMode={isPlayMode}
           playState={playState}
           onStepPlayRemaining={handleStepPlayRemaining}
@@ -1097,6 +1099,7 @@ export const App: React.FC = () => {
           initialRoleFilter={browserRoleFilter}
           includeLegends={activeRoster.includeLegends || false}
           factionId={activeRoster.factionId}
+          factionName={activeRoster.factionName}
           subFactionName={activeRoster.subFactionName}
           onToggleLegends={handleToggleLegends}
           onAddUnit={handleAddUnit}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Shield, Swords, Crosshair, Sparkles, Tag, Users, Star, Eye, Check, ChevronDown, ChevronRight, Plus, Minus, Zap } from 'lucide-react';
+import { X, Shield, Swords, Crosshair, Sparkles, Tag, Users, Star, Eye, Check, ChevronDown, ChevronRight, Plus, Minus, Zap, Camera } from 'lucide-react';
 import {
   Datasheet,
   SelectedUnit,
@@ -27,6 +27,7 @@ import {
   isUnitDestroyedInPlay
 } from '../utils/playTracking';
 import { useBackNavigation } from '../utils/backNavigation';
+import { buildUnitGoogleImagesUrl, buildUnitImageSearchQuery } from '../utils/unitImageSearch';
 import { KeywordTooltip } from './KeywordTooltip';
 import { FormattedText } from './FormattedText';
 import { PlayTrackerRow } from './PlayTrackerRow';
@@ -43,6 +44,8 @@ interface DatasheetModalProps {
   allUnitsInRoster?: SelectedUnit[];
   availableEnhancements?: Enhancement[];
   selectedDetachments?: SelectedDetachment[];
+  factionName?: string | null;
+  subFactionName?: string | null;
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   onStepPlayRemaining?: (unit: SelectedUnit, delta: number) => void;
@@ -58,6 +61,8 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   allUnitsInRoster = [],
   availableEnhancements = [],
   selectedDetachments = [],
+  factionName = null,
+  subFactionName = null,
   isPlayMode = false,
   playState = {},
   onStepPlayRemaining,
@@ -644,8 +649,8 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
       <div className="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Header Banner */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-900/95">
-          <div>
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-900/95">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
                 {displayPrimaryCategory}
@@ -676,8 +681,8 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="text-right">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="text-right whitespace-nowrap">
               <div className="font-mono text-sky-400 font-bold text-base sm:text-lg">
                 {displayCurrentCost} pts
               </div>
@@ -685,6 +690,19 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                 {displayCurrentModelsCount} {displayCurrentModelsCount === 1 ? 'Model' : 'Models'}
               </div>
             </div>
+
+            {!isPlayMode && (
+              <a
+                href={buildUnitGoogleImagesUrl(unit, factionName, subFactionName)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-theme-icon min-w-[38px] min-h-[38px] rounded-xl"
+                title={`Search Google Images for "${buildUnitImageSearchQuery(unit, factionName, subFactionName)}"`}
+                aria-label={`Search Google Images for ${displayUnitName}`}
+              >
+                <Camera className="w-4 h-4 stroke-[2]" />
+              </a>
+            )}
 
             <button
               onClick={onClose}
