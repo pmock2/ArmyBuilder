@@ -25,8 +25,13 @@ function getPaidWargearSelections(u: SelectedUnit): string[] {
       ? u.selectedOptions[g.id]
       : (g.defaultOptionIds || []);
     for (const opt of g.options) {
-      if (opt.pts && opt.pts > 0 && selectedIds.includes(opt.id)) {
-        paid.push(`${opt.name} (+${opt.pts} pts)`);
+      const count = selectedIds.filter(id => id === opt.id).length;
+      if (opt.pts && opt.pts > 0 && count > 0) {
+        paid.push(
+          count > 1
+            ? `${count}x ${opt.name} (+${opt.pts * count} pts)`
+            : `${opt.name} (+${opt.pts} pts)`
+        );
       }
     }
   }
@@ -187,8 +192,12 @@ export function generateTournamentText(roster: ArmyRoster): string {
               ? u.selectedOptions[g.id]
               : (g.defaultOptionIds || []);
             const selectedNames = g.options
-              .filter(o => selectedIds.includes(o.id))
-              .map(o => o.name);
+              .map(o => {
+                const count = selectedIds.filter(id => id === o.id).length;
+                if (count === 0) return null;
+                return count > 1 ? `${count}x ${o.name}` : o.name;
+              })
+              .filter((s): s is string => Boolean(s));
             if (selectedNames.length > 0) {
               out += `    - ${g.name}: ${selectedNames.join(', ')}\n`;
             }
