@@ -80,17 +80,58 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   const [eligibleStratIds, setEligibleStratIds] = useState<Set<string>>(new Set());
   const [expandedStratId, setExpandedStratId] = useState<string | null>(null);
 
+  const modalSessionKey = isOpen && isPlayMode && selectedUnit ? selectedUnit.instanceId : null;
+  const [attachedSessionState, setAttachedSessionState] = useState<{
+    key: string | null;
+    preserveAttachedWhileOpen: boolean;
+  }>({ key: null, preserveAttachedWhileOpen: false });
+
+  const resolvedSessionBg =
+    selectedUnit?.attachedToBodyguardId
+      ? allUnitsInRoster.find((u) => u.instanceId === selectedUnit.attachedToBodyguardId)
+      : selectedUnit;
+
+  const isCurrentlyAttachedAlive = Boolean(
+    modalSessionKey &&
+      selectedUnit &&
+      !isUnitDestroyedInPlay(selectedUnit, playState, allUnitsInRoster) &&
+      (!selectedUnit.attachedToBodyguardId ||
+        (resolvedSessionBg && !isUnitDestroyedInPlay(resolvedSessionBg, playState, allUnitsInRoster)))
+  );
+
+  if (attachedSessionState.key !== modalSessionKey) {
+    setAttachedSessionState({
+      key: modalSessionKey,
+      preserveAttachedWhileOpen: isCurrentlyAttachedAlive
+    });
+  } else if (
+    modalSessionKey &&
+    !attachedSessionState.preserveAttachedWhileOpen &&
+    isCurrentlyAttachedAlive
+  ) {
+    setAttachedSessionState({
+      key: modalSessionKey,
+      preserveAttachedWhileOpen: true
+    });
+  }
+
+  const preserveAttachedWhileOpen =
+    attachedSessionState.key === modalSessionKey
+      ? attachedSessionState.preserveAttachedWhileOpen
+      : isCurrentlyAttachedAlive;
+
   const attachedUnitMembers: SelectedUnit[] = (() => {
     if (!isPlayMode || !selectedUnit) return [];
-    // When inspecting a destroyed unit directly from Destroyed Units, show that specific unit
-    if (isUnitDestroyedInPlay(selectedUnit, playState, allUnitsInRoster)) {
+    // When inspecting a destroyed unit directly from Destroyed Units, show that specific unit.
+    // Keep attached members visible if the unit was destroyed while this modal was already open.
+    if (isUnitDestroyedInPlay(selectedUnit, playState, allUnitsInRoster) && !preserveAttachedWhileOpen) {
       return [];
     }
     let bodyguard: SelectedUnit = selectedUnit;
     if (selectedUnit.attachedToBodyguardId) {
       const foundBg = allUnitsInRoster.find((u) => u.instanceId === selectedUnit.attachedToBodyguardId);
-      // If the Bodyguard has been destroyed, surviving attached units operate independently
-      if (!foundBg || isUnitDestroyedInPlay(foundBg, playState, allUnitsInRoster)) {
+      // If the Bodyguard was already destroyed before opening, surviving attached units operate independently
+      if (!foundBg || (isUnitDestroyedInPlay(foundBg, playState, allUnitsInRoster) && !preserveAttachedWhileOpen)) {
         return [];
       }
       bodyguard = foundBg;
@@ -726,35 +767,57 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                   <span>Attached Unit Composition:</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {displayMembers.map((dm) => (
-                    <div
-                      key={dm.key}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-700/80 flex-wrap"
-                    >
-                      <span
-                        className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${getMemberRoleBadgeClass(dm.role)}`}
+                  {displayMembers.map((dm) => {
+                    const isMemberDestroyed = Boolean(
+                      isPlayMode &&
+                        dm.selectedUnit &&
+                        isUnitDestroyedInPlay(dm.selectedUnit, playState, allUnitsInRoster)
+                    );
+                    return (
+                      <div
+                        key={dm.key}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border flex-wrap ${
+                          isMemberDestroyed
+                            ? 'bg-red-950/25 border-red-800/50 opacity-80'
+                            : 'bg-slate-900/75 border-slate-700/80'
+                        }`}
                       >
-                        {dm.role}
-                      </span>
-                      <span className="font-bold text-slate-100">
-                        {dm.modelsCount}x {dm.name}
-                      </span>
-                      <span className="font-mono text-[11px] text-sky-400">
-                        ({dm.cost} pts)
-                      </span>
-                      {dm.selectedUnit?.isWarlord && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded font-bold flex items-center gap-1 bg-indigo-950/80 text-indigo-300 border border-indigo-700/50">
-                          <Star className="w-3 h-3 fill-indigo-400 text-indigo-400" />
-                          <span>Warlord</span>
+                        <span
+                          className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${getMemberRoleBadgeClass(dm.role)}`}
+                        >
+                          {dm.role}
                         </span>
-                      )}
-                      {dm.selectedUnit?.enhancement && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-amber-950/60 text-amber-300 border border-amber-600/50">
-                          {dm.selectedUnit.enhancement.name}
+                        <span
+                          className={`font-bold ${
+                            isMemberDestroyed
+                              ? 'text-red-200 line-through decoration-red-400/70'
+                              : 'text-slate-100'
+                          }`}
+                        >
+                          {dm.modelsCount}x {dm.name}
                         </span>
-                      )}
-                    </div>
-                  ))}
+                        <span className="font-mono text-[11px] text-sky-400">
+                          ({dm.cost} pts)
+                        </span>
+                        {isMemberDestroyed && (
+                          <span className="text-[10px] font-mono font-extrabold uppercase px-1.5 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-700/60">
+                            Destroyed
+                          </span>
+                        )}
+                        {dm.selectedUnit?.isWarlord && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded font-bold flex items-center gap-1 bg-indigo-950/80 text-indigo-300 border border-indigo-700/50">
+                            <Star className="w-3 h-3 fill-indigo-400 text-indigo-400" />
+                            <span>Warlord</span>
+                          </span>
+                        )}
+                        {dm.selectedUnit?.enhancement && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-amber-950/60 text-amber-300 border border-amber-600/50">
+                            {dm.selectedUnit.enhancement.name}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ) : (
@@ -836,6 +899,16 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                   );
                 })}
               </div>
+              {isShowingAttachedUnit &&
+                displayMembers[0]?.selectedUnit &&
+                isUnitDestroyedInPlay(displayMembers[0].selectedUnit, playState, allUnitsInRoster) &&
+                displayMembers.slice(1).some(
+                  (dm) => dm.selectedUnit && !isUnitDestroyedInPlay(dm.selectedUnit, playState, allUnitsInRoster)
+                ) && (
+                  <p className="text-[11px] text-amber-300/90 font-medium">
+                    Bodyguard destroyed — surviving attached unit(s) now operate independently.
+                  </p>
+                )}
             </div>
           )}
 
