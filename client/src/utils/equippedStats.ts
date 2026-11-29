@@ -1014,9 +1014,13 @@ export function computeUnitEquippedData(
     ...unit.abilities.filter((a) => isProfileEquipped(a.name))
   ];
 
+  const overriddenRangedNames = new Set<string>();
+  const overriddenMeleeNames = new Set<string>();
+
   for (const { profile: p } of selectedOptionProfiles) {
-    if (p.type === 'ranged' && !equippedRangedRaw.some((w) => w.name === p.name)) {
-      equippedRangedRaw.push({
+    if (p.type === 'ranged') {
+      const existingIdx = equippedRangedRaw.findIndex((w) => w.name === p.name);
+      const profileData: WeaponProfile = {
         name: p.name,
         range: p.range || '24"',
         A: p.A || '1',
@@ -1025,9 +1029,16 @@ export function computeUnitEquippedData(
         AP: p.AP || '0',
         D: p.D || '1',
         keywords: p.keywords || ''
-      });
-    } else if (p.type === 'melee' && !equippedMeleeRaw.some((w) => w.name === p.name)) {
-      equippedMeleeRaw.push({
+      };
+      if (existingIdx === -1) {
+        equippedRangedRaw.push(profileData);
+      } else if (!baseProfileSet.has(p.name) && !overriddenRangedNames.has(p.name)) {
+        equippedRangedRaw[existingIdx] = profileData;
+        overriddenRangedNames.add(p.name);
+      }
+    } else if (p.type === 'melee') {
+      const existingIdx = equippedMeleeRaw.findIndex((w) => w.name === p.name);
+      const profileData: WeaponProfile = {
         name: p.name,
         range: 'Melee',
         A: p.A || '1',
@@ -1036,7 +1047,13 @@ export function computeUnitEquippedData(
         AP: p.AP || '0',
         D: p.D || '1',
         keywords: p.keywords || ''
-      });
+      };
+      if (existingIdx === -1) {
+        equippedMeleeRaw.push(profileData);
+      } else if (!baseProfileSet.has(p.name) && !overriddenMeleeNames.has(p.name)) {
+        equippedMeleeRaw[existingIdx] = profileData;
+        overriddenMeleeNames.add(p.name);
+      }
     } else if (p.type === 'ability' && p.description && !equippedAbilitiesRaw.some((a) => a.name === p.name)) {
       equippedAbilitiesRaw.push({
         name: p.name,

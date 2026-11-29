@@ -311,11 +311,25 @@ export function getUnitBaseCostForModelCount(
 export function getEffectiveOptionMaxCount(
   option: WargearOption,
   datasheet: Datasheet,
-  currentModelsCount: number
+  currentModelsCount: number,
+  group?: WargearGroup
 ): number {
   const maxSquadAllowed = option.maxCount || 1;
   const minModels = datasheet.minModels || 1;
   const maxModels = datasheet.maxModels || minModels;
+
+  const isSquadOptionsGroup = Boolean(group && group.id.endsWith('-squad-options'));
+
+  // Non-squad-options groups (e.g. model weapon hardpoints like Coldstar Commander's
+  // Support Systems (1-4), Drones (0-2), per-model Crisis weapons, or vehicle mounts)
+  // specify maxCount per group/model rather than as a count of models in the squad.
+  if (group && !isSquadOptionsGroup) {
+    return group.max > 0 ? Math.min(maxSquadAllowed, group.max) : maxSquadAllowed;
+  }
+
+  if (!group && maxModels <= 1) {
+    return maxSquadAllowed;
+  }
 
   // Max special weapon models cannot exceed non-sergeant models in the squad when a fixed leader exists
   const hasFixedLeader = maxSquadAllowed < maxModels;

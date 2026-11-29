@@ -283,7 +283,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
           }
           let groupNeedsClamp = false;
           for (const opt of group.options) {
-            const effMax = getEffectiveOptionMaxCount(opt, unit, nextCount);
+            const effMax = getEffectiveOptionMaxCount(opt, unit, nextCount, group);
             if ((counts[opt.id] || 0) > effMax) {
               groupNeedsClamp = true;
               break;
@@ -295,7 +295,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
             const running: Record<string, number> = {};
             for (const optId of curList) {
               const opt = group.options.find((o) => o.id === optId);
-              const effMax = opt ? getEffectiveOptionMaxCount(opt, unit, nextCount) : 1;
+              const effMax = opt ? getEffectiveOptionMaxCount(opt, unit, nextCount, group) : 1;
               if ((running[optId] || 0) < effMax) {
                 running[optId] = (running[optId] || 0) + 1;
                 newGroupList.push(optId);
@@ -1270,16 +1270,21 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                               ? reqCount > 1
                                 ? `Select 1 (×${reqCount})`
                                 : 'Select 1'
-                              : isSquadLoadout && effectiveGroupMax > 0
+                              : effectiveGroupMax > 0
                               ? `${selectedIds.length}/${effectiveGroupMax} selected`
                               : `${selectedIds.length} selected`}
+                            {!group.isExclusive && effectiveGroupMin > 0 && selectedIds.length < effectiveGroupMin && (
+                              <span className="text-amber-400 ml-1">
+                                (min {effectiveGroupMin})
+                              </span>
+                            )}
                           </span>
                         </div>
 
                         <div className="space-y-1.5">
                           {group.options.map((opt) => {
                             const isExclusive = group.isExclusive;
-                            const effectiveMaxCurrent = getEffectiveOptionMaxCount(opt, unit, currentModelsCount);
+                            const effectiveMaxCurrent = getEffectiveOptionMaxCount(opt, unit, currentModelsCount, group);
 
                             const currentCount = selectedIds.filter((id) => id === opt.id).length;
                             const isSelected = currentCount > 0;
