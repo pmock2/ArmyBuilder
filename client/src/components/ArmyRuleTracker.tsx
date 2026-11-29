@@ -1172,7 +1172,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
   if (ruleType === 'martial-katah') {
     const eligibleUnits = rosterUnits.filter((u) => {
       if (isUnitDestroyedInPlay(u, playState, rosterUnits)) return false;
-      if (u.attachedToBodyguardId) return false;
+      if (isUnitConsolidatedUnderBodyguard(u, playState, rosterUnits)) return false;
       const children = getAttachedChildrenForBodyguard(u, rosterUnits).filter(
         (c) => !isUnitDestroyedInPlay(c.unit, playState, rosterUnits)
       );
