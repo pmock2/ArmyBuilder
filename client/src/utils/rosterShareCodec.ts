@@ -6,9 +6,11 @@ import {
   SelectedDetachment,
   SelectedUnit,
   getUnitBaseCostForModelCount,
+  isSpecialUnit,
   normalizeDetachmentName
 } from '../types/roster';
 import { FactionDetail, FactionSummary } from '../types/faction';
+import { getSpecialUnitsForFaction } from '../data/specialUnits';
 
 const PREFIX_RAW = '40K1:';
 const PREFIX_ZLIB = '40K1Z:';
@@ -37,6 +39,7 @@ interface CompactRosterV1 {
   d: string[]; // detachment IDs (or names)
   fd?: string; // forceDisposition
   lg?: 1; // includeLegends
+  sp?: 1; // includeSpecialUnits
   th?: string; // themeId
   nt?: string; // notes
   u: CompactUnitV1[];
@@ -268,6 +271,7 @@ export async function encodeRosterToShareCode(roster: ArmyRoster): Promise<strin
   const disp = roster.forceDisposition || roster.forceDispositions?.[0];
   if (disp) payload.fd = disp;
   if (roster.includeLegends) payload.lg = 1;
+  if (roster.includeSpecialUnits) payload.sp = 1;
   if (roster.themeId) payload.th = roster.themeId;
   if (roster.notes && roster.notes.trim()) payload.nt = roster.notes;
 
@@ -389,10 +393,18 @@ export async function decodeShareCodeToRoster(
   const units: SelectedUnit[] = [];
   const compactIndexToUnit = new Map<number, SelectedUnit>();
 
+  const specialUnits = getSpecialUnitsForFaction({
+    factionId: factionData.faction.id,
+    factionName,
+    subFactionName,
+    superFaction: factionData.faction.superFaction
+  });
+  const allAvailableUnits = [...factionData.units, ...specialUnits];
+
   compact.u.forEach((cu, idx) => {
     const ds: Datasheet | undefined =
-      factionData.units.find((u) => u.id === cu.d) ||
-      factionData.units.find((u) => u.name.toLowerCase() === String(cu.d).toLowerCase());
+      allAvailableUnits.find((u) => u.id === cu.d) ||
+      allAvailableUnits.find((u) => u.name.toLowerCase() === String(cu.d).toLowerCase());
     if (!ds) {
       warnings.push(`Unit "${cu.d}" was not found in ${factionData.faction.name}.`);
       return;
@@ -514,6 +526,7 @@ export async function decodeShareCodeToRoster(
     forceDisposition: compact.fd ?? null,
     forceDispositions: compact.fd ? [compact.fd] : [],
     includeLegends: Boolean(compact.lg) || units.some((u) => /\[legends\]/i.test(u.name)),
+    includeSpecialUnits: Boolean(compact.sp) || units.some((u) => isSpecialUnit(u)),
     themeId: compact.th ?? null,
     notes: compact.nt,
     units,

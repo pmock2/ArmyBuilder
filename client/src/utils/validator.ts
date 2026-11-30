@@ -232,13 +232,17 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
       }
       epicHeroSeen.add(name);
     } else {
-      const maxAllowed = (u.isBattleline || u.isDedicatedTransport) ? limits.battlelineLimit : limits.unitLimit;
+      const maxAllowed = u.datasheet?.maxPerArmy
+        ? u.datasheet.maxPerArmy
+        : (u.isBattleline || u.isDedicatedTransport) ? limits.battlelineLimit : limits.unitLimit;
       if (datasheetCounts[name] > maxAllowed) {
         issues.push({
           id: `unit-limit-${name}`,
           severity: 'error',
           title: `Datasheet Limit Exceeded: ${name}`,
-          message: `Included ${datasheetCounts[name]} copies of '${name}', exceeding the ${limits.name} limit of ${maxAllowed}.`,
+          message: u.datasheet?.maxPerArmy
+            ? `Included ${datasheetCounts[name]} copies of '${name}', exceeding the limit of ${maxAllowed} per army.`
+            : `Included ${datasheetCounts[name]} copies of '${name}', exceeding the ${limits.name} limit of ${maxAllowed}.`,
           unitInstanceId: u.instanceId
         });
       }

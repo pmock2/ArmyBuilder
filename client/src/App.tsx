@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount } from './types/roster';
+import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount } from './types/roster';
 import { FactionDetail } from './types/faction';
+import { getSpecialUnitsForFaction } from './data/specialUnits';
 import { loadAllRosters, saveRoster, deleteRoster, duplicateRoster, loadActiveRosterId, saveActiveRosterId, loadPlayMode, savePlayMode } from './utils/storage';
 import { validateClientRoster, BATTLE_SIZE_CONFIGS } from './utils/validator';
 import { LandingPage } from './components/LandingPage';
@@ -157,8 +158,16 @@ export const App: React.FC = () => {
         });
       }
 
+      const specialUnits = getSpecialUnitsForFaction({
+        factionId: activeRoster.factionId,
+        factionName: activeRoster.factionName,
+        subFactionName: activeRoster.subFactionName,
+        superFaction: activeRoster.superFaction
+      });
+      const allKnownUnits = [...data.units, ...specialUnits];
+
       const hydratedUnits = activeRoster.units.map(u => {
-        const freshDs = data.units.find(du => du.id === u.datasheetId || du.name === u.name);
+        const freshDs = allKnownUnits.find(du => du.id === u.datasheetId || du.name === u.name);
         if (!freshDs) return u;
         let nextUnit = u;
         const oldWgJson = JSON.stringify(u.datasheet.wargearGroups || []);
@@ -168,6 +177,7 @@ export const App: React.FC = () => {
           oldWgJson !== newWgJson ||
           JSON.stringify(u.datasheet.abilities || []) !== JSON.stringify(freshDs.abilities || []) ||
           JSON.stringify(u.datasheet.extraStats || []) !== JSON.stringify(freshDs.extraStats || []) ||
+          JSON.stringify(u.datasheet.categories || []) !== JSON.stringify(freshDs.categories || []) ||
           u.datasheet.minModels !== freshDs.minModels ||
           u.datasheet.maxModels !== freshDs.maxModels ||
           !u.datasheet.baseProfileNames ||
@@ -175,6 +185,8 @@ export const App: React.FC = () => {
           JSON.stringify(u.datasheet.enhancementGroupIds || []) !== JSON.stringify(freshDs.enhancementGroupIds || []) ||
           JSON.stringify(u.datasheet.duplicatePenalties || []) !== JSON.stringify(freshDs.duplicatePenalties || []) ||
           Boolean(u.datasheet.isLegends) !== Boolean(freshDs.isLegends) ||
+          Boolean(u.datasheet.isSpecial) !== Boolean(freshDs.isSpecial) ||
+          u.datasheet.maxPerArmy !== freshDs.maxPerArmy ||
           u.datasheet.baseCost !== freshDs.baseCost ||
           costTiersChanged ||
           (u.cost === 0 && freshDs.baseCost > 0) ||
@@ -417,6 +429,17 @@ export const App: React.FC = () => {
     saveRoster(updated);
   };
 
+  // Toggle Special / House-Rule Units
+  const handleToggleSpecialUnits = (enabled: boolean) => {
+    if (!activeRoster) return;
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      includeSpecialUnits: enabled
+    };
+    setActiveRoster(updated);
+    saveRoster(updated);
+  };
+
   // Rename Roster
   const handleRenameRoster = (newName: string) => {
     const trimmed = newName.trim();
@@ -650,6 +673,12 @@ export const App: React.FC = () => {
   // Duplicate Unit
   const handleDuplicateUnit = (unit: SelectedUnit) => {
     if (!activeRoster || unit.isEpicHero) return;
+    if (unit.datasheet?.maxPerArmy) {
+      const existingCount = activeRoster.units.filter(
+        u => u.datasheetId === unit.datasheetId || u.name === unit.name
+      ).length;
+      if (existingCount >= unit.datasheet.maxPerArmy) return;
+    }
     const clone: SelectedUnit = {
       ...unit,
       instanceId: `unit-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
@@ -860,15 +889,25 @@ export const App: React.FC = () => {
   // Active Roster Workspace
   const validation = validateClientRoster(activeRoster);
   const limits = BATTLE_SIZE_CONFIGS[activeRoster.battleSize] || BATTLE_SIZE_CONFIGS['strike-force'];
+  const specialUnitsForRoster = getSpecialUnitsForFaction({
+    factionId: activeRoster.factionId,
+    factionName: activeRoster.factionName,
+    subFactionName: activeRoster.subFactionName,
+    superFaction: activeRoster.superFaction
+  });
+  const combinedFactionUnits = factionData?.units
+    ? [...factionData.units, ...specialUnitsForRoster]
+    : specialUnitsForRoster;
 
   // Dynamically compute only categories that this army actually has access to
   const getActiveArmyCategories = () => {
     if (!factionData?.units) return [];
     const rolesSet = new Set<string>();
 
-    for (const d of factionData.units) {
+    for (const d of combinedFactionUnits) {
       if (!isUnitAllowedForChapter(d, activeRoster.factionId, activeRoster.subFactionName)) continue;
       if (!activeRoster.includeLegends && isLegendsUnit(d)) continue;
+      if (!activeRoster.includeSpecialUnits && isSpecialUnit(d)) continue;
       rolesSet.add(getUnitRole(d));
     }
     for (const u of activeRoster.units) {
@@ -1093,11 +1132,12 @@ export const App: React.FC = () => {
         <UnitBrowserModal
           isOpen={isBrowserModalOpen}
           onClose={() => setIsBrowserModalOpen(false)}
-          availableDatasheets={factionData.units}
+          availableDatasheets={combinedFactionUnits}
           unitsInRoster={activeRoster.units}
           battleSize={activeRoster.battleSize}
           initialRoleFilter={browserRoleFilter}
           includeLegends={activeRoster.includeLegends || false}
+          includeSpecialUnits={activeRoster.includeSpecialUnits || false}
           factionId={activeRoster.factionId}
           factionName={activeRoster.factionName}
           subFactionName={activeRoster.subFactionName}
@@ -1125,6 +1165,8 @@ export const App: React.FC = () => {
         onUpdateBattleSize={handleUpdateBattleSize}
         includeLegends={activeRoster.includeLegends || false}
         onToggleLegends={handleToggleLegends}
+        includeSpecialUnits={activeRoster.includeSpecialUnits || false}
+        onToggleSpecialUnits={handleToggleSpecialUnits}
         rosterName={activeRoster.name}
         onRenameRoster={handleRenameRoster}
         customPointsLimit={activeRoster.customPointsLimit}

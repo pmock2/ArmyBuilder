@@ -7,6 +7,7 @@ import {
   SelectedDetachment,
   WargearOption,
   isLegendsUnit,
+  isSpecialUnit,
   getUnitWargearPts,
   getUnitTotalPts,
   getEligibleEnhancementsForUnit,
@@ -201,9 +202,12 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   if (!isOpen || !unit) return null;
 
   const detachmentStrats = getDetachmentStratagems(selectedDetachments).flatMap((g) => g.stratagems);
-  const eligibleStratagems: Stratagem[] = [...detachmentStrats, ...CORE_STRATAGEMS].filter((s) =>
-    eligibleStratIds.has(s.id)
+  const cannotBeTargetedByStratagems = unit.abilities?.some(
+    (a) => a.name.trim().toLowerCase() === 'autonomous payload'
   );
+  const eligibleStratagems: Stratagem[] = cannotBeTargetedByStratagems
+    ? []
+    : [...detachmentStrats, ...CORE_STRATAGEMS].filter((s) => eligibleStratIds.has(s.id));
 
   const currentModelsCount = Math.max(unit.minModels || 1, selectedUnit?.modelsCount || unit.minModels || 1);
   const wargearPts = getUnitWargearPts(selectedUnit, previewSelectedOptions, unit);
@@ -704,6 +708,12 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
               {displayMembers.some((dm) => isLegendsUnit(dm.datasheet)) && (
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-600/50 font-mono">
                   LEGENDS
+                </span>
+              )}
+              {displayMembers.some((dm) => isSpecialUnit(dm.datasheet)) && (
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono">
+                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  <span>SPECIAL</span>
                 </span>
               )}
               {!isShowingAttachedUnit && unit.stats.Base && (

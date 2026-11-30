@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Crown, Trash2, Copy, Eye, Skull, Check, Zap, Flame, X } from 'lucide-react';
+import { Crown, Trash2, Copy, Eye, Skull, Check, Zap, Flame, X, Star } from 'lucide-react';
 import {
   SelectedUnit,
   Enhancement,
   SelectedDetachment,
   isLegendsUnit,
+  isSpecialUnit,
   getUnitTotalPts,
   getUnitWargearPts,
   getUnitDuplicatePenalty
@@ -186,6 +187,16 @@ export const UnitCard: React.FC<UnitCardProps> = ({
                 </span>
               )}
 
+              {isSpecialUnit(unit) && (
+                <span
+                  title="Special / House-Rule Unit"
+                  aria-label="Special Unit"
+                  className="shrink-0 mt-0.5 text-amber-400"
+                >
+                  <Star className="w-4 h-4 fill-amber-400 stroke-[2]" />
+                </span>
+              )}
+
               <h4
                 className={`font-warhammer text-sm sm:text-base font-bold transition-colors tracking-wide leading-snug line-clamp-2 min-w-0 flex-1 ${
                   isDestroyedCard
@@ -320,7 +331,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({
               </button>
             ) : (
               <>
-                {!unit.isEpicHero && (
+                {!unit.isEpicHero && (!unit.datasheet?.maxPerArmy || unit.datasheet.maxPerArmy > 1) && (
                   <button
                     type="button"
                     onClick={() => onDuplicateUnit(unit)}
