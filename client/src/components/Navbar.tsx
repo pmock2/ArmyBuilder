@@ -82,6 +82,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     LEGENDS
                   </span>
                 )}
+                {roster.includeSpecialUnits && (
+                  <span
+                    title="Special Units Enabled"
+                    className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/45 font-bold font-mono shrink-0"
+                  >
+                    ★ SPECIAL
+                  </span>
+                )}
               </div>
               <span className="text-[11px] sm:text-xs text-theme-text-secondary font-medium truncate block">
                 {roster.subFactionName || roster.factionName}
@@ -294,7 +302,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   onClick={onOpenSettings}
                   className={`min-h-[34px] min-w-[34px] rounded-xl ${
-                    roster.includeLegends
+                    roster.includeLegends || roster.includeSpecialUnits
                       ? 'bg-theme-accent/15 text-theme-accent-soft border border-theme-accent/40 flex items-center justify-center'
                       : 'btn-theme-icon'
                   }`}

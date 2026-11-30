@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, Search, Plus, Eye } from 'lucide-react';
-import { Datasheet, SelectedUnit, BattleSize, getUnitRole, isLegendsUnit, isUnitAllowedForChapter } from '../types/roster';
+import { X, Search, Plus, Eye, Star } from 'lucide-react';
+import { Datasheet, SelectedUnit, BattleSize, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter } from '../types/roster';
 import { BATTLE_SIZE_CONFIGS } from '../utils/validator';
 import { DatasheetModal } from './DatasheetModal';
 
@@ -12,6 +12,7 @@ interface UnitBrowserModalProps {
   battleSize: BattleSize;
   initialRoleFilter?: string;
   includeLegends?: boolean;
+  includeSpecialUnits?: boolean;
   factionId?: string;
   factionName?: string | null;
   subFactionName?: string | null;
@@ -27,6 +28,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
   battleSize,
   initialRoleFilter = 'All',
   includeLegends = false,
+  includeSpecialUnits = false,
   factionId = '',
   factionName = null,
   subFactionName = null,
@@ -53,6 +55,9 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
       if (!includeLegends && isLegendsUnit(d)) {
         return false;
       }
+      if (!includeSpecialUnits && isSpecialUnit(d)) {
+        return false;
+      }
 
       const unitRole = getUnitRole(d);
       if (initialRoleFilter && initialRoleFilter !== 'All') {
@@ -69,7 +74,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
 
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [availableDatasheets, initialRoleFilter, search, includeLegends, factionId, subFactionName]);
+  }, [availableDatasheets, initialRoleFilter, search, includeLegends, includeSpecialUnits, factionId, subFactionName]);
 
   if (!isOpen) return null;
 
@@ -121,8 +126,11 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
           ) : (
             filtered.map((datasheet) => {
               const inRosterCount = getCountInRoster(datasheet.id);
-              const maxAllowed = datasheet.isEpicHero ? 1 : datasheet.isBattleline ? limits.battlelineLimit : limits.unitLimit;
+              const maxAllowed = datasheet.maxPerArmy
+                ? datasheet.maxPerArmy
+                : datasheet.isEpicHero ? 1 : datasheet.isBattleline ? limits.battlelineLimit : limits.unitLimit;
               const isMaxedOut = inRosterCount >= maxAllowed;
+              const special = isSpecialUnit(datasheet);
 
               return (
                 <div
@@ -132,6 +140,15 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
                   {/* Left: Name, Points, and Count vs Allowed */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
+                      {special && (
+                        <span
+                          title="Special / House-Rule Unit"
+                          aria-label="Special Unit"
+                          className="inline-flex items-center shrink-0 text-amber-400"
+                        >
+                          <Star className="w-3.5 h-3.5 fill-amber-400 stroke-[2]" />
+                        </span>
+                      )}
                       <h3
                         onClick={() => setInspectDatasheet(datasheet)}
                         className="font-warhammer text-sm sm:text-base font-bold text-theme-text hover:text-theme-accent-soft transition-colors cursor-pointer truncate"
