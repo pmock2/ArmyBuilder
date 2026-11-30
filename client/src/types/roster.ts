@@ -130,6 +130,14 @@ export interface Datasheet {
   enhancementGroupIds?: string[];
   isAllied?: boolean;
   isLegends?: boolean;
+  isSpecial?: boolean;
+  maxPerArmy?: number;
+}
+
+export function isSpecialUnit(unit: Datasheet | SelectedUnit | { isSpecial?: boolean }): boolean {
+  if (!unit) return false;
+  const d: any = 'datasheet' in unit && (unit as any).datasheet ? (unit as any).datasheet : unit;
+  return Boolean(d.isSpecial);
 }
 
 export function isLegendsUnit(unit: Datasheet | SelectedUnit | { name: string; categories?: string[]; keywords?: string[]; isLegends?: boolean }): boolean {
@@ -792,6 +800,7 @@ export interface ArmyRoster {
   forceDisposition?: string | null;
   forceDispositions?: string[];
   includeLegends?: boolean;
+  includeSpecialUnits?: boolean;
   themeId?: string | null;
   units: SelectedUnit[];
   notes?: string;

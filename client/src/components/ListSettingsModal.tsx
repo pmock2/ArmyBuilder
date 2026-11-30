@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check } from 'lucide-react';
+import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check, Star } from 'lucide-react';
 import { BattleSize } from '../types/roster';
 import { getAllThemes, AppTheme } from '../utils/themeStorage';
 
@@ -10,6 +10,8 @@ interface ListSettingsModalProps {
   onUpdateBattleSize: (size: BattleSize) => void;
   includeLegends: boolean;
   onToggleLegends: (enabled: boolean) => void;
+  includeSpecialUnits?: boolean;
+  onToggleSpecialUnits?: (enabled: boolean) => void;
   rosterName: string;
   onRenameRoster: (newName: string) => void;
   customPointsLimit?: number | null;
@@ -26,6 +28,8 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
   onUpdateBattleSize,
   includeLegends,
   onToggleLegends,
+  includeSpecialUnits = false,
+  onToggleSpecialUnits,
   rosterName,
   onRenameRoster,
   customPointsLimit,
@@ -247,6 +251,39 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
               />
             </button>
           </div>
+
+          {/* Setting 4: Special / House-Rule Units Toggle */}
+          {onToggleSpecialUnits && (
+            <div className="bg-slate-850 border border-slate-750 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-warhammer text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                  <Star className="w-4 h-4 text-amber-400 fill-amber-400/30" />
+                  <span>Include Special Units</span>
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Enable custom house-rule &amp; narrative units (indicated with ★)
+                </p>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={includeSpecialUnits}
+                onClick={() => onToggleSpecialUnits(!includeSpecialUnits)}
+                className={`relative inline-flex h-8 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none active:scale-95 items-center p-0.5 ${
+                  includeSpecialUnits
+                    ? 'bg-theme-accent ring-2 ring-theme-accent/50'
+                    : 'bg-slate-800'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                    includeSpecialUnits ? 'translate-x-6' : 'translate-x-0 bg-slate-300'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
 
           {/* Setting 4: Roster UI Theme */}
           {onSetThemeId && (

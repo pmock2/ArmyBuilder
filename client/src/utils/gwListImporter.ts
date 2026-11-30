@@ -6,9 +6,11 @@ import {
   SelectedDetachment,
   SelectedUnit,
   getUnitBaseCostForModelCount,
+  isSpecialUnit,
   normalizeDetachmentName
 } from '../types/roster';
 import { FactionDetail, FactionSummary } from '../types/faction';
+import { getSpecialUnitsForFaction } from '../data/specialUnits';
 
 interface ParsedBullet {
   count: number;
@@ -602,8 +604,16 @@ export async function parseGwTextRoster(
   const blockUnitPairs: { block: ParsedUnitBlock; unit: SelectedUnit }[] = [];
   let hasWarlord = false;
 
+  const specialUnits = getSpecialUnitsForFaction({
+    factionId: factionData.faction.id,
+    factionName: factionData.faction.name,
+    subFactionName: factionData.faction.isSubFaction ? factionData.faction.name : null,
+    superFaction: factionData.faction.superFaction
+  });
+  const allAvailableUnits = [...factionData.units, ...specialUnits];
+
   for (const block of parsedUnits) {
-    const ds = findBestDatasheetMatch(block.name, factionData.units);
+    const ds = findBestDatasheetMatch(block.name, allAvailableUnits);
     if (!ds) {
       warnings.push(`Could not find datasheet for "${block.name}".`);
       continue;
@@ -726,6 +736,7 @@ export async function parseGwTextRoster(
     detachments: matchedDetachments,
     units: selectedUnits,
     includeLegends: selectedUnits.some((u) => /\[legends\]/i.test(u.name)),
+    includeSpecialUnits: selectedUnits.some((u) => isSpecialUnit(u)),
     createdAt: now,
     updatedAt: now
   };

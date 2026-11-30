@@ -679,6 +679,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                                       LEGENDS
                                     </span>
                                   )}
+                                  {roster.includeSpecialUnits && (
+                                    <span className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/45 font-mono">
+                                      ★ SPECIAL
+                                    </span>
+                                  )}
                                 </div>
 
                                 <p className="text-[11px] sm:text-xs text-theme-text-secondary font-medium truncate mt-0.5">
