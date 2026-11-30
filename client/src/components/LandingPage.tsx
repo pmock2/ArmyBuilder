@@ -288,7 +288,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Left Navigation Rail */}
         <aside
           aria-label="Dashboard Navigation"
-          className="w-14 shrink-0 h-full overflow-y-auto border-r border-theme-border-subtle bg-theme-surface/95 flex flex-col justify-between py-2.5 px-2 select-none"
+          className="w-12 sm:w-14 shrink-0 h-full overflow-y-auto border-r border-theme-border-subtle bg-theme-surface/95 flex flex-col justify-between py-2.5 px-1.5 sm:px-2 select-none"
         >
           <div className="flex flex-col gap-2">
             <nav className="flex flex-col gap-1.5">
@@ -380,7 +380,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         {/* Main Content + Footer */}
         <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
-          <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-6">
+          <main className="flex-1 max-w-7xl mx-auto w-full p-2.5 sm:p-6">
           {activeNav === 'settings' ? (
             <SettingsView
               rosters={rosters}
