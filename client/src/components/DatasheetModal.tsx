@@ -8,6 +8,7 @@ import {
   WargearOption,
   isLegendsUnit,
   isSpecialUnit,
+  getUnitRole,
   getUnitWargearPts,
   getUnitTotalPts,
   getEligibleEnhancementsForUnit,
@@ -45,6 +46,7 @@ interface DatasheetModalProps {
   allUnitsInRoster?: SelectedUnit[];
   availableEnhancements?: Enhancement[];
   selectedDetachments?: SelectedDetachment[];
+  factionId?: string | null;
   factionName?: string | null;
   subFactionName?: string | null;
   isPlayMode?: boolean;
@@ -62,6 +64,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   allUnitsInRoster = [],
   availableEnhancements = [],
   selectedDetachments = [],
+  factionId = null,
   factionName = null,
   subFactionName = null,
   isPlayMode = false,
@@ -238,12 +241,13 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     inheritedUnitAbilities
   } = primaryEquippedData;
 
+  const unitContext = { factionId, factionName, detachments: selectedDetachments };
   const attachedPrimaryMember = isShowingAttachedUnit ? attachedUnitMembers[0] : selectedUnit || null;
   const displayUnitName = isShowingAttachedUnit && attachedPrimaryMember ? attachedPrimaryMember.name : unit.name;
   const displayPrimaryCategory =
     isShowingAttachedUnit && attachedPrimaryMember
-      ? attachedPrimaryMember.datasheet.primaryCategory
-      : unit.primaryCategory;
+      ? getUnitRole(attachedPrimaryMember.datasheet, unitContext)
+      : getUnitRole(unit, unitContext);
   const displayCurrentCost = isShowingAttachedUnit
     ? attachedUnitMembers.reduce((sum, m) => sum + getUnitTotalPts(m, allUnitsInRoster), 0)
     : currentCost;
@@ -514,7 +518,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     const merged: { kw: string; source: string }[] = [];
     const seen = new Set<string>();
     for (const dm of displayMembers) {
-      for (const ak of getEffectiveUnitAddedKeywords(dm.selectedUnit || dm.datasheet)) {
+      for (const ak of getEffectiveUnitAddedKeywords(dm.selectedUnit || dm.datasheet, undefined, unitContext)) {
         const key = ak.kw.toLowerCase();
         if (!seen.has(key)) {
           seen.add(key);

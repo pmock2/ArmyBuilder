@@ -1,6 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Search, Plus, Eye, Star } from 'lucide-react';
-import { Datasheet, SelectedUnit, BattleSize, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter } from '../types/roster';
+import {
+  Datasheet,
+  SelectedUnit,
+  SelectedDetachment,
+  BattleSize,
+  getUnitRole,
+  isUnitEffectivelyBattleline,
+  isLegendsUnit,
+  isSpecialUnit,
+  isUnitAllowedForChapter
+} from '../types/roster';
 import { BATTLE_SIZE_CONFIGS } from '../utils/validator';
 import { DatasheetModal } from './DatasheetModal';
 
@@ -16,6 +26,7 @@ interface UnitBrowserModalProps {
   factionId?: string;
   factionName?: string | null;
   subFactionName?: string | null;
+  selectedDetachments?: SelectedDetachment[];
   onToggleLegends?: (enabled: boolean) => void;
   onAddUnit: (datasheet: Datasheet) => void;
 }
@@ -32,6 +43,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
   factionId = '',
   factionName = null,
   subFactionName = null,
+  selectedDetachments = [],
   onAddUnit
 }) => {
   const [search, setSearch] = useState('');
@@ -46,6 +58,11 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
 
   const limits = BATTLE_SIZE_CONFIGS[battleSize] || BATTLE_SIZE_CONFIGS['strike-force'];
 
+  const unitContext = useMemo(
+    () => ({ factionId, factionName, detachments: selectedDetachments }),
+    [factionId, factionName, selectedDetachments]
+  );
+
   // Filter datasheets strictly by initialRoleFilter, legends setting, chapter exclusivity, and search query
   const filtered = useMemo(() => {
     return availableDatasheets.filter(d => {
@@ -59,7 +76,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
         return false;
       }
 
-      const unitRole = getUnitRole(d);
+      const unitRole = getUnitRole(d, unitContext);
       if (initialRoleFilter && initialRoleFilter !== 'All') {
         if (unitRole !== initialRoleFilter) return false;
       }
@@ -74,7 +91,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
 
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [availableDatasheets, initialRoleFilter, search, includeLegends, includeSpecialUnits, factionId, subFactionName]);
+  }, [availableDatasheets, initialRoleFilter, search, includeLegends, includeSpecialUnits, factionId, subFactionName, unitContext]);
 
   if (!isOpen) return null;
 
@@ -126,9 +143,10 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
           ) : (
             filtered.map((datasheet) => {
               const inRosterCount = getCountInRoster(datasheet.id);
+              const isEffectiveBattleline = isUnitEffectivelyBattleline(datasheet, unitContext);
               const maxAllowed = datasheet.maxPerArmy
                 ? datasheet.maxPerArmy
-                : datasheet.isEpicHero ? 1 : datasheet.isBattleline ? limits.battlelineLimit : limits.unitLimit;
+                : datasheet.isEpicHero ? 1 : isEffectiveBattleline ? limits.battlelineLimit : limits.unitLimit;
               const isMaxedOut = inRosterCount >= maxAllowed;
               const special = isSpecialUnit(datasheet);
 
@@ -209,6 +227,8 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
       {/* Datasheet Inspection Modal */}
       <DatasheetModal
         unit={inspectDatasheet}
+        selectedDetachments={selectedDetachments}
+        factionId={factionId}
         factionName={factionName}
         subFactionName={subFactionName}
         isOpen={!!inspectDatasheet}
