@@ -107,7 +107,7 @@ function buildRosterSummaryForAi(
   lines.push('\nUnits:');
   for (const u of roster.units) {
     const pts = getUnitTotalPts(u, roster.units);
-    const role = getUnitRole(u);
+    const role = getUnitRole(u, roster);
     const flags: string[] = [];
     if (u.isWarlord) flags.push('WARLORD');
     if (u.enhancement) flags.push(`Enhancement: ${u.enhancement.name} (+${u.enhancement.pts} pts)`);

@@ -6,7 +6,8 @@ import {
   getUnitTotalPts,
   canUnitLeadBodyguard,
   isRetinueUnit,
-  canRetinueAttachToBodyguard
+  canRetinueAttachToBodyguard,
+  isUnitEffectivelyBattleline
 } from '../types/roster';
 
 export const BATTLE_SIZE_CONFIGS: Record<string, BattleSizeConfig> = {
@@ -234,7 +235,7 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
     } else {
       const maxAllowed = u.datasheet?.maxPerArmy
         ? u.datasheet.maxPerArmy
-        : (u.isBattleline || u.isDedicatedTransport) ? limits.battlelineLimit : limits.unitLimit;
+        : (isUnitEffectivelyBattleline(u, roster) || u.isDedicatedTransport) ? limits.battlelineLimit : limits.unitLimit;
       if (datasheetCounts[name] > maxAllowed) {
         issues.push({
           id: `unit-limit-${name}`,

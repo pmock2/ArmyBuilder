@@ -66,7 +66,7 @@ export function generateShareableText(roster: ArmyRoster): string {
   }
 
   for (const { key, label } of ROLE_SECTIONS) {
-    const roleUnits = roster.units.filter(u => getUnitRole(u) === key);
+    const roleUnits = roster.units.filter(u => getUnitRole(u, roster) === key);
     if (roleUnits.length === 0) continue;
 
     const rolePts = roleUnits.reduce((sum, u) => sum + getUnitTotalPts(u, roster.units), 0);
@@ -165,7 +165,7 @@ export function generateTournamentText(roster: ArmyRoster): string {
   out += `\n`;
 
   for (const { key: role } of ROLE_SECTIONS) {
-    const roleUnits = roster.units.filter(u => getUnitRole(u) === role);
+    const roleUnits = roster.units.filter(u => getUnitRole(u, roster) === role);
 
     if (roleUnits.length > 0) {
       out += `------------------------------------------------------------\n`;

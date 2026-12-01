@@ -17,6 +17,8 @@ interface UnitSectionProps {
   allUnitsInRoster: SelectedUnit[];
   availableEnhancements: Enhancement[];
   selectedDetachments?: SelectedDetachment[];
+  factionId?: string | null;
+  factionName?: string | null;
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   armyRuleType?: TrackableArmyRuleType | null;
@@ -38,6 +40,8 @@ export const UnitSection: React.FC<UnitSectionProps> = ({
   allUnitsInRoster,
   availableEnhancements,
   selectedDetachments = [],
+  factionId = null,
+  factionName = null,
   isPlayMode = false,
   playState = {},
   armyRuleType = null,
@@ -120,6 +124,8 @@ export const UnitSection: React.FC<UnitSectionProps> = ({
               allUnitsInRoster={allUnitsInRoster}
               availableEnhancements={availableEnhancements}
               selectedDetachments={selectedDetachments}
+              factionId={factionId}
+              factionName={factionName}
               isPlayMode={isPlayMode}
               playState={playState}
               armyRuleType={armyRuleType}

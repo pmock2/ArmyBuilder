@@ -899,6 +899,12 @@ export const App: React.FC = () => {
     ? [...factionData.units, ...specialUnitsForRoster]
     : specialUnitsForRoster;
 
+  const unitContext = {
+    factionId: activeRoster.factionId,
+    factionName: activeRoster.factionName,
+    detachments: activeRoster.detachments
+  };
+
   // Dynamically compute only categories that this army actually has access to
   const getActiveArmyCategories = () => {
     if (!factionData?.units) return [];
@@ -908,10 +914,10 @@ export const App: React.FC = () => {
       if (!isUnitAllowedForChapter(d, activeRoster.factionId, activeRoster.subFactionName)) continue;
       if (!activeRoster.includeLegends && isLegendsUnit(d)) continue;
       if (!activeRoster.includeSpecialUnits && isSpecialUnit(d)) continue;
-      rolesSet.add(getUnitRole(d));
+      rolesSet.add(getUnitRole(d, unitContext));
     }
     for (const u of activeRoster.units) {
-      rolesSet.add(getUnitRole(u));
+      rolesSet.add(getUnitRole(u, unitContext));
     }
 
     const canonical = [
@@ -958,7 +964,7 @@ export const App: React.FC = () => {
 
   const getUnitsByRole = (role: string) => {
     return activeRoster.units.filter((u) => {
-      if (getUnitRole(u) !== role) return false;
+      if (getUnitRole(u, unitContext) !== role) return false;
       if (!isPlayMode) return true;
       if (isUnitDestroyedInPlay(u, playState, activeRoster.units)) return false;
       if (isUnitConsolidatedUnderBodyguard(u, playState, activeRoster.units)) return false;
@@ -1072,6 +1078,8 @@ export const App: React.FC = () => {
                   allUnitsInRoster={activeRoster.units}
                   availableEnhancements={factionData.enhancements}
                   selectedDetachments={activeRoster.detachments}
+                  factionId={activeRoster.factionId}
+                  factionName={activeRoster.factionName}
                   isPlayMode={isPlayMode}
                   playState={playState}
                   armyRuleType={trackableArmyRuleType}
@@ -1093,6 +1101,8 @@ export const App: React.FC = () => {
                   allUnitsInRoster={activeRoster.units}
                   availableEnhancements={factionData.enhancements}
                   selectedDetachments={activeRoster.detachments}
+                  factionId={activeRoster.factionId}
+                  factionName={activeRoster.factionName}
                   playState={playState}
                   onStepPlayRemaining={handleStepPlayRemaining}
                   onOpenDatasheet={(u) => setActiveDatasheetUnitId(u.instanceId)}
@@ -1116,6 +1126,7 @@ export const App: React.FC = () => {
           allUnitsInRoster={activeRoster.units}
           availableEnhancements={factionData.enhancements}
           selectedDetachments={activeRoster.detachments}
+          factionId={activeRoster.factionId}
           factionName={activeRoster.factionName}
           subFactionName={activeRoster.subFactionName}
           isPlayMode={isPlayMode}
@@ -1141,6 +1152,7 @@ export const App: React.FC = () => {
           factionId={activeRoster.factionId}
           factionName={activeRoster.factionName}
           subFactionName={activeRoster.subFactionName}
+          selectedDetachments={activeRoster.detachments}
           onToggleLegends={handleToggleLegends}
           onAddUnit={handleAddUnit}
         />
