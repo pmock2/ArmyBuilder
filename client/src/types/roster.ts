@@ -195,13 +195,68 @@ export function isUnitAllowedForChapter(
   return true;
 }
 
-export function getUnitRole(unit: Datasheet | SelectedUnit): string {
+export interface UnitContext {
+  factionId?: string | null;
+  factionName?: string | null;
+  detachments?: SelectedDetachment[] | null;
+}
+
+export function isDamnedUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const kws = (d.keywords || []).map(k => k.toLowerCase());
+  return cats.includes('damned') || kws.includes('damned');
+}
+
+export function isWarDogUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const kws = (d.keywords || []).map(k => k.toLowerCase());
+  return cats.includes('war dog') || kws.includes('war dog');
+}
+
+export function isUnitEffectivelyAllied(
+  unitOrDatasheet: Datasheet | SelectedUnit,
+  context?: UnitContext
+): boolean {
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  if (d.isAllied || d.primaryCategory === 'Allied Units') return true;
+  const isChaosKnights =
+    (context?.factionId || '').toLowerCase() === 'chaos-chaos-knights' ||
+    (context?.factionName || '').toLowerCase() === 'chaos knights';
+  if (isChaosKnights && isDamnedUnit(d)) {
+    const hasIconoclast = (context?.detachments || []).some(
+      det => normalizeDetachmentName(det.name) === 'iconoclast fiefdom'
+    );
+    if (!hasIconoclast) return true;
+  }
+  return false;
+}
+
+export function isUnitEffectivelyBattleline(
+  unitOrDatasheet: Datasheet | SelectedUnit,
+  context?: UnitContext
+): boolean {
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  if (d.isBattleline) return true;
+  if (isWarDogUnit(d)) {
+    const hasHoundpack = (context?.detachments || []).some(
+      det => normalizeDetachmentName(det.name) === 'houndpack lance'
+    );
+    if (hasHoundpack) return true;
+  }
+  return false;
+}
+
+export function getUnitRole(unit: Datasheet | SelectedUnit, context?: UnitContext): string {
   const d = 'datasheet' in unit ? unit.datasheet : unit;
   
-  if (d.isAllied || d.primaryCategory === 'Allied Units') return 'Allied Units';
+  if (isUnitEffectivelyAllied(d, context)) return 'Allied Units';
   if (d.isEpicHero) return 'Epic Hero';
   if (d.isCharacter) return 'Character';
-  if (d.isBattleline) return 'Battleline';
+  if (isUnitEffectivelyBattleline(d, context)) return 'Battleline';
   if (d.isDedicatedTransport) return 'Dedicated Transport';
 
   const cats = (d.categories || []).map(c => c.toLowerCase());
@@ -423,12 +478,16 @@ export function getUnitTotalPts(unit: SelectedUnit, allUnits?: SelectedUnit[]): 
   return Number(unit.cost || 0) + getUnitWargearPts(unit) + Number(unit.enhancement?.pts || 0) + dupPenalty;
 }
 
-export function unitMatchesEnhancementKeyword(d: Datasheet, keyword: string): boolean {
+export function unitMatchesEnhancementKeyword(
+  d: Datasheet,
+  keyword: string,
+  context?: UnitContext
+): boolean {
   const kwNorm = keyword.trim().toLowerCase();
   if (!kwNorm) return true;
   if (kwNorm === 'character' && (d.isCharacter || d.hasCharacterModel)) return true;
   if (kwNorm === 'epic hero' && d.isEpicHero) return true;
-  if (kwNorm === 'battleline' && d.isBattleline) return true;
+  if (kwNorm === 'battleline' && isUnitEffectivelyBattleline(d, context)) return true;
   if (kwNorm === 'dedicated transport' && d.isDedicatedTransport) return true;
   if (kwNorm === 'leader' && d.isLeader) return true;
   if (kwNorm === 'support' && d.isSupport) return true;
@@ -481,10 +540,12 @@ export function isEnhancementEligibleForUnit(
   const hasDetachment = activeDetachments.some(det => normalizeDetachmentName(det.name) === targetDet);
   if (!hasDetachment) return false;
 
+  const detContext: UnitContext = { detachments: activeDetachments };
+
   // Check required keywords
   if (enh.requiredKeywords && enh.requiredKeywords.length > 0) {
     for (const rk of enh.requiredKeywords) {
-      if (!unitMatchesEnhancementKeyword(d, rk)) return false;
+      if (!unitMatchesEnhancementKeyword(d, rk, detContext)) return false;
     }
   } else if (!enh.anyOfKeywords && !enh.isUpgrade) {
     if (!d.isCharacter && !d.hasCharacterModel) return false;
@@ -493,13 +554,13 @@ export function isEnhancementEligibleForUnit(
   // Check any-of keyword groups (at least one keyword in each group must match)
   if (enh.anyOfKeywords && enh.anyOfKeywords.length > 0) {
     for (const group of enh.anyOfKeywords) {
-      if (!group.some(k => unitMatchesEnhancementKeyword(d, k))) return false;
+      if (!group.some(k => unitMatchesEnhancementKeyword(d, k, detContext))) return false;
     }
   }
 
   // Check excluded keywords
   if (enh.excludedKeywords && enh.excludedKeywords.length > 0) {
-    if (enh.excludedKeywords.some(ek => unitMatchesEnhancementKeyword(d, ek))) return false;
+    if (enh.excludedKeywords.some(ek => unitMatchesEnhancementKeyword(d, ek, detContext))) return false;
   }
 
   return true;
@@ -570,12 +631,13 @@ export function getEnhancementAddedKeywords(enh?: Enhancement | null): string[] 
 }
 
 /**
- * Returns enhancement-granted keywords on a unit along with their source label,
+ * Returns enhancement- or detachment-granted keywords on a unit along with their source label,
  * excluding keywords the unit already natively possesses.
  */
 export function getEffectiveUnitAddedKeywords(
   unitOrDatasheet: Datasheet | SelectedUnit,
-  enhancementOverride?: Enhancement | null
+  enhancementOverride?: Enhancement | null,
+  context?: UnitContext
 ): { kw: string; source: string }[] {
   const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
   const enh =
@@ -584,22 +646,42 @@ export function getEffectiveUnitAddedKeywords(
       : 'enhancement' in unitOrDatasheet
       ? unitOrDatasheet.enhancement
       : undefined;
-  if (!enh) return [];
 
   const nativeLower = new Set((d.categories || []).map((c) => c.toLowerCase()));
-  const kws = getEnhancementAddedKeywords(enh);
-  return kws
-    .filter((kw) => !nativeLower.has(kw.toLowerCase()))
-    .map((kw) => ({ kw, source: `Enhancement: ${enh.name}` }));
+  const added: { kw: string; source: string }[] = [];
+
+  if (enh) {
+    const kws = getEnhancementAddedKeywords(enh);
+    for (const kw of kws) {
+      if (!nativeLower.has(kw.toLowerCase())) {
+        nativeLower.add(kw.toLowerCase());
+        added.push({ kw, source: `Enhancement: ${enh.name}` });
+      }
+    }
+  }
+
+  if (
+    isWarDogUnit(d) &&
+    !d.isBattleline &&
+    !nativeLower.has('battleline') &&
+    (context?.detachments || []).some(
+      (det) => normalizeDetachmentName(det.name) === 'houndpack lance'
+    )
+  ) {
+    added.push({ kw: 'Battleline', source: 'Detachment: Houndpack Lance' });
+  }
+
+  return added;
 }
 
 export function getEffectiveUnitCategories(
   unitOrDatasheet: Datasheet | SelectedUnit,
-  enhancementOverride?: Enhancement | null
+  enhancementOverride?: Enhancement | null,
+  context?: UnitContext
 ): string[] {
   const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
   const base = d.categories || [];
-  const added = getEffectiveUnitAddedKeywords(unitOrDatasheet, enhancementOverride).map((x) => x.kw);
+  const added = getEffectiveUnitAddedKeywords(unitOrDatasheet, enhancementOverride, context).map((x) => x.kw);
   return added.length > 0 ? [...base, ...added] : base;
 }
 
@@ -650,13 +732,14 @@ export function getEffectiveCanLead(
 
 export function matchesBodyguardTarget(
   bodyguardUnit: Datasheet | SelectedUnit,
-  target: string
+  target: string,
+  context?: UnitContext
 ): boolean {
   const d: Datasheet = 'datasheet' in bodyguardUnit ? bodyguardUnit.datasheet : bodyguardUnit;
   const uName = (bodyguardUnit.name || d.name || '').toUpperCase();
   const tName = target.toUpperCase();
   if (uName === tName || uName.includes(tName) || tName.includes(uName)) return true;
-  const isBattleline = 'isBattleline' in bodyguardUnit ? bodyguardUnit.isBattleline : d.isBattleline;
+  const isBattleline = isUnitEffectivelyBattleline(bodyguardUnit, context);
   if (tName.includes('BATTLELINE') && isBattleline) return true;
   return false;
 }

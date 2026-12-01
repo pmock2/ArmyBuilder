@@ -9,6 +9,8 @@ interface DestroyedUnitsSectionProps {
   allUnitsInRoster: SelectedUnit[];
   availableEnhancements: Enhancement[];
   selectedDetachments?: SelectedDetachment[];
+  factionId?: string | null;
+  factionName?: string | null;
   playState: RosterPlayState;
   onStepPlayRemaining: (unit: SelectedUnit, delta: number) => void;
   onOpenDatasheet: (unit: SelectedUnit) => void;
@@ -23,6 +25,8 @@ export const DestroyedUnitsSection: React.FC<DestroyedUnitsSectionProps> = ({
   allUnitsInRoster,
   availableEnhancements,
   selectedDetachments = [],
+  factionId = null,
+  factionName = null,
   playState,
   onStepPlayRemaining,
   onOpenDatasheet,
@@ -68,6 +72,8 @@ export const DestroyedUnitsSection: React.FC<DestroyedUnitsSectionProps> = ({
             allUnitsInRoster={allUnitsInRoster}
             availableEnhancements={availableEnhancements}
             selectedDetachments={selectedDetachments}
+            factionId={factionId}
+            factionName={factionName}
             isPlayMode
             isDestroyedCard
             playState={playState}

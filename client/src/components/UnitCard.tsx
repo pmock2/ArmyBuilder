@@ -28,6 +28,8 @@ interface UnitCardProps {
   allUnitsInRoster: SelectedUnit[];
   availableEnhancements: Enhancement[];
   selectedDetachments?: SelectedDetachment[];
+  factionId?: string | null;
+  factionName?: string | null;
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   isDestroyedCard?: boolean;
@@ -46,6 +48,8 @@ export const UnitCard: React.FC<UnitCardProps> = ({
   allUnitsInRoster,
   availableEnhancements,
   selectedDetachments = [],
+  factionId = null,
+  factionName = null,
   isPlayMode = false,
   playState = {},
   isDestroyedCard = false,
@@ -518,6 +522,8 @@ export const UnitCard: React.FC<UnitCardProps> = ({
           allUnitsInRoster={allUnitsInRoster}
           availableEnhancements={availableEnhancements}
           selectedDetachments={selectedDetachments}
+          factionId={factionId}
+          factionName={factionName}
           isPlayMode={isPlayMode}
           playState={playState}
           onStepPlayRemaining={onStepPlayRemaining}
