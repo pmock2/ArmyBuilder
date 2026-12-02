@@ -28,23 +28,41 @@ const CALLOUT_KEYS = [
   "DESIGNER'S NOTE:"
 ];
 
+const TRAILING_VP_RE =
+  /\s+((?:\+?\d+\s*VP(?:\s+(?:FIXED|TACTICAL|CUMULATIVE))*(?:\s*\(UP TO \d+\s*VP\))?\s*)+)$/i;
+
 function formatTitleCaseKey(raw: string): string {
   const lower = raw.toLowerCase();
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-function highlightInlineVp(line: string): React.ReactNode {
-  const parts = line.split(/(\+?\d+\s*VP(?:\s+(?:FIXED|TACTICAL|CUMULATIVE))*(?:\s*\(UP TO \d+VP\))?)/gi);
-  return parts.map((part, i) => {
-    if (/^\+?\d+\s*VP/i.test(part)) {
-      return (
-        <span key={i} className="font-semibold text-theme-text">
-          {part}
-        </span>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
+function cleanPunctuation(line: string): string {
+  return line.replace(/\s+([.,)])/g, '$1').replace(/\(\s+/g, '(').trim();
+}
+
+function splitLeadingVp(line: string): { vp: string | null; body: string } {
+  const match = line.match(TRAILING_VP_RE);
+  if (!match) return { vp: null, body: cleanPunctuation(line) };
+  const vp = match[1].replace(/\s+/g, ' ').trim();
+  const body = cleanPunctuation(line.slice(0, match.index));
+  return { vp, body };
+}
+
+function renderScoringLine(rawLine: string, key: string): React.ReactNode {
+  const { vp, body } = splitLeadingVp(rawLine);
+  if (vp) {
+    return (
+      <div key={key} className="flex items-baseline gap-2 text-xs sm:text-sm leading-relaxed">
+        <span className="font-mono font-semibold text-theme-text shrink-0">{vp}</span>
+        <span className="text-theme-text-secondary">{body}</span>
+      </div>
+    );
+  }
+  return (
+    <p key={key} className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
+      {body}
+    </p>
+  );
 }
 
 function isRedundantDeckHeader(line: string): boolean {
@@ -86,7 +104,7 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
 
       const calloutKey = CALLOUT_KEYS.find((k) => upper.startsWith(k));
       if (calloutKey) {
-        const rest = line.slice(calloutKey.length).trim();
+        const rest = cleanPunctuation(line.slice(calloutKey.length).trim());
         const isNote = calloutKey.includes('NOTE');
         blocks.push(
           <p
@@ -98,7 +116,7 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
             <span className="font-medium text-theme-text mr-1.5">
               {formatTitleCaseKey(line.slice(0, calloutKey.length))}
             </span>
-            <span>{highlightInlineVp(rest)}</span>
+            <span>{rest}</span>
           </p>
         );
         continue;
@@ -114,21 +132,14 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
               </span>
               <div className="h-px flex-1 bg-theme-border-subtle" />
             </div>
-            <p className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
-              {highlightInlineVp(line.slice(3))}
-            </p>
+            {renderScoringLine(line.slice(3), `or-body-${i}`)}
           </React.Fragment>
         );
         continue;
       }
 
       if (line.startsWith('+ ')) {
-        blocks.push(
-          <p key={`plus-${i}`} className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
-            <span className="font-medium text-theme-text mr-1">+</span>
-            {highlightInlineVp(line.slice(2))}
-          </p>
-        );
+        blocks.push(renderScoringLine(line.slice(2), `plus-${i}`));
         continue;
       }
 
@@ -136,17 +147,13 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
         blocks.push(
           <div key={`bul-${i}`} className="flex items-start gap-2 pl-2 text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
             <span className="text-theme-text-muted">•</span>
-            <span>{highlightInlineVp(line.slice(2))}</span>
+            <span>{cleanPunctuation(line.slice(2))}</span>
           </div>
         );
         continue;
       }
 
-      blocks.push(
-        <p key={`p-${i}`} className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
-          {highlightInlineVp(line)}
-        </p>
-      );
+      blocks.push(renderScoringLine(line, `p-${i}`));
     }
     return blocks;
   };
@@ -175,13 +182,13 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
                     <span className="font-medium text-theme-text mr-1.5">
                       {formatTitleCaseKey(line.slice(0, key.length))}
                     </span>
-                    <span>{line.slice(key.length).trim()}</span>
+                    <span>{cleanPunctuation(line.slice(key.length).trim())}</span>
                   </p>
                 );
               }
               return (
                 <p key={i} className="text-xs text-theme-text-secondary leading-relaxed">
-                  {line}
+                  {cleanPunctuation(line)}
                 </p>
               );
             })}
@@ -191,7 +198,7 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
 
       {trimmedFluff && (
         <p className="pt-2.5 mt-2 border-t border-theme-border-subtle text-xs italic text-theme-text-muted leading-relaxed">
-          {trimmedFluff}
+          {cleanPunctuation(trimmedFluff)}
         </p>
       )}
     </div>
