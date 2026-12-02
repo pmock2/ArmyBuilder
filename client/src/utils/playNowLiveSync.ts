@@ -1,0 +1,328 @@
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  onSnapshot,
+  Timestamp,
+  Firestore
+} from 'firebase/firestore';
+import { SavedGame } from '../types/playNow';
+import { computeGameTotals, swapGamePerspective } from './playNowStorage';
+
+const FIREBASE_PROJECT_ID = 'armybuilder-pmock2';
+const LIVE_GAMES_COLLECTION = 'liveGames';
+const DEVICE_ID_KEY = 'wh40k_11e_live_device_id';
+const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // omits 0/O/1/I
+
+let cachedDb: Firestore | null = null;
+
+function getDb(): Firestore {
+  if (cachedDb) return cachedDb;
+  const app = getApps().length > 0 ? getApp() : initializeApp({ projectId: FIREBASE_PROJECT_ID });
+  try {
+    cachedDb = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+  } catch {
+    // Fallback if already initialized or IndexedDB unavailable (e.g. strict private mode)
+    cachedDb = getFirestore(app);
+  }
+  return cachedDb;
+}
+
+export function getLiveDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_KEY);
+    if (existing) return existing;
+    const next = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    localStorage.setItem(DEVICE_ID_KEY, next);
+    return next;
+  } catch {
+    return `dev_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+export function generateRoomCode(): string {
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
+  }
+  return code;
+}
+
+export function normalizeRoomCode(raw: string): string {
+  const trimmed = raw.trim().toUpperCase();
+  const prefixed = trimmed.startsWith('WH40K-LIVE:') ? trimmed.slice('WH40K-LIVE:'.length) : trimmed;
+  return prefixed.replace(/[^A-Z0-9]/g, '').slice(0, 6);
+}
+
+export function formatRoomQrPayload(roomCode: string): string {
+  return `WH40K-LIVE:${roomCode}`;
+}
+
+function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as unknown as T;
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = stripUndefined(v);
+      }
+    }
+    return out as T;
+  }
+  return value;
+}
+
+/**
+ * Strips bulky local-only fields (photos, full rosterSnapshot, liveSync) before writing to Firestore.
+ */
+function sanitizeGameForCloud(game: SavedGame): SavedGame {
+  const { liveSync: _ls, ...rest } = game;
+  return stripUndefined({
+    ...rest,
+    photos: [],
+    player: { ...rest.player, rosterSnapshot: null },
+    opponent: { ...rest.opponent, rosterSnapshot: null },
+    finalScores: computeGameTotals(rest)
+  });
+}
+
+function toHostPerspective(localGame: SavedGame, role: 'host' | 'guest'): SavedGame {
+  const clean = sanitizeGameForCloud(localGame);
+  return role === 'guest' ? swapGamePerspective(clean) : clean;
+}
+
+function fromHostPerspective(
+  cloudGame: SavedGame,
+  role: 'host' | 'guest',
+  localBase: SavedGame | null,
+  roomCode: string
+): SavedGame {
+  const oriented = role === 'guest' ? swapGamePerspective(cloudGame) : cloudGame;
+  return {
+    ...oriented,
+    photos: localBase?.photos || [],
+    liveSync: { roomCode, role },
+    player: {
+      ...oriented.player,
+      rosterId: localBase?.player.rosterId ?? oriented.player.rosterId,
+      rosterSnapshot: localBase?.player.rosterSnapshot ?? null
+    },
+    opponent: {
+      ...oriented.opponent,
+      rosterId: localBase?.opponent.rosterId ?? oriented.opponent.rosterId,
+      rosterSnapshot: localBase?.opponent.rosterSnapshot ?? null
+    }
+  };
+}
+
+function makeExpiresAt(): Timestamp {
+  return Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000);
+}
+
+export interface LiveRoomDoc {
+  roomCode: string;
+  hostDeviceId: string;
+  guestDeviceId: string | null;
+  guestConnectedAt: string | null;
+  game: SavedGame;
+  updatedBy: string;
+  updatedAt: string;
+  expiresAt: Timestamp;
+}
+
+/**
+ * Creates a new live room in Firestore for the host's current game.
+ */
+export async function createLiveGameRoom(localGame: SavedGame): Promise<string> {
+  const db = getDb();
+  const deviceId = getLiveDeviceId();
+  const hostGame = toHostPerspective(localGame, 'host');
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const roomCode = generateRoomCode();
+    const ref = doc(db, LIVE_GAMES_COLLECTION, roomCode);
+    const existing = await getDoc(ref);
+    if (existing.exists()) continue;
+
+    const payload: LiveRoomDoc = {
+      roomCode,
+      hostDeviceId: deviceId,
+      guestDeviceId: null,
+      guestConnectedAt: null,
+      game: hostGame,
+      updatedBy: deviceId,
+      updatedAt: new Date().toISOString(),
+      expiresAt: makeExpiresAt()
+    };
+    await setDoc(ref, payload);
+    return roomCode;
+  }
+  throw new Error('Could not allocate a unique room code. Please try again.');
+}
+
+/**
+ * Joins an existing live room by 6-char code and returns the game mirrored to Guest perspective.
+ */
+export async function joinLiveGameRoom(rawCode: string): Promise<SavedGame> {
+  const roomCode = normalizeRoomCode(rawCode);
+  if (roomCode.length !== 6) {
+    throw new Error('Room code must be 6 characters.');
+  }
+
+  const db = getDb();
+  const ref = doc(db, LIVE_GAMES_COLLECTION, roomCode);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    throw new Error(`Room "${roomCode}" was not found. Check the code and try again.`);
+  }
+
+  const data = snap.data() as LiveRoomDoc;
+  const deviceId = getLiveDeviceId();
+  const isOriginalHost = data.hostDeviceId === deviceId;
+  const role: 'host' | 'guest' = isOriginalHost ? 'host' : 'guest';
+
+  if (!isOriginalHost) {
+    await updateDoc(ref, {
+      guestDeviceId: deviceId,
+      guestConnectedAt: new Date().toISOString(),
+      expiresAt: makeExpiresAt()
+    });
+  }
+
+  return fromHostPerspective(data.game, role, null, roomCode);
+}
+
+/**
+ * Pushes only changed nested fields so Host and Guest can score simultaneously without overwriting each other.
+ */
+export async function pushLiveGameUpdate(
+  roomCode: string,
+  role: 'host' | 'guest',
+  nextLocalGame: SavedGame,
+  prevLocalGame?: SavedGame | null
+): Promise<void> {
+  const db = getDb();
+  const ref = doc(db, LIVE_GAMES_COLLECTION, roomCode);
+  const deviceId = getLiveDeviceId();
+
+  const nextHost = toHostPerspective(nextLocalGame, role);
+  const prevHost = prevLocalGame ? toHostPerspective(prevLocalGame, role) : null;
+
+  const patch: Record<string, unknown> = {
+    updatedBy: deviceId,
+    updatedAt: new Date().toISOString(),
+    expiresAt: makeExpiresAt(),
+    'game.updatedAt': nextHost.updatedAt,
+    'game.finalScores': nextHost.finalScores
+  };
+
+  if (!prevHost) {
+    patch['game'] = nextHost;
+  } else {
+    if (nextHost.currentRound !== prevHost.currentRound) {
+      patch['game.currentRound'] = nextHost.currentRound;
+    }
+    if (nextHost.status !== prevHost.status) {
+      patch['game.status'] = nextHost.status;
+    }
+    if (nextHost.completedAt !== prevHost.completedAt && nextHost.completedAt) {
+      patch['game.completedAt'] = nextHost.completedAt;
+    }
+    if (JSON.stringify(nextHost.player) !== JSON.stringify(prevHost.player)) {
+      patch['game.player'] = nextHost.player;
+    }
+    if (JSON.stringify(nextHost.opponent) !== JSON.stringify(prevHost.opponent)) {
+      patch['game.opponent'] = nextHost.opponent;
+    }
+    for (let r = 1; r <= 5; r++) {
+      const nextRd = nextHost.rounds[r];
+      const prevRd = prevHost.rounds[r];
+      if (!nextRd) continue;
+      if (JSON.stringify(nextRd.player) !== JSON.stringify(prevRd?.player)) {
+        patch[`game.rounds.${r}.player`] = nextRd.player;
+      }
+      if (JSON.stringify(nextRd.opponent) !== JSON.stringify(prevRd?.opponent)) {
+        patch[`game.rounds.${r}.opponent`] = nextRd.opponent;
+      }
+    }
+  }
+
+  await updateDoc(ref, patch);
+}
+
+export interface LiveSyncCallbacks {
+  onRemoteGame: (remoteLocalGame: SavedGame, meta: { opponentConnected: boolean; fromCache: boolean }) => void;
+  onStatusChange?: (status: 'connecting' | 'connected' | 'offline') => void;
+  onError?: (err: Error) => void;
+}
+
+/**
+ * Subscribes to live Firestore updates for a room. Automatically survives screen locks,
+ * app switches, and transient network drops via Firestore's built-in persistent stream.
+ */
+export function subscribeLiveGameRoom(
+  roomCode: string,
+  role: 'host' | 'guest',
+  getLocalBase: () => SavedGame | null,
+  callbacks: LiveSyncCallbacks
+): () => void {
+  const db = getDb();
+  const ref = doc(db, LIVE_GAMES_COLLECTION, roomCode);
+  const deviceId = getLiveDeviceId();
+
+  callbacks.onStatusChange?.('connecting');
+
+  const handleOnline = () => callbacks.onStatusChange?.('connecting');
+  const handleOffline = () => callbacks.onStatusChange?.('offline');
+  window.addEventListener('online', handleOnline);
+  window.addEventListener('offline', handleOffline);
+
+  const unsub = onSnapshot(
+    ref,
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (!snap.exists()) return;
+      const fromCache = snap.metadata.fromCache;
+      callbacks.onStatusChange?.(fromCache && !navigator.onLine ? 'offline' : 'connected');
+
+      const data = snap.data() as LiveRoomDoc;
+      const opponentConnected = Boolean(data.guestDeviceId);
+
+      // Ignore local echo from our own pending writes, still report opponentConnected
+      if (snap.metadata.hasPendingWrites) {
+        return;
+      }
+
+      const localBase = getLocalBase();
+      const oriented = fromHostPerspective(data.game, role, localBase, roomCode);
+
+      // Avoid clobbering if this snapshot is our own write echoing back
+      if (data.updatedBy === deviceId && localBase && localBase.updatedAt === oriented.updatedAt) {
+        callbacks.onRemoteGame(localBase, { opponentConnected, fromCache });
+        return;
+      }
+
+      callbacks.onRemoteGame(oriented, { opponentConnected, fromCache });
+    },
+    (err) => {
+      callbacks.onStatusChange?.('offline');
+      callbacks.onError?.(err);
+    }
+  );
+
+  return () => {
+    unsub();
+    window.removeEventListener('online', handleOnline);
+    window.removeEventListener('offline', handleOffline);
+  };
+}

@@ -9,17 +9,20 @@ import {
   BarChart3,
   Calendar,
   Upload,
-  Share2
+  Share2,
+  Radio
 } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import { computeGameTotals } from '../../utils/playNowStorage';
 import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
+import { PlayNowJoinLiveModal } from './PlayNowLiveModal';
 
 interface PlayNowHistoryProps {
   deck: MissionDeckData;
   activeGame: SavedGame | null;
   savedGames: SavedGame[];
   onStartNewGame: () => void;
+  onJoinLiveGame: (game: SavedGame) => void;
   onResumeActiveGame: () => void;
   onDiscardActiveGame: () => void;
   onViewResults: (game: SavedGame) => void;
@@ -47,6 +50,7 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   activeGame,
   savedGames,
   onStartNewGame,
+  onJoinLiveGame,
   onResumeActiveGame,
   onDiscardActiveGame,
   onViewResults,
@@ -57,6 +61,7 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmDiscardActive, setConfirmDiscardActive] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [joinLiveOpen, setJoinLiveOpen] = useState(false);
   const [exportGame, setExportGame] = useState<SavedGame | null>(null);
 
   const activeTotals = activeGame ? computeGameTotals(activeGame) : null;
@@ -86,12 +91,21 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
+            onClick={() => setJoinLiveOpen(true)}
+            className="btn-theme-secondary px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+            title="Join a linked live game"
+          >
+            <Radio className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Join Live</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setImportModalOpen(true)}
             className="btn-theme-secondary px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
             title="Import a shared game"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>Import</span>
+            <span className="hidden sm:inline">Import</span>
           </button>
           <button
             type="button"
@@ -108,11 +122,16 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
       {activeGame && activeTotals && (
         <div className="rounded-2xl border border-amber-500/45 bg-gradient-to-br from-amber-950/30 via-theme-surface to-theme-surface p-4 space-y-3 shadow-lg">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
               <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-amber-300">
                 Ongoing Game • Round {activeGame.currentRound}
               </span>
+              {activeGame.liveSync && (
+                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                  LIVE • {activeGame.liveSync.roomCode}
+                </span>
+              )}
             </div>
             <span className="text-[11px] text-theme-text-muted">
               {formatGameDate(activeGame.updatedAt || activeGame.createdAt)}
@@ -365,6 +384,11 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
         isOpen={importModalOpen}
         onClose={() => setImportModalOpen(false)}
         onImportGame={onImportGame}
+      />
+      <PlayNowJoinLiveModal
+        isOpen={joinLiveOpen}
+        onClose={() => setJoinLiveOpen(false)}
+        onJoinedGame={onJoinLiveGame}
       />
     </div>
   );

@@ -165,6 +165,11 @@ export interface RoundPhoto {
   capturedAt: string;
 }
 
+export interface LiveGameSyncMeta {
+  roomCode: string;
+  role: 'host' | 'guest';
+}
+
 export interface SavedGame {
   id: string;
   status: 'in-progress' | 'completed';
@@ -182,6 +187,7 @@ export interface SavedGame {
   opponent: PlayerGameConfig;
   rounds: Record<number, { player: RoundPlayerScore; opponent: RoundPlayerScore }>;
   photos: RoundPhoto[];
+  liveSync?: LiveGameSyncMeta;
   // Cached totals for fast past-games display
   finalScores?: {
     playerPrimary: number;

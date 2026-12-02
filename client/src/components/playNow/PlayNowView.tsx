@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
@@ -10,6 +10,10 @@ import {
   saveCompletedGame,
   deleteSavedGame
 } from '../../utils/playNowStorage';
+import {
+  pushLiveGameUpdate,
+  subscribeLiveGameRoom
+} from '../../utils/playNowLiveSync';
 import { PlayNowHistory } from './PlayNowHistory';
 import { PlayNowSetup } from './PlayNowSetup';
 import { PlayNowMissionBoard } from './PlayNowMissionBoard';
@@ -38,11 +42,16 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   const [savedGames, setSavedGames] = useState<SavedGame[]>(() => loadAllSavedGames());
   const [selectedGame, setSelectedGame] = useState<SavedGame | null>(null);
   const [sessionMode, setSessionMode] = useState<'active' | 'editing-saved'>('active');
+  const [liveSyncStatus, setLiveSyncStatus] = useState<'connecting' | 'connected' | 'offline'>('connecting');
+  const [liveOpponentConnected, setLiveOpponentConnected] = useState<boolean>(false);
   const [phase, setPhase] = useState<'hub' | 'setup' | 'playing' | 'results'>(() => {
     const existing = loadActivePlayNowGame();
     if (autoResume && existing && existing.status !== 'completed') return 'playing';
     return 'hub';
   });
+
+  const activeGameRef = useRef<SavedGame | null>(activeGame);
+  activeGameRef.current = activeGame;
 
   useEffect(() => {
     loadMissionDeck()
@@ -54,6 +63,36 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
     onFullscreenChange?.(phase !== 'hub');
   }, [phase, onFullscreenChange]);
 
+  // Persistent Firestore real-time subscription for linked live games
+  const liveRoomCode = activeGame?.liveSync?.roomCode;
+  const liveRole = activeGame?.liveSync?.role;
+
+  useEffect(() => {
+    if (!liveRoomCode || !liveRole) {
+      setLiveOpponentConnected(false);
+      return;
+    }
+
+    const unsub = subscribeLiveGameRoom(
+      liveRoomCode,
+      liveRole,
+      () => activeGameRef.current,
+      {
+        onStatusChange: (st) => setLiveSyncStatus(st),
+        onRemoteGame: (remoteGame, meta) => {
+          setLiveOpponentConnected(meta.opponentConnected);
+          setActiveGame(remoteGame);
+          saveActivePlayNowGame(remoteGame);
+        },
+        onError: (err) => {
+          console.warn('Live game sync error:', err);
+        }
+      }
+    );
+
+    return unsub;
+  }, [liveRoomCode, liveRole]);
+
   const handleStartNewGame = () => {
     setPhase('setup');
   };
@@ -61,6 +100,13 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   const handleStartGame = (newGame: SavedGame) => {
     setActiveGame(newGame);
     saveActivePlayNowGame(newGame);
+    setSessionMode('active');
+    setPhase('playing');
+  };
+
+  const handleJoinLiveGame = (joinedGame: SavedGame) => {
+    setActiveGame(joinedGame);
+    saveActivePlayNowGame(joinedGame);
     setSessionMode('active');
     setPhase('playing');
   };
@@ -100,20 +146,57 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
     setSavedGames(loadAllSavedGames());
   };
 
+  const handleRoomCreated = (roomCode: string) => {
+    if (!activeGame) return;
+    const linked: SavedGame = {
+      ...activeGame,
+      liveSync: { roomCode, role: 'host' }
+    };
+    setActiveGame(linked);
+    saveActivePlayNowGame(linked);
+  };
+
+  const handleUnlinkRoom = () => {
+    if (!activeGame) return;
+    const { liveSync: _removed, ...unlinked } = activeGame;
+    setActiveGame(unlinked);
+    saveActivePlayNowGame(unlinked);
+    setLiveOpponentConnected(false);
+  };
+
   const handleUpdateBoardGame = (nextGame: SavedGame) => {
     if (sessionMode === 'editing-saved') {
       const saved = saveCompletedGame(nextGame);
       setSelectedGame(saved);
       setSavedGames(loadAllSavedGames());
     } else {
-      setActiveGame(nextGame);
-      saveActivePlayNowGame(nextGame);
+      const prevGame = activeGameRef.current;
+      const stamped: SavedGame = { ...nextGame, updatedAt: new Date().toISOString() };
+      setActiveGame(stamped);
+      saveActivePlayNowGame(stamped);
+      if (stamped.liveSync) {
+        pushLiveGameUpdate(
+          stamped.liveSync.roomCode,
+          stamped.liveSync.role,
+          stamped,
+          prevGame
+        ).catch((err) => console.warn('Failed to push live game update:', err));
+      }
     }
   };
 
   const handleFinishBoardGame = (finalGame: SavedGame) => {
+    const prevGame = activeGameRef.current;
     const saved = saveCompletedGame(finalGame);
     if (sessionMode === 'active') {
+      if (finalGame.liveSync) {
+        pushLiveGameUpdate(
+          finalGame.liveSync.roomCode,
+          finalGame.liveSync.role,
+          saved,
+          prevGame
+        ).catch((err) => console.warn('Failed to push completed live game:', err));
+      }
       setActiveGame(null);
       saveActivePlayNowGame(null);
     }
@@ -151,6 +234,11 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
           onFinishBattle={handleFinishBoardGame}
           onAbandonOrExit={() => setPhase('hub')}
           onOpenMyArmyPlayMode={sessionMode === 'active' ? onOpenMyArmyPlayMode : undefined}
+          liveSyncEnabled={sessionMode === 'active'}
+          liveSyncStatus={liveSyncStatus}
+          liveOpponentConnected={liveOpponentConnected}
+          onRoomCreated={handleRoomCreated}
+          onUnlinkRoom={handleUnlinkRoom}
         />
       );
     }
@@ -187,6 +275,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
       activeGame={activeGame}
       savedGames={savedGames}
       onStartNewGame={handleStartNewGame}
+      onJoinLiveGame={handleJoinLiveGame}
       onResumeActiveGame={handleResumeActiveGame}
       onDiscardActiveGame={handleDiscardActiveGame}
       onViewResults={handleViewResults}

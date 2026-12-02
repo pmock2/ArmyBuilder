@@ -13,7 +13,8 @@ import {
   X,
   RotateCcw,
   Zap,
-  Shield
+  Shield,
+  Radio
 } from 'lucide-react';
 import {
   MissionDeckData,
@@ -31,6 +32,7 @@ import {
 import { computeGameTotals } from '../../utils/playNowStorage';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
+import { PlayNowLinkModal } from './PlayNowLiveModal';
 
 interface PlayNowMissionBoardProps {
   game: SavedGame;
@@ -39,6 +41,11 @@ interface PlayNowMissionBoardProps {
   onFinishBattle: (finalGame: SavedGame) => void;
   onAbandonOrExit: () => void;
   onOpenMyArmyPlayMode?: (rosterId: string) => void;
+  liveSyncEnabled?: boolean;
+  liveSyncStatus?: 'connecting' | 'connected' | 'offline';
+  liveOpponentConnected?: boolean;
+  onRoomCreated?: (roomCode: string) => void;
+  onUnlinkRoom?: () => void;
 }
 
 function getFutureUnlockLabel(timing: PrimaryScoringControl['timing'], currentRound: number): string | null {
@@ -56,10 +63,16 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   onUpdateGame,
   onFinishBattle,
   onAbandonOrExit,
-  onOpenMyArmyPlayMode
+  onOpenMyArmyPlayMode,
+  liveSyncEnabled = false,
+  liveSyncStatus = 'connecting',
+  liveOpponentConnected = false,
+  onRoomCreated,
+  onUnlinkRoom
 }) => {
   const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string; fluff?: string } | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [photoPromptRound, setPhotoPromptRound] = useState<number | null>(null);
   const [pendingActionAfterPhoto, setPendingActionAfterPhoto] = useState<'next-round' | 'finish' | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -914,6 +927,23 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           </div>
 
           <div className="flex items-center justify-end gap-1 sm:gap-1.5 min-w-0">
+            {liveSyncEnabled && onRoomCreated && onUnlinkRoom && (
+              <button
+                type="button"
+                onClick={() => setLinkModalOpen(true)}
+                className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 shrink-0 border transition-colors ${
+                  game.liveSync
+                    ? liveSyncStatus === 'offline'
+                      ? 'bg-amber-950/60 border-amber-500/50 text-amber-200'
+                      : 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
+                    : 'btn-theme-secondary font-semibold'
+                }`}
+                title={game.liveSync ? `Live Room ${game.liveSync.roomCode}` : 'Link opponent for live scoring'}
+              >
+                <Radio className={`w-3.5 h-3.5 ${game.liveSync ? (liveSyncStatus === 'offline' ? 'text-amber-400' : 'text-emerald-400 animate-pulse') : 'text-sky-400'}`} />
+                <span className="hidden sm:inline">{game.liveSync ? game.liveSync.roomCode : 'Link'}</span>
+              </button>
+            )}
             {game.player.rosterId && onOpenMyArmyPlayMode && (
               <button
                 type="button"
@@ -1038,6 +1068,19 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
         layout={layout}
         deployment={deployment}
       />
+
+      {/* Live Game Sync Modal */}
+      {liveSyncEnabled && onRoomCreated && onUnlinkRoom && (
+        <PlayNowLinkModal
+          isOpen={linkModalOpen}
+          onClose={() => setLinkModalOpen(false)}
+          game={game}
+          syncStatus={liveSyncStatus}
+          opponentConnected={liveOpponentConnected}
+          onRoomCreated={onRoomCreated}
+          onUnlinkRoom={onUnlinkRoom}
+        />
+      )}
 
       {/* Full Official Rule Text Modal */}
       {infoModal && (
