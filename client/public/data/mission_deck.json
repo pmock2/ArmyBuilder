@@ -1,0 +1,1311 @@
+{
+  "edition": "11th Edition",
+  "name": "Mission Deck 2026-27",
+  "generatedAt": "2026-12-02T03:36:07.221Z",
+  "dispositions": [
+    {
+      "id": "TakeAndHold",
+      "name": "Take and Hold",
+      "icon": "TakeAndHold2.png",
+      "description": "Press forward and secure your grip upon this warzone."
+    },
+    {
+      "id": "PurgeTheFoe",
+      "name": "Purge the Foe",
+      "icon": "PurgeTheFoe2.png",
+      "description": "Demand only bloodshed and crush the enemy."
+    },
+    {
+      "id": "Disruption",
+      "name": "Disruption",
+      "icon": "Disruption2.png",
+      "description": "Sabotage the enemy battle plan at all costs."
+    },
+    {
+      "id": "Reconnaissance",
+      "name": "Reconnaissance",
+      "icon": "Reconnaissance2.png",
+      "description": "Deploy forward recon units to probe for threats and weaknesses."
+    },
+    {
+      "id": "PriorityAssets",
+      "name": "Priority Assets",
+      "icon": "PriorityAssets2.png",
+      "description": "Prioritise the recovery, defence or destruction of strategic assets."
+    }
+  ],
+  "primaryMissionMatrix": [
+    {
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "TakeAndHold",
+      "missionIndex": 0,
+      "missionId": "battlefield-dominance",
+      "missionName": "BATTLEFIELD DOMINANCE"
+    },
+    {
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "PurgeTheFoe",
+      "missionIndex": 1,
+      "missionId": "immovable-object",
+      "missionName": "IMMOVABLE OBJECT"
+    },
+    {
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "Disruption",
+      "missionIndex": 2,
+      "missionId": "determined-acquisition",
+      "missionName": "DETERMINED ACQUISITION"
+    },
+    {
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "Reconnaissance",
+      "missionIndex": 3,
+      "missionId": "purge-and-secure",
+      "missionName": "PURGE AND SECURE"
+    },
+    {
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "PriorityAssets",
+      "missionIndex": 4,
+      "missionId": "inescapable-dominion",
+      "missionName": "INESCAPABLE DOMINION"
+    },
+    {
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "TakeAndHold",
+      "missionIndex": 5,
+      "missionId": "unstoppable-force",
+      "missionName": "UNSTOPPABLE FORCE"
+    },
+    {
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "PurgeTheFoe",
+      "missionIndex": 6,
+      "missionId": "meatgrinder",
+      "missionName": "MEATGRINDER"
+    },
+    {
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "Disruption",
+      "missionIndex": 7,
+      "missionId": "punishment",
+      "missionName": "PUNISHMENT"
+    },
+    {
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "Reconnaissance",
+      "missionIndex": 8,
+      "missionId": "consecrate",
+      "missionName": "CONSECRATE"
+    },
+    {
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "PriorityAssets",
+      "missionIndex": 9,
+      "missionId": "destroyer-s-wrath",
+      "missionName": "DESTROYER'S WRATH"
+    },
+    {
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "TakeAndHold",
+      "missionIndex": 10,
+      "missionId": "death-trap",
+      "missionName": "DEATH TRAP"
+    },
+    {
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "PurgeTheFoe",
+      "missionIndex": 11,
+      "missionId": "delaying-action",
+      "missionName": "DELAYING ACTION"
+    },
+    {
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "Disruption",
+      "missionIndex": 12,
+      "missionId": "outmanoeuvre",
+      "missionName": "OUTMANOEUVRE"
+    },
+    {
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "Reconnaissance",
+      "missionIndex": 13,
+      "missionId": "smoke-and-mirrors",
+      "missionName": "SMOKE AND MIRRORS"
+    },
+    {
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "PriorityAssets",
+      "missionIndex": 14,
+      "missionId": "locate-and-deny",
+      "missionName": "LOCATE AND DENY"
+    },
+    {
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "TakeAndHold",
+      "missionIndex": 15,
+      "missionId": "reconnaissance-sweep",
+      "missionName": "RECONNAISSANCE SWEEP"
+    },
+    {
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "PurgeTheFoe",
+      "missionIndex": 16,
+      "missionId": "triangulation",
+      "missionName": "TRIANGULATION"
+    },
+    {
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "Disruption",
+      "missionIndex": 17,
+      "missionId": "surveil-the-foe",
+      "missionName": "SURVEIL THE FOE"
+    },
+    {
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "Reconnaissance",
+      "missionIndex": 18,
+      "missionId": "gather-intel",
+      "missionName": "GATHER INTEL"
+    },
+    {
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "PriorityAssets",
+      "missionIndex": 19,
+      "missionId": "search-and-scour",
+      "missionName": "SEARCH AND SCOUR"
+    },
+    {
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "TakeAndHold",
+      "missionIndex": 20,
+      "missionId": "secure-asset",
+      "missionName": "SECURE ASSET"
+    },
+    {
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "PurgeTheFoe",
+      "missionIndex": 21,
+      "missionId": "vital-link",
+      "missionName": "VITAL LINK"
+    },
+    {
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "Disruption",
+      "missionIndex": 22,
+      "missionId": "extract-relic",
+      "missionName": "EXTRACT RELIC"
+    },
+    {
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "Reconnaissance",
+      "missionIndex": 23,
+      "missionId": "vanguard-operation",
+      "missionName": "VANGUARD OPERATION"
+    },
+    {
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "PriorityAssets",
+      "missionIndex": 24,
+      "missionId": "sabotage",
+      "missionName": "SABOTAGE"
+    }
+  ],
+  "primaryMissions": [
+    {
+      "index": 0,
+      "id": "battlefield-dominance",
+      "name": "BATTLEFIELD DOMINANCE",
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "TakeAndHold",
+      "fluff": "This battlefield holds great significance for the wider war effort. You must seize control of it. Let nothing stand in your way.",
+      "fullText": "This battlefield holds great significance for the wider war effort. You must seize control of it. Let nothing stand in your way.\nFIRST AND SECOND BATTLE ROUND\nWHEN: End of your turn.\nYou control more objectives than your opponent. 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control. 3VP\n+ For each of those objectives (excluding your home objective ) if you control your home objective . +2VP CUMULATIVE\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 1,
+      "id": "immovable-object",
+      "name": "IMMOVABLE OBJECT",
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "PurgeTheFoe",
+      "fluff": "Obstinance is often the key to victory. Weather everything the enemy throws at you. If your opponent is to take any ground, they will have to wade through their own dead to do so.",
+      "fullText": "Obstinance is often the key to victory. Weather everything the enemy throws at you. If your opponent is to take any ground, they will have to wade through their own dead to do so.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control one or more central objectives . 3VP\n\nSECOND TO FOURTH BATTLE ROUND\nWHEN: End of your Command phase .\nFor each objective you control (excluding your home objective ). 5VP\n\nFIFTH BATTLE ROUND\nWHEN: End of your turn.\nFor each objective you control (excluding your home objective ). 5VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 2,
+      "id": "determined-acquisition",
+      "name": "DETERMINED ACQUISITION",
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "Disruption",
+      "fluff": "The resistance arrayed against you is formidable indeed, yet your orders are clear; take and hold the ground ahead, heedless of the cost.",
+      "fullText": "The resistance arrayed against you is formidable indeed, yet your orders are clear; take and hold the ground ahead, heedless of the cost.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each objective you control that you did not control at the start of the turn (excluding your home objective ). 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control. 3VP\n+ For each of those objectives that is within your opponent’s territory. +3VP CUMULATIVE\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 3,
+      "id": "purge-and-secure",
+      "name": "PURGE AND SECURE",
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "Reconnaissance",
+      "fluff": "Enemy pickets and reconnaissance have engaged your vanguard. Move forward, seize defensive positions and repel the assault at all costs.",
+      "fullText": "Enemy pickets and reconnaissance have engaged your vanguard. Move forward, seize defensive positions and repel the assault at all costs.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives . 3VP\nOR One or more enemy units that started the turn within range of one or more objectives were destroyed this turn. 3VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control (excluding your home objective ). 4VP\nWHEN: End of your turn.\nYou control one or more objectives you did not control at the start of the turn (excluding your home objective ). 3VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 4,
+      "id": "inescapable-dominion",
+      "name": "INESCAPABLE DOMINION",
+      "playerDisposition": "TakeAndHold",
+      "opponentDisposition": "PriorityAssets",
+      "fluff": "Your first priority must be to dominate the battlefield. Seize strongpoints and dig in. Only then may you turn your full attention to slaughtering the foe.",
+      "fullText": "Your first priority must be to dominate the battlefield. Seize strongpoints and dig in. Only then may you turn your full attention to slaughtering the foe.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control three or more objectives . 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control two or more objectives . 5VP\nYou control more objectives than your opponent. 4VP\n\nEND OF THE BATTLE\nYou control your opponent’s home objective . 5VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 5,
+      "id": "unstoppable-force",
+      "name": "UNSTOPPABLE FORCE",
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "TakeAndHold",
+      "fluff": "The enemy are arrayed before you in number, and well prepared for the coming assault. Smash through their defences. Grind them to dust.",
+      "fullText": "The enemy are arrayed before you in number, and well prepared for the coming assault. Smash through their defences. Grind them to dust.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units were destroyed this turn. 3VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control (excluding your home objective ). 4VP\nWHEN: End of your turn.\nYou control one or more objectives you did not control at the start of the turn (excluding your home objective ). 3VP\n\nEND OF THE BATTLE\nYou control one or more central objectives . 5VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 6,
+      "id": "meatgrinder",
+      "name": "MEATGRINDER",
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "PurgeTheFoe",
+      "fluff": "Vicious and without relent, this battle has descended into base savagery. Only one path to victory remains: kill more of the enemy than they can kill of you.",
+      "fullText": "Vicious and without relent, this battle has descended into base savagery. Only one path to victory remains: kill more of the enemy than they can kill of you.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units were destroyed this turn. 3VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your turn.\nMore enemy units were destroyed this turn than friendly units were destroyed in the previous turn. 5VP\nYou control your opponent’s home objective . 5VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 7,
+      "id": "punishment",
+      "name": "PUNISHMENT",
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "Disruption",
+      "fluff": "Those who resist must be punished. Make a bloody example of them, and leave none in doubt as to your mastery.",
+      "fullText": "Those who resist must be punished. Make a bloody example of them, and leave none in doubt as to your mastery.\nSTART OF YOUR TURN: Select one to three enemy units that are on the battlefield and within range of objectives and/or that destroyed one or more friendly units in the previous turn. If you cannot, select one enemy unit that is on the battlefield. Until the start of your next turn, those units are condemned .\nANY BATTLE ROUND\nWHEN: End of a turn.\nOne or more condemned enemy units left the battlefield this turn. 5VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\nYou control more objectives than your opponent. 5VP\n\nEND OF THE BATTLE\nYou control your opponent’s home objective . 8VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 8,
+      "id": "consecrate",
+      "name": "CONSECRATE",
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "Reconnaissance",
+      "fluff": "Whether in the name of grand ideals or simply to satisfy the thirst of their terrible gods, your warriors must consecrate this battlefield with the blood of their foes.",
+      "fullText": "Whether in the name of grand ideals or simply to satisfy the thirst of their terrible gods, your warriors must consecrate this battlefield with the blood of their foes.\nEach time a friendly unit destroys a unit, that friendly unit becomes a consecration unit . At the end of your turn, for each of your consecration units , you can select one objective it is within range of (excluding your home objective ) that has not been consecrated . If you do, place one of your operation markers within range of that objective – that objective is consecrated and that unit is no longer a consecration unit .\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or two objectives are consecrated . 3VP\nOR Three or more objectives are consecrated . 6VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\nYou control more objectives than your opponent. 4VP\n\nEND OF THE BATTLE\nYour opponent’s home objective is consecrated . 5VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 9,
+      "id": "destroyer-s-wrath",
+      "name": "DESTROYER'S WRATH",
+      "playerDisposition": "PurgeTheFoe",
+      "opponentDisposition": "PriorityAssets",
+      "fluff": "Victory here shall not be measured in ground taken or plunder seized, but in the mangled corpses of your foes and the grisly trophies hewn from their bodies.",
+      "fullText": "Victory here shall not be measured in ground taken or plunder seized, but in the mangled corpses of your foes and the grisly trophies hewn from their bodies.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units were destroyed this turn. 3VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\nYou control more objectives than your opponent. 6VP\nWHEN: End of your turn.\nMore enemy units were destroyed this turn than friendly units were destroyed in the previous turn. 4VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 10,
+      "id": "death-trap",
+      "name": "DEATH TRAP",
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "TakeAndHold",
+      "fluff": "Even the most potent enemy force can be undone with sufficient preparation. Lay minefields, dig trenches and draw the enemy into pre-prepared killing zones.",
+      "fullText": "Even the most potent enemy force can be undone with sufficient preparation. Lay minefields, dig trenches and draw the enemy into pre-prepared killing zones.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each terrain area trapped this turn (see below). 2VP\n+ For each of those terrain areas that is an objective . +3VP CUMULATIVE\n\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units that started the turn within a terrain area were destroyed , if that terrain area is trapped . 3VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nBOOBY TRAP\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one objective (excluding your home objective ) or within one terrain area that is not within your deployment zone, that you have not yet trapped (see below).\nUSE LIMIT: Unlimited. Each unit that starts this action this phase must be within a different terrain area .\nCOMPLETES: Immediately.\nEFFECT: That terrain area is trapped : place one of your operation markers within that terrain area .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 11,
+      "id": "delaying-action",
+      "name": "DELAYING ACTION",
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "PurgeTheFoe",
+      "fluff": "Your enemies are on the march. Commit your warriors to battle and make the foe pay a bloody price for every foot of ground.",
+      "fullText": "Your enemies are on the march. Commit your warriors to battle and make the foe pay a bloody price for every foot of ground.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each enemy unit destroyed this turn. 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding home objectives ). 4VP\nWHEN: End of your turn.\nYou control one or more central objectives and one or more expansion objectives . 3VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 12,
+      "id": "outmanoeuvre",
+      "name": "OUTMANOEUVRE",
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "Disruption",
+      "fluff": "Speed and positioning are key in any battle. Outflank the enemy, seize high ground and routes of resupply. Choke them to death.",
+      "fullText": "Speed and positioning are key in any battle. Outflank the enemy, seize high ground and routes of resupply. Choke them to death.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control your opponent’s home objective . 10VP\n\nFIRST BATTLE ROUND\nWHEN: End of your turn.\nFor each objective you control (excluding your home objective ). 4VP\n\nSECOND AND THIRD BATTLE ROUND\nWHEN: End of your Command phase .\nFor each objective you control (excluding your home objective ). 5VP\n\nFOURTH BATTLE ROUND ONWARDS\nWHEN: End of your turn.\nFor each objective you control (excluding your home objective ). 6VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 13,
+      "id": "smoke-and-mirrors",
+      "name": "SMOKE AND MIRRORS",
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "Reconnaissance",
+      "fluff": "Cunning is as potent a weapon as overwhelming force. Outnumbered or outgunned, you must make use of subterfuge and misdirection to pick the enemy apart.",
+      "fullText": "Cunning is as potent a weapon as overwhelming force. Outnumbered or outgunned, you must make use of subterfuge and misdirection to pick the enemy apart.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each objective that is decoyed (see below). 2VP\n+ For each of those objectives that is within your opponent’s territory. +2VP CUMULATIVE\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nEND OF THE BATTLE\nFour or more objectives are decoyed . 10VP\n\nDECOY\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one objective (excluding your home objective ) that is not decoyed (see below).\nUSE LIMIT: Unlimited. Each unit that starts this action this phase must be within range of a different objective .\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: That objective is decoyed : place one of your operation markers within range of that objective .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 14,
+      "id": "locate-and-deny",
+      "name": "LOCATE AND DENY",
+      "playerDisposition": "Disruption",
+      "opponentDisposition": "PriorityAssets",
+      "fluff": "The enemy is searching for an asset of value. By cunning or by force of arms, prevent its retrieval.",
+      "fullText": "The enemy is searching for an asset of value. By cunning or by force of arms, prevent its retrieval.\nSTART OF THE BATTLE: Select five terrain areas not within your deployment zone; for each one, place one of your operation markers within it. If you cannot, do so for each terrain area that is not within your deployment zone.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units that started the turn within range of one or more objectives are destroyed . 4VP\nOnly one of your operation markers is on the battlefield (see below), if one or more of your units are within the same terrain area as that marker, and no enemy units are within that terrain area . 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nEND OF THE BATTLE\nOnly one of your operation markers is on the battlefield, if one or more of your units are within the same terrain area as that marker, and no enemy units are within that terrain area . 5VP\n\nSENSOR SWEEP\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one central objective .\nUSE LIMIT: Once per turn.\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: Your unit performs a sensor sweep : remove one operation marker from the battlefield.\nRESTRICTIONS: A unit cannot start this action if there is only one operation marker on the battlefield.\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 15,
+      "id": "reconnaissance-sweep",
+      "name": "RECONNAISSANCE SWEEP",
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "TakeAndHold",
+      "fluff": "Enemy movements have aroused suspicion. Disperse your forces, probe their lines and decipher their intentions.",
+      "fullText": "Enemy movements have aroused suspicion. Disperse your forces, probe their lines and decipher their intentions.\nANY BATTLE ROUND\nWHEN: End of your turn.\nThree or more friendly units are wholly within three different table quarters and not within 6\" of the centre of the battlefield. 3VP\nOR Four or more friendly units are wholly within four different table quarters and not within 6\" of the centre of the battlefield. 6VP\n\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each enemy unit destroyed this turn. 1VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 3VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 16,
+      "id": "triangulation",
+      "name": "TRIANGULATION",
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "PurgeTheFoe",
+      "fluff": "By acquiring and transmitting precise coordinates, your forces will be able to summon reinforcements, saturate the battlefield with artillery fire or call in other means of support.",
+      "fullText": "By acquiring and transmitting precise coordinates, your forces will be able to summon reinforcements, saturate the battlefield with artillery fire or call in other means of support.\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your turn.\nOne objective is triangulated (see below). 3VP\nOR Two objectives are triangulated . 6VP\nOR Three or more objectives are triangulated . 10VP\n\nEND OF THE BATTLE\nYou control four or more objectives . 10VP\n\nTRIANGULATE\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase , from the second battle round onwards.\nUNITS: One friendly unit within range of one objective (excluding your home objective ).\nUSE LIMIT: Once per turn.\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: That objective is triangulated : place one of your operation markers within range of that objective .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 17,
+      "id": "surveil-the-foe",
+      "name": "SURVEIL THE FOE",
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "Disruption",
+      "fluff": "Information is power. Evaluate the strengths and weaknesses of the enemy and feed this crucial information back to your superiors.",
+      "fullText": "Information is power. Evaluate the strengths and weaknesses of the enemy and feed this crucial information back to your superiors.\nEach time a friendly unit ends a move within range of one objective that has any of your opponent’s operation markers within range of it, remove those operation markers from the battlefield.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more enemy units were surveilled this turn (see below), unless each of those units is within range of one or more objectives that have one or more operation markers within range of them. 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\nYou control more objectives than your opponent. 4VP\nWHEN: End of your turn.\nNone of your opponent’s operation markers are on the battlefield. 5VP\n\nSURVEIL THE FOE\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit.\nUSE LIMIT: Unlimited.\nCOMPLETES: Immediately.\nEFFECT: Select one enemy unit within 18\" of and visible to your unit that has not been surveilled this turn: until the end of the turn, that enemy unit is surveilled .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 18,
+      "id": "gather-intel",
+      "name": "GATHER INTEL",
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "Reconnaissance",
+      "fluff": "The nature and motivation of the foe remains unclear. Test their mettle and seize pertinent intelligence from the field of battle.",
+      "fullText": "The nature and motivation of the foe remains unclear. Test their mettle and seize pertinent intelligence from the field of battle.\nFIRST BATTLE ROUND\nWHEN: End of your turn.\nYou control one or more central objectives . 6VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your turn.\nFor each friendly unit that completed the Extract Intelligence action this turn (see below). 7VP\n\nEND OF THE BATTLE\nThree or more of your operation markers are on the battlefield. 5VP\nOne of your operation markers is within range of your opponent’s home objective . 5VP\n\nEXTRACT INTELLIGENCE\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase , from the second battle round onwards.\nUNITS: One unit within range of one objective (excluding your home objective ) that does not have any of your operation markers within range of it.\nUSE LIMIT: Unlimited. Each unit that starts this action this phase must be within range of a different objective .\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: Place one of your operation markers within range of that objective .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 19,
+      "id": "search-and-scour",
+      "name": "SEARCH AND SCOUR",
+      "playerDisposition": "Reconnaissance",
+      "opponentDisposition": "PriorityAssets",
+      "fluff": "Forward elements report enemy movement in this sector. Move out, locate the foes and halt their operation before it gathers momentum.",
+      "fullText": "Forward elements report enemy movement in this sector. Move out, locate the foes and halt their operation before it gathers momentum.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control one or more central objectives . 3VP\nOne or more enemy units that started the turn within a terrain area are destroyed . 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control (excluding your home objective ). 4VP\n\nEND OF THE BATTLE\nNo enemy units are wholly within your territory . 5VP\n\nOpponent",
+      "hasObjectiveAction": false
+    },
+    {
+      "index": 20,
+      "id": "secure-asset",
+      "name": "SECURE ASSET",
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "TakeAndHold",
+      "fluff": "A vital asset has been lost amidst the chaos of battle. You must secure the item at all costs.",
+      "fullText": "A vital asset has been lost amidst the chaos of battle. You must secure the item at all costs.\nANY BATTLE ROUND\nWHEN: End of your turn.\nA friendly unit secured the asset this turn (see below). 4VP\nOne or more enemy units that started the turn within range of one or more central objectives are destroyed . 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\nYou control three or more objectives . 4VP\n\nSECURE ASSET\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one objective (excluding your home objective ).\nUSE LIMIT: Once per turn.\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: Your unit secures the asset .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 21,
+      "id": "vital-link",
+      "name": "VITAL LINK",
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "PurgeTheFoe",
+      "fluff": "A key communications node is located in the midst of this battlefield. Control of this node is crucial to the continued success of your armies. Ensure it does not fall into enemy hands.",
+      "fullText": "A key communications node is located in the midst of this battlefield. Control of this node is crucial to the continued success of your armies. Ensure it does not fall into enemy hands.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control one or more central objectives . 2VP\n+ For each of your operation markers within range of one of those objectives (see below). +1VP CUMULATIVE\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n+ One or more of those objectives is a central objective . +4VP CUMULATIVE\n\nEND OF THE BATTLE\nYou control your opponent’s home objective . 10VP\n\nMAINTAIN CONTROL\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one central objective .\nUSE LIMIT: Once per turn.\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: Place one of your operation markers within range of that objective .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 22,
+      "id": "extract-relic",
+      "name": "EXTRACT RELIC",
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "Disruption",
+      "fluff": "A priceless relic saturated with eldritch power lies somewhere on the field of battle. Secure the sensor array at the heart of the battlefield and direct its energies to locating the prize.",
+      "fullText": "A priceless relic saturated with eldritch power lies somewhere on the field of battle. Secure the sensor array at the heart of the battlefield and direct its energies to locating the prize.\nANY BATTLE ROUND\nWHEN: End of your turn.\nA friendly unit performed a sensor sweep this turn (see below). 4VP\nOne or more enemy units that started the turn within range of one or more objectives are destroyed . 3VP\nOnly one of your opponent’s operation markers is on the battlefield, if one or more of your units are within the same terrain area as that operation marker , and no enemy units are within that terrain area . 4VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nEND OF THE BATTLE\nOnly one of your opponent’s operation markers is on the battlefield, if one or more of your units are within the same terrain area as that operation marker , and no enemy units are within that terrain area . 5VP\n\nSENSOR SWEEP\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one central objective .\nUSE LIMIT: Once per turn.\nCOMPLETES: End of your turn, if your unit controls that objective .\nEFFECT: Your unit performs a sensor sweep : remove one operation marker from the battlefield.\nRESTRICTIONS: A unit cannot start this action if there is only one operation marker on the battlefield.\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 23,
+      "id": "vanguard-operation",
+      "name": "VANGUARD OPERATION",
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "Reconnaissance",
+      "fluff": "Striking deep beyond the front lines, your forces must employ speed and cunning to secure their objectives before the enemy responds.",
+      "fullText": "Striking deep beyond the front lines, your forces must employ speed and cunning to secure their objectives before the enemy responds.\nANY BATTLE ROUND\nWHEN: End of your turn.\nA friendly unit performed a vanguard operation this turn (see below). 4VP\nOne or more enemy units were destroyed this turn. 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nEND OF THE BATTLE\nYou control your opponent’s home objective . 10VP\n\nVANGUARD OPERATION\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within one terrain area that is within your opponent’s territory.\nUSE LIMIT: Once per turn.\nCOMPLETES: End of your turn, if no enemy units are within that terrain area .\nEFFECT: Your unit performs a vanguard operation .\n\nOpponent",
+      "hasObjectiveAction": true
+    },
+    {
+      "index": 24,
+      "id": "sabotage",
+      "name": "SABOTAGE",
+      "playerDisposition": "PriorityAssets",
+      "opponentDisposition": "PriorityAssets",
+      "fluff": "Strike deep behind enemy lines, sabotage supply routes, fortifications and heavy weapons. By doing so you may lay the groundwork for future offensives.",
+      "fullText": "Strike deep behind enemy lines, sabotage supply routes, fortifications and heavy weapons. By doing so you may lay the groundwork for future offensives.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each friendly unit that committed sabotage this turn (see below). 3VP\n+ For each of those units that is within range of one or more objectives in your opponent’s territory. +2VP CUMULATIVE\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nYou control one or more objectives (excluding your home objective ). 4VP\n\nSABOTAGE\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One unit within range of one objective (excluding your home objective ).\nUSE LIMIT: Unlimited. Each unit that starts this action this phase must be within range of a different objective .\nCOMPLETES: End of your turn, if that unit controls that objective .\nEFFECT: Your unit commits sabotage .\n\nOpponent",
+      "hasObjectiveAction": true
+    }
+  ],
+  "deployments": [
+    {
+      "index": 0,
+      "id": "tipping-point",
+      "name": "TIPPING POINT",
+      "image": "data/mission_maps/deployments/CA7_TippingPoint.png"
+    },
+    {
+      "index": 1,
+      "id": "sweeping-engagement",
+      "name": "SWEEPING ENGAGEMENT",
+      "image": "data/mission_maps/deployments/CA7_SweepingEngagement.png"
+    },
+    {
+      "index": 2,
+      "id": "search-and-destroy",
+      "name": "SEARCH AND DESTROY",
+      "image": "data/mission_maps/deployments/CA7_SearchAndDestroy.png"
+    },
+    {
+      "index": 3,
+      "id": "hammer-and-anvil",
+      "name": "HAMMER AND ANVIL",
+      "image": "data/mission_maps/deployments/CA7_HammerAndAnvil.png"
+    },
+    {
+      "index": 4,
+      "id": "dawn-of-war",
+      "name": "DAWN OF WAR",
+      "image": "data/mission_maps/deployments/CA7_DawnOfWar.png"
+    },
+    {
+      "index": 5,
+      "id": "crucible-of-battle",
+      "name": "CRUCIBLE OF BATTLE",
+      "image": "data/mission_maps/deployments/CA7_CrucibleOfBattle.png"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "layout-1",
+      "number": 1,
+      "pairKey": "Disruption|Disruption",
+      "dispositions": [
+        "Disruption",
+        "Disruption"
+      ],
+      "letter": "A",
+      "name": "Disruption vs Disruption Layout A",
+      "fileName": "01_Disruption_vs_Disruption_Layout_A.png",
+      "image": "data/mission_maps/layouts/01_Disruption_vs_Disruption_Layout_A.png"
+    },
+    {
+      "id": "layout-2",
+      "number": 2,
+      "pairKey": "Disruption|Disruption",
+      "dispositions": [
+        "Disruption",
+        "Disruption"
+      ],
+      "letter": "B",
+      "name": "Disruption vs Disruption Layout B",
+      "fileName": "02_Disruption_vs_Disruption_Layout_B.png",
+      "image": "data/mission_maps/layouts/02_Disruption_vs_Disruption_Layout_B.png"
+    },
+    {
+      "id": "layout-3",
+      "number": 3,
+      "pairKey": "Disruption|Disruption",
+      "dispositions": [
+        "Disruption",
+        "Disruption"
+      ],
+      "letter": "C",
+      "name": "Disruption vs Disruption Layout C",
+      "fileName": "03_Disruption_vs_Disruption_Layout_C.png",
+      "image": "data/mission_maps/layouts/03_Disruption_vs_Disruption_Layout_C.png"
+    },
+    {
+      "id": "layout-4",
+      "number": 4,
+      "pairKey": "Disruption|PriorityAssets",
+      "dispositions": [
+        "Disruption",
+        "PriorityAssets"
+      ],
+      "letter": "A",
+      "name": "Disruption vs Priority Assets Layout A",
+      "fileName": "04_Disruption_vs_Priority_Assets_Layout_A.png",
+      "image": "data/mission_maps/layouts/04_Disruption_vs_Priority_Assets_Layout_A.png"
+    },
+    {
+      "id": "layout-5",
+      "number": 5,
+      "pairKey": "Disruption|PriorityAssets",
+      "dispositions": [
+        "Disruption",
+        "PriorityAssets"
+      ],
+      "letter": "B",
+      "name": "Disruption vs Priority Assets Layout B",
+      "fileName": "05_Disruption_vs_Priority_Assets_Layout_B.png",
+      "image": "data/mission_maps/layouts/05_Disruption_vs_Priority_Assets_Layout_B.png"
+    },
+    {
+      "id": "layout-6",
+      "number": 6,
+      "pairKey": "Disruption|PriorityAssets",
+      "dispositions": [
+        "Disruption",
+        "PriorityAssets"
+      ],
+      "letter": "C",
+      "name": "Disruption vs Priority Assets Layout C",
+      "fileName": "06_Disruption_vs_Priority_Assets_Layout_C.png",
+      "image": "data/mission_maps/layouts/06_Disruption_vs_Priority_Assets_Layout_C.png"
+    },
+    {
+      "id": "layout-7",
+      "number": 7,
+      "pairKey": "Disruption|Reconnaissance",
+      "dispositions": [
+        "Disruption",
+        "Reconnaissance"
+      ],
+      "letter": "A",
+      "name": "Disruption vs Reconnaissance Layout A",
+      "fileName": "07_Disruption_vs_Reconnaissance_Layout_A.png",
+      "image": "data/mission_maps/layouts/07_Disruption_vs_Reconnaissance_Layout_A.png"
+    },
+    {
+      "id": "layout-8",
+      "number": 8,
+      "pairKey": "Disruption|Reconnaissance",
+      "dispositions": [
+        "Disruption",
+        "Reconnaissance"
+      ],
+      "letter": "B",
+      "name": "Disruption vs Reconnaissance Layout B",
+      "fileName": "08_Disruption_vs_Reconnaissance_Layout_B.png",
+      "image": "data/mission_maps/layouts/08_Disruption_vs_Reconnaissance_Layout_B.png"
+    },
+    {
+      "id": "layout-9",
+      "number": 9,
+      "pairKey": "Disruption|Reconnaissance",
+      "dispositions": [
+        "Disruption",
+        "Reconnaissance"
+      ],
+      "letter": "C",
+      "name": "Disruption vs Reconnaissance Layout C",
+      "fileName": "09_Disruption_vs_Reconnaissance_Layout_C.png",
+      "image": "data/mission_maps/layouts/09_Disruption_vs_Reconnaissance_Layout_C.png"
+    },
+    {
+      "id": "layout-10",
+      "number": 10,
+      "pairKey": "PriorityAssets|PriorityAssets",
+      "dispositions": [
+        "PriorityAssets",
+        "PriorityAssets"
+      ],
+      "letter": "A",
+      "name": "Priority Assets vs Priority Assets Layout A",
+      "fileName": "10_Priority_Assets_vs_Priority_Assets_Layout_A.png",
+      "image": "data/mission_maps/layouts/10_Priority_Assets_vs_Priority_Assets_Layout_A.png"
+    },
+    {
+      "id": "layout-11",
+      "number": 11,
+      "pairKey": "PriorityAssets|PriorityAssets",
+      "dispositions": [
+        "PriorityAssets",
+        "PriorityAssets"
+      ],
+      "letter": "B",
+      "name": "Priority Assets vs Priority Assets Layout B",
+      "fileName": "11_Priority_Assets_vs_Priority_Assets_Layout_B.png",
+      "image": "data/mission_maps/layouts/11_Priority_Assets_vs_Priority_Assets_Layout_B.png"
+    },
+    {
+      "id": "layout-12",
+      "number": 12,
+      "pairKey": "PriorityAssets|PriorityAssets",
+      "dispositions": [
+        "PriorityAssets",
+        "PriorityAssets"
+      ],
+      "letter": "C",
+      "name": "Priority Assets vs Priority Assets Layout C",
+      "fileName": "12_Priority_Assets_vs_Priority_Assets_Layout_C.png",
+      "image": "data/mission_maps/layouts/12_Priority_Assets_vs_Priority_Assets_Layout_C.png"
+    },
+    {
+      "id": "layout-13",
+      "number": 13,
+      "pairKey": "Disruption|PurgeTheFoe",
+      "dispositions": [
+        "Disruption",
+        "PurgeTheFoe"
+      ],
+      "letter": "A",
+      "name": "Purge the Foe vs Disruption Layout A",
+      "fileName": "13_Purge_the_Foe_vs_Disruption_Layout_A.png",
+      "image": "data/mission_maps/layouts/13_Purge_the_Foe_vs_Disruption_Layout_A.png"
+    },
+    {
+      "id": "layout-14",
+      "number": 14,
+      "pairKey": "Disruption|PurgeTheFoe",
+      "dispositions": [
+        "Disruption",
+        "PurgeTheFoe"
+      ],
+      "letter": "B",
+      "name": "Purge the Foe vs Disruption Layout B",
+      "fileName": "14_Purge_the_Foe_vs_Disruption_Layout_B.png",
+      "image": "data/mission_maps/layouts/14_Purge_the_Foe_vs_Disruption_Layout_B.png"
+    },
+    {
+      "id": "layout-15",
+      "number": 15,
+      "pairKey": "Disruption|PurgeTheFoe",
+      "dispositions": [
+        "Disruption",
+        "PurgeTheFoe"
+      ],
+      "letter": "C",
+      "name": "Purge the Foe vs Disruption Layout C",
+      "fileName": "15_Purge_the_Foe_vs_Disruption_Layout_C.png",
+      "image": "data/mission_maps/layouts/15_Purge_the_Foe_vs_Disruption_Layout_C.png"
+    },
+    {
+      "id": "layout-16",
+      "number": 16,
+      "pairKey": "PriorityAssets|PurgeTheFoe",
+      "dispositions": [
+        "PriorityAssets",
+        "PurgeTheFoe"
+      ],
+      "letter": "A",
+      "name": "Purge the Foe vs Priority Assets Layout A",
+      "fileName": "16_Purge_the_Foe_vs_Priority_Assets_Layout_A.png",
+      "image": "data/mission_maps/layouts/16_Purge_the_Foe_vs_Priority_Assets_Layout_A.png"
+    },
+    {
+      "id": "layout-17",
+      "number": 17,
+      "pairKey": "PriorityAssets|PurgeTheFoe",
+      "dispositions": [
+        "PriorityAssets",
+        "PurgeTheFoe"
+      ],
+      "letter": "B",
+      "name": "Purge the Foe vs Priority Assets Layout B",
+      "fileName": "17_Purge_the_Foe_vs_Priority_Assets_Layout_B.png",
+      "image": "data/mission_maps/layouts/17_Purge_the_Foe_vs_Priority_Assets_Layout_B.png"
+    },
+    {
+      "id": "layout-18",
+      "number": 18,
+      "pairKey": "PriorityAssets|PurgeTheFoe",
+      "dispositions": [
+        "PriorityAssets",
+        "PurgeTheFoe"
+      ],
+      "letter": "C",
+      "name": "Purge the Foe vs Priority Assets Layout C",
+      "fileName": "18_Purge_the_Foe_vs_Priority_Assets_Layout_C.png",
+      "image": "data/mission_maps/layouts/18_Purge_the_Foe_vs_Priority_Assets_Layout_C.png"
+    },
+    {
+      "id": "layout-19",
+      "number": 19,
+      "pairKey": "PurgeTheFoe|PurgeTheFoe",
+      "dispositions": [
+        "PurgeTheFoe",
+        "PurgeTheFoe"
+      ],
+      "letter": "A",
+      "name": "Purge the Foe vs Purge the Foe Layout A",
+      "fileName": "19_Purge_the_Foe_vs_Purge_the_Foe_Layout_A.png",
+      "image": "data/mission_maps/layouts/19_Purge_the_Foe_vs_Purge_the_Foe_Layout_A.png"
+    },
+    {
+      "id": "layout-20",
+      "number": 20,
+      "pairKey": "PurgeTheFoe|PurgeTheFoe",
+      "dispositions": [
+        "PurgeTheFoe",
+        "PurgeTheFoe"
+      ],
+      "letter": "B",
+      "name": "Purge the Foe vs Purge the Foe Layout B",
+      "fileName": "20_Purge_the_Foe_vs_Purge_the_Foe_Layout_B.png",
+      "image": "data/mission_maps/layouts/20_Purge_the_Foe_vs_Purge_the_Foe_Layout_B.png"
+    },
+    {
+      "id": "layout-21",
+      "number": 21,
+      "pairKey": "PurgeTheFoe|PurgeTheFoe",
+      "dispositions": [
+        "PurgeTheFoe",
+        "PurgeTheFoe"
+      ],
+      "letter": "C",
+      "name": "Purge the Foe vs Purge the Foe Layout C",
+      "fileName": "21_Purge_the_Foe_vs_Purge_the_Foe_Layout_C.png",
+      "image": "data/mission_maps/layouts/21_Purge_the_Foe_vs_Purge_the_Foe_Layout_C.png"
+    },
+    {
+      "id": "layout-22",
+      "number": 22,
+      "pairKey": "PurgeTheFoe|Reconnaissance",
+      "dispositions": [
+        "PurgeTheFoe",
+        "Reconnaissance"
+      ],
+      "letter": "A",
+      "name": "Purge the Foe vs Reconnaissance Layout A",
+      "fileName": "22_Purge_the_Foe_vs_Reconnaissance_Layout_A.png",
+      "image": "data/mission_maps/layouts/22_Purge_the_Foe_vs_Reconnaissance_Layout_A.png"
+    },
+    {
+      "id": "layout-23",
+      "number": 23,
+      "pairKey": "PurgeTheFoe|Reconnaissance",
+      "dispositions": [
+        "PurgeTheFoe",
+        "Reconnaissance"
+      ],
+      "letter": "B",
+      "name": "Purge the Foe vs Reconnaissance Layout B",
+      "fileName": "23_Purge_the_Foe_vs_Reconnaissance_Layout_B.png",
+      "image": "data/mission_maps/layouts/23_Purge_the_Foe_vs_Reconnaissance_Layout_B.png"
+    },
+    {
+      "id": "layout-24",
+      "number": 24,
+      "pairKey": "PurgeTheFoe|Reconnaissance",
+      "dispositions": [
+        "PurgeTheFoe",
+        "Reconnaissance"
+      ],
+      "letter": "C",
+      "name": "Purge the Foe vs Reconnaissance Layout C",
+      "fileName": "24_Purge_the_Foe_vs_Reconnaissance_Layout_C.png",
+      "image": "data/mission_maps/layouts/24_Purge_the_Foe_vs_Reconnaissance_Layout_C.png"
+    },
+    {
+      "id": "layout-25",
+      "number": 25,
+      "pairKey": "PriorityAssets|Reconnaissance",
+      "dispositions": [
+        "PriorityAssets",
+        "Reconnaissance"
+      ],
+      "letter": "A",
+      "name": "Reconnaissance vs Priority Assets Layout A",
+      "fileName": "25_Reconnaissance_vs_Priority_Assets_Layout_A.png",
+      "image": "data/mission_maps/layouts/25_Reconnaissance_vs_Priority_Assets_Layout_A.png"
+    },
+    {
+      "id": "layout-26",
+      "number": 26,
+      "pairKey": "PriorityAssets|Reconnaissance",
+      "dispositions": [
+        "PriorityAssets",
+        "Reconnaissance"
+      ],
+      "letter": "B",
+      "name": "Reconnaissance vs Priority Assets Layout B",
+      "fileName": "26_Reconnaissance_vs_Priority_Assets_Layout_B.png",
+      "image": "data/mission_maps/layouts/26_Reconnaissance_vs_Priority_Assets_Layout_B.png"
+    },
+    {
+      "id": "layout-27",
+      "number": 27,
+      "pairKey": "PriorityAssets|Reconnaissance",
+      "dispositions": [
+        "PriorityAssets",
+        "Reconnaissance"
+      ],
+      "letter": "C",
+      "name": "Reconnaissance vs Priority Assets Layout C",
+      "fileName": "27_Reconnaissance_vs_Priority_Assets_Layout_C.png",
+      "image": "data/mission_maps/layouts/27_Reconnaissance_vs_Priority_Assets_Layout_C.png"
+    },
+    {
+      "id": "layout-28",
+      "number": 28,
+      "pairKey": "Reconnaissance|Reconnaissance",
+      "dispositions": [
+        "Reconnaissance",
+        "Reconnaissance"
+      ],
+      "letter": "A",
+      "name": "Reconnaissance vs Reconnaissance Layout A",
+      "fileName": "28_Reconnaissance_vs_Reconnaissance_Layout_A.png",
+      "image": "data/mission_maps/layouts/28_Reconnaissance_vs_Reconnaissance_Layout_A.png"
+    },
+    {
+      "id": "layout-29",
+      "number": 29,
+      "pairKey": "Reconnaissance|Reconnaissance",
+      "dispositions": [
+        "Reconnaissance",
+        "Reconnaissance"
+      ],
+      "letter": "B",
+      "name": "Reconnaissance vs Reconnaissance Layout B",
+      "fileName": "29_Reconnaissance_vs_Reconnaissance_Layout_B.png",
+      "image": "data/mission_maps/layouts/29_Reconnaissance_vs_Reconnaissance_Layout_B.png"
+    },
+    {
+      "id": "layout-30",
+      "number": 30,
+      "pairKey": "Reconnaissance|Reconnaissance",
+      "dispositions": [
+        "Reconnaissance",
+        "Reconnaissance"
+      ],
+      "letter": "C",
+      "name": "Reconnaissance vs Reconnaissance Layout C",
+      "fileName": "30_Reconnaissance_vs_Reconnaissance_Layout_C.png",
+      "image": "data/mission_maps/layouts/30_Reconnaissance_vs_Reconnaissance_Layout_C.png"
+    },
+    {
+      "id": "layout-31",
+      "number": 31,
+      "pairKey": "Disruption|TakeAndHold",
+      "dispositions": [
+        "Disruption",
+        "TakeAndHold"
+      ],
+      "letter": "A",
+      "name": "Take and Hold vs Disruption Layout A",
+      "fileName": "31_Take_and_Hold_vs_Disruption_Layout_A.png",
+      "image": "data/mission_maps/layouts/31_Take_and_Hold_vs_Disruption_Layout_A.png"
+    },
+    {
+      "id": "layout-32",
+      "number": 32,
+      "pairKey": "Disruption|TakeAndHold",
+      "dispositions": [
+        "Disruption",
+        "TakeAndHold"
+      ],
+      "letter": "B",
+      "name": "Take and Hold vs Disruption Layout B",
+      "fileName": "32_Take_and_Hold_vs_Disruption_Layout_B.png",
+      "image": "data/mission_maps/layouts/32_Take_and_Hold_vs_Disruption_Layout_B.png"
+    },
+    {
+      "id": "layout-33",
+      "number": 33,
+      "pairKey": "Disruption|TakeAndHold",
+      "dispositions": [
+        "Disruption",
+        "TakeAndHold"
+      ],
+      "letter": "C",
+      "name": "Take and Hold vs Disruption Layout C",
+      "fileName": "33_Take_and_Hold_vs_Disruption_Layout_C.png",
+      "image": "data/mission_maps/layouts/33_Take_and_Hold_vs_Disruption_Layout_C.png"
+    },
+    {
+      "id": "layout-34",
+      "number": 34,
+      "pairKey": "PriorityAssets|TakeAndHold",
+      "dispositions": [
+        "PriorityAssets",
+        "TakeAndHold"
+      ],
+      "letter": "A",
+      "name": "Take and Hold vs Priority Assets Layout A",
+      "fileName": "34_Take_and_Hold_vs_Priority_Assets_Layout_A.png",
+      "image": "data/mission_maps/layouts/34_Take_and_Hold_vs_Priority_Assets_Layout_A.png"
+    },
+    {
+      "id": "layout-35",
+      "number": 35,
+      "pairKey": "PriorityAssets|TakeAndHold",
+      "dispositions": [
+        "PriorityAssets",
+        "TakeAndHold"
+      ],
+      "letter": "B",
+      "name": "Take and Hold vs Priority Assets Layout B",
+      "fileName": "35_Take_and_Hold_vs_Priority_Assets_Layout_B.png",
+      "image": "data/mission_maps/layouts/35_Take_and_Hold_vs_Priority_Assets_Layout_B.png"
+    },
+    {
+      "id": "layout-36",
+      "number": 36,
+      "pairKey": "PriorityAssets|TakeAndHold",
+      "dispositions": [
+        "PriorityAssets",
+        "TakeAndHold"
+      ],
+      "letter": "C",
+      "name": "Take and Hold vs Priority Assets Layout C",
+      "fileName": "36_Take_and_Hold_vs_Priority_Assets_Layout_C.png",
+      "image": "data/mission_maps/layouts/36_Take_and_Hold_vs_Priority_Assets_Layout_C.png"
+    },
+    {
+      "id": "layout-37",
+      "number": 37,
+      "pairKey": "PurgeTheFoe|TakeAndHold",
+      "dispositions": [
+        "PurgeTheFoe",
+        "TakeAndHold"
+      ],
+      "letter": "A",
+      "name": "Take and Hold vs Purge the Foe Layout A",
+      "fileName": "37_Take_and_Hold_vs_Purge_the_Foe_Layout_A.png",
+      "image": "data/mission_maps/layouts/37_Take_and_Hold_vs_Purge_the_Foe_Layout_A.png"
+    },
+    {
+      "id": "layout-38",
+      "number": 38,
+      "pairKey": "PurgeTheFoe|TakeAndHold",
+      "dispositions": [
+        "PurgeTheFoe",
+        "TakeAndHold"
+      ],
+      "letter": "B",
+      "name": "Take and Hold vs Purge the Foe Layout B",
+      "fileName": "38_Take_and_Hold_vs_Purge_the_Foe_Layout_B.png",
+      "image": "data/mission_maps/layouts/38_Take_and_Hold_vs_Purge_the_Foe_Layout_B.png"
+    },
+    {
+      "id": "layout-39",
+      "number": 39,
+      "pairKey": "PurgeTheFoe|TakeAndHold",
+      "dispositions": [
+        "PurgeTheFoe",
+        "TakeAndHold"
+      ],
+      "letter": "C",
+      "name": "Take and Hold vs Purge the Foe Layout C",
+      "fileName": "39_Take_and_Hold_vs_Purge_the_Foe_Layout_C.png",
+      "image": "data/mission_maps/layouts/39_Take_and_Hold_vs_Purge_the_Foe_Layout_C.png"
+    },
+    {
+      "id": "layout-40",
+      "number": 40,
+      "pairKey": "Reconnaissance|TakeAndHold",
+      "dispositions": [
+        "Reconnaissance",
+        "TakeAndHold"
+      ],
+      "letter": "A",
+      "name": "Take and Hold vs Reconnaissance Layout A",
+      "fileName": "40_Take_and_Hold_vs_Reconnaissance_Layout_A.png",
+      "image": "data/mission_maps/layouts/40_Take_and_Hold_vs_Reconnaissance_Layout_A.png"
+    },
+    {
+      "id": "layout-41",
+      "number": 41,
+      "pairKey": "Reconnaissance|TakeAndHold",
+      "dispositions": [
+        "Reconnaissance",
+        "TakeAndHold"
+      ],
+      "letter": "B",
+      "name": "Take and Hold vs Reconnaissance Layout B",
+      "fileName": "41_Take_and_Hold_vs_Reconnaissance_Layout_B.png",
+      "image": "data/mission_maps/layouts/41_Take_and_Hold_vs_Reconnaissance_Layout_B.png"
+    },
+    {
+      "id": "layout-42",
+      "number": 42,
+      "pairKey": "Reconnaissance|TakeAndHold",
+      "dispositions": [
+        "Reconnaissance",
+        "TakeAndHold"
+      ],
+      "letter": "C",
+      "name": "Take and Hold vs Reconnaissance Layout C",
+      "fileName": "42_Take_and_Hold_vs_Reconnaissance_Layout_C.png",
+      "image": "data/mission_maps/layouts/42_Take_and_Hold_vs_Reconnaissance_Layout_C.png"
+    },
+    {
+      "id": "layout-43",
+      "number": 43,
+      "pairKey": "TakeAndHold|TakeAndHold",
+      "dispositions": [
+        "TakeAndHold",
+        "TakeAndHold"
+      ],
+      "letter": "A",
+      "name": "Take and Hold vs Take and Hold Layout A",
+      "fileName": "43_Take_and_Hold_vs_Take_and_Hold_Layout_A.png",
+      "image": "data/mission_maps/layouts/43_Take_and_Hold_vs_Take_and_Hold_Layout_A.png"
+    },
+    {
+      "id": "layout-44",
+      "number": 44,
+      "pairKey": "TakeAndHold|TakeAndHold",
+      "dispositions": [
+        "TakeAndHold",
+        "TakeAndHold"
+      ],
+      "letter": "B",
+      "name": "Take and Hold vs Take and Hold Layout B",
+      "fileName": "44_Take_and_Hold_vs_Take_and_Hold_Layout_B.png",
+      "image": "data/mission_maps/layouts/44_Take_and_Hold_vs_Take_and_Hold_Layout_B.png"
+    },
+    {
+      "id": "layout-45",
+      "number": 45,
+      "pairKey": "TakeAndHold|TakeAndHold",
+      "dispositions": [
+        "TakeAndHold",
+        "TakeAndHold"
+      ],
+      "letter": "C",
+      "name": "Take and Hold vs Take and Hold Layout C",
+      "fileName": "45_Take_and_Hold_vs_Take_and_Hold_Layout_C.png",
+      "image": "data/mission_maps/layouts/45_Take_and_Hold_vs_Take_and_Hold_Layout_C.png"
+    }
+  ],
+  "secondaryMissions": [
+    {
+      "index": 0,
+      "id": "no-prisoners",
+      "name": "NO PRISONERS",
+      "fluff": "Show no mercy. Exterminate your enemies.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nShow no mercy. Exterminate your enemies.\nANY BATTLE ROUND\nWHEN: End of a turn.\nFor each enemy unit destroyed this turn. 2VP (UP TO 5VP)",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 1,
+      "id": "overwhelming-force",
+      "name": "OVERWHELMING FORCE",
+      "fluff": "The enemy holds your assigned objectives. Commit your forces in full and sweep them from these locations post-haste.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nThe enemy holds your assigned objectives. Commit your forces in full and sweep them from these locations post-haste.\nANY BATTLE ROUND\nWHEN: End of a turn.\nFor each enemy unit that started the turn within range of one or more objectives and is destroyed . 3VP (UP TO 5VP)",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 2,
+      "id": "plunder",
+      "name": "PLUNDER",
+      "fluff": "Unguarded prizes lie strewn across the field of battle. Secure them and deny them to the enemy.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nUnguarded prizes lie strewn across the field of battle. Secure them and deny them to the enemy.\nWHEN DRAWN: If the Cleanse Secondary Mission is active for you, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.\nPLUNDER\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One unit within a terrain area that is not within your territory.\nUSE LIMIT: Once per turn.\nCOMPLETES: Immediately.\nEFFECT: That terrain area is plundered .\n\nANY BATTLE ROUND\nWHEN: End of your turn.\nA terrain area was plundered this turn. 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": "cleanse"
+    },
+    {
+      "index": 3,
+      "id": "display-of-might",
+      "name": "DISPLAY OF MIGHT",
+      "fluff": "Intimidation is a potent weapon. Demonstrate your battlefield supremacy with a brutal show of force and erode what remains of the enemy's morale.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nIntimidation is a potent weapon. Demonstrate your battlefield supremacy with a brutal show of force and erode what remains of the enemy's morale.\nANY BATTLE ROUND\nWHEN: End of your turn.\nThere are more friendly units than enemy units (excluding AIRCRAFT and battle-shocked units) wholly within No Man’s Land. 2VP\n\nANY BATTLE ROUND\nWHEN: End of your opponent’s turn.\nThere are more friendly units than enemy units (excluding AIRCRAFT and battle-shocked units) wholly within No Man’s Land. 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 4,
+      "id": "outflank",
+      "name": "OUTFLANK",
+      "fluff": "Exploit the flanks; use your speed and momentum to surround the foe and catch them in the jaws of a trap.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nExploit the flanks; use your speed and momentum to surround the foe and catch them in the jaws of a trap.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 6\" of one or more battlefield edges and not within your territory. 3VP\nOR Two or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 6\" of opposite battlefield edges and one or more of those units is not within your territory. 5VP\n\nDesigner’s Note: Opposite battlefield edges are those parallel to each other.",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 5,
+      "id": "beacon",
+      "name": "BEACON",
+      "fluff": "Bold and defiant, your chosen champions taunt the foe, drawing them on. Should they hold fast in the face of the inevitable response, the enemy’s momentum will surely falter.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nBold and defiant, your chosen champions taunt the foe, drawing them on. Should they hold fast in the face of the inevitable response, the enemy’s momentum will surely falter.\nWHEN DRAWN: Select one friendly unit on the battlefield or embarked within a TRANSPORT on the battlefield to be your beacon unit .\nANY BATTLE ROUND\nWHEN: End of your opponent’s turn or the end of the fifth battle round (whichever comes first).\nYour beacon unit is on the battlefield and not within your deployment zone. 3VP\nOR Your beacon unit is on the battlefield and not within your territory. 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 6,
+      "id": "cleanse",
+      "name": "CLEANSE",
+      "fluff": "Your forces have identified a series of tainted objectives in this area. Purify these locations.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nYour forces have identified a series of tainted objectives in this area. Purify these locations.\nWHEN DRAWN: If the Plunder Secondary Mission is active for you, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.\nCLEANSE\nOBJECTIVE ACTION\nSTARTS: Your Shooting phase .\nUNITS: One friendly unit within range of one objective (excluding your home objective ).\nUSE LIMIT: Unlimited. Each unit that starts this action this phase must be within range of a different objective .\nCOMPLETES: End of your turn, if that unit is controlling that objective .\nEFFECT: That objective is cleansed by your army.\n\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne objective was cleansed by your army this turn. 2VP\nOR Two or more objectives were cleansed by your army this turn. 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": "plunder"
+    },
+    {
+      "index": 7,
+      "id": "a-grievous-blow",
+      "name": "A GRIEVOUS BLOW",
+      "fluff": "Target and eliminate the most numerous and potent of enemy infantry to shatter their battle line.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nTarget and eliminate the most numerous and potent of enemy infantry to shatter their battle line.\nWHEN DRAWN: If there are no enemy units with a starting strength of 13+ on the battlefield, you can discard this card and draw one new Secondary Mission card.\nANY BATTLE ROUND\nWHEN: End of a turn.\nFor each enemy unit with a starting strength of 13+ destroyed this turn. 4VP FIXED 5VP TACTICAL (UP TO 5VP)",
+      "isFixedEligible": true,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 8,
+      "id": "defend-stronghold",
+      "name": "DEFEND STRONGHOLD",
+      "fluff": "You are charged with the defence of a critical objective. It must not be permitted to fall into enemy hands.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nYou are charged with the defence of a critical objective. It must not be permitted to fall into enemy hands.\nWHEN DRAWN: If it is the first battle round, draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your opponent’s turn or the end of the fifth battle round (whichever comes first).\nYou control your home objective . 3VP\n+ No enemy units are within your deployment zone. +2VP CUMULATIVE",
+      "isFixedEligible": false,
+      "noRound1": true,
+      "conflictWith": null
+    },
+    {
+      "index": 9,
+      "id": "engage-on-all-fronts",
+      "name": "ENGAGE ON ALL FRONTS",
+      "fluff": "Probe their lines and engage any resistance. Stretch the foe to breaking point.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nProbe their lines and engage any resistance. Stretch the foe to breaking point.\nIf one or more friendly units (excluding AIRCRAFT and battle-shocked units) are wholly within a table quarter, and those units are not within 6\" of the centre of the battlefield, you have a presence in that table quarter.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou have a presence in three table quarters . 2VP FIXED 3VP TACTICAL\nOR You have a presence in four table quarters. 4VP FIXED 5VP TACTICAL",
+      "isFixedEligible": true,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 10,
+      "id": "secure-no-man-s-land",
+      "name": "SECURE NO MAN'S LAND",
+      "fluff": "You must advance swiftly into no man’s land and seize it before the enemy can, lest they take control of the battlefield.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nYou must advance swiftly into no man’s land and seize it before the enemy can, lest they take control of the battlefield.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control two or more objectives within No Man’s Land (excluding your home objective ). 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 11,
+      "id": "forward-position",
+      "name": "FORWARD POSITION",
+      "fluff": "You must break the enemy line and establish a forward position to launch fresh assaults.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nYou must break the enemy line and establish a forward position to launch fresh assaults.\nWHEN DRAWN: If it is the first battle round, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control your opponent’s home objective and/or each expansion objective . 5VP",
+      "isFixedEligible": false,
+      "noRound1": true,
+      "conflictWith": null
+    },
+    {
+      "index": 12,
+      "id": "centre-ground",
+      "name": "CENTRE GROUND",
+      "fluff": "The heart of the battlefield is key to victory. Dominate the centre ground, and you shall be one step closer to achieving your goals.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nThe heart of the battlefield is key to victory. Dominate the centre ground, and you shall be one step closer to achieving your goals.\nANY BATTLE ROUND\nWHEN: End of your turn.\nOne or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 3\" of the centre of the battlefield, and no enemy units are within 3\" of the centre of the battlefield. 3VP\nOR One or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 3\" of the centre of the battlefield, and no enemy units are within 6\" of the centre of the battlefield. 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 13,
+      "id": "assassination",
+      "name": "ASSASSINATION",
+      "fluff": "The enemy looks to their champions for courage. Identify and eliminate them with extreme prejudice.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nThe enemy looks to their champions for courage. Identify and eliminate them with extreme prejudice.\nANY BATTLE ROUND\nWHEN: End of a turn.\nFor each enemy CHARACTER model destroyed this turn. 3VP FIXED\n+ For each of those models with a W of 4 or more. +1VP FIXED CUMULATIVE\nOne or more enemy CHARACTER models were destroyed this turn, or all enemy CHARACTER models have been destroyed during the battle. 5VP TACTICAL",
+      "isFixedEligible": true,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 14,
+      "id": "a-tempting-target",
+      "name": "A TEMPTING TARGET",
+      "fluff": "An opportunity to seize a valuable asset has been identified, but the enemy are likely to use it as bait in a trap. Move to secure the site, but be wary of enemy ambushes.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nAn opportunity to seize a valuable asset has been identified, but the enemy are likely to use it as bait in a trap. Move to secure the site, but be wary of enemy ambushes.\nWHEN DRAWN: Your opponent selects one objective (excluding home objectives ) within No Man’s Land to be your tempting target .\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control your tempting target . 5VP",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 15,
+      "id": "behind-enemy-lines",
+      "name": "BEHIND ENEMY LINES",
+      "fluff": "Your orders are clear: break through the enemy and cut off their escape routes.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nYour orders are clear: break through the enemy and cut off their escape routes.\nWHEN DRAWN: If it is the first battle round, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each friendly unit (excluding AIRCRAFT and battle-shocked units) wholly within your opponent’s deployment zone. 3VP (UP TO 5VP)",
+      "isFixedEligible": false,
+      "noRound1": true,
+      "conflictWith": null
+    },
+    {
+      "index": 16,
+      "id": "bring-it-down",
+      "name": "BRING IT DOWN",
+      "fluff": "Prioritise the destruction of heavily armoured assets. Bring them down at all costs.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nPrioritise the destruction of heavily armoured assets. Bring them down at all costs.\nWHEN DRAWN: If there are no enemy models with a W of 10 or more on the battlefield, you can discard this card and draw one new Secondary Mission card.\nANY BATTLE ROUND\nWHEN: End of a turn.\nFor each enemy model with a W of 10 or more destroyed this turn. 4VP FIXED 5VP TACTICAL (UP TO 5VP)",
+      "isFixedEligible": true,
+      "noRound1": false,
+      "conflictWith": null
+    },
+    {
+      "index": 17,
+      "id": "burden-of-trust",
+      "name": "BURDEN OF TRUST",
+      "fluff": "The strategic prizes in this region must be guarded at all costs – a duty that falls upon a chosen few.",
+      "fullText": "Secondary Mission Secondary Missions: Attacker Secondary Missions: Defender\n\nThe strategic prizes in this region must be guarded at all costs – a duty that falls upon a chosen few.\nWHEN DRAWN/START OF YOUR TURN: For each objective , you can select one friendly unit on the battlefield to guard that objective . Until the start of your next turn, while that unit is within range of that objective and while you control that objective , that objective is guarded by your army.\nANY BATTLE ROUND\nWHEN: End of your opponent’s turn or the end of the fifth battle round (whichever comes first).\nFor each objective guarded by your army. 2VP (UP TO 5VP)",
+      "isFixedEligible": false,
+      "noRound1": false,
+      "conflictWith": null
+    }
+  ],
+  "twists": [
+    {
+      "index": 0,
+      "id": "nowhere-to-hide",
+      "name": "NOWHERE TO HIDE",
+      "fullText": "Twist\n\nThis battlefield only affords the illusion of cover – nowhere is safe.\nTerrain features do not have the Solid rule.\nDesigner’s Note: This twist lets models draw line of sight through any gap in a terrain feature , allowing more ‘true line of sight’ and more lethal shooting."
+    },
+    {
+      "index": 1,
+      "id": "mirrored-world",
+      "name": "MIRRORED WORLD",
+      "fullText": "Twist\n\nAs destinies converge, rival warlords find themselves on parallel paths, competing with one another to achieve near-identical outcomes and objectives.\nThe players both replace their Primary Mission card with the same one of the following Primary Mission cards. If both players agree on one of them, use that Primary Mission card; otherwise, roll a D6 and consult the table below.\nPRIMARY MISSION\nBattlefield Dominance\n\nMeatgrinder\n\nOutmanoeuvre\n\nGather Intel\n\nSabotage\n\n(Roll again)\n\nDesigner’s Note: This is a great twist for players who want to play a simpler battle of Warhammer 40,000, as both players will be trying to achieve the same Primary Mission ."
+    },
+    {
+      "index": 2,
+      "id": "scrambled-communications",
+      "name": "SCRAMBLED COMMUNICATIONS",
+      "fullText": "Twist\n\nScrambled communications and intertwined vox-channels have disrupted the chain of command, leaving your orders and objectives unclear.\nThe players exchange their Primary Mission cards.\nDesigner’s Note: This is a great twist to shake things up in a regular match-up, or for players who love to embrace chaos!"
+    },
+    {
+      "index": 3,
+      "id": "martial-pride",
+      "name": "MARTIAL PRIDE",
+      "fullText": "Twist\n\nThe rank and file of your armies are determined to demonstrate their value, advancing relentlessly toward their assigned objectives whilst maintaining a punishing rate of fire.\nA BATTLELINE unit can start an action in a turn in which it made an advance move . A BATTLELINE unit can shoot in a turn in which it started an action .\nDesigner’s Note: This is a great twist for Incursion battles."
+    },
+    {
+      "index": 4,
+      "id": "ruinscape",
+      "name": "RUINSCAPE",
+      "fullText": "Twist\n\nDecades of war have reduced the structures on this battlefield to hollow ruins. Your warriors stalk and scramble through the skeletal remnants of half-destroyed buildings as they close in upon their enemies.\nWhen a unit makes a normal or advance move , models in that unit have the MOBILE keyword until that move ends.\nDesigner’s Note: For players who want to play with a lot of terrain and/or with many large models, this twist can help keep the battle flowing."
+    },
+    {
+      "index": 5,
+      "id": "night-fighting",
+      "name": "NIGHT FIGHTING",
+      "fullText": "Twist\n\nA shroud of darkness has fallen across the battlefield, obscuring the vision of your warriors and providing them with cover beneath which to advance.\nEach unit is not visible to enemy models unless they are within 18\" of that unit, and each unit cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 18\" of that unit.\nDesigner’s Note: This is a great twist for players who do not yet have a battlefield’s worth of terrain."
+    }
+  ]
+}

@@ -19,12 +19,15 @@ import {
   ChevronDown,
   ChevronUp,
   RotateCcw,
-  Check
+  Check,
+  Swords
 } from 'lucide-react';
 import { ArmyRoster } from '../types/roster';
 import { validateClientRoster } from '../utils/validator';
+import { saveRoster, loadAllRosters } from '../utils/storage';
 import { OwnedModelsView } from './OwnedModelsView';
 import { SettingsView } from './SettingsView';
+import { PlayNowView } from './playNow/PlayNowView';
 import { ImportRosterModal } from './ImportRosterModal';
 import { PromoteStagingModal } from './PromoteStagingModal';
 import { isStagingBuild } from './StagingBanner';
@@ -55,6 +58,9 @@ interface LandingPageProps {
   onOpenAiRules?: () => void;
   onOpenAiSettings?: () => void;
   onOpenFeedback?: () => void;
+  initialNav?: 'armies' | 'play' | 'owned' | 'settings';
+  autoResumePlayNow?: boolean;
+  onOpenArmyInPlayMode?: (rosterId: string) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -68,11 +74,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenAiArmyCreator,
   onOpenAiRules,
   onOpenAiSettings,
-  onOpenFeedback
+  onOpenFeedback,
+  initialNav = 'armies',
+  autoResumePlayNow = false,
+  onOpenArmyInPlayMode
 }) => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<'armies' | 'owned' | 'settings'>('armies');
+  const [activeNav, setActiveNav] = useState<'armies' | 'play' | 'owned' | 'settings'>(initialNav);
   const [ownedModels, setOwnedModels] = useState<Record<string, OwnedFactionInventory>>(() => loadAllOwnedModels());
   const totalOwnedModels = getTotalOwnedModelsCount(ownedModels);
   const logoClickTimestampsRef = useRef<number[]>([]);
@@ -82,6 +91,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [factionPrefs, setFactionPrefs] = useState<FactionGroupPrefs>(() => loadFactionGroupPrefs());
   const [openOptionsFactionKey, setOpenOptionsFactionKey] = useState<string | null>(null);
   const [colorPickerFactionKey, setColorPickerFactionKey] = useState<string | null>(null);
+  const [playNowFullscreen, setPlayNowFullscreen] = useState<boolean>(autoResumePlayNow);
   const openMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -106,6 +116,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     } else {
       setOpenOptionsFactionKey(null);
       setColorPickerFactionKey(null);
+    }
+    if (activeNav !== 'play') {
+      setPlayNowFullscreen(false);
     }
   }, [activeNav]);
 
@@ -222,9 +235,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
+  const isPlayNowFullscreen = activeNav === 'play' && playNowFullscreen;
+
   return (
-    <div className="fixed inset-0 overflow-hidden bg-transparent flex flex-col text-theme-text">
+    <div
+      className={
+        isPlayNowFullscreen
+          ? 'min-h-screen bg-transparent flex flex-col text-theme-text'
+          : 'fixed inset-0 overflow-hidden bg-transparent flex flex-col text-theme-text'
+      }
+    >
       {/* Top Banner */}
+      {!isPlayNowFullscreen && (
       <header className="border-b border-theme-border-subtle bg-theme-surface/95 backdrop-blur-sm px-4 sm:px-6 py-3.5 sm:py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -282,10 +304,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </header>
+      )}
 
       {/* Body: Left Icon Nav + Main Content */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className={isPlayNowFullscreen ? 'flex-1 flex min-h-0' : 'flex-1 flex min-h-0 overflow-hidden'}>
         {/* Left Navigation Rail */}
+        {!isPlayNowFullscreen && (
         <aside
           aria-label="Dashboard Navigation"
           className="w-12 sm:w-14 shrink-0 h-full overflow-y-auto border-r border-theme-border-subtle bg-theme-surface/95 flex flex-col justify-between py-2.5 px-1.5 sm:px-2 select-none"
@@ -304,6 +328,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 }`}
               >
                 <Layers className="w-5 h-5 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveNav('play')}
+                title="Play Now — 11e Mission & Battle Tracker"
+                aria-label="Play Now"
+                className="flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors text-theme-text-secondary hover:bg-theme-surface-hover hover:text-amber-300 border border-transparent"
+              >
+                <Swords className="w-5 h-5 shrink-0" />
               </button>
 
               <button
@@ -377,11 +411,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           )}
         </aside>
+        )}
 
         {/* Main Content + Footer */}
-        <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
-          <main className="flex-1 max-w-7xl mx-auto w-full p-2.5 sm:p-6">
-          {activeNav === 'settings' ? (
+        <div className={isPlayNowFullscreen ? 'flex-1 min-w-0 flex flex-col' : 'flex-1 min-w-0 flex flex-col overflow-y-auto'}>
+          <main className={isPlayNowFullscreen ? 'flex-1 max-w-5xl mx-auto w-full p-2.5 sm:p-5' : 'flex-1 max-w-7xl mx-auto w-full p-2.5 sm:p-6'}>
+          {activeNav === 'play' ? (
+            <PlayNowView
+              rosters={rosters}
+              onAddRoster={(newRoster) => {
+                saveRoster(newRoster);
+                onRostersChange?.(loadAllRosters());
+              }}
+              onExitToArmies={() => setActiveNav('armies')}
+              onOpenMyArmyPlayMode={onOpenArmyInPlayMode}
+              onFullscreenChange={setPlayNowFullscreen}
+              autoResume={autoResumePlayNow}
+            />
+          ) : activeNav === 'settings' ? (
             <SettingsView
               rosters={rosters}
               onRostersChange={(next) => onRostersChange?.(next)}
