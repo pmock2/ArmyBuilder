@@ -18,18 +18,28 @@ const TIMING_HEADERS = new Set([
 ]);
 
 const ACTION_KEYS = ['STARTS:', 'UNITS:', 'USE LIMIT:', 'COMPLETES:', 'EFFECT:', 'RESTRICTIONS:'];
-const CALLOUT_KEYS = ['WHEN:', 'WHEN DRAWN:', 'WHEN DRAWN/START OF YOUR TURN:', 'START OF YOUR TURN:', 'START OF THE BATTLE:', 'DESIGNER’S NOTE:', "DESIGNER'S NOTE:"];
+const CALLOUT_KEYS = [
+  'WHEN:',
+  'WHEN DRAWN:',
+  'WHEN DRAWN/START OF YOUR TURN:',
+  'START OF YOUR TURN:',
+  'START OF THE BATTLE:',
+  'DESIGNER’S NOTE:',
+  "DESIGNER'S NOTE:"
+];
+
+function formatTitleCaseKey(raw: string): string {
+  const lower = raw.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 
 function highlightInlineVp(line: string): React.ReactNode {
   const parts = line.split(/(\+?\d+\s*VP(?:\s+(?:FIXED|TACTICAL|CUMULATIVE))*(?:\s*\(UP TO \d+VP\))?)/gi);
   return parts.map((part, i) => {
     if (/^\+?\d+\s*VP/i.test(part)) {
       return (
-        <span
-          key={i}
-          className="inline-block mx-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-mono text-[11px] font-bold align-baseline"
-        >
-          {part.trim()}
+        <span key={i} className="font-semibold text-theme-text">
+          {part}
         </span>
       );
     }
@@ -43,7 +53,6 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
     .map((l) => l.trim())
     .filter((l) => l && !/^Secondary Missions:\s*Attacker/i.test(l) && l !== 'Primary Mission' && l !== 'Secondary Mission');
 
-  // Split out Objective Action block if present
   const actionHeaderIdx = rawLines.findIndex((l) => l.toUpperCase() === 'OBJECTIVE ACTION');
   const mainLines = actionHeaderIdx > 0 ? rawLines.slice(0, actionHeaderIdx - 1) : rawLines;
   const actionTitle = actionHeaderIdx > 0 ? rawLines[actionHeaderIdx - 1] : null;
@@ -57,7 +66,7 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
 
       if (fluff && line === fluff.trim()) {
         blocks.push(
-          <p key={`fluff-${i}`} className="text-xs italic text-theme-text-muted border-l-2 border-theme-border pl-3 py-0.5">
+          <p key={`fluff-${i}`} className="text-xs italic text-theme-text-muted leading-relaxed">
             {line}
           </p>
         );
@@ -66,14 +75,12 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
 
       if (TIMING_HEADERS.has(upper)) {
         blocks.push(
-          <div
+          <h4
             key={`hdr-${i}`}
-            className="pt-2 first:pt-0"
+            className="pt-2.5 first:pt-0 pb-1 border-b border-theme-border-subtle text-[11px] font-semibold uppercase tracking-wider text-theme-text-muted"
           >
-            <div className="px-2.5 py-1 rounded-lg bg-sky-950/60 border border-sky-600/40 text-[11px] font-mono font-bold tracking-wider text-sky-200 uppercase">
-              {line}
-            </div>
-          </div>
+            {line}
+          </h4>
         );
         continue;
       }
@@ -83,29 +90,25 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
         const rest = line.slice(calloutKey.length).trim();
         const isNote = calloutKey.includes('NOTE');
         blocks.push(
-          <div
+          <p
             key={`call-${i}`}
-            className={`text-xs leading-relaxed rounded-lg px-2.5 py-1.5 ${
-              isNote
-                ? 'bg-theme-card border border-theme-border-subtle text-theme-text-muted italic'
-                : 'bg-theme-card/60 text-theme-text'
+            className={`text-xs sm:text-sm leading-relaxed ${
+              isNote ? 'text-theme-text-muted italic pt-1' : 'text-theme-text-secondary'
             }`}
           >
-            <span className="font-bold text-amber-300 uppercase tracking-wide text-[11px] mr-1.5">
-              {line.slice(0, calloutKey.length)}
+            <span className="font-medium text-theme-text mr-1.5">
+              {formatTitleCaseKey(line.slice(0, calloutKey.length))}
             </span>
             <span>{highlightInlineVp(rest)}</span>
-          </div>
+          </p>
         );
         continue;
       }
 
       if (upper.startsWith('OR ')) {
         blocks.push(
-          <div key={`or-${i}`} className="pl-2 border-l-2 border-amber-500/50 text-xs sm:text-sm text-theme-text leading-relaxed">
-            <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] font-bold">
-              OR
-            </span>
+          <div key={`or-${i}`} className="pl-3 border-l border-theme-border text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
+            <span className="text-[11px] font-medium text-theme-text-muted mr-1.5">Or</span>
             {highlightInlineVp(line.slice(3))}
           </div>
         );
@@ -114,10 +117,8 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
 
       if (line.startsWith('+ ')) {
         blocks.push(
-          <div key={`plus-${i}`} className="pl-2 border-l-2 border-emerald-500/50 text-xs sm:text-sm text-theme-text leading-relaxed">
-            <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px] font-bold">
-              +
-            </span>
+          <div key={`plus-${i}`} className="pl-3 border-l border-theme-border text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
+            <span className="text-xs font-medium text-theme-text-muted mr-1.5">+</span>
             {highlightInlineVp(line.slice(2))}
           </div>
         );
@@ -127,7 +128,7 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
       if (line.startsWith('• ')) {
         blocks.push(
           <div key={`bul-${i}`} className="flex items-start gap-2 pl-2 text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
-            <span className="text-sky-400 font-bold mt-0.5">•</span>
+            <span className="text-theme-text-muted">•</span>
             <span>{highlightInlineVp(line.slice(2))}</span>
           </div>
         );
@@ -135,7 +136,7 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
       }
 
       blocks.push(
-        <p key={`p-${i}`} className="text-xs sm:text-sm text-theme-text leading-relaxed">
+        <p key={`p-${i}`} className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
           {highlightInlineVp(line)}
         </p>
       );
@@ -144,28 +145,28 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {renderLines(mainLines)}
 
       {actionTitle && actionLines.length > 0 && (
-        <div className="mt-3 rounded-xl border border-amber-500/45 bg-amber-950/25 p-3 space-y-2">
-          <div className="flex items-center justify-between gap-2 border-b border-amber-500/30 pb-1.5">
-            <span className="font-warhammer text-xs sm:text-sm font-bold text-amber-200 tracking-wide">
+        <div className="mt-3 rounded-xl border border-theme-border bg-theme-card/50 p-3 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-theme-border-subtle">
+            <span className="text-xs sm:text-sm font-semibold text-theme-text">
               {actionTitle}
             </span>
-            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">
+            <span className="text-[10px] uppercase tracking-wider text-theme-text-muted">
               Objective Action
             </span>
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             {actionLines.map((line, i) => {
               const upper = line.toUpperCase();
               const key = ACTION_KEYS.find((k) => upper.startsWith(k));
               if (key) {
                 return (
-                  <p key={i} className="text-xs text-theme-text leading-relaxed">
-                    <span className="font-bold text-amber-300 text-[11px] uppercase mr-1.5">
-                      {line.slice(0, key.length)}
+                  <p key={i} className="text-xs text-theme-text-secondary leading-relaxed">
+                    <span className="font-medium text-theme-text mr-1.5">
+                      {formatTitleCaseKey(line.slice(0, key.length))}
                     </span>
                     <span>{line.slice(key.length).trim()}</span>
                   </p>

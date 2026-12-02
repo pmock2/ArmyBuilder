@@ -446,9 +446,6 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             <h3 className="font-warhammer text-base sm:text-lg font-extrabold text-theme-text truncate">
               {cfg.name}
             </h3>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-theme-card border border-theme-border-subtle text-theme-text-muted shrink-0">
-              {game.defender === side ? 'Defender' : 'Attacker'}
-            </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -558,9 +555,16 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         >
                           {checked && <Check className="w-3 h-3 stroke-[3]" />}
                         </span>
-                        <span className="text-xs font-semibold text-theme-text leading-snug">
-                          {ctrl.label}
-                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-theme-text leading-snug">
+                            {ctrl.label}
+                          </div>
+                          {ctrl.whenLabel && (
+                            <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
+                              {ctrl.whenLabel}
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <span
                         className={`text-xs font-mono font-bold shrink-0 ${
@@ -588,9 +592,16 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         blockedByParent ? 'opacity-45' : ''
                       }`}
                     >
-                      <span className="text-xs font-semibold text-theme-text leading-snug min-w-0">
-                        {ctrl.label}
-                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-theme-text leading-snug">
+                          {ctrl.label}
+                        </div>
+                        {ctrl.whenLabel && (
+                          <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
+                            {ctrl.whenLabel}
+                          </div>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
@@ -626,8 +637,15 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                       className="px-3 py-2 rounded-xl border border-theme-border-subtle bg-theme-bg/80 space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-theme-text">{ctrl.label}</span>
-                        <span className="text-xs font-mono font-bold text-amber-300">+{earned}</span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-theme-text">{ctrl.label}</div>
+                          {ctrl.whenLabel && (
+                            <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
+                              {ctrl.whenLabel}
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-xs font-mono font-bold text-amber-300 shrink-0">+{earned}</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {ctrl.options.map((opt, idx) => {
@@ -726,9 +744,16 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-theme-text truncate">
-                        {card?.name || entry.secondaryId}
-                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-theme-text truncate">
+                          {card?.name || entry.secondaryId}
+                        </div>
+                        {spec?.whenLabel && (
+                          <div className="text-[10px] text-theme-text-muted leading-tight">
+                            {spec.whenLabel}
+                          </div>
+                        )}
+                      </div>
 
                       <div className="flex items-center gap-1 shrink-0">
                         {round === 1 && spec?.round1Rule === 'optional-redraw' && (
@@ -844,9 +869,9 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           </div>
         </div>
 
-        {/* Compact Round Pills + Utility Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1 rounded-xl bg-theme-bg border border-theme-border-subtle p-1">
+        {/* Compact Round Pills + Utility Controls (single row on mobile, no dead void) */}
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl bg-theme-bg border border-theme-border-subtle p-0.5 sm:p-1 shrink-0">
             {[1, 2, 3, 4, 5].map((r) => {
               const active = round === r;
               const rdData = game.rounds[r];
@@ -860,7 +885,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   key={r}
                   type="button"
                   onClick={() => advanceToRound(r)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                  className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all ${
                     active
                       ? 'bg-theme-accent text-white shadow-sm'
                       : rdPts > 0
@@ -874,22 +899,24 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 min-w-0">
             {game.player.rosterId && onOpenMyArmyPlayMode && (
               <button
                 type="button"
                 onClick={() => onOpenMyArmyPlayMode(game.player.rosterId!)}
-                className="btn-theme-primary px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"
+                className="btn-theme-primary px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 shrink-0"
                 title="Open your army list in Play Mode"
               >
                 <Shield className="w-3.5 h-3.5" />
-                <span>My Army</span>
+                <span className="sm:hidden">Army</span>
+                <span className="hidden sm:inline">My Army</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => setMapModalOpen(true)}
-              className="btn-theme-secondary px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1"
+              className="btn-theme-secondary px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0"
+              title="View Table Map"
             >
               <MapIcon className="w-3.5 h-3.5 text-amber-400" />
               <span>Map</span>
@@ -898,7 +925,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
               <button
                 type="button"
                 onClick={() => setInfoModal({ title: `Twist: ${twist.name}`, body: twist.fullText })}
-                className="btn-theme-secondary px-2.5 py-1 rounded-lg text-xs font-semibold text-purple-300"
+                className="btn-theme-secondary px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-purple-300 shrink-0"
               >
                 Twist
               </button>
@@ -906,7 +933,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             <button
               type="button"
               onClick={onAbandonOrExit}
-              className="btn-theme-secondary px-2.5 py-1 rounded-lg text-xs font-semibold"
+              className="btn-theme-secondary px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold shrink-0"
             >
               Exit
             </button>
