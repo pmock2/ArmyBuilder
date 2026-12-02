@@ -65,12 +65,12 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
   };
 
   const maxY = Math.max(100, ...playerSeries, ...opponentSeries);
-  const chartW = 560;
-  const chartH = 220;
-  const padL = 38;
-  const padR = 20;
-  const padT = 18;
-  const padB = 30;
+  const chartW = 360;
+  const chartH = 215;
+  const padL = 34;
+  const padR = 18;
+  const padT = 24;
+  const padB = 28;
   const plotW = chartW - padL - padR;
   const plotH = chartH - padT - padB;
 
@@ -258,14 +258,14 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto">
-          <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full min-w-[340px] max-h-[260px]">
+        <div className="w-full">
+          <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-auto max-h-[290px]">
             {[0, 25, 50, 75, 100].map((tick) => {
               const y = yFor(tick);
               return (
                 <g key={tick}>
                   <line x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
-                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#94a3b8" fontFamily="monospace">
+                  <text x={padL - 7} y={y + 4} textAnchor="end" fontSize="11.5" fill="#94a3b8" fontFamily="monospace">
                     {tick}
                   </text>
                 </g>
@@ -273,7 +273,7 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
             })}
 
             {[0, 1, 2, 3, 4, 5].map((r) => (
-              <text key={r} x={xFor(r)} y={chartH - 8} textAnchor="middle" fontSize="10" fill="#94a3b8" fontFamily="monospace">
+              <text key={r} x={xFor(r)} y={chartH - 7} textAnchor="middle" fontSize="11.5" fill="#94a3b8" fontFamily="monospace">
                 {r === 0 ? 'Start' : `R${r}`}
               </text>
             ))}
@@ -281,27 +281,35 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
             <polyline fill="none" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={toPolyline(playerSeries)} />
             <polyline fill="none" stroke="#fb7185" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={toPolyline(opponentSeries)} />
 
-            {playerSeries.map((v, i) => (
-              <g key={`p-${i}`}>
-                <circle cx={xFor(i)} cy={yFor(v)} r="4" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.5" />
-                {i > 0 && (
-                  <text x={xFor(i)} y={yFor(v) - 8} textAnchor="middle" fontSize="10" fill="#7dd3fc" fontWeight="bold" fontFamily="monospace">
-                    {v}
-                  </text>
-                )}
-              </g>
-            ))}
+            {playerSeries.map((v, i) => {
+              const isAbove = v >= opponentSeries[i];
+              const labelY = isAbove ? yFor(v) - 9 : Math.min(padT + plotH - 2, yFor(v) + 17);
+              return (
+                <g key={`p-${i}`}>
+                  <circle cx={xFor(i)} cy={yFor(v)} r="4.5" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.5" />
+                  {i > 0 && (
+                    <text x={xFor(i)} y={labelY} textAnchor="middle" fontSize="12" fill="#7dd3fc" fontWeight="bold" fontFamily="monospace">
+                      {v}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
 
-            {opponentSeries.map((v, i) => (
-              <g key={`o-${i}`}>
-                <circle cx={xFor(i)} cy={yFor(v)} r="4" fill="#fb7185" stroke="#0f172a" strokeWidth="1.5" />
-                {i > 0 && (
-                  <text x={xFor(i)} y={yFor(v) + 15} textAnchor="middle" fontSize="10" fill="#fda4af" fontWeight="bold" fontFamily="monospace">
-                    {v}
-                  </text>
-                )}
-              </g>
-            ))}
+            {opponentSeries.map((v, i) => {
+              const isAbove = v > playerSeries[i];
+              const labelY = isAbove ? yFor(v) - 9 : Math.min(padT + plotH - 2, yFor(v) + 17);
+              return (
+                <g key={`o-${i}`}>
+                  <circle cx={xFor(i)} cy={yFor(v)} r="4.5" fill="#fb7185" stroke="#0f172a" strokeWidth="1.5" />
+                  {i > 0 && (
+                    <text x={xFor(i)} y={labelY} textAnchor="middle" fontSize="12" fill="#fda4af" fontWeight="bold" fontFamily="monospace">
+                      {v}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
           </svg>
         </div>
       </div>
