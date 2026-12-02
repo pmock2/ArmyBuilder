@@ -15,6 +15,7 @@ import {
   Check,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Sparkles,
   X,
   ArrowLeft
@@ -37,6 +38,7 @@ import { createEmptyRoundScore } from '../../utils/playNowStorage';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { ImportRosterModal } from '../ImportRosterModal';
+import { PlayNowRosterPickerModal } from './PlayNowRosterPickerModal';
 
 interface PlayNowSetupProps {
   deck: MissionDeckData;
@@ -159,8 +161,9 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [goesFirst, setGoesFirst] = useState<PlayerSide>('player');
   const [twistId, setTwistId] = useState<string>('');
 
-  // Rule info modal
+  // Rule info modal & custom roster picker modal
   const [infoModal, setInfoModal] = useState<{ title: string; body: string; fluff?: string } | null>(null);
+  const [rosterPickerTarget, setRosterPickerTarget] = useState<'player' | 'opponent' | null>(null);
 
   const playerRoster = useMemo(
     () => rosters.find((r) => r.id === playerRosterId) || null,
@@ -439,18 +442,28 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
                   Your Army Roster
                 </label>
-                <select
-                  value={playerRosterId}
-                  onChange={(e) => setPlayerRosterId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-sky-500"
+                <button
+                  type="button"
+                  onClick={() => rosters.length > 0 && setRosterPickerTarget('player')}
+                  disabled={rosters.length === 0}
+                  className="w-full px-3 py-2.5 rounded-xl bg-theme-bg border border-theme-border hover:border-sky-400/70 text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-50"
                 >
-                  {rosters.length === 0 && <option value="">No saved rosters yet</option>}
-                  {rosters.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} — {r.subFactionName || r.factionName} ({r.units.length} units)
-                    </option>
-                  ))}
-                </select>
+                  {playerRoster ? (
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-theme-text truncate">{playerRoster.name}</div>
+                      <div className="text-[11px] text-theme-text-muted truncate">
+                        {playerRoster.subFactionName || playerRoster.factionName}
+                        {playerRoster.detachments?.[0]?.name ? ` • ${playerRoster.detachments[0].name}` : ''}
+                        {` • ${playerRoster.units.length} units`}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="text-sm text-theme-text-muted">
+                      {rosters.length === 0 ? 'No saved rosters yet' : 'Select your army list...'}
+                    </span>
+                  )}
+                  <ChevronDown className="w-4 h-4 text-theme-text-muted shrink-0" />
+                </button>
               </div>
 
               <div>
@@ -668,18 +681,28 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
                     Opponent Army Roster
                   </label>
-                  <select
-                    value={opponentRosterId}
-                    onChange={(e) => setOpponentRosterId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
+                  <button
+                    type="button"
+                    onClick={() => rosters.length > 0 && setRosterPickerTarget('opponent')}
+                    disabled={rosters.length === 0}
+                    className="w-full px-3 py-2.5 rounded-xl bg-theme-bg border border-theme-border hover:border-rose-400/70 text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-50"
                   >
-                    <option value="">-- Select Saved List --</option>
-                    {rosters.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name} — {r.subFactionName || r.factionName} ({r.units.length} units)
-                      </option>
-                    ))}
-                  </select>
+                    {opponentRoster ? (
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-theme-text truncate">{opponentRoster.name}</div>
+                        <div className="text-[11px] text-theme-text-muted truncate">
+                          {opponentRoster.subFactionName || opponentRoster.factionName}
+                          {opponentRoster.detachments?.[0]?.name ? ` • ${opponentRoster.detachments[0].name}` : ''}
+                          {` • ${opponentRoster.units.length} units`}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-sm text-theme-text-muted">
+                        {rosters.length === 0 ? 'No saved rosters yet' : 'Select saved army list...'}
+                      </span>
+                    )}
+                    <ChevronDown className="w-4 h-4 text-theme-text-muted shrink-0" />
+                  </button>
                 </div>
               )}
 
@@ -1096,6 +1119,23 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
           setOppSourceMode('roster');
           setOppImportTab(null);
         }}
+      />
+
+      {/* Custom Grouped Army Roster Picker */}
+      <PlayNowRosterPickerModal
+        isOpen={rosterPickerTarget !== null}
+        onClose={() => setRosterPickerTarget(null)}
+        rosters={rosters}
+        selectedRosterId={rosterPickerTarget === 'opponent' ? opponentRosterId : playerRosterId}
+        onSelectRoster={(id) => {
+          if (rosterPickerTarget === 'opponent') {
+            setOpponentRosterId(id);
+          } else {
+            setPlayerRosterId(id);
+          }
+        }}
+        title={rosterPickerTarget === 'opponent' ? 'Select Opponent Army List' : 'Select Your Army List'}
+        accent={rosterPickerTarget === 'opponent' ? 'rose' : 'sky'}
       />
 
       {/* Full Mission Rule Text Modal */}
