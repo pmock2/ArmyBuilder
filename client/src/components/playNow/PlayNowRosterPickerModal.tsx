@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Check, Shield, Swords } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
+import { useBackNavigation } from '../../utils/backNavigation';
 
 interface PlayNowRosterPickerModalProps {
   isOpen: boolean;
@@ -30,6 +31,8 @@ export const PlayNowRosterPickerModal: React.FC<PlayNowRosterPickerModalProps> =
 }) => {
   const [search, setSearch] = useState('');
   const [selectedGroup, setSelectedGroup] = useState<string>('ALL');
+
+  useBackNavigation(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {

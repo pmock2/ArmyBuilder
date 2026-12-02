@@ -238,6 +238,12 @@ export async function pushLiveGameUpdate(
     if (nextHost.completedAt !== prevHost.completedAt && nextHost.completedAt) {
       patch['game.completedAt'] = nextHost.completedAt;
     }
+    if (nextHost.durationSeconds !== prevHost.durationSeconds && nextHost.durationSeconds !== undefined) {
+      patch['game.durationSeconds'] = nextHost.durationSeconds;
+    }
+    if (nextHost.endedEarlyRound !== prevHost.endedEarlyRound && nextHost.endedEarlyRound !== undefined) {
+      patch['game.endedEarlyRound'] = nextHost.endedEarlyRound;
+    }
     if (JSON.stringify(nextHost.player) !== JSON.stringify(prevHost.player)) {
       patch['game.player'] = nextHost.player;
     }

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil, Share2 } from 'lucide-react';
+import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil, Share2, Clock } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
-import { computeGameTotals } from '../../utils/playNowStorage';
+import { computeGameTotals, formatDurationLabel } from '../../utils/playNowStorage';
 import { PlayNowExportModal } from './PlayNowShareModal';
+import { useBackNavigation } from '../../utils/backNavigation';
 
 interface PlayNowResultsProps {
   game: SavedGame;
@@ -22,6 +23,7 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
   onEditGame
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
+  useBackNavigation(exportOpen, () => setExportOpen(false));
   const totals = computeGameTotals(game);
   const playerMission = deck.primaryMissions.find((m) => m.id === game.player.primaryMissionId);
   const opponentMission = deck.primaryMissions.find((m) => m.id === game.opponent.primaryMissionId);
@@ -102,7 +104,15 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
                   <CheckCircle2 className="w-3 h-3" />
                   Game Saved
                 </span>
-                <span className="text-xs text-theme-text-muted">5 Battle Rounds Complete</span>
+                <span className="text-xs text-theme-text-muted">
+                  {game.endedEarlyRound ? `Ended Early (Round ${game.endedEarlyRound})` : '5 Battle Rounds Complete'}
+                </span>
+                {game.durationSeconds !== undefined && game.durationSeconds > 0 && (
+                  <span className="text-xs font-mono text-amber-300 inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    {formatDurationLabel(game.durationSeconds)}
+                  </span>
+                )}
               </div>
               <h2 className="font-warhammer text-xl sm:text-2xl font-extrabold text-theme-text mt-1">
                 {winnerLabel}

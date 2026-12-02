@@ -174,8 +174,11 @@ export interface SavedGame {
   id: string;
   status: 'in-progress' | 'completed';
   createdAt: string;
+  startedAt?: string;
   updatedAt: string;
   completedAt?: string;
+  durationSeconds?: number;
+  endedEarlyRound?: number;
   currentRound: number; // 1..5
   deploymentId: string;
   layoutId: string;
