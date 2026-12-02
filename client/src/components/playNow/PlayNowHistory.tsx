@@ -11,12 +11,15 @@ import {
   Upload,
   Share2,
   Radio,
-  Clock
+  Clock,
+  TrendingUp,
+  History
 } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import { computeGameTotals, formatDurationLabel, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
 import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
 import { PlayNowJoinLiveModal } from './PlayNowLiveModal';
+import { PlayNowAnalytics } from './PlayNowAnalytics';
 import { useBackNavigation } from '../../utils/backNavigation';
 
 interface PlayNowHistoryProps {
@@ -60,11 +63,14 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   onDeleteSavedGame,
   onImportGame
 }) => {
+  const [activeTab, setActiveTab] = useState<'games' | 'analytics'>('games');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmDiscardActive, setConfirmDiscardActive] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [joinLiveOpen, setJoinLiveOpen] = useState(false);
   const [exportGame, setExportGame] = useState<SavedGame | null>(null);
+
+  useBackNavigation(activeTab === 'analytics', () => setActiveTab('games'));
 
   useBackNavigation(importModalOpen, () => setImportModalOpen(false));
   useBackNavigation(joinLiveOpen, () => setJoinLiveOpen(false));
@@ -126,6 +132,38 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
         </div>
       </div>
 
+      {/* Games / Analytics Toggle Tabs */}
+      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-theme-surface border border-theme-border-subtle">
+        <button
+          type="button"
+          onClick={() => setActiveTab('games')}
+          className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+            activeTab === 'games'
+              ? 'bg-theme-accent text-white shadow-sm'
+              : 'text-theme-text-muted hover:text-theme-text'
+          }`}
+        >
+          <History className="w-3.5 h-3.5" />
+          <span>Games ({savedGames.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('analytics')}
+          className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+            activeTab === 'analytics'
+              ? 'bg-theme-accent text-white shadow-sm'
+              : 'text-theme-text-muted hover:text-theme-text'
+          }`}
+        >
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>Analytics</span>
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? (
+        <PlayNowAnalytics deck={deck} savedGames={savedGames} />
+      ) : (
+        <>
       {/* Ongoing Active Battle Card */}
       {activeGame && activeTotals && (
         <div className="rounded-2xl border border-amber-500/45 bg-gradient-to-br from-amber-950/30 via-theme-surface to-theme-surface p-4 space-y-3 shadow-lg">
@@ -392,6 +430,8 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
           </div>
         )}
       </div>
+        </>
+      )}
 
       <PlayNowExportModal game={exportGame} onClose={() => setExportGame(null)} />
       <PlayNowImportModal
