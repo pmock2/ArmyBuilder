@@ -12,7 +12,6 @@ import {
   Flag,
   X,
   RotateCcw,
-  Sparkles,
   Zap,
   Shield
 } from 'lucide-react';
@@ -20,8 +19,7 @@ import {
   MissionDeckData,
   PlayerSide,
   RoundPlayerScore,
-  SavedGame,
-  SecondaryMode
+  SavedGame
 } from '../../types/playNow';
 import {
   PRIMARY_MISSION_SPECS,
@@ -142,33 +140,6 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     onUpdateGame(nextGame);
   };
 
-  const switchSecondaryMode = (side: PlayerSide, mode: SecondaryMode) => {
-    const cfg = getPlayerCfg(side);
-    const currentRd = game.rounds[round];
-    const nextGame: SavedGame = {
-      ...game,
-      [side]: {
-        ...cfg,
-        secondaryMode: mode
-      },
-      rounds: {
-        ...game.rounds,
-        [round]: {
-          ...currentRd,
-          [side]: {
-            ...currentRd[side],
-            secondaryMode: mode,
-            activeSecondaries:
-              mode === 'fixed'
-                ? cfg.fixedSecondaryIds.map((id) => ({ secondaryId: id, scoredVp: 0 }))
-                : currentRd[side].activeSecondaries
-          }
-        }
-      }
-    };
-    onUpdateGame(nextGame);
-  };
-
   const drawRandomSecondary = (side: PlayerSide) => {
     const cfg = getPlayerCfg(side);
     const rdScore = game.rounds[round]?.[side];
@@ -269,23 +240,14 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
 
     // Enforce mandatory Round 1 restriction (Defend Stronghold)
     const spec = SECONDARY_MISSION_SPECS[secondaryId];
-    if (round === 1 && spec?.round1Rule === 'mandatory-redraw' && cfg.secondaryMode === 'tactical') return;
+    if (round === 1 && spec?.round1Rule === 'mandatory-redraw') return;
 
     const currentRd = game.rounds[round];
-    const nextFixed =
-      cfg.secondaryMode === 'fixed'
-        ? Array.from(new Set([...cfg.fixedSecondaryIds, secondaryId])).slice(0, 2)
-        : cfg.fixedSecondaryIds;
-
     const nextGame: SavedGame = {
       ...game,
       [side]: {
         ...cfg,
-        fixedSecondaryIds: nextFixed,
-        remainingDeckIds:
-          cfg.secondaryMode === 'tactical'
-            ? cfg.remainingDeckIds.filter((id) => id !== secondaryId)
-            : cfg.remainingDeckIds
+        remainingDeckIds: cfg.remainingDeckIds.filter((id) => id !== secondaryId)
       },
       rounds: {
         ...game.rounds,
@@ -305,7 +267,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     updateRoundScore(side, (prev) => {
       const nextList = prev.activeSecondaries.map((entry) =>
         entry.secondaryId === secondaryId
-          ? { ...entry, scoredVp: vp, achieved: vp > 0 && prev.secondaryMode === 'tactical' }
+          ? { ...entry, scoredVp: vp, achieved: vp > 0 }
           : entry
       );
       const raw = nextList.reduce((acc, s) => acc + s.scoredVp, 0);
@@ -333,11 +295,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
       [side]: {
         ...cfg,
         currentCp: nextCp,
-        discardedIds: Array.from(new Set([...cfg.discardedIds, secondaryId])),
-        fixedSecondaryIds:
-          cfg.secondaryMode === 'fixed'
-            ? cfg.fixedSecondaryIds.filter((id) => id !== secondaryId)
-            : cfg.fixedSecondaryIds
+        discardedIds: Array.from(new Set([...cfg.discardedIds, secondaryId]))
       },
       rounds: {
         ...game.rounds,
@@ -372,7 +330,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   };
 
   const advanceToRound = (nextRound: number) => {
-    // Carry over unachieved tactical secondaries & fixed secondaries into the next round if next round has none yet
+    // Carry over unachieved tactical secondaries into the next round if next round has none yet
     const prevRd = game.rounds[round];
     const nextRd = game.rounds[nextRound];
     if (!prevRd || !nextRd) return;
@@ -380,15 +338,6 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     const buildNextSide = (side: PlayerSide): RoundPlayerScore => {
       const target = nextRd[side];
       if (target.activeSecondaries.length > 0) return target;
-      const cfg = getPlayerCfg(side);
-      if (cfg.secondaryMode === 'fixed') {
-        return {
-          ...target,
-          secondaryMode: 'fixed',
-          activeSecondaries: cfg.fixedSecondaryIds.map((id) => ({ secondaryId: id, scoredVp: 0 }))
-        };
-      }
-      // Keep unachieved tactical secondaries (where scoredVp === 0)
       const carried = prevRd[side].activeSecondaries
         .filter((s) => s.scoredVp === 0 && !s.achieved)
         .map((s) => ({ secondaryId: s.secondaryId, scoredVp: 0 }));
@@ -469,7 +418,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     e.target.value = '';
   };
 
-  const renderPlayerHalf = (side: PlayerSide, turnOrderLabel: string) => {
+  const renderPlayerHalf = (side: PlayerSide) => {
     const cfg = getPlayerCfg(side);
     const rdScore = game.rounds[round]?.[side];
     if (!rdScore) return null;
@@ -478,48 +427,34 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     const missionSpec = PRIMARY_MISSION_SPECS[cfg.primaryMissionId];
     const activeControls = (missionSpec?.controls || []).filter((c) => isControlActiveForRound(c, round));
     const isPlayer = side === 'player';
-    const borderClass = isPlayer ? 'border-sky-500/45' : 'border-rose-500/45';
-    const accentBadge = isPlayer
-      ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-      : 'bg-rose-500/20 border-rose-400/50 text-rose-200';
+    const borderClass = isPlayer ? 'border-sky-500/40' : 'border-rose-500/40';
+    const dotClass = isPlayer ? 'bg-sky-400' : 'bg-rose-400';
 
-    const cumPrim = isPlayer ? totals.playerPrimary : totals.opponentPrimary;
-    const cumSec = isPlayer ? totals.playerSecondary : totals.opponentSecondary;
-    const cumTotal = isPlayer ? totals.playerTotal : totals.opponentTotal;
+    const roundTotal = rdScore.primaryVpCapped + rdScore.secondaryVpCapped;
 
-    const eligibleManualSecondaries =
-      cfg.secondaryMode === 'fixed'
-        ? deck.secondaryMissions.filter((s) => s.isFixedEligible)
-        : deck.secondaryMissions.filter((s) => {
-            if (round === 1 && SECONDARY_MISSION_SPECS[s.id]?.round1Rule === 'mandatory-redraw') return false;
-            return !rdScore.activeSecondaries.some((a) => a.secondaryId === s.id);
-          });
+    const eligibleManualSecondaries = deck.secondaryMissions.filter((s) => {
+      if (round === 1 && SECONDARY_MISSION_SPECS[s.id]?.round1Rule === 'mandatory-redraw') return false;
+      return !rdScore.activeSecondaries.some((a) => a.secondaryId === s.id);
+    });
 
     return (
-      <section className={`rounded-2xl border ${borderClass} bg-theme-surface p-4 sm:p-5 space-y-4 shadow-lg`}>
-        {/* Player Half Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-theme-border-subtle">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${accentBadge}`}>
-                {turnOrderLabel}
-              </span>
-              <h3 className="font-warhammer text-base sm:text-lg font-extrabold text-theme-text truncate">
-                {cfg.name}
-              </h3>
-              <span className="text-[11px] px-2 py-0.5 rounded-md bg-theme-card border border-theme-border-subtle text-theme-text-muted">
-                {game.defender === side ? 'Defender' : 'Attacker'}
-              </span>
-            </div>
-            <p className="text-xs text-theme-text-muted truncate mt-0.5">
-              {cfg.rosterName} ({cfg.factionName})
-            </p>
+      <section className={`rounded-2xl border ${borderClass} bg-theme-surface p-3.5 sm:p-4 space-y-3 shadow-lg`}>
+        {/* Streamlined Player Header */}
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-theme-border-subtle">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} />
+            <h3 className="font-warhammer text-base sm:text-lg font-extrabold text-theme-text truncate">
+              {cfg.name}
+            </h3>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-theme-card border border-theme-border-subtle text-theme-text-muted shrink-0">
+              {game.defender === side ? 'Defender' : 'Attacker'}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             {cfg.trackCp && (
-              <div className="flex items-center gap-1 bg-theme-bg border border-theme-border rounded-xl px-2 py-1">
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <div className="flex items-center gap-1 bg-theme-bg border border-theme-border rounded-lg px-1.5 py-0.5">
+                <Zap className="w-3 h-3 text-amber-400" />
                 <button
                   type="button"
                   onClick={() => adjustCp(side, -1)}
@@ -528,7 +463,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                 >
                   <Minus className="w-3 h-3" />
                 </button>
-                <span className="text-xs font-mono font-bold text-amber-300 min-w-[34px] text-center">
+                <span className="text-xs font-mono font-bold text-amber-300 min-w-[30px] text-center">
                   {cfg.currentCp} CP
                 </span>
                 <button
@@ -542,39 +477,27 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
               </div>
             )}
 
-            <div className="text-right bg-theme-card border border-theme-border-subtle rounded-xl px-3 py-1">
-              <div className="text-lg font-extrabold font-mono text-theme-text leading-tight">
-                {cumTotal} <span className="text-[10px] font-normal text-theme-text-muted">VP</span>
-              </div>
-              <div className="text-[10px] font-mono text-theme-text-muted">
-                P:{cumPrim}/45 • S:{cumSec}/45
-              </div>
-            </div>
+            <span className="text-xs font-mono font-bold px-2 py-1 rounded-lg bg-theme-card border border-theme-border-subtle text-theme-text">
+              +{roundTotal} VP
+            </span>
           </div>
         </div>
 
-        {/* PRIMARY MISSION BLOCK */}
-        <div className="rounded-xl border border-theme-border-subtle bg-theme-card/70 p-3.5 sm:p-4 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold">
-                  Primary Mission
-                </span>
-                <h4 className="font-warhammer text-sm sm:text-base font-bold text-theme-text">
-                  {mission?.name || cfg.primaryMissionId}
-                </h4>
-              </div>
-              {missionSpec && (
-                <p className="text-xs text-theme-text-secondary mt-1 leading-relaxed">
-                  {missionSpec.shortSummary}
-                </p>
-              )}
+        {/* PRIMARY MISSION */}
+        <div className="rounded-xl border border-theme-border-subtle bg-theme-card/60 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold shrink-0">
+                Primary
+              </span>
+              <h4 className="font-warhammer text-sm font-bold text-theme-text truncate">
+                {mission?.name || cfg.primaryMissionId}
+              </h4>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-theme-bg border border-theme-border text-amber-300">
-                +{rdScore.primaryVpCapped} / 15 VP
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-theme-bg border border-theme-border text-amber-300">
+                +{rdScore.primaryVpCapped}/15
               </span>
               {mission && (
                 <button
@@ -582,39 +505,26 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   onClick={() =>
                     setInfoModal({
                       title: mission.name,
-                      subtitle: 'Primary Mission — Official 11th Edition Rules',
+                      subtitle: 'Primary Mission',
                       body: mission.fullText,
                       fluff: mission.fluff
                     })
                   }
-                  className="btn-theme-icon min-w-[32px] min-h-[32px] rounded-lg"
-                  title="Read full Primary Mission rules"
+                  className="btn-theme-icon min-w-[28px] min-h-[28px] rounded-lg"
+                  title="View Primary Mission rules"
                 >
-                  <Info className="w-4 h-4 text-sky-400" />
+                  <Info className="w-3.5 h-3.5 text-sky-400" />
                 </button>
               )}
             </div>
           </div>
 
-          {missionSpec?.specialNote && (
-            <div className="text-[11px] px-3 py-2 rounded-lg bg-sky-950/40 border border-sky-700/40 text-sky-200">
-              <strong>Special Rule:</strong> {missionSpec.specialNote}
-            </div>
-          )}
-
-          {missionSpec?.objectiveAction && (
-            <div className="text-[11px] px-3 py-2 rounded-lg bg-amber-950/35 border border-amber-700/40 text-amber-200">
-              <strong>Objective Action — {missionSpec.objectiveAction.name}:</strong> {missionSpec.objectiveAction.summary}
-            </div>
-          )}
-
-          {/* Unique Controls for this Primary Mission in the Current Round */}
           {activeControls.length === 0 ? (
-            <div className="text-xs text-theme-text-muted italic py-2">
-              No Primary Mission scoring triggers in Round {round}.
+            <div className="text-xs text-theme-text-muted italic py-1">
+              No primary scoring in Round {round}.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {activeControls.map((ctrl) => {
                 const val = rdScore.primaryValues[ctrl.id] || 0;
                 const earned = computeControlVp(ctrl, val);
@@ -632,7 +542,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                       type="button"
                       disabled={blockedByParent}
                       onClick={() => handlePrimaryControlChange(side, ctrl.id, checked ? 0 : 1)}
-                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-left transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
+                      className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
                         checked
                           ? 'bg-emerald-950/45 border-emerald-500/60 text-theme-text'
                           : 'bg-theme-bg/80 border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
@@ -640,25 +550,24 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                             checked
                               ? 'bg-emerald-500 border-emerald-400 text-slate-950'
                               : 'border-theme-border bg-theme-surface'
                           }`}
                         >
-                          {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                          {checked && <Check className="w-3 h-3 stroke-[3]" />}
                         </span>
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold text-theme-text">{ctrl.label}</div>
-                          <div className="text-[10px] text-theme-text-muted">{ctrl.shortRule}</div>
-                        </div>
+                        <span className="text-xs font-semibold text-theme-text leading-snug">
+                          {ctrl.label}
+                        </span>
                       </div>
                       <span
                         className={`text-xs font-mono font-bold shrink-0 ${
                           checked ? 'text-emerald-300' : 'text-theme-text-muted'
                         }`}
                       >
-                        +{ctrl.vp} VP
+                        +{ctrl.vp}
                       </span>
                     </button>
                   );
@@ -675,15 +584,14 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   return (
                     <div
                       key={ctrl.id}
-                      className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-theme-border-subtle bg-theme-bg/80 ${
+                      className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border border-theme-border-subtle bg-theme-bg/80 ${
                         blockedByParent ? 'opacity-45' : ''
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-theme-text">{ctrl.label}</div>
-                        <div className="text-[10px] text-theme-text-muted">{ctrl.shortRule}</div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs font-semibold text-theme-text leading-snug min-w-0">
+                        {ctrl.label}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => handlePrimaryControlChange(side, ctrl.id, Math.max(0, val - 1))}
@@ -692,7 +600,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-6 text-center font-mono text-sm font-bold text-theme-text">
+                        <span className="w-5 text-center font-mono text-sm font-bold text-theme-text">
                           {val}
                         </span>
                         <button
@@ -703,8 +611,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-xs font-mono font-bold text-amber-300 min-w-[44px] text-right">
-                          +{earned} VP
+                        <span className="text-xs font-mono font-bold text-amber-300 min-w-[34px] text-right">
+                          +{earned}
                         </span>
                       </div>
                     </div>
@@ -715,14 +623,11 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   return (
                     <div
                       key={ctrl.id}
-                      className="px-3 py-2.5 rounded-xl border border-theme-border-subtle bg-theme-bg/80 space-y-2"
+                      className="px-3 py-2 rounded-xl border border-theme-border-subtle bg-theme-bg/80 space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-semibold text-theme-text">{ctrl.label}</div>
-                          <div className="text-[10px] text-theme-text-muted">{ctrl.shortRule}</div>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-amber-300">+{earned} VP</span>
+                        <span className="text-xs font-semibold text-theme-text">{ctrl.label}</span>
+                        <span className="text-xs font-mono font-bold text-amber-300">+{earned}</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {ctrl.options.map((opt, idx) => {
@@ -732,7 +637,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                               key={opt.label}
                               type="button"
                               onClick={() => handlePrimaryControlChange(side, ctrl.id, idx)}
-                              className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${
                                 active
                                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                                   : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
@@ -753,72 +658,44 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           )}
         </div>
 
-        {/* SECONDARY MISSION TRACKER */}
-        <div className="rounded-xl border border-theme-border-subtle bg-theme-card/70 p-3.5 sm:p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 font-bold">
-                Secondary Missions
-              </span>
-              <div className="inline-flex rounded-lg bg-theme-bg border border-theme-border p-0.5 text-[11px]">
-                {(['tactical', 'fixed'] as SecondaryMode[]).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => switchSecondaryMode(side, mode)}
-                    className={`px-2 py-0.5 rounded-md font-semibold capitalize ${
-                      cfg.secondaryMode === mode
-                        ? 'bg-theme-accent text-white'
-                        : 'text-theme-text-muted hover:text-theme-text'
-                    }`}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-theme-bg border border-theme-border text-sky-300">
-              +{rdScore.secondaryVpCapped} / 15 VP
+        {/* SECONDARY MISSIONS (Tactical) */}
+        <div className="rounded-xl border border-theme-border-subtle bg-theme-card/60 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 font-bold">
+              Secondaries
+            </span>
+            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-theme-bg border border-theme-border text-sky-300">
+              +{rdScore.secondaryVpCapped}/15
             </span>
           </div>
 
-          {/* Draw Random / Pick Secondary Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            {cfg.secondaryMode === 'tactical' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => drawRandomSecondary(side)}
-                  disabled={cfg.remainingDeckIds.length === 0}
-                  className="btn-theme-primary px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
-                >
-                  <Dices className="w-3.5 h-3.5" />
-                  <span>Draw Random ({cfg.remainingDeckIds.length} left)</span>
-                </button>
-                {cfg.remainingDeckIds.length === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => reshuffleTacticalDeck(side)}
-                    className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>Reshuffle</span>
-                  </button>
-                )}
-              </>
+            <button
+              type="button"
+              onClick={() => drawRandomSecondary(side)}
+              disabled={cfg.remainingDeckIds.length === 0}
+              className="btn-theme-primary px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <Dices className="w-3.5 h-3.5" />
+              <span>Draw ({cfg.remainingDeckIds.length})</span>
+            </button>
+            {cfg.remainingDeckIds.length === 0 && (
+              <button
+                type="button"
+                onClick={() => reshuffleTacticalDeck(side)}
+                className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reshuffle</span>
+              </button>
             )}
 
             <select
               value=""
               onChange={(e) => addSpecificSecondary(side, e.target.value)}
-              className="flex-1 min-w-[170px] px-2.5 py-1.5 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-xs"
+              className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-xs"
             >
-              <option value="">
-                {cfg.secondaryMode === 'fixed'
-                  ? '+ Pick Fixed Secondary (max 2)...'
-                  : '+ Pick Specific Secondary...'}
-              </option>
+              <option value="">+ Pick Secondary...</option>
               {eligibleManualSecondaries.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -827,69 +704,42 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             </select>
           </div>
 
-          {round === 1 && cfg.secondaryMode === 'tactical' && (
-            <p className="text-[10px] text-theme-text-muted flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-amber-400 shrink-0" />
-              <span>Round 1 rules: Defend Stronghold cannot be drawn in Round 1. Forward Position &amp; Behind Enemy Lines offer a free optional redraw if drawn.</span>
-            </p>
-          )}
-
-          {/* Active Secondaries List */}
-          {rdScore.activeSecondaries.length === 0 ? (
-            <div className="text-xs text-theme-text-muted italic py-2 text-center border border-dashed border-theme-border-subtle rounded-xl">
-              No active secondary missions for Round {round}. Draw random or pick above.
-            </div>
-          ) : (
-            <div className="space-y-2">
+          {rdScore.activeSecondaries.length > 0 && (
+            <div className="space-y-1.5">
               {rdScore.activeSecondaries.map((entry) => {
                 const card = deck.secondaryMissions.find((s) => s.id === entry.secondaryId);
                 const spec = SECONDARY_MISSION_SPECS[entry.secondaryId];
-                const options =
-                  cfg.secondaryMode === 'fixed' && spec?.fixedOptions
-                    ? spec.fixedOptions
-                    : spec?.tacticalOptions || [
-                        { label: '0', vp: 0 },
-                        { label: '2VP', vp: 2 },
-                        { label: '3VP', vp: 3 },
-                        { label: '5VP', vp: 5 }
-                      ];
+                const options = spec?.tacticalOptions || [
+                  { label: '0', vp: 0 },
+                  { label: '2VP', vp: 2 },
+                  { label: '3VP', vp: 3 },
+                  { label: '5VP', vp: 5 }
+                ];
 
                 return (
                   <div
                     key={entry.secondaryId}
-                    className={`rounded-xl border p-3 space-y-2 ${
+                    className={`rounded-xl border p-2.5 space-y-2 ${
                       entry.scoredVp > 0
                         ? 'bg-emerald-950/35 border-emerald-600/50'
                         : 'bg-theme-bg/80 border-theme-border-subtle'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-theme-text">
-                            {card?.name || entry.secondaryId}
-                          </span>
-                          {spec?.whenLabel && (
-                            <span className="text-[10px] text-theme-text-muted">({spec.whenLabel})</span>
-                          )}
-                        </div>
-                        {spec && (
-                          <p className="text-[11px] text-theme-text-secondary mt-0.5 leading-snug">
-                            {spec.shortSummary}
-                          </p>
-                        )}
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-theme-text truncate">
+                        {card?.name || entry.secondaryId}
+                      </span>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        {round === 1 && cfg.secondaryMode === 'tactical' && spec?.round1Rule === 'optional-redraw' && (
+                        {round === 1 && spec?.round1Rule === 'optional-redraw' && (
                           <button
                             type="button"
                             onClick={() => optionalRedrawSecondary(side, entry.secondaryId)}
-                            className="px-2 py-1 rounded-lg bg-sky-950/60 border border-sky-500/50 text-sky-200 text-[10px] font-bold hover:bg-sky-900/70 flex items-center gap-1"
-                            title="Round 1 optional rule: shuffle this card back and draw a new one for free"
+                            className="px-2 py-0.5 rounded-lg bg-sky-950/60 border border-sky-500/50 text-sky-200 text-[10px] font-bold hover:bg-sky-900/70 flex items-center gap-1"
+                            title="Round 1 optional redraw"
                           >
                             <RotateCcw className="w-3 h-3" />
-                            <span>Free R1 Redraw</span>
+                            <span>Redraw</span>
                           </button>
                         )}
                         {card && (
@@ -898,23 +748,23 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                             onClick={() =>
                               setInfoModal({
                                 title: card.name,
-                                subtitle: `Secondary Mission${card.isFixedEligible ? ' • Fixed Eligible' : ''}`,
+                                subtitle: 'Secondary Mission',
                                 body: card.fullText,
                                 fluff: card.fluff
                               })
                             }
-                            className="btn-theme-icon min-w-[28px] min-h-[28px] rounded-lg"
-                            title="Read full Secondary Mission rules"
+                            className="btn-theme-icon min-w-[26px] min-h-[26px] rounded-lg"
+                            title="View Secondary Mission rules"
                           >
                             <Info className="w-3.5 h-3.5 text-sky-400" />
                           </button>
                         )}
-                        {cfg.secondaryMode === 'tactical' && cfg.trackCp && (
+                        {cfg.trackCp && (
                           <button
                             type="button"
                             onClick={() => discardSecondary(side, entry.secondaryId, true)}
-                            className="px-2 py-1 rounded-lg bg-amber-950/50 border border-amber-600/40 text-amber-300 text-[10px] font-bold hover:bg-amber-900/60"
-                            title="Discard for +1 CP at end of turn"
+                            className="px-2 py-0.5 rounded-lg bg-amber-950/50 border border-amber-600/40 text-amber-300 text-[10px] font-bold hover:bg-amber-900/60"
+                            title="Discard for +1 CP"
                           >
                             +1 CP
                           </button>
@@ -922,15 +772,14 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         <button
                           type="button"
                           onClick={() => discardSecondary(side, entry.secondaryId, false)}
-                          className="p-1.5 rounded-lg text-theme-text-muted hover:text-red-400"
-                          title="Discard secondary"
+                          className="p-1 rounded-lg text-theme-text-muted hover:text-red-400"
+                          title="Discard"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Quick VP Buttons */}
                     <div className="flex flex-wrap gap-1.5">
                       {options.map((opt) => {
                         const active = entry.scoredVp === opt.vp;
@@ -961,22 +810,68 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-16">
-      {/* Top Sticky Scoreboard & Round Bar */}
-      <div className="sticky top-0 z-30 rounded-2xl border border-theme-border bg-theme-surface p-3 sm:p-4 shadow-xl space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center gap-2 font-mono text-sm sm:text-base font-extrabold">
-              <span className="text-sky-300 truncate max-w-[110px] sm:max-w-[160px]">{game.player.name}</span>
-              <span className="px-2 py-0.5 rounded-lg bg-sky-950/60 border border-sky-500/40 text-sky-200">
-                {totals.playerTotal}
-              </span>
-              <span className="text-theme-text-muted text-xs">vs</span>
-              <span className="px-2 py-0.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200">
-                {totals.opponentTotal}
-              </span>
-              <span className="text-rose-300 truncate max-w-[110px] sm:max-w-[160px]">{game.opponent.name}</span>
+    <div className="space-y-3.5 pb-16">
+      {/* Top Sticky Scoreboard & Streamlined Round Bar */}
+      <div className="sticky top-0 z-30 rounded-2xl border border-theme-border bg-theme-surface px-3 py-2.5 sm:px-4 sm:py-3 shadow-xl space-y-2">
+        {/* Hero Scoreboard */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 min-w-0 bg-sky-950/35 border border-sky-500/35 rounded-xl px-2.5 py-1.5">
+            <div className="min-w-0 text-left sm:text-right">
+              <div className="text-xs sm:text-sm font-bold text-sky-200 truncate">{game.player.name}</div>
+              <div className="text-[10px] font-mono text-sky-300/70">
+                P:{totals.playerPrimary} · S:{totals.playerSecondary}
+              </div>
             </div>
+            <span className="text-2xl sm:text-3xl font-black font-mono text-sky-300 leading-none tabular-nums">
+              {totals.playerTotal}
+            </span>
+          </div>
+
+          <span className="text-[10px] font-mono uppercase tracking-widest text-theme-text-muted font-bold">
+            VS
+          </span>
+
+          <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 min-w-0 bg-rose-950/35 border border-rose-500/35 rounded-xl px-2.5 py-1.5">
+            <span className="text-2xl sm:text-3xl font-black font-mono text-rose-300 leading-none tabular-nums">
+              {totals.opponentTotal}
+            </span>
+            <div className="min-w-0 text-right sm:text-left">
+              <div className="text-xs sm:text-sm font-bold text-rose-200 truncate">{game.opponent.name}</div>
+              <div className="text-[10px] font-mono text-rose-300/70">
+                P:{totals.opponentPrimary} · S:{totals.opponentSecondary}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Round Pills + Utility Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1 rounded-xl bg-theme-bg border border-theme-border-subtle p-1">
+            {[1, 2, 3, 4, 5].map((r) => {
+              const active = round === r;
+              const rdData = game.rounds[r];
+              const rdPts =
+                (rdData?.player.primaryVpCapped || 0) +
+                (rdData?.player.secondaryVpCapped || 0) +
+                (rdData?.opponent.primaryVpCapped || 0) +
+                (rdData?.opponent.secondaryVpCapped || 0);
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => advanceToRound(r)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                    active
+                      ? 'bg-theme-accent text-white shadow-sm'
+                      : rdPts > 0
+                      ? 'text-emerald-300 hover:bg-theme-card'
+                      : 'text-theme-text-muted hover:text-theme-text hover:bg-theme-card'
+                  }`}
+                >
+                  R{r}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -984,8 +879,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenMyArmyPlayMode(game.player.rosterId!)}
-                className="btn-theme-primary px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"
-                title="Open your army list in Play Mode (with a quick button to return to this battle)"
+                className="btn-theme-primary px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"
+                title="Open your army list in Play Mode"
               >
                 <Shield className="w-3.5 h-3.5" />
                 <span>My Army</span>
@@ -994,7 +889,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             <button
               type="button"
               onClick={() => setMapModalOpen(true)}
-              className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1"
+              className="btn-theme-secondary px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1"
             >
               <MapIcon className="w-3.5 h-3.5 text-amber-400" />
               <span>Map</span>
@@ -1003,7 +898,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
               <button
                 type="button"
                 onClick={() => setInfoModal({ title: `Twist: ${twist.name}`, body: twist.fullText })}
-                className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold text-purple-300"
+                className="btn-theme-secondary px-2.5 py-1 rounded-lg text-xs font-semibold text-purple-300"
               >
                 Twist
               </button>
@@ -1011,48 +906,19 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             <button
               type="button"
               onClick={onAbandonOrExit}
-              className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold"
+              className="btn-theme-secondary px-2.5 py-1 rounded-lg text-xs font-semibold"
             >
-              Save &amp; Exit
+              Exit
             </button>
           </div>
         </div>
-
-        {/* Battle Round Tabs 1..5 */}
-        <div className="grid grid-cols-5 gap-1.5">
-          {[1, 2, 3, 4, 5].map((r) => {
-            const active = round === r;
-            const rdData = game.rounds[r];
-            const rdPts =
-              (rdData?.player.primaryVpCapped || 0) +
-              (rdData?.player.secondaryVpCapped || 0) +
-              (rdData?.opponent.primaryVpCapped || 0) +
-              (rdData?.opponent.secondaryVpCapped || 0);
-            return (
-              <button
-                key={r}
-                type="button"
-                onClick={() => advanceToRound(r)}
-                className={`py-1.5 px-2 rounded-xl border text-xs font-bold transition-all ${
-                  active
-                    ? 'bg-theme-accent/25 border-theme-accent text-theme-text'
-                    : rdPts > 0
-                    ? 'bg-theme-card border-emerald-700/40 text-emerald-300'
-                    : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
-                }`}
-              >
-                Round {r}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
-      {/* TOP HALF: GOES FIRST PLAYER */}
-      {renderPlayerHalf(firstSide, `Round ${round} • Top (Goes First)`)}
+      {/* TOP HALF: FIRST PLAYER */}
+      {renderPlayerHalf(firstSide)}
 
-      {/* BOTTOM HALF: GOES SECOND PLAYER */}
-      {renderPlayerHalf(secondSide, `Round ${round} • Bottom (Goes Second)`)}
+      {/* BOTTOM HALF: SECOND PLAYER */}
+      {renderPlayerHalf(secondSide)}
 
       {/* Next Round / Finish Battle Action */}
       <div className="pt-2 flex justify-end">
