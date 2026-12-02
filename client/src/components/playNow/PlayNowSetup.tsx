@@ -39,6 +39,7 @@ import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { ImportRosterModal } from '../ImportRosterModal';
 import { PlayNowRosterPickerModal } from './PlayNowRosterPickerModal';
+import { PlayNowSelect } from './PlayNowSelect';
 
 interface PlayNowSetupProps {
   deck: MissionDeckData;
@@ -616,22 +617,17 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                       <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
                         Faction
                       </label>
-                      <select
+                      <PlayNowSelect
                         value={oppFactionId}
-                        onChange={(e) => {
-                          const nextId = e.target.value;
+                        onChange={(nextId) => {
                           setOppFactionId(nextId);
                           const fac = allFactions.find((f) => f.id === nextId);
                           setOppSubFactionId(fac?.subFactions?.[0]?.id || '');
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
-                      >
-                        {oppAvailableFactions.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={oppAvailableFactions.map((f) => ({ value: f.id, label: f.name }))}
+                        title={`Select ${oppSuperFaction} Faction`}
+                        accent="rose"
+                      />
                     </div>
 
                     {oppSubFactions.length > 0 && (
@@ -639,17 +635,13 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                         <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
                           Subfaction / Chapter
                         </label>
-                        <select
+                        <PlayNowSelect
                           value={oppSubFactionId}
-                          onChange={(e) => setOppSubFactionId(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
-                        >
-                          {oppSubFactions.map((sf) => (
-                            <option key={sf.id} value={sf.id}>
-                              {sf.name}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(val) => setOppSubFactionId(val)}
+                          options={oppSubFactions.map((sf) => ({ value: sf.id, label: sf.name }))}
+                          title="Select Subfaction / Chapter"
+                          accent="rose"
+                        />
                       </div>
                     )}
                   </div>
@@ -658,21 +650,18 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
                       Detachment
                     </label>
-                    <select
+                    <PlayNowSelect
                       value={oppDetachmentName}
-                      onChange={(e) => setOppDetachmentName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
-                    >
-                      {oppDetachments.length === 0 ? (
-                        <option value="">-- Any / Custom Detachment --</option>
-                      ) : (
-                        oppDetachments.map((d) => (
-                          <option key={d.id} value={d.name}>
-                            {d.name}
-                          </option>
-                        ))
-                      )}
-                    </select>
+                      onChange={(val) => setOppDetachmentName(val)}
+                      options={
+                        oppDetachments.length === 0
+                          ? [{ value: '', label: 'Any / Custom Detachment' }]
+                          : oppDetachments.map((d) => ({ value: d.name, label: d.name }))
+                      }
+                      placeholder="Select Detachment..."
+                      title="Select Opponent Detachment"
+                      accent="rose"
+                    />
                   </div>
                 </div>
               ) : (
@@ -859,17 +848,24 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <select
+                      <PlayNowSelect
                         value={chosen.id}
-                        onChange={(e) => slot.onChange(e.target.value)}
-                        className="flex-1 px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm font-semibold"
-                      >
-                        {deck.primaryMissions.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.name} {slot.recommended?.id === m.id ? '★ (Suggested)' : ''}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => slot.onChange(val)}
+                        options={[...deck.primaryMissions]
+                          .sort((a, b) => {
+                            if (slot.recommended?.id === a.id) return -1;
+                            if (slot.recommended?.id === b.id) return 1;
+                            return a.name.localeCompare(b.name);
+                          })
+                          .map((m) => ({
+                            value: m.id,
+                            label: m.name,
+                            badge: slot.recommended?.id === m.id ? 'Suggested' : undefined
+                          }))}
+                        title={slot.label}
+                        accent={slot.border.includes('sky') ? 'sky' : 'rose'}
+                        className="flex-1"
+                      />
                       <button
                         type="button"
                         onClick={() => setInfoModal({ title: chosen.name, body: chosen.fullText, fluff: chosen.fluff })}
@@ -1046,18 +1042,19 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
             <label className="block text-xs font-bold uppercase tracking-wider text-theme-text-secondary">
               Optional Twist Card
             </label>
-            <select
+            <PlayNowSelect
               value={twistId}
-              onChange={(e) => setTwistId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm"
-            >
-              <option value="">No Twist (Standard Chapter Approved)</option>
-              {deck.twists.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setTwistId(val)}
+              options={[
+                { value: '', label: 'No Twist (Standard Chapter Approved)' },
+                ...[...deck.twists]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((t) => ({ value: t.id, label: t.name }))
+              ]}
+              placeholder="No Twist (Standard Chapter Approved)"
+              title="Select Optional Twist"
+              accent="purple"
+            />
           </div>
         </div>
       )}
