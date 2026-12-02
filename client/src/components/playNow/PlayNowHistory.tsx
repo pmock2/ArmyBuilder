@@ -10,12 +10,14 @@ import {
   Calendar,
   Upload,
   Share2,
-  Radio
+  Radio,
+  Clock
 } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
-import { computeGameTotals, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
+import { computeGameTotals, formatDurationLabel, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
 import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
 import { PlayNowJoinLiveModal } from './PlayNowLiveModal';
+import { useBackNavigation } from '../../utils/backNavigation';
 
 interface PlayNowHistoryProps {
   deck: MissionDeckData;
@@ -63,6 +65,10 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [joinLiveOpen, setJoinLiveOpen] = useState(false);
   const [exportGame, setExportGame] = useState<SavedGame | null>(null);
+
+  useBackNavigation(importModalOpen, () => setImportModalOpen(false));
+  useBackNavigation(joinLiveOpen, () => setJoinLiveOpen(false));
+  useBackNavigation(exportGame !== null, () => setExportGame(null));
 
   const sortedGames = useMemo(() => sortSavedGamesByDateDesc(savedGames), [savedGames]);
 
@@ -285,6 +291,12 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
                           <Calendar className="w-3 h-3" />
                           {formatGameDate(game.completedAt || game.updatedAt || game.createdAt)}
                         </span>
+                        {game.durationSeconds !== undefined && game.durationSeconds > 0 && (
+                          <span className="text-[11px] text-theme-text-muted inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatDurationLabel(game.durationSeconds)}
+                          </span>
+                        )}
                         {layout && (
                           <span className="text-[11px] text-theme-text-muted">
                             • Layout {layout.letter}

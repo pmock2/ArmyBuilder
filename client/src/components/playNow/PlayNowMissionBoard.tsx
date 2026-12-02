@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Info,
   Dices,
@@ -14,7 +14,8 @@ import {
   RotateCcw,
   Zap,
   Shield,
-  Radio
+  Radio,
+  Clock
 } from 'lucide-react';
 import {
   MissionDeckData,
@@ -29,7 +30,8 @@ import {
   isControlActiveForRound,
   computeControlVp
 } from '../../data/missionDeckRules';
-import { computeGameTotals } from '../../utils/playNowStorage';
+import { computeGameTotals, formatElapsedClock } from '../../utils/playNowStorage';
+import { useBackNavigation } from '../../utils/backNavigation';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { PlayNowLinkModal } from './PlayNowLiveModal';
@@ -74,11 +76,42 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string; fluff?: string } | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [earlyFinishConfirmOpen, setEarlyFinishConfirmOpen] = useState(false);
   const [photoPromptRound, setPhotoPromptRound] = useState<number | null>(null);
   const [pendingActionAfterPhoto, setPendingActionAfterPhoto] = useState<'next-round' | 'finish' | null>(null);
+  const [elapsedSec, setElapsedSec] = useState<number>(0);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const round = game.currentRound;
+
+  // Live Battle Timer (runs from startedAt until completed; frozen when editing a completed game)
+  useEffect(() => {
+    if (game.status === 'completed' && game.durationSeconds !== undefined) {
+      setElapsedSec(game.durationSeconds);
+      return;
+    }
+    const startIso = game.startedAt || game.createdAt;
+    const startMs = Date.parse(startIso);
+    if (Number.isNaN(startMs)) return;
+    const tick = () => setElapsedSec(Math.max(0, Math.floor((Date.now() - startMs) / 1000)));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [game.status, game.durationSeconds, game.startedAt, game.createdAt]);
+
+  // Android hardware/gesture Back support across rounds & all board modals
+  useBackNavigation(round >= 2, () => advanceToRound(1));
+  useBackNavigation(round >= 3, () => advanceToRound(2));
+  useBackNavigation(round >= 4, () => advanceToRound(3));
+  useBackNavigation(round >= 5, () => advanceToRound(4));
+  useBackNavigation(mapModalOpen, () => setMapModalOpen(false));
+  useBackNavigation(linkModalOpen, () => setLinkModalOpen(false));
+  useBackNavigation(infoModal !== null, () => setInfoModal(null));
+  useBackNavigation(earlyFinishConfirmOpen, () => setEarlyFinishConfirmOpen(false));
+  useBackNavigation(photoPromptRound !== null, () => {
+    setPhotoPromptRound(null);
+    setPendingActionAfterPhoto(null);
+  });
   const totals = computeGameTotals(game);
   const deployment = deck.deployments.find((d) => d.id === game.deploymentId) || null;
   const layout = deck.layouts.find((l) => l.id === game.layoutId) || null;
@@ -883,9 +916,18 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             </span>
           </div>
 
-          <span className="text-[10px] font-mono uppercase tracking-widest text-theme-text-muted font-bold">
-            VS
-          </span>
+          <div className="flex flex-col items-center justify-center gap-0.5 shrink-0">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-theme-text-muted font-bold leading-none">
+              VS
+            </span>
+            <span
+              className="inline-flex items-center gap-0.5 text-[10px] font-mono text-amber-300/90 tabular-nums"
+              title="Battle Timer"
+            >
+              <Clock className="w-2.5 h-2.5" />
+              {formatElapsedClock(elapsedSec)}
+            </span>
+          </div>
 
           <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 min-w-0 bg-rose-950/35 border border-rose-500/35 rounded-xl px-2.5 py-1.5">
             <span className="text-2xl sm:text-3xl font-black font-mono text-rose-300 leading-none tabular-nums">
@@ -995,8 +1037,18 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
       {/* BOTTOM HALF: SECOND PLAYER */}
       {renderPlayerHalf(secondSide)}
 
-      {/* Next Round / Finish Battle Action */}
-      <div className="pt-2 flex justify-end">
+      {/* Next Round / Finish Early / End Battle Actions */}
+      <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+        {round < 5 && (
+          <button
+            type="button"
+            onClick={() => setEarlyFinishConfirmOpen(true)}
+            className="btn-theme-secondary px-4 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5"
+          >
+            <Flag className="w-4 h-4 text-amber-400" />
+            <span>Finish Early</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={handleRoundAdvanceClick}
@@ -1015,6 +1067,53 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           )}
         </button>
       </div>
+
+      {/* Finish Early Confirmation Modal */}
+      {earlyFinishConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setEarlyFinishConfirmOpen(false)}
+        >
+          <div
+            className="bg-theme-surface border border-amber-500/50 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0">
+                <Flag className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-warhammer text-base font-bold text-theme-text">
+                  Finish Battle Early?
+                </h3>
+                <p className="text-xs text-theme-text-muted">
+                  End the game in Round {round} at {totals.playerTotal}–{totals.opponentTotal} VP and stop the timer ({formatElapsedClock(elapsedSec)}).
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setEarlyFinishConfirmOpen(false)}
+                className="btn-theme-secondary flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEarlyFinishConfirmOpen(false);
+                  onFinishBattle({ ...game, endedEarlyRound: round });
+                }}
+                className="btn-theme-primary flex-1 py-2.5 px-4 rounded-xl text-xs font-bold"
+              >
+                End &amp; Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Hidden Mobile Camera File Input */}
       <input

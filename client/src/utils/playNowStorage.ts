@@ -131,13 +131,44 @@ export function loadAllSavedGames(): SavedGame[] {
   }
 }
 
+export function formatElapsedClock(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+}
+
+export function formatDurationLabel(totalSeconds?: number): string {
+  if (totalSeconds === undefined || totalSeconds === null || totalSeconds < 0) return '';
+  const safe = Math.floor(totalSeconds);
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  if (mins > 0) return `${mins}m ${secs}s`;
+  return `${secs}s`;
+}
+
 export function saveCompletedGame(game: SavedGame): SavedGame {
   const finalScores = computeGameTotals(game);
+  const nowIso = new Date().toISOString();
+  const completedAt = game.completedAt || nowIso;
+  const startIso = game.startedAt || game.createdAt;
+  const computedDuration =
+    game.durationSeconds !== undefined
+      ? game.durationSeconds
+      : startIso
+      ? Math.max(0, Math.round((Date.parse(completedAt) - Date.parse(startIso)) / 1000))
+      : undefined;
+
   const finalized: SavedGame = {
     ...game,
     status: 'completed',
-    completedAt: game.completedAt || new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    completedAt,
+    durationSeconds: computedDuration,
+    updatedAt: nowIso,
     finalScores
   };
 

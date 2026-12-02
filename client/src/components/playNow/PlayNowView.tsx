@@ -14,6 +14,7 @@ import {
   pushLiveGameUpdate,
   subscribeLiveGameRoom
 } from '../../utils/playNowLiveSync';
+import { useBackNavigation } from '../../utils/backNavigation';
 import { PlayNowHistory } from './PlayNowHistory';
 import { PlayNowSetup } from './PlayNowSetup';
 import { PlayNowMissionBoard } from './PlayNowMissionBoard';
@@ -62,6 +63,8 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   useEffect(() => {
     onFullscreenChange?.(phase !== 'hub');
   }, [phase, onFullscreenChange]);
+
+  useBackNavigation(phase !== 'hub', () => setPhase('hub'));
 
   // Persistent Firestore real-time subscription for linked live games
   const liveRoomCode = activeGame?.liveSync?.roomCode;

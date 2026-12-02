@@ -18,7 +18,8 @@ import {
   ChevronDown,
   Sparkles,
   X,
-  ArrowLeft
+  ArrowLeft,
+  Clock
 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
 import { FactionSummary } from '../../types/faction';
@@ -34,7 +35,8 @@ import {
   getLayoutPairKey,
   suggestDeploymentId
 } from '../../data/missionDeckRules';
-import { createEmptyRoundScore } from '../../utils/playNowStorage';
+import { createEmptyRoundScore, formatElapsedClock } from '../../utils/playNowStorage';
+import { useBackNavigation } from '../../utils/backNavigation';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { ImportRosterModal } from '../ImportRosterModal';
@@ -157,14 +159,40 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [mapModalTab, setMapModalTab] = useState<'layout' | 'deployment'>('layout');
 
-  // Step 5: Roll Offs & Optional Twist
+  // Step 4: Roll Offs, Battle Timer & Optional Twist
   const [defender, setDefender] = useState<PlayerSide>('player');
   const [goesFirst, setGoesFirst] = useState<PlayerSide>('player');
   const [twistId, setTwistId] = useState<string>('');
+  const [battleStartedAt, setBattleStartedAt] = useState<string | null>(null);
+  const [setupElapsedSec, setSetupElapsedSec] = useState<number>(0);
+
+  // Start battle timer the moment the players reach Attacker/Defender Roll-Offs (Step 4)
+  useEffect(() => {
+    if (step === 4 && !battleStartedAt) {
+      setBattleStartedAt(new Date().toISOString());
+    }
+  }, [step, battleStartedAt]);
+
+  useEffect(() => {
+    if (!battleStartedAt) return;
+    const startMs = Date.parse(battleStartedAt);
+    const tick = () => setSetupElapsedSec(Math.max(0, Math.floor((Date.now() - startMs) / 1000)));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [battleStartedAt]);
 
   // Rule info modal & custom roster picker modal
   const [infoModal, setInfoModal] = useState<{ title: string; body: string; fluff?: string } | null>(null);
   const [rosterPickerTarget, setRosterPickerTarget] = useState<'player' | 'opponent' | null>(null);
+
+  // Android hardware/gesture Back support across all setup steps & modals
+  useBackNavigation(step >= 2, () => setStep(1));
+  useBackNavigation(step >= 3, () => setStep(2));
+  useBackNavigation(step >= 4, () => setStep(3));
+  useBackNavigation(mapModalOpen, () => setMapModalOpen(false));
+  useBackNavigation(infoModal !== null, () => setInfoModal(null));
+  useBackNavigation(oppImportTab !== null, () => setOppImportTab(null));
 
   const playerRoster = useMemo(
     () => rosters.find((r) => r.id === playerRosterId) || null,
@@ -276,6 +304,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
       id: `game-${Date.now()}`,
       status: 'in-progress',
       createdAt: now,
+      startedAt: battleStartedAt || now,
       updatedAt: now,
       currentRound: 1,
       deploymentId: selectedDeployment?.id || 'tipping-point',
@@ -966,13 +995,19 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
       {/* STEP 4: ROLL OFFS & START BATTLE */}
       {step === 4 && (
         <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 sm:p-5 space-y-5">
-          <div>
-            <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text">
-              Pre-Battle Roll Offs
-            </h3>
-            <p className="text-xs text-theme-text-muted">
-              Set who is Defender (deploys first) and who Goes First (determines Top vs Bottom turn order in the Mission Tracker).
-            </p>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text">
+                Pre-Battle Roll Offs
+              </h3>
+              <p className="text-xs text-theme-text-muted">
+                Battle timer started — runs until the game ends.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 font-mono text-xs font-bold shrink-0">
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <span className="tabular-nums">{formatElapsedClock(setupElapsedSec)}</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

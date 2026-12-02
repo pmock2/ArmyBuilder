@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronDown, Search, Check, X } from 'lucide-react';
+import { useBackNavigation } from '../../utils/backNavigation';
 
 export interface PlayNowSelectOption {
   value: string;
@@ -35,6 +36,8 @@ export const PlayNowSelect: React.FC<PlayNowSelectProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+
+  useBackNavigation(open, () => setOpen(false));
 
   useEffect(() => {
     if (open) setQuery('');
