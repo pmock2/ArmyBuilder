@@ -18,6 +18,7 @@ import {
 import {
   MissionDeckData,
   PlayerSide,
+  PrimaryScoringControl,
   RoundPlayerScore,
   SavedGame
 } from '../../types/playNow';
@@ -38,6 +39,15 @@ interface PlayNowMissionBoardProps {
   onFinishBattle: (finalGame: SavedGame) => void;
   onAbandonOrExit: () => void;
   onOpenMyArmyPlayMode?: (rosterId: string) => void;
+}
+
+function getFutureUnlockLabel(timing: PrimaryScoringControl['timing'], currentRound: number): string | null {
+  if (timing === 'r2_plus' && currentRound < 2) return 'Round 2+';
+  if (timing === 'r2_r3' && currentRound < 2) return 'Rounds 2–3';
+  if (timing === 'r2_r4' && currentRound < 2) return 'Rounds 2–4';
+  if (timing === 'r4_plus' && currentRound < 4) return 'Round 4+';
+  if (timing === 'end_of_battle' && currentRound < 5) return 'Round 5 (End of Battle)';
+  return null;
 }
 
 export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
@@ -425,7 +435,9 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
 
     const mission = deck.primaryMissions.find((m) => m.id === cfg.primaryMissionId);
     const missionSpec = PRIMARY_MISSION_SPECS[cfg.primaryMissionId];
-    const activeControls = (missionSpec?.controls || []).filter((c) => isControlActiveForRound(c, round));
+    const visibleControls = (missionSpec?.controls || []).filter(
+      (c) => isControlActiveForRound(c, round) || getFutureUnlockLabel(c.timing, round) !== null
+    );
     const isPlayer = side === 'player';
     const borderClass = isPlayer ? 'border-sky-500/40' : 'border-rose-500/40';
     const dotClass = isPlayer ? 'bg-sky-400' : 'bg-rose-400';
@@ -518,28 +530,31 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             </div>
           </div>
 
-          {activeControls.length === 0 ? (
+          {visibleControls.length === 0 ? (
             <div className="text-xs text-theme-text-muted italic py-1">
               No primary scoring in Round {round}.
             </div>
           ) : (
             <div className="space-y-1.5">
-              {activeControls.map((ctrl) => {
-                const val = rdScore.primaryValues[ctrl.id] || 0;
-                const earned = computeControlVp(ctrl, val);
+              {visibleControls.map((ctrl) => {
+                const unlockLabel = getFutureUnlockLabel(ctrl.timing, round);
+                const isFutureLocked = Boolean(unlockLabel);
+                const val = isFutureLocked ? 0 : (rdScore.primaryValues[ctrl.id] || 0);
+                const earned = isFutureLocked ? 0 : computeControlVp(ctrl, val);
                 const parentCtrl = ctrl.dependsOn
                   ? missionSpec?.controls.find((c) => c.id === ctrl.dependsOn)
                   : undefined;
                 const parentVal = ctrl.dependsOn ? (rdScore.primaryValues[ctrl.dependsOn] || 0) : 1;
                 const blockedByParent = Boolean(ctrl.dependsOn && parentVal <= 0);
+                const isDisabled = isFutureLocked || blockedByParent;
 
                 if (ctrl.type === 'toggle') {
-                  const checked = val > 0 && !blockedByParent;
+                  const checked = val > 0 && !isDisabled;
                   return (
                     <button
                       key={ctrl.id}
                       type="button"
-                      disabled={blockedByParent}
+                      disabled={isDisabled}
                       onClick={() => handlePrimaryControlChange(side, ctrl.id, checked ? 0 : 1)}
                       className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
                         checked
@@ -561,11 +576,9 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                           <div className="text-xs font-semibold text-theme-text leading-snug">
                             {ctrl.label}
                           </div>
-                          {ctrl.whenLabel && (
-                            <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
-                              {ctrl.whenLabel}
-                            </div>
-                          )}
+                          <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
+                            {unlockLabel ? `Available ${unlockLabel}` : ctrl.whenLabel}
+                          </div>
                         </div>
                       </div>
                       <span
@@ -584,31 +597,29 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   const maxC =
                     parentCtrl?.type === 'counter'
                       ? Math.min(baseMax, parentVal)
-                      : blockedByParent
+                      : isDisabled
                       ? 0
                       : baseMax;
                   return (
                     <div
                       key={ctrl.id}
                       className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border border-theme-border-subtle bg-theme-bg/80 ${
-                        blockedByParent ? 'opacity-45' : ''
+                        isDisabled ? 'opacity-45' : ''
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-theme-text leading-snug">
                           {ctrl.label}
                         </div>
-                        {ctrl.whenLabel && (
-                          <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
-                            {ctrl.whenLabel}
-                          </div>
-                        )}
+                        <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
+                          {unlockLabel ? `Available ${unlockLabel}` : ctrl.whenLabel}
+                        </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => handlePrimaryControlChange(side, ctrl.id, Math.max(0, val - 1))}
-                          disabled={val <= 0 || blockedByParent}
+                          disabled={val <= 0 || isDisabled}
                           className="w-7 h-7 rounded-lg border border-theme-border bg-theme-card flex items-center justify-center text-theme-text disabled:opacity-40"
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -619,7 +630,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         <button
                           type="button"
                           onClick={() => handlePrimaryControlChange(side, ctrl.id, Math.min(maxC, val + 1))}
-                          disabled={val >= maxC || blockedByParent}
+                          disabled={val >= maxC || isDisabled}
                           className="w-7 h-7 rounded-lg border border-theme-border bg-theme-card flex items-center justify-center text-theme-text disabled:opacity-40"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -636,28 +647,29 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   return (
                     <div
                       key={ctrl.id}
-                      className="px-3 py-2 rounded-xl border border-theme-border-subtle bg-theme-bg/80 space-y-1.5"
+                      className={`px-3 py-2 rounded-xl border border-theme-border-subtle bg-theme-bg/80 space-y-1.5 ${
+                        isDisabled ? 'opacity-45' : ''
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-theme-text">{ctrl.label}</div>
-                          {ctrl.whenLabel && (
-                            <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
-                              {ctrl.whenLabel}
-                            </div>
-                          )}
+                          <div className="text-[10px] text-theme-text-muted leading-tight mt-0.5">
+                            {unlockLabel ? `Available ${unlockLabel}` : ctrl.whenLabel}
+                          </div>
                         </div>
                         <span className="text-xs font-mono font-bold text-amber-300 shrink-0">+{earned}</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {ctrl.options.map((opt, idx) => {
-                          const active = val === idx;
+                          const active = !isDisabled && val === idx;
                           return (
                             <button
                               key={opt.label}
                               type="button"
+                              disabled={isDisabled}
                               onClick={() => handlePrimaryControlChange(side, ctrl.id, idx)}
-                              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${
+                              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all disabled:cursor-not-allowed ${
                                 active
                                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                                   : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
