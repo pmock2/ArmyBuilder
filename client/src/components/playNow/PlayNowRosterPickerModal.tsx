@@ -215,17 +215,13 @@ export const PlayNowRosterPickerModal: React.FC<PlayNowRosterPickerModalProps> =
                           <div className="text-xs sm:text-sm font-bold text-theme-text truncate">
                             {r.name}
                           </div>
-                          <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-theme-text-muted">
-                            {detName && <span className="truncate">{detName}</span>}
-                            {detName && <span>•</span>}
-                            <span>{r.units.length} units</span>
-                            {disp && (
-                              <>
-                                <span>•</span>
-                                <span className="text-theme-text-secondary">{disp}</span>
-                              </>
-                            )}
-                          </div>
+                          {(detName || disp) && (
+                            <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-theme-text-muted">
+                              {detName && <span className="truncate">{detName}</span>}
+                              {detName && disp && <span>•</span>}
+                              {disp && <span className="text-theme-text-secondary">{disp}</span>}
+                            </div>
+                          )}
                         </div>
                         {isSelected && <Check className={`w-4 h-4 shrink-0 ${checkColor}`} />}
                       </button>

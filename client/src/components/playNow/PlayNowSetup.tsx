@@ -454,7 +454,6 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                       <div className="text-[11px] text-theme-text-muted truncate">
                         {playerRoster.subFactionName || playerRoster.factionName}
                         {playerRoster.detachments?.[0]?.name ? ` • ${playerRoster.detachments[0].name}` : ''}
-                        {` • ${playerRoster.units.length} units`}
                       </div>
                     </div>
                   ) : (
@@ -693,7 +692,6 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                         <div className="text-[11px] text-theme-text-muted truncate">
                           {opponentRoster.subFactionName || opponentRoster.factionName}
                           {opponentRoster.detachments?.[0]?.name ? ` • ${opponentRoster.detachments[0].name}` : ''}
-                          {` • ${opponentRoster.units.length} units`}
                         </div>
                       </div>
                     ) : (
