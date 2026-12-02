@@ -382,6 +382,7 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
       <PlayNowExportModal game={exportGame} onClose={() => setExportGame(null)} />
       <PlayNowImportModal
         isOpen={importModalOpen}
+        deck={deck}
         onClose={() => setImportModalOpen(false)}
         onImportGame={onImportGame}
       />

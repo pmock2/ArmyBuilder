@@ -137,3 +137,80 @@ export async function callGemini(prompt: string, options: GenerateOptions = {}):
   }
 }
 
+export async function callGeminiVision(
+  prompt: string,
+  base64Data: string,
+  mimeType: string,
+  options: GenerateOptions = {}
+): Promise<string> {
+  const apiKey = getStoredApiKey();
+  if (!apiKey) {
+    throw new Error('NO_API_KEY: Gemini API key is not configured. Please add your API key in AI Settings.');
+  }
+
+  const payload: any = {
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            inlineData: {
+              mimeType,
+              data: base64Data
+            }
+          },
+          { text: prompt }
+        ]
+      }
+    ],
+    generationConfig: {
+      temperature: options.temperature ?? 0.1
+    }
+  };
+
+  if (options.systemInstruction) {
+    payload.systemInstruction = {
+      parts: [{ text: options.systemInstruction }]
+    };
+  }
+
+  if (options.json) {
+    payload.generationConfig.responseMimeType = 'application/json';
+  }
+
+  const makeCall = async (model: string) => {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => null);
+      const errorMsg = errData?.error?.message || `HTTP ${res.status} ${res.statusText}`;
+      const err = new Error(errorMsg);
+      (err as any).status = res.status;
+      throw err;
+    }
+
+    const data = await res.json();
+    const candidate = data.candidates?.[0];
+    if (!candidate || !candidate.content?.parts?.[0]?.text) {
+      throw new Error('Gemini returned an empty response. Please try again.');
+    }
+
+    return candidate.content.parts[0].text;
+  };
+
+  try {
+    return await makeCall(PRIMARY_MODEL);
+  } catch (err: any) {
+    if (err.status === 404 || err.message?.includes('not found')) {
+      console.warn(`Primary model ${PRIMARY_MODEL} failed, trying fallback ${FALLBACK_MODEL}...`);
+      return await makeCall(FALLBACK_MODEL);
+    }
+    throw err;
+  }
+}
+
