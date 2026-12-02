@@ -16,7 +16,8 @@ import {
   ChevronRight,
   ChevronLeft,
   Sparkles,
-  X
+  X,
+  ArrowLeft
 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
 import {
@@ -28,11 +29,11 @@ import {
 import {
   normalizeDispositionId,
   getLayoutPairKey,
-  suggestDeploymentId,
-  PRIMARY_MISSION_SPECS
+  suggestDeploymentId
 } from '../../data/missionDeckRules';
 import { createEmptyRoundScore } from '../../utils/playNowStorage';
 import { PlayNowMapModal } from './PlayNowMapModal';
+import { MissionRuleCardBody } from './MissionRuleCardBody';
 import CreateArmyModal from '../CreateArmyModal';
 import { ImportRosterModal } from '../ImportRosterModal';
 
@@ -41,15 +42,17 @@ interface PlayNowSetupProps {
   rosters: ArmyRoster[];
   onAddRoster: (roster: ArmyRoster) => void;
   onStartGame: (game: SavedGame) => void;
+  onExitToArmies: () => void;
 }
 
-type SetupStep = 1 | 2 | 3 | 4 | 5;
+type SetupStep = 1 | 2 | 3 | 4;
 
 export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   deck,
   rosters,
   onAddRoster,
-  onStartGame
+  onStartGame,
+  onExitToArmies
 }) => {
   const [step, setStep] = useState<SetupStep>(1);
 
@@ -93,7 +96,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [twistId, setTwistId] = useState<string>('');
 
   // Rule info modal
-  const [infoModal, setInfoModal] = useState<{ title: string; body: string } | null>(null);
+  const [infoModal, setInfoModal] = useState<{ title: string; body: string; fluff?: string } | null>(null);
 
   const playerRoster = useMemo(
     () => rosters.find((r) => r.id === playerRosterId) || null,
@@ -257,9 +260,8 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const steps: { id: SetupStep; label: string; icon: React.ReactNode }[] = [
     { id: 1, label: '1. Armies', icon: <Users className="w-3.5 h-3.5" /> },
     { id: 2, label: '2. Mission', icon: <Swords className="w-3.5 h-3.5" /> },
-    { id: 3, label: '3. Deployment', icon: <MapIcon className="w-3.5 h-3.5" /> },
-    { id: 4, label: '4. Table Map', icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: 5, label: '5. Roll Offs', icon: <Dices className="w-3.5 h-3.5" /> }
+    { id: 3, label: '3. Table Map', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 4, label: '4. Roll Offs', icon: <Dices className="w-3.5 h-3.5" /> }
   ];
 
   const displayedLayouts = showAllLayouts ? deck.layouts : recommendedLayouts;
@@ -269,19 +271,30 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
       {/* Stepper Header */}
       <div className="rounded-2xl border border-theme-border bg-theme-surface p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 className="font-warhammer text-base sm:text-lg font-extrabold text-theme-text flex items-center gap-2">
-              <Swords className="w-4 h-4 text-amber-400" />
-              <span>Play Now — Match Setup</span>
-            </h2>
-            <p className="text-xs text-theme-text-muted">
-              11th Edition • Mission Deck 2026-27
-            </p>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={onExitToArmies}
+              className="btn-theme-secondary min-h-[34px] px-2.5 rounded-xl text-xs font-semibold flex items-center gap-1 shrink-0"
+              title="Back to Armies"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Armies</span>
+            </button>
+            <div className="min-w-0">
+              <h2 className="font-warhammer text-base sm:text-lg font-extrabold text-theme-text flex items-center gap-2 truncate">
+                <Swords className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="truncate">Play Now — Match Setup</span>
+              </h2>
+              <p className="text-xs text-theme-text-muted">
+                11th Edition • Mission Deck 2026-27
+              </p>
+            </div>
           </div>
-          <span className="text-xs font-mono text-theme-text-secondary">Step {step} of 5</span>
+          <span className="text-xs font-mono text-theme-text-secondary shrink-0">Step {step} of 4</span>
         </div>
 
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5">
           {steps.map((s) => {
             const active = step === s.id;
             const done = step > s.id;
@@ -621,7 +634,6 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                 }
               ].map((slot) => {
                 const chosen = deck.primaryMissions.find((m) => m.id === slot.value) || slot.recommended || deck.primaryMissions[0];
-                const spec = PRIMARY_MISSION_SPECS[chosen.id];
                 return (
                   <div key={slot.label} className={`rounded-xl border ${slot.border} bg-theme-card p-4 space-y-3`}>
                     <div className="flex items-center justify-between gap-2">
@@ -649,24 +661,13 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                       </select>
                       <button
                         type="button"
-                        onClick={() => setInfoModal({ title: chosen.name, body: chosen.fullText })}
+                        onClick={() => setInfoModal({ title: chosen.name, body: chosen.fullText, fluff: chosen.fluff })}
                         className="btn-theme-icon min-w-[38px] min-h-[38px] rounded-xl"
                         title="View full Primary Mission rules"
                       >
                         <Info className="w-4 h-4 text-sky-400" />
                       </button>
                     </div>
-
-                    {spec && (
-                      <div className="rounded-xl bg-theme-bg/80 border border-theme-border-subtle p-3 space-y-1.5 text-xs">
-                        <p className="text-theme-text leading-relaxed">{spec.shortSummary}</p>
-                        {spec.objectiveAction && (
-                          <p className="text-[11px] text-amber-300">
-                            <strong>Action ({spec.objectiveAction.name}):</strong> {spec.objectiveAction.summary}
-                          </p>
-                        )}
-                      </div>
-                    )}
                   </div>
                 );
               })}
@@ -675,79 +676,8 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
         </div>
       )}
 
-      {/* STEP 3: DEPLOYMENT */}
+      {/* STEP 3: TABLE / DEPLOYMENT MAP */}
       {step === 3 && (
-        <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 sm:p-5 space-y-4">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text">
-                Select Deployment
-              </h3>
-              <p className="text-xs text-theme-text-muted">
-                Suggested deployment is highlighted — pick any of the 6 official Chapter Approved deployments or roll randomly.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const pick = deck.deployments[Math.floor(Math.random() * deck.deployments.length)];
-                setDeploymentId(pick.id);
-                setDeploymentManualOverride(true);
-              }}
-              className="btn-theme-secondary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5"
-            >
-              <Dices className="w-3.5 h-3.5 text-amber-400" />
-              <span>Random Deployment</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {deck.deployments.map((dp) => {
-              const selected = dp.id === deploymentId;
-              const isSuggested = dp.id === suggestedDeploymentId;
-              return (
-                <button
-                  key={dp.id}
-                  type="button"
-                  onClick={() => {
-                    setDeploymentId(dp.id);
-                    setDeploymentManualOverride(true);
-                  }}
-                  className={`rounded-xl overflow-hidden border text-left transition-all flex flex-col bg-theme-card ${
-                    selected
-                      ? 'border-theme-accent ring-2 ring-theme-accent/40'
-                      : 'border-theme-border-subtle hover:border-theme-border'
-                  }`}
-                >
-                  <div className="relative bg-black/40 p-2 flex items-center justify-center">
-                    <img
-                      src={`${import.meta.env.BASE_URL}${dp.image}`}
-                      alt={dp.name}
-                      className="h-36 sm:h-44 w-auto object-contain rounded"
-                    />
-                    {isSuggested && (
-                      <span className="absolute top-2 left-2 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 font-bold">
-                        Suggested
-                      </span>
-                    )}
-                    {selected && (
-                      <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-theme-accent text-white flex items-center justify-center">
-                        <Check className="w-3.5 h-3.5" />
-                      </span>
-                    )}
-                  </div>
-                  <div className="px-3 py-2 text-xs font-bold text-theme-text text-center">
-                    {dp.name}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* STEP 4: DEPLOYMENT / TERRAIN LAYOUT MAP */}
-      {step === 4 && (
         <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -826,8 +756,8 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
         </div>
       )}
 
-      {/* STEP 5: ROLL OFFS & START BATTLE */}
-      {step === 5 && (
+      {/* STEP 4: ROLL OFFS & START BATTLE */}
+      {step === 4 && (
         <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 sm:p-5 space-y-5">
           <div>
             <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text">
@@ -933,11 +863,11 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
           <span>Back</span>
         </button>
 
-        {step < 5 ? (
+        {step < 4 ? (
           <button
             type="button"
             disabled={step === 1 && !step1Valid}
-            onClick={() => setStep((s) => Math.min(5, s + 1) as SetupStep)}
+            onClick={() => setStep((s) => Math.min(4, s + 1) as SetupStep)}
             className="btn-theme-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 disabled:opacity-40"
           >
             <span>Next Step</span>
@@ -1010,8 +940,8 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto text-xs sm:text-sm text-theme-text-secondary whitespace-pre-line leading-relaxed">
-              {infoModal.body}
+            <div className="p-4 overflow-y-auto">
+              <MissionRuleCardBody text={infoModal.body} fluff={infoModal.fluff} />
             </div>
           </div>
         </div>

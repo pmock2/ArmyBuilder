@@ -156,6 +156,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
       rosters={rosters}
       onAddRoster={onAddRoster}
       onStartGame={handleStartGame}
+      onExitToArmies={onExitToArmies}
     />
   );
 };

@@ -31,6 +31,7 @@ import {
 } from '../../data/missionDeckRules';
 import { computeGameTotals } from '../../utils/playNowStorage';
 import { PlayNowMapModal } from './PlayNowMapModal';
+import { MissionRuleCardBody } from './MissionRuleCardBody';
 
 interface PlayNowMissionBoardProps {
   game: SavedGame;
@@ -49,7 +50,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   onAbandonOrExit,
   onOpenMyArmyPlayMode
 }) => {
-  const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string } | null>(null);
+  const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string; fluff?: string } | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [photoPromptRound, setPhotoPromptRound] = useState<number | null>(null);
   const [pendingActionAfterPhoto, setPendingActionAfterPhoto] = useState<'next-round' | 'finish' | null>(null);
@@ -582,7 +583,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                     setInfoModal({
                       title: mission.name,
                       subtitle: 'Primary Mission — Official 11th Edition Rules',
-                      body: mission.fullText
+                      body: mission.fullText,
+                      fluff: mission.fluff
                     })
                   }
                   className="btn-theme-icon min-w-[32px] min-h-[32px] rounded-lg"
@@ -897,7 +899,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                               setInfoModal({
                                 title: card.name,
                                 subtitle: `Secondary Mission${card.isFixedEligible ? ' • Fixed Eligible' : ''}`,
-                                body: card.fullText
+                                body: card.fullText,
+                                fluff: card.fluff
                               })
                             }
                             className="btn-theme-icon min-w-[28px] min-h-[28px] rounded-lg"
@@ -960,7 +963,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   return (
     <div className="space-y-4 pb-16">
       {/* Top Sticky Scoreboard & Round Bar */}
-      <div className="sticky top-[56px] z-30 rounded-2xl border border-theme-border bg-theme-surface/95 backdrop-blur-md p-3 sm:p-4 shadow-xl space-y-3">
+      <div className="sticky top-0 z-30 rounded-2xl border border-theme-border bg-theme-surface p-3 sm:p-4 shadow-xl space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex items-center gap-2 font-mono text-sm sm:text-base font-extrabold">
@@ -1156,8 +1159,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto text-xs sm:text-sm text-theme-text-secondary whitespace-pre-line leading-relaxed">
-              {infoModal.body}
+            <div className="p-4 overflow-y-auto">
+              <MissionRuleCardBody text={infoModal.body} fluff={infoModal.fluff} />
             </div>
           </div>
         </div>

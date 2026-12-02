@@ -231,6 +231,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
+  if (activeNav === 'play') {
+    return (
+      <div className="min-h-screen bg-transparent flex flex-col text-theme-text">
+        <main className="flex-1 max-w-5xl mx-auto w-full p-2.5 sm:p-5">
+          <PlayNowView
+            rosters={rosters}
+            onAddRoster={(newRoster) => {
+              saveRoster(newRoster);
+              onRostersChange?.(loadAllRosters());
+            }}
+            onExitToArmies={() => setActiveNav('armies')}
+            onOpenMyArmyPlayMode={onOpenArmyInPlayMode}
+            autoResume={autoResumePlayNow}
+          />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 overflow-hidden bg-transparent flex flex-col text-theme-text">
       {/* Top Banner */}
@@ -320,11 +339,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => setActiveNav('play')}
                 title="Play Now — 11e Mission & Battle Tracker"
                 aria-label="Play Now"
-                className={`flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors ${
-                  activeNav === 'play'
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/45 shadow-sm'
-                    : 'text-theme-text-secondary hover:bg-theme-surface-hover hover:text-amber-300 border border-transparent'
-                }`}
+                className="flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors text-theme-text-secondary hover:bg-theme-surface-hover hover:text-amber-300 border border-transparent"
               >
                 <Swords className="w-5 h-5 shrink-0" />
               </button>
@@ -404,18 +419,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Main Content + Footer */}
         <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
           <main className="flex-1 max-w-7xl mx-auto w-full p-2.5 sm:p-6">
-          {activeNav === 'play' ? (
-            <PlayNowView
-              rosters={rosters}
-              onAddRoster={(newRoster) => {
-                saveRoster(newRoster);
-                onRostersChange?.(loadAllRosters());
-              }}
-              onExitToArmies={() => setActiveNav('armies')}
-              onOpenMyArmyPlayMode={onOpenArmyInPlayMode}
-              autoResume={autoResumePlayNow}
-            />
-          ) : activeNav === 'settings' ? (
+          {activeNav === 'settings' ? (
             <SettingsView
               rosters={rosters}
               onRostersChange={(next) => onRostersChange?.(next)}
