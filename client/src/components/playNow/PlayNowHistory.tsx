@@ -8,10 +8,13 @@ import {
   Trash2,
   Swords,
   BarChart3,
-  Calendar
+  Calendar,
+  Upload,
+  Share2
 } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import { computeGameTotals } from '../../utils/playNowStorage';
+import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
 
 interface PlayNowHistoryProps {
   deck: MissionDeckData;
@@ -23,6 +26,7 @@ interface PlayNowHistoryProps {
   onViewResults: (game: SavedGame) => void;
   onEditSavedGame: (game: SavedGame) => void;
   onDeleteSavedGame: (gameId: string) => void;
+  onImportGame: (game: SavedGame) => void;
   onExitToArmies: () => void;
 }
 
@@ -49,10 +53,13 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   onViewResults,
   onEditSavedGame,
   onDeleteSavedGame,
+  onImportGame,
   onExitToArmies
 }) => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmDiscardActive, setConfirmDiscardActive] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [exportGame, setExportGame] = useState<SavedGame | null>(null);
 
   const activeTotals = activeGame ? computeGameTotals(activeGame) : null;
 
@@ -88,14 +95,25 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={onStartNewGame}
-          className="btn-theme-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Game</span>
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setImportModalOpen(true)}
+            className="btn-theme-secondary px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+            title="Import a shared game"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Import</span>
+          </button>
+          <button
+            type="button"
+            onClick={onStartNewGame}
+            className="btn-theme-primary px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Game</span>
+          </button>
+        </div>
       </div>
 
       {/* Ongoing Active Battle Card */}
@@ -304,6 +322,15 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
                         <Pencil className="w-3.5 h-3.5" />
                         <span>Edit</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setExportGame(game)}
+                        className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+                        title="Export / share game"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Share</span>
+                      </button>
                     </div>
 
                     {confirmDeleteId === game.id ? (
@@ -344,6 +371,13 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
           </div>
         )}
       </div>
+
+      <PlayNowExportModal game={exportGame} onClose={() => setExportGame(null)} />
+      <PlayNowImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImportGame={onImportGame}
+      />
     </div>
   );
 };

@@ -89,6 +89,11 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
     }
   };
 
+  const handleImportGame = (game: SavedGame) => {
+    saveCompletedGame(game);
+    setSavedGames(loadAllSavedGames());
+  };
+
   const handleUpdateBoardGame = (nextGame: SavedGame) => {
     if (sessionMode === 'editing-saved') {
       const saved = saveCompletedGame(nextGame);
@@ -181,6 +186,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
       onViewResults={handleViewResults}
       onEditSavedGame={handleEditSavedGame}
       onDeleteSavedGame={handleDeleteSavedGame}
+      onImportGame={handleImportGame}
       onExitToArmies={onExitToArmies}
     />
   );

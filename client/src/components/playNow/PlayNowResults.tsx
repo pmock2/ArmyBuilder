@@ -1,7 +1,8 @@
-import React from 'react';
-import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil } from 'lucide-react';
+import React, { useState } from 'react';
+import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil, Share2 } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import { computeGameTotals } from '../../utils/playNowStorage';
+import { PlayNowExportModal } from './PlayNowShareModal';
 
 interface PlayNowResultsProps {
   game: SavedGame;
@@ -20,6 +21,7 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
   onBackToGames,
   onEditGame
 }) => {
+  const [exportOpen, setExportOpen] = useState(false);
   const totals = computeGameTotals(game);
   const playerMission = deck.primaryMissions.find((m) => m.id === game.player.primaryMissionId);
   const opponentMission = deck.primaryMissions.find((m) => m.id === game.opponent.primaryMissionId);
@@ -129,6 +131,15 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
                 <span>Edit</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="btn-theme-secondary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+              title="Share / export game"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share</span>
+            </button>
             <button
               type="button"
               onClick={onStartNewGame}
@@ -422,6 +433,8 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
           </div>
         </div>
       )}
+
+      <PlayNowExportModal game={exportOpen ? game : null} onClose={() => setExportOpen(false)} />
     </div>
   );
 };

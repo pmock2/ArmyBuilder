@@ -141,3 +141,93 @@ export function deleteSavedGame(gameId: string): SavedGame[] {
   localStorage.setItem(SAVED_GAMES_KEY, JSON.stringify(next));
   return next;
 }
+
+export function serializeGameForExport(game: SavedGame, includePhotos: boolean): string {
+  const payload: SavedGame = {
+    ...game,
+    photos: includePhotos ? (game.photos || []) : [],
+    finalScores: computeGameTotals(game)
+  };
+  return JSON.stringify({ format: 'wh40k-11e-play-now-game', version: 1, game: payload }, null, includePhotos ? 2 : 0);
+}
+
+export function downloadGameJson(game: SavedGame): void {
+  const json = serializeGameForExport(game, true);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const safeName = `${game.player.name}-vs-${game.opponent.name}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const datePart = (game.completedAt || game.createdAt || new Date().toISOString()).slice(0, 10);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `battle-${safeName || 'game'}-${datePart}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function swapGamePerspective(game: SavedGame): SavedGame {
+  const swappedRounds: SavedGame['rounds'] = {};
+  for (const [k, rd] of Object.entries(game.rounds || {})) {
+    swappedRounds[Number(k)] = {
+      player: rd.opponent,
+      opponent: rd.player
+    };
+  }
+  const swapped: SavedGame = {
+    ...game,
+    player: game.opponent,
+    opponent: game.player,
+    defender: game.defender === 'player' ? 'opponent' : 'player',
+    goesFirst: game.goesFirst === 'player' ? 'opponent' : 'player',
+    rounds: swappedRounds
+  };
+  return {
+    ...swapped,
+    finalScores: computeGameTotals(swapped)
+  };
+}
+
+export function parseImportedGameJson(rawText: string, swapPerspective = false): SavedGame {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    throw new Error('Please paste game JSON or choose a .json file.');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    throw new Error('Invalid JSON format. Make sure you copied the full exported game.');
+  }
+
+  const obj = parsed as Record<string, unknown>;
+  const candidate = (obj?.game && typeof obj.game === 'object' ? obj.game : obj) as Partial<SavedGame>;
+
+  if (
+    !candidate ||
+    !candidate.player ||
+    !candidate.opponent ||
+    !candidate.rounds ||
+    typeof candidate.player.name !== 'string' ||
+    typeof candidate.opponent.name !== 'string'
+  ) {
+    throw new Error('This JSON does not look like a valid Play Now game export.');
+  }
+
+  const baseGame: SavedGame = {
+    ...(candidate as SavedGame),
+    id: `game_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    status: 'completed',
+    photos: Array.isArray(candidate.photos) ? candidate.photos : [],
+    updatedAt: new Date().toISOString()
+  };
+
+  const finalGame = swapPerspective ? swapGamePerspective(baseGame) : baseGame;
+  return {
+    ...finalGame,
+    finalScores: computeGameTotals(finalGame)
+  };
+}
