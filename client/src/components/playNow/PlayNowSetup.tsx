@@ -20,6 +20,8 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
+import { FactionSummary } from '../../types/faction';
+import factionsIndexData from '../../data/factions_index.json';
 import {
   ForceDispositionId,
   MissionDeckData,
@@ -34,7 +36,6 @@ import {
 import { createEmptyRoundScore } from '../../utils/playNowStorage';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
-import CreateArmyModal from '../CreateArmyModal';
 import { ImportRosterModal } from '../ImportRosterModal';
 
 interface PlayNowSetupProps {
@@ -71,9 +72,72 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [opponentTrackCp, setOpponentTrackCp] = useState(true);
   const [photoReminderEnabled, setPhotoReminderEnabled] = useState(false);
 
-  // Opponent army creation/import modals
-  const [isOppCreateOpen, setIsOppCreateOpen] = useState(false);
+  // Opponent army mode: manual quick-pick (default) vs saved/imported roster
+  const [oppSourceMode, setOppSourceMode] = useState<'manual' | 'roster'>('manual');
+  const [oppSuperFaction, setOppSuperFaction] = useState<string>('Imperium');
+  const [oppFactionId, setOppFactionId] = useState<string>('');
+  const [oppSubFactionId, setOppSubFactionId] = useState<string>('');
+  const [oppDetachmentName, setOppDetachmentName] = useState<string>('');
+  const [oppDetachments, setOppDetachments] = useState<{ id: string; name: string }[]>([]);
   const [oppImportTab, setOppImportTab] = useState<'paste' | 'qr' | null>(null);
+
+  const allFactions = factionsIndexData as FactionSummary[];
+  const oppAvailableFactions = useMemo(
+    () =>
+      allFactions
+        .filter((f) => f.superFaction.toLowerCase() === oppSuperFaction.toLowerCase() && !f.isSubFaction)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [allFactions, oppSuperFaction]
+  );
+
+  // Sync default faction when superfaction changes
+  useEffect(() => {
+    if (oppAvailableFactions.length === 0) return;
+    if (!oppAvailableFactions.some((f) => f.id === oppFactionId)) {
+      const first = oppAvailableFactions[0];
+      setOppFactionId(first.id);
+      setOppSubFactionId(first.subFactions?.[0]?.id || '');
+    }
+  }, [oppAvailableFactions, oppFactionId]);
+
+  const oppSelectedFaction = useMemo(
+    () => allFactions.find((f) => f.id === oppFactionId) || null,
+    [allFactions, oppFactionId]
+  );
+  const oppSubFactions = oppSelectedFaction?.subFactions || [];
+  const oppEffectiveFactionId = oppSubFactionId || oppFactionId;
+
+  // Load detachments for the selected opponent faction/subfaction
+  useEffect(() => {
+    if (!oppEffectiveFactionId) {
+      setOppDetachments([]);
+      setOppDetachmentName('');
+      return;
+    }
+    let cancelled = false;
+    fetch(`${import.meta.env.BASE_URL}data/factions/${oppEffectiveFactionId}.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const list: { id: string; name: string }[] = Array.isArray(data?.detachments)
+          ? data.detachments
+              .map((d: { id?: string; name?: string }) => ({ id: String(d.id || d.name || ''), name: String(d.name || '') }))
+              .filter((d: { name: string }) => d.name)
+              .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name))
+          : [];
+        setOppDetachments(list);
+        setOppDetachmentName((prev) => (list.some((d) => d.name === prev) ? prev : list[0]?.name || ''));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setOppDetachments([]);
+          setOppDetachmentName('');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [oppEffectiveFactionId]);
 
   // Step 2: Primary Missions (pre-selected from dispositions, overridable)
   const [playerMissionId, setPlayerMissionId] = useState<string>('');
@@ -233,23 +297,46 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
         discardedIds: [],
         currentCp: 0
       },
-      opponent: {
-        side: 'opponent',
-        name: opponentName.trim() || 'Opponent',
-        rosterId: opponentRoster?.id || null,
-        rosterName: opponentRoster?.name || 'Opponent Army',
-        factionName: opponentRoster?.subFactionName || opponentRoster?.factionName || 'Opponent Faction',
-        rosterSnapshot: opponentRoster,
-        disposition: opponentDisposition,
-        primaryMissionId: oMission,
-        battleReady: opponentBattleReady,
-        trackCp: opponentTrackCp,
-        secondaryMode: 'tactical',
-        fixedSecondaryIds: [],
-        remainingDeckIds: [...allSecIds],
-        discardedIds: [],
-        currentCp: 0
-      },
+      opponent: (() => {
+        if (oppSourceMode === 'roster' && opponentRoster) {
+          return {
+            side: 'opponent' as const,
+            name: opponentName.trim() || 'Opponent',
+            rosterId: opponentRoster.id,
+            rosterName: opponentRoster.name,
+            factionName: opponentRoster.subFactionName || opponentRoster.factionName,
+            rosterSnapshot: opponentRoster,
+            disposition: opponentDisposition,
+            primaryMissionId: oMission,
+            battleReady: opponentBattleReady,
+            trackCp: opponentTrackCp,
+            secondaryMode: 'tactical' as const,
+            fixedSecondaryIds: [],
+            remainingDeckIds: [...allSecIds],
+            discardedIds: [],
+            currentCp: 0
+          };
+        }
+        const subFacObj = oppSubFactions.find((sf) => sf.id === oppSubFactionId);
+        const manualFactionName = subFacObj?.name || oppSelectedFaction?.name || oppSuperFaction;
+        return {
+          side: 'opponent' as const,
+          name: opponentName.trim() || 'Opponent',
+          rosterId: null,
+          rosterName: oppDetachmentName || manualFactionName,
+          factionName: manualFactionName,
+          rosterSnapshot: null,
+          disposition: opponentDisposition,
+          primaryMissionId: oMission,
+          battleReady: opponentBattleReady,
+          trackCp: opponentTrackCp,
+          secondaryMode: 'tactical' as const,
+          fixedSecondaryIds: [],
+          remainingDeckIds: [...allSecIds],
+          discardedIds: [],
+          currentCp: 0
+        };
+      })(),
       rounds: initialRounds,
       photos: []
     };
@@ -434,12 +521,25 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => setIsOppCreateOpen(true)}
-                    className="btn-theme-secondary px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1"
-                    title="Create opponent army manually"
+                    onClick={() => setOppSourceMode('manual')}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      oppSourceMode === 'manual'
+                        ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
+                        : 'btn-theme-secondary'
+                    }`}
                   >
-                    <Plus className="w-3 h-3" />
-                    <span>Manual</span>
+                    Manual
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOppSourceMode('roster')}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      oppSourceMode === 'roster'
+                        ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
+                        : 'btn-theme-secondary'
+                    }`}
+                  >
+                    Saved
                   </button>
                   <button
                     type="button"
@@ -475,23 +575,113 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
-                  Opponent Army Roster
-                </label>
-                <select
-                  value={opponentRosterId}
-                  onChange={(e) => setOpponentRosterId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
-                >
-                  <option value="">-- Optional / Unnamed Opponent List --</option>
-                  {rosters.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} — {r.subFactionName || r.factionName} ({r.units.length} units)
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {oppSourceMode === 'manual' ? (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
+                      Army
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {['Imperium', 'Chaos', 'Xenos'].map((sf) => (
+                        <button
+                          key={sf}
+                          type="button"
+                          onClick={() => setOppSuperFaction(sf)}
+                          className={`py-1.5 px-2 rounded-xl border text-xs font-bold transition-all ${
+                            oppSuperFaction === sf
+                              ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                              : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
+                          }`}
+                        >
+                          {sf}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={oppSubFactions.length > 0 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : ''}>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
+                        Faction
+                      </label>
+                      <select
+                        value={oppFactionId}
+                        onChange={(e) => {
+                          const nextId = e.target.value;
+                          setOppFactionId(nextId);
+                          const fac = allFactions.find((f) => f.id === nextId);
+                          setOppSubFactionId(fac?.subFactions?.[0]?.id || '');
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
+                      >
+                        {oppAvailableFactions.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {oppSubFactions.length > 0 && (
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
+                          Subfaction / Chapter
+                        </label>
+                        <select
+                          value={oppSubFactionId}
+                          onChange={(e) => setOppSubFactionId(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
+                        >
+                          {oppSubFactions.map((sf) => (
+                            <option key={sf.id} value={sf.id}>
+                              {sf.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
+                      Detachment
+                    </label>
+                    <select
+                      value={oppDetachmentName}
+                      onChange={(e) => setOppDetachmentName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
+                    >
+                      {oppDetachments.length === 0 ? (
+                        <option value="">-- Any / Custom Detachment --</option>
+                      ) : (
+                        oppDetachments.map((d) => (
+                          <option key={d.id} value={d.name}>
+                            {d.name}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
+                    Opponent Army Roster
+                  </label>
+                  <select
+                    value={opponentRosterId}
+                    onChange={(e) => setOpponentRosterId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-sm focus:outline-none focus:border-rose-500"
+                  >
+                    <option value="">-- Select Saved List --</option>
+                    {rosters.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} — {r.subFactionName || r.factionName} ({r.units.length} units)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1.5">
@@ -895,17 +1085,6 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
         initialTab={mapModalTab}
       />
 
-      {/* Opponent Manual Army Creation */}
-      <CreateArmyModal
-        isOpen={isOppCreateOpen}
-        onClose={() => setIsOppCreateOpen(false)}
-        onCreate={(newRoster) => {
-          onAddRoster(newRoster);
-          setOpponentRosterId(newRoster.id);
-          setIsOppCreateOpen(false);
-        }}
-      />
-
       {/* Opponent Copy/Paste or QR Import */}
       <ImportRosterModal
         isOpen={oppImportTab !== null}
@@ -914,6 +1093,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
         onImportRoster={(importedRoster) => {
           onAddRoster(importedRoster);
           setOpponentRosterId(importedRoster.id);
+          setOppSourceMode('roster');
           setOppImportTab(null);
         }}
       />
