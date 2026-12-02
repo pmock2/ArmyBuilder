@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Plus,
   Play,
@@ -14,7 +14,7 @@ import {
   Clock
 } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
-import { computeGameTotals, formatDurationLabel } from '../../utils/playNowStorage';
+import { computeGameTotals, formatDurationLabel, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
 import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
 import { PlayNowJoinLiveModal } from './PlayNowLiveModal';
 import { useBackNavigation } from '../../utils/backNavigation';
@@ -69,6 +69,8 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   useBackNavigation(importModalOpen, () => setImportModalOpen(false));
   useBackNavigation(joinLiveOpen, () => setJoinLiveOpen(false));
   useBackNavigation(exportGame !== null, () => setExportGame(null));
+
+  const sortedGames = useMemo(() => sortSavedGamesByDateDesc(savedGames), [savedGames]);
 
   const activeTotals = activeGame ? computeGameTotals(activeGame) : null;
 
@@ -262,7 +264,7 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
           </div>
         ) : (
           <div className="space-y-2.5">
-            {savedGames.map((game) => {
+            {sortedGames.map((game) => {
               const totals = game.finalScores || computeGameTotals(game);
               const layout = deck.layouts.find((l) => l.id === game.layoutId);
               const isWin = totals.winner === 'player';

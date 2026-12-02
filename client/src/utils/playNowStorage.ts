@@ -96,12 +96,36 @@ export function saveActivePlayNowGame(game: SavedGame | null): void {
   }
 }
 
+function parseTimestampMs(iso?: string): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+export function getSavedGameDateMs(game: SavedGame): number {
+  return (
+    parseTimestampMs(game.completedAt) ||
+    parseTimestampMs(game.updatedAt) ||
+    parseTimestampMs(game.createdAt)
+  );
+}
+
+export function sortSavedGamesByDateDesc(games: SavedGame[]): SavedGame[] {
+  return [...games].sort((a, b) => {
+    const diff = getSavedGameDateMs(b) - getSavedGameDateMs(a);
+    if (diff !== 0) return diff;
+    const updatedDiff = parseTimestampMs(b.updatedAt) - parseTimestampMs(a.updatedAt);
+    if (updatedDiff !== 0) return updatedDiff;
+    return parseTimestampMs(b.createdAt) - parseTimestampMs(a.createdAt);
+  });
+}
+
 export function loadAllSavedGames(): SavedGame[] {
   try {
     const raw = localStorage.getItem(SAVED_GAMES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SavedGame[]) : [];
+    return Array.isArray(parsed) ? sortSavedGamesByDateDesc(parsed as SavedGame[]) : [];
   } catch {
     return [];
   }
@@ -150,10 +174,11 @@ export function saveCompletedGame(game: SavedGame): SavedGame {
 
   const existing = loadAllSavedGames();
   const idx = existing.findIndex(g => g.id === finalized.id);
-  const updated =
+  const updated = sortSavedGamesByDateDesc(
     idx >= 0
       ? existing.map((g, i) => (i === idx ? finalized : g))
-      : [finalized, ...existing];
+      : [finalized, ...existing]
+  );
 
   try {
     localStorage.setItem(SAVED_GAMES_KEY, JSON.stringify(updated));
