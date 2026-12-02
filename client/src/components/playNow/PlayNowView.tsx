@@ -20,6 +20,7 @@ interface PlayNowViewProps {
   onAddRoster: (roster: ArmyRoster) => void;
   onExitToArmies: () => void;
   onOpenMyArmyPlayMode?: (rosterId: string) => void;
+  onFullscreenChange?: (isFullscreen: boolean) => void;
   autoResume?: boolean;
 }
 
@@ -28,6 +29,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   onAddRoster,
   onExitToArmies,
   onOpenMyArmyPlayMode,
+  onFullscreenChange,
   autoResume = false
 }) => {
   const [deck, setDeck] = useState<MissionDeckData | null>(null);
@@ -47,6 +49,10 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
       .then(setDeck)
       .catch((err) => setLoadError(err?.message || 'Could not load Mission Deck 2026-27 data.'));
   }, []);
+
+  useEffect(() => {
+    onFullscreenChange?.(phase !== 'hub');
+  }, [phase, onFullscreenChange]);
 
   const handleStartNewGame = () => {
     setPhase('setup');

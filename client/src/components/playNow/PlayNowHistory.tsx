@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ArrowLeft,
   Plus,
   Play,
   Trophy,
@@ -53,8 +52,7 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   onViewResults,
   onEditSavedGame,
   onDeleteSavedGame,
-  onImportGame,
-  onExitToArmies
+  onImportGame
 }) => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmDiscardActive, setConfirmDiscardActive] = useState(false);
@@ -81,19 +79,9 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
     <div className="space-y-4 pb-12">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={onExitToArmies}
-            className="btn-theme-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Armies</span>
-          </button>
-          <h1 className="font-warhammer text-lg sm:text-xl font-extrabold text-theme-text truncate">
-            Play Now
-          </h1>
-        </div>
+        <h1 className="font-warhammer text-lg sm:text-xl font-extrabold text-theme-text truncate">
+          Play Now
+        </h1>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
