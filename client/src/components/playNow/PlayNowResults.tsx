@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award } from 'lucide-react';
+import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import { computeGameTotals } from '../../utils/playNowStorage';
 
@@ -8,15 +8,19 @@ interface PlayNowResultsProps {
   deck: MissionDeckData;
   onStartNewGame: () => void;
   onExitToArmies: () => void;
+  onBackToGames?: () => void;
+  onEditGame?: () => void;
 }
 
 export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
   game,
   deck,
   onStartNewGame,
-  onExitToArmies
+  onExitToArmies,
+  onBackToGames,
+  onEditGame
 }) => {
-  const totals = game.finalScores || computeGameTotals(game);
+  const totals = computeGameTotals(game);
   const playerMission = deck.primaryMissions.find((m) => m.id === game.player.primaryMissionId);
   const opponentMission = deck.primaryMissions.find((m) => m.id === game.opponent.primaryMissionId);
   const deployment = deck.deployments.find((d) => d.id === game.deploymentId);
@@ -104,23 +108,45 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {onBackToGames && (
+              <button
+                type="button"
+                onClick={onBackToGames}
+                className="btn-theme-secondary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Games</span>
+              </button>
+            )}
+            {onEditGame && (
+              <button
+                type="button"
+                onClick={onEditGame}
+                className="btn-theme-secondary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span>Edit</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onStartNewGame}
-              className="btn-theme-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
+              className="btn-theme-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>New Game</span>
             </button>
-            <button
-              type="button"
-              onClick={onExitToArmies}
-              className="btn-theme-secondary px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Armies</span>
-            </button>
+            {!onBackToGames && (
+              <button
+                type="button"
+                onClick={onExitToArmies}
+                className="btn-theme-secondary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Armies</span>
+              </button>
+            )}
           </div>
         </div>
 

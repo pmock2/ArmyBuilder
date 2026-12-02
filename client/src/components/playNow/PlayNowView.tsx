@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Loader2, Swords, Play, Trash2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import {
   loadMissionDeck,
   loadActivePlayNowGame,
   saveActivePlayNowGame,
+  loadAllSavedGames,
   saveCompletedGame,
-  computeGameTotals
+  deleteSavedGame
 } from '../../utils/playNowStorage';
+import { PlayNowHistory } from './PlayNowHistory';
 import { PlayNowSetup } from './PlayNowSetup';
 import { PlayNowMissionBoard } from './PlayNowMissionBoard';
 import { PlayNowResults } from './PlayNowResults';
@@ -31,11 +33,13 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   const [deck, setDeck] = useState<MissionDeckData | null>(null);
   const [loadError, setLoadError] = useState<string>('');
   const [activeGame, setActiveGame] = useState<SavedGame | null>(() => loadActivePlayNowGame());
-  const [phase, setPhase] = useState<'resume-prompt' | 'setup' | 'playing' | 'results'>(() => {
+  const [savedGames, setSavedGames] = useState<SavedGame[]>(() => loadAllSavedGames());
+  const [selectedGame, setSelectedGame] = useState<SavedGame | null>(null);
+  const [sessionMode, setSessionMode] = useState<'active' | 'editing-saved'>('active');
+  const [phase, setPhase] = useState<'hub' | 'setup' | 'playing' | 'results'>(() => {
     const existing = loadActivePlayNowGame();
-    if (!existing) return 'setup';
-    if (existing.status === 'completed') return 'results';
-    return autoResume ? 'playing' : 'resume-prompt';
+    if (autoResume && existing && existing.status !== 'completed') return 'playing';
+    return 'hub';
   });
 
   useEffect(() => {
@@ -44,28 +48,67 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
       .catch((err) => setLoadError(err?.message || 'Could not load Mission Deck 2026-27 data.'));
   }, []);
 
+  const handleStartNewGame = () => {
+    setPhase('setup');
+  };
+
   const handleStartGame = (newGame: SavedGame) => {
     setActiveGame(newGame);
     saveActivePlayNowGame(newGame);
+    setSessionMode('active');
     setPhase('playing');
   };
 
-  const handleUpdateGame = (nextGame: SavedGame) => {
-    setActiveGame(nextGame);
-    saveActivePlayNowGame(nextGame);
+  const handleResumeActiveGame = () => {
+    if (!activeGame) return;
+    setSessionMode('active');
+    setPhase('playing');
   };
 
-  const handleFinishBattle = (finalGame: SavedGame) => {
-    const saved = saveCompletedGame(finalGame);
-    setActiveGame(saved);
+  const handleDiscardActiveGame = () => {
+    setActiveGame(null);
     saveActivePlayNowGame(null);
+  };
+
+  const handleViewResults = (game: SavedGame) => {
+    setSelectedGame(game);
     setPhase('results');
   };
 
-  const handleStartNewGame = () => {
-    setActiveGame(null);
-    saveActivePlayNowGame(null);
-    setPhase('setup');
+  const handleEditSavedGame = (game: SavedGame) => {
+    setSelectedGame(game);
+    setSessionMode('editing-saved');
+    setPhase('playing');
+  };
+
+  const handleDeleteSavedGame = (gameId: string) => {
+    const next = deleteSavedGame(gameId);
+    setSavedGames(next);
+    if (selectedGame?.id === gameId) {
+      setSelectedGame(null);
+    }
+  };
+
+  const handleUpdateBoardGame = (nextGame: SavedGame) => {
+    if (sessionMode === 'editing-saved') {
+      const saved = saveCompletedGame(nextGame);
+      setSelectedGame(saved);
+      setSavedGames(loadAllSavedGames());
+    } else {
+      setActiveGame(nextGame);
+      saveActivePlayNowGame(nextGame);
+    }
+  };
+
+  const handleFinishBoardGame = (finalGame: SavedGame) => {
+    const saved = saveCompletedGame(finalGame);
+    if (sessionMode === 'active') {
+      setActiveGame(null);
+      saveActivePlayNowGame(null);
+    }
+    setSelectedGame(saved);
+    setSavedGames(loadAllSavedGames());
+    setPhase('results');
   };
 
   if (loadError) {
@@ -86,76 +129,58 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
     );
   }
 
-  if (phase === 'resume-prompt' && activeGame) {
-    const totals = computeGameTotals(activeGame);
-    return (
-      <div className="max-w-lg mx-auto my-6 rounded-2xl border border-amber-500/40 bg-theme-surface p-5 sm:p-6 space-y-4 shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300">
-            <Swords className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="font-warhammer text-base sm:text-lg font-bold text-theme-text">
-              Resume Active Battle?
-            </h2>
-            <p className="text-xs text-theme-text-muted">
-              Round {activeGame.currentRound} • {activeGame.player.name} ({totals.playerTotal} VP) vs {activeGame.opponent.name} ({totals.opponentTotal} VP)
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-2">
-          <button
-            type="button"
-            onClick={() => setPhase('playing')}
-            className="btn-theme-primary flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5"
-          >
-            <Play className="w-4 h-4" />
-            <span>Resume Battle</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleStartNewGame}
-            className="btn-theme-secondary flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>Start New Game</span>
-          </button>
-        </div>
-      </div>
-    );
+  if (phase === 'playing') {
+    const boardGame = sessionMode === 'editing-saved' ? selectedGame : activeGame;
+    if (boardGame) {
+      return (
+        <PlayNowMissionBoard
+          game={boardGame}
+          deck={deck}
+          onUpdateGame={handleUpdateBoardGame}
+          onFinishBattle={handleFinishBoardGame}
+          onAbandonOrExit={() => setPhase('hub')}
+          onOpenMyArmyPlayMode={sessionMode === 'active' ? onOpenMyArmyPlayMode : undefined}
+        />
+      );
+    }
   }
 
-  if (phase === 'playing' && activeGame) {
+  if (phase === 'results' && selectedGame) {
     return (
-      <PlayNowMissionBoard
-        game={activeGame}
+      <PlayNowResults
+        game={selectedGame}
         deck={deck}
-        onUpdateGame={handleUpdateGame}
-        onFinishBattle={handleFinishBattle}
-        onAbandonOrExit={onExitToArmies}
-        onOpenMyArmyPlayMode={onOpenMyArmyPlayMode}
+        onStartNewGame={handleStartNewGame}
+        onExitToArmies={onExitToArmies}
+        onBackToGames={() => setPhase('hub')}
+        onEditGame={() => handleEditSavedGame(selectedGame)}
       />
     );
   }
 
-  if (phase === 'results' && activeGame) {
+  if (phase === 'setup') {
     return (
-      <PlayNowResults
-        game={activeGame}
+      <PlayNowSetup
         deck={deck}
-        onStartNewGame={handleStartNewGame}
-        onExitToArmies={onExitToArmies}
+        rosters={rosters}
+        onAddRoster={onAddRoster}
+        onStartGame={handleStartGame}
+        onExitToArmies={() => setPhase('hub')}
       />
     );
   }
 
   return (
-    <PlayNowSetup
+    <PlayNowHistory
       deck={deck}
-      rosters={rosters}
-      onAddRoster={onAddRoster}
-      onStartGame={handleStartGame}
+      activeGame={activeGame}
+      savedGames={savedGames}
+      onStartNewGame={handleStartNewGame}
+      onResumeActiveGame={handleResumeActiveGame}
+      onDiscardActiveGame={handleDiscardActiveGame}
+      onViewResults={handleViewResults}
+      onEditSavedGame={handleEditSavedGame}
+      onDeleteSavedGame={handleDeleteSavedGame}
       onExitToArmies={onExitToArmies}
     />
   );

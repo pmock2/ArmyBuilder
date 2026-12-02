@@ -276,10 +276,10 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
               type="button"
               onClick={onExitToArmies}
               className="btn-theme-secondary min-h-[34px] px-2.5 rounded-xl text-xs font-semibold flex items-center gap-1 shrink-0"
-              title="Back to Armies"
+              title="Back to Play Now Games"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Armies</span>
+              <span className="hidden sm:inline">Games</span>
             </button>
             <div className="min-w-0">
               <h2 className="font-warhammer text-base sm:text-lg font-extrabold text-theme-text flex items-center gap-2 truncate">
