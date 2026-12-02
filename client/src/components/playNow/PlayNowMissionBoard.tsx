@@ -432,10 +432,12 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
 
     const roundTotal = rdScore.primaryVpCapped + rdScore.secondaryVpCapped;
 
-    const eligibleManualSecondaries = deck.secondaryMissions.filter((s) => {
-      if (round === 1 && SECONDARY_MISSION_SPECS[s.id]?.round1Rule === 'mandatory-redraw') return false;
-      return !rdScore.activeSecondaries.some((a) => a.secondaryId === s.id);
-    });
+    const eligibleManualSecondaries = deck.secondaryMissions
+      .filter((s) => {
+        if (round === 1 && SECONDARY_MISSION_SPECS[s.id]?.round1Rule === 'mandatory-redraw') return false;
+        return !rdScore.activeSecondaries.some((a) => a.secondaryId === s.id);
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     return (
       <section className={`rounded-2xl border ${borderClass} bg-theme-surface p-3.5 sm:p-4 space-y-3 shadow-lg`}>
