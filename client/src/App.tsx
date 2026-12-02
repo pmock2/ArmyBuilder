@@ -45,7 +45,7 @@ import {
 } from './utils/playTracking';
 import { detectTrackableArmyRule } from './utils/armyRuleTracking';
 import { hasApiKey } from './services/geminiService';
-import { Shield, Sparkles, BookOpen, Plus, RotateCcw } from 'lucide-react';
+import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [rosters, setRosters] = useState<ArmyRoster[]>(() => loadAllRosters());
@@ -81,6 +81,9 @@ export const App: React.FC = () => {
   const [isAiEvaluatorOpen, setIsAiEvaluatorOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [pendingAiFeature, setPendingAiFeature] = useState<'creator' | 'rules' | 'evaluator' | null>(null);
+  const [returnToPlayNow, setReturnToPlayNow] = useState(false);
+  const [landingInitialNav, setLandingInitialNav] = useState<'armies' | 'play'>('armies');
+  const [autoResumePlayNow, setAutoResumePlayNow] = useState(false);
 
   // Android / mobile hardware Back button navigation stack
   useBackNavigation(Boolean(activeRoster), () => {
@@ -821,6 +824,25 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleOpenArmyFromPlayNow = (rosterId: string) => {
+    const all = loadAllRosters();
+    setRosters(all);
+    const found = all.find((r) => r.id === rosterId);
+    if (!found) return;
+    setReturnToPlayNow(true);
+    setActiveRoster(found);
+    setIsPlayMode(true);
+  };
+
+  const handleReturnToPlayNow = () => {
+    setIsPlayMode(false);
+    setReturnToPlayNow(false);
+    setLandingInitialNav('play');
+    setAutoResumePlayNow(true);
+    setRosters(loadAllRosters());
+    setActiveRoster(null);
+  };
+
   // If No Active Roster, Show Landing Page
   if (!activeRoster) {
     return (
@@ -828,7 +850,12 @@ export const App: React.FC = () => {
         <LandingPage
           rosters={rosters}
           onCreateNew={() => setIsCreateModalOpen(true)}
-          onSelectRoster={(r) => setActiveRoster(r)}
+          onSelectRoster={(r) => {
+            setReturnToPlayNow(false);
+            setLandingInitialNav('armies');
+            setAutoResumePlayNow(false);
+            setActiveRoster(r);
+          }}
           onDuplicateRoster={handleDuplicateRoster}
           onDeleteRoster={handleDeleteRoster}
           onRostersChange={setRosters}
@@ -837,6 +864,9 @@ export const App: React.FC = () => {
           onOpenAiRules={handleOpenAiRules}
           onOpenAiSettings={() => setIsAiSettingsModalOpen(true)}
           onOpenFeedback={() => setIsFeedbackOpen(true)}
+          initialNav={landingInitialNav}
+          autoResumePlayNow={autoResumePlayNow}
+          onOpenArmyInPlayMode={handleOpenArmyFromPlayNow}
         />
         <CreateArmyModal
           isOpen={isCreateModalOpen}
@@ -986,6 +1016,9 @@ export const App: React.FC = () => {
         onExport={() => setIsExportModalOpen(true)}
         onBackToDashboard={() => {
           setIsPlayMode(false);
+          setReturnToPlayNow(false);
+          setLandingInitialNav('armies');
+          setAutoResumePlayNow(false);
           setRosters(loadAllRosters());
           setActiveRoster(null);
         }}
@@ -994,6 +1027,26 @@ export const App: React.FC = () => {
         onOpenAiRules={handleOpenAiRules}
         onOpenAiEvaluate={handleOpenAiEvaluate}
       />
+
+      {/* Quick Return to Active Play Now Battle */}
+      {returnToPlayNow && (
+        <div className="bg-amber-950/70 border-b border-amber-500/40 px-3 sm:px-6 py-2">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-amber-200 font-semibold min-w-0">
+              <Swords className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="truncate">Active Play Now battle in progress</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleReturnToPlayNow}
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-sm transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Back to Battle</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Builder Scrollable Canvas */}
       <main className="max-w-7xl mx-auto w-full px-3 sm:px-6 py-3 sm:py-4">

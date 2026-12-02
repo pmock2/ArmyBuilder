@@ -102,7 +102,7 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
     controls: [
       { id: 'more_r12', label: 'Control more objectives than opponent', shortRule: 'End of turn (R1–R2)', timing: 'r1_r2', whenLabel: 'End of Turn', type: 'toggle', vp: 2 },
       { id: 'obj_held', label: 'Objectives controlled', shortRule: '3VP each (R2+ Command / R5 End)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 6 },
-      { id: 'non_home_bonus', label: 'Non-home objectives (while holding home)', shortRule: '+2VP cumulative each', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 2, maxCount: 5 }
+      { id: 'non_home_bonus', label: 'Non-home objectives (while holding home)', shortRule: '+2VP cumulative each', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 2, maxCount: 5, dependsOn: 'obj_held' }
     ]
   },
   'immovable-object': {
@@ -119,14 +119,14 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
     controls: [
       { id: 'flipped', label: 'Non-home objectives flipped this turn', shortRule: '2VP each (End of turn)', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 5 },
       { id: 'obj_held', label: 'Objectives controlled', shortRule: '3VP each (R2+ Cmd / R5 End)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 6 },
-      { id: 'enemy_terr', label: 'Of those, in opponent’s territory', shortRule: '+3VP cumulative each', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 4 }
+      { id: 'enemy_terr', label: 'Of those, in opponent’s territory', shortRule: '+3VP cumulative each', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 4, dependsOn: 'obj_held' }
     ]
   },
   'purge-and-secure': {
     id: 'purge-and-secure',
     shortSummary: 'Any: +3VP kill on/from obj. R2+: 4VP/non-home obj + 3VP if flipped 1+ non-home obj.',
     controls: [
-      { id: 'kill_obj', label: 'Killed enemy unit on/from an objective', shortRule: 'End of turn (Any round)', timing: 'any', whenLabel: 'End of Turn', type: 'toggle', vp: 3 },
+      { id: 'kill_obj', label: 'Killed enemy unit on/from an objective', shortRule: 'Your unit on obj killed enemy OR enemy on obj was killed (End of turn)', timing: 'any', whenLabel: 'End of Turn', type: 'toggle', vp: 3 },
       { id: 'non_home', label: 'Non-home objectives controlled', shortRule: '4VP each (R2+ Cmd / R5 End)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 4, maxCount: 5 },
       { id: 'flipped', label: 'Flipped 1+ non-home objective this turn', shortRule: 'End of turn (R2+)', timing: 'r2_plus', whenLabel: 'End of Turn', type: 'toggle', vp: 3 }
     ]
@@ -211,7 +211,7 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
     objectiveAction: { name: 'BOOBY TRAP', summary: 'Shooting phase (completes immediately): Mark an untrapped terrain area/objective outside your DZ.' },
     controls: [
       { id: 'trapped', label: 'Terrain areas trapped this turn', shortRule: '2VP each (End of turn)', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 6 },
-      { id: 'trapped_obj', label: 'Of those, terrain objectives', shortRule: '+3VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 3, maxCount: 5 },
+      { id: 'trapped_obj', label: 'Of those, terrain objectives', shortRule: '+3VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 3, maxCount: 5, dependsOn: 'trapped' },
       { id: 'trapped_kill', label: 'Killed enemy unit starting in trapped terrain', shortRule: 'End of turn (Any round)', timing: 'any', whenLabel: 'End of Turn', type: 'toggle', vp: 3 },
       { id: 'hold1', label: 'Control 1+ non-home objective', shortRule: 'R2+ Command / R5 End', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'toggle', vp: 4 }
     ]
@@ -241,7 +241,7 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
     objectiveAction: { name: 'DECOY', summary: 'Shooting phase on non-home obj (completes end of turn if controlled): Mark objective as decoyed.' },
     controls: [
       { id: 'decoyed', label: 'Total decoyed objectives', shortRule: '2VP each (End of turn)', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 5 },
-      { id: 'decoyed_enemy', label: 'Of those, in opponent’s territory', shortRule: '+2VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 4 },
+      { id: 'decoyed_enemy', label: 'Of those, in opponent’s territory', shortRule: '+2VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 4, dependsOn: 'decoyed' },
       { id: 'hold1', label: 'Control 1+ non-home objective', shortRule: 'R2+ Command / R5 End', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'toggle', vp: 4 },
       { id: 'decoy4_end', label: '4+ objectives are decoyed', shortRule: 'End of Battle bonus', timing: 'end_of_battle', whenLabel: 'End of Battle', type: 'toggle', vp: 10 }
     ]
@@ -352,9 +352,9 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
     objectiveAction: { name: 'MAINTAIN CONTROL', summary: 'Shooting phase on central obj (once/turn): Place operation marker on central objective.' },
     controls: [
       { id: 'central', label: 'Control 1+ central objective', shortRule: 'End of turn (Any round)', timing: 'any', whenLabel: 'End of Turn', type: 'toggle', vp: 2 },
-      { id: 'markers', label: 'Your markers on controlled central objective(s)', shortRule: '+1VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 1, maxCount: 6 },
+      { id: 'markers', label: 'Your markers on controlled central objective(s)', shortRule: '+1VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 1, maxCount: 6, dependsOn: 'central' },
       { id: 'hold1', label: 'Control 1+ non-home objective', shortRule: 'R2+ Command / R5 End', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'toggle', vp: 4 },
-      { id: 'hold_central_cmd', label: 'Includes 1+ central objective', shortRule: '+4VP cumulative (R2+ Cmd / R5 End)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'toggle', vp: 4 },
+      { id: 'hold_central_cmd', label: 'Includes 1+ central objective', shortRule: '+4VP cumulative (R2+ Cmd / R5 End)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'toggle', vp: 4, dependsOn: 'hold1' },
       { id: 'enemy_home_end', label: 'Control opponent’s home objective', shortRule: 'End of Battle bonus', timing: 'end_of_battle', whenLabel: 'End of Battle', type: 'toggle', vp: 10 }
     ]
   },
@@ -387,7 +387,7 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
     objectiveAction: { name: 'SABOTAGE', summary: 'Shooting phase on non-home obj (unlimited on different objs, completes end of turn if controlled).' },
     controls: [
       { id: 'sabotaged', label: 'Units committing Sabotage this turn', shortRule: '3VP each (End of turn)', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 3, maxCount: 5 },
-      { id: 'sabotaged_enemy', label: 'Of those, in opponent’s territory', shortRule: '+2VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 4 },
+      { id: 'sabotaged_enemy', label: 'Of those, in opponent’s territory', shortRule: '+2VP cumulative each', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 4, dependsOn: 'sabotaged' },
       { id: 'hold1', label: 'Control 1+ non-home objective', shortRule: 'R2+ Command / R5 End', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'toggle', vp: 4 }
     ]
   }
@@ -451,9 +451,9 @@ export const SECONDARY_MISSION_SPECS: Record<string, SecondaryMissionRuleSpec> =
   },
   'defend-stronghold': {
     id: 'defend-stronghold',
-    shortSummary: 'R2+: Control home objective (3VP) + no enemies in your DZ (+2VP). Cannot draw R1.',
+    shortSummary: 'R2+: Control home objective (3VP) + no enemies in your DZ (+2VP). Cannot be drawn Round 1.',
     whenLabel: 'End of opp turn / R5',
-    noRound1: true,
+    round1Rule: 'mandatory-redraw',
     tacticalOptions: [{ label: '0', vp: 0 }, { label: 'Home (3VP)', vp: 3 }, { label: 'Home + Clear DZ (5VP)', vp: 5 }]
   },
   'engage-on-all-fronts': {
@@ -472,9 +472,9 @@ export const SECONDARY_MISSION_SPECS: Record<string, SecondaryMissionRuleSpec> =
   },
   'forward-position': {
     id: 'forward-position',
-    shortSummary: 'Control opponent’s home objective and/or each expansion objective: 5VP. Redraw R1.',
+    shortSummary: 'Control opponent’s home objective and/or each expansion objective: 5VP. Optional free redraw in R1.',
     whenLabel: 'End of your turn',
-    noRound1: true,
+    round1Rule: 'optional-redraw',
     tacticalOptions: [{ label: '0', vp: 0 }, { label: 'Achieved (5VP)', vp: 5 }]
   },
   'centre-ground': {
@@ -499,9 +499,9 @@ export const SECONDARY_MISSION_SPECS: Record<string, SecondaryMissionRuleSpec> =
   },
   'behind-enemy-lines': {
     id: 'behind-enemy-lines',
-    shortSummary: '3VP per friendly unit wholly in opponent’s DZ (max 5VP). Redraw R1.',
+    shortSummary: '3VP per friendly unit wholly in opponent’s DZ (max 5VP). Optional free redraw in R1.',
     whenLabel: 'End of your turn',
-    noRound1: true,
+    round1Rule: 'optional-redraw',
     tacticalOptions: [{ label: '0', vp: 0 }, { label: '1 unit (3VP)', vp: 3 }, { label: '2+ units (5VP)', vp: 5 }]
   },
   'bring-it-down': {

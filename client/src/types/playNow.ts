@@ -23,6 +23,7 @@ export interface PrimaryScoringControl {
   type: 'toggle' | 'counter' | 'choice';
   vp?: number; // for toggle or per-step counter
   maxCount?: number; // for counter
+  dependsOn?: string; // parent controlId for cumulative bonuses (caps counter / requires parent toggle)
   options?: { label: string; vp: number }[]; // for choice
 }
 
@@ -46,7 +47,7 @@ export interface SecondaryMissionRuleSpec {
   id: string;
   shortSummary: string;
   whenLabel: string;
-  noRound1?: boolean;
+  round1Rule?: 'mandatory-redraw' | 'optional-redraw';
   isFixedEligible?: boolean;
   conflictWith?: string | null;
   tacticalOptions: SecondaryScoringOption[];

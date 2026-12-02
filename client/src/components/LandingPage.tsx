@@ -58,6 +58,9 @@ interface LandingPageProps {
   onOpenAiRules?: () => void;
   onOpenAiSettings?: () => void;
   onOpenFeedback?: () => void;
+  initialNav?: 'armies' | 'play' | 'owned' | 'settings';
+  autoResumePlayNow?: boolean;
+  onOpenArmyInPlayMode?: (rosterId: string) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -71,11 +74,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenAiArmyCreator,
   onOpenAiRules,
   onOpenAiSettings,
-  onOpenFeedback
+  onOpenFeedback,
+  initialNav = 'armies',
+  autoResumePlayNow = false,
+  onOpenArmyInPlayMode
 }) => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<'armies' | 'play' | 'owned' | 'settings'>('armies');
+  const [activeNav, setActiveNav] = useState<'armies' | 'play' | 'owned' | 'settings'>(initialNav);
   const [ownedModels, setOwnedModels] = useState<Record<string, OwnedFactionInventory>>(() => loadAllOwnedModels());
   const totalOwnedModels = getTotalOwnedModelsCount(ownedModels);
   const logoClickTimestampsRef = useRef<number[]>([]);
@@ -406,6 +412,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onRostersChange?.(loadAllRosters());
               }}
               onExitToArmies={() => setActiveNav('armies')}
+              onOpenMyArmyPlayMode={onOpenArmyInPlayMode}
+              autoResume={autoResumePlayNow}
             />
           ) : activeNav === 'settings' ? (
             <SettingsView

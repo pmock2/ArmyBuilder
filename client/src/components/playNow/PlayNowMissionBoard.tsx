@@ -13,7 +13,8 @@ import {
   X,
   RotateCcw,
   Sparkles,
-  Zap
+  Zap,
+  Shield
 } from 'lucide-react';
 import {
   MissionDeckData,
@@ -37,6 +38,7 @@ interface PlayNowMissionBoardProps {
   onUpdateGame: (next: SavedGame) => void;
   onFinishBattle: (finalGame: SavedGame) => void;
   onAbandonOrExit: () => void;
+  onOpenMyArmyPlayMode?: (rosterId: string) => void;
 }
 
 export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
@@ -44,7 +46,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   deck,
   onUpdateGame,
   onFinishBattle,
-  onAbandonOrExit
+  onAbandonOrExit,
+  onOpenMyArmyPlayMode
 }) => {
   const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string } | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
@@ -87,6 +90,19 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
 
     updateRoundScore(side, (prev) => {
       const nextValues = { ...prev.primaryValues, [controlId]: newVal };
+
+      // Enforce parent -> dependent cumulative control constraints
+      for (const ctrl of spec.controls) {
+        if (!ctrl.dependsOn) continue;
+        const parentCtrl = spec.controls.find((c) => c.id === ctrl.dependsOn);
+        const parentVal = nextValues[ctrl.dependsOn] || 0;
+        if (parentVal <= 0) {
+          nextValues[ctrl.id] = 0;
+        } else if (parentCtrl?.type === 'counter' && ctrl.type === 'counter') {
+          nextValues[ctrl.id] = Math.min(nextValues[ctrl.id] || 0, parentVal);
+        }
+      }
+
       let raw = 0;
       for (const ctrl of spec.controls) {
         if (!isControlActiveForRound(ctrl, round)) continue;
@@ -158,12 +174,14 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     if (!rdScore) return;
     const activeIds = new Set(rdScore.activeSecondaries.map((s) => s.secondaryId));
 
-    // Filter remaining deck: strictly exclude cards already active AND cards that cannot be drawn in Round 1!
+    // Filter remaining deck: strictly exclude already-active cards and mandatory Round 1 redraws (Defend Stronghold).
+    // Optional Round 1 redraws (Forward Position, Behind Enemy Lines) ARE drawable and offer a free redraw button!
     const eligibleIds = cfg.remainingDeckIds.filter((id) => {
       if (activeIds.has(id)) return false;
       const card = deck.secondaryMissions.find((s) => s.id === id);
+      const spec = SECONDARY_MISSION_SPECS[id];
       if (!card) return false;
-      if (round === 1 && card.noRound1) return false;
+      if (round === 1 && spec?.round1Rule === 'mandatory-redraw') return false;
       // Avoid drawing conflicting Plunder/Cleanse if the other is active
       if (card.conflictWith && activeIds.has(card.conflictWith)) return false;
       return true;
@@ -193,6 +211,54 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     onUpdateGame(nextGame);
   };
 
+  const optionalRedrawSecondary = (side: PlayerSide, secondaryId: string) => {
+    const cfg = getPlayerCfg(side);
+    const rdScore = game.rounds[round]?.[side];
+    if (!rdScore) return;
+
+    const remainingWithoutThis = rdScore.activeSecondaries.filter((s) => s.secondaryId !== secondaryId);
+    const activeIds = new Set(remainingWithoutThis.map((s) => s.secondaryId));
+
+    // Shuffle this card back into the deck, then draw a different eligible card (excluding itself & mandatory R1 blocks)
+    const deckWithReturned = Array.from(new Set([...cfg.remainingDeckIds, secondaryId]));
+    const eligibleIds = deckWithReturned.filter((id) => {
+      if (id === secondaryId || activeIds.has(id)) return false;
+      const card = deck.secondaryMissions.find((s) => s.id === id);
+      const spec = SECONDARY_MISSION_SPECS[id];
+      if (!card) return false;
+      if (round === 1 && spec?.round1Rule === 'mandatory-redraw') return false;
+      if (card.conflictWith && activeIds.has(card.conflictWith)) return false;
+      return true;
+    });
+
+    const pickedId = eligibleIds.length > 0 ? eligibleIds[Math.floor(Math.random() * eligibleIds.length)] : null;
+    const nextActive = pickedId
+      ? [...remainingWithoutThis, { secondaryId: pickedId, scoredVp: 0 }]
+      : remainingWithoutThis;
+    const raw = nextActive.reduce((acc, s) => acc + s.scoredVp, 0);
+    const currentRd = game.rounds[round];
+
+    onUpdateGame({
+      ...game,
+      [side]: {
+        ...cfg,
+        remainingDeckIds: pickedId ? deckWithReturned.filter((id) => id !== pickedId) : deckWithReturned
+      },
+      rounds: {
+        ...game.rounds,
+        [round]: {
+          ...currentRd,
+          [side]: {
+            ...rdScore,
+            activeSecondaries: nextActive,
+            secondaryVpRaw: raw,
+            secondaryVpCapped: Math.min(15, raw)
+          }
+        }
+      }
+    });
+  };
+
   const addSpecificSecondary = (side: PlayerSide, secondaryId: string) => {
     if (!secondaryId) return;
     const cfg = getPlayerCfg(side);
@@ -200,9 +266,9 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
     if (!rdScore) return;
     if (rdScore.activeSecondaries.some((s) => s.secondaryId === secondaryId)) return;
 
-    // Enforce Round 1 restriction
-    const card = deck.secondaryMissions.find((s) => s.id === secondaryId);
-    if (round === 1 && card?.noRound1 && cfg.secondaryMode === 'tactical') return;
+    // Enforce mandatory Round 1 restriction (Defend Stronghold)
+    const spec = SECONDARY_MISSION_SPECS[secondaryId];
+    if (round === 1 && spec?.round1Rule === 'mandatory-redraw' && cfg.secondaryMode === 'tactical') return;
 
     const currentRd = game.rounds[round];
     const nextFixed =
@@ -424,7 +490,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
       cfg.secondaryMode === 'fixed'
         ? deck.secondaryMissions.filter((s) => s.isFixedEligible)
         : deck.secondaryMissions.filter((s) => {
-            if (round === 1 && s.noRound1) return false;
+            if (round === 1 && SECONDARY_MISSION_SPECS[s.id]?.round1Rule === 'mandatory-redraw') return false;
             return !rdScore.activeSecondaries.some((a) => a.secondaryId === s.id);
           });
 
@@ -550,15 +616,21 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
               {activeControls.map((ctrl) => {
                 const val = rdScore.primaryValues[ctrl.id] || 0;
                 const earned = computeControlVp(ctrl, val);
+                const parentCtrl = ctrl.dependsOn
+                  ? missionSpec?.controls.find((c) => c.id === ctrl.dependsOn)
+                  : undefined;
+                const parentVal = ctrl.dependsOn ? (rdScore.primaryValues[ctrl.dependsOn] || 0) : 1;
+                const blockedByParent = Boolean(ctrl.dependsOn && parentVal <= 0);
 
                 if (ctrl.type === 'toggle') {
-                  const checked = val > 0;
+                  const checked = val > 0 && !blockedByParent;
                   return (
                     <button
                       key={ctrl.id}
                       type="button"
+                      disabled={blockedByParent}
                       onClick={() => handlePrimaryControlChange(side, ctrl.id, checked ? 0 : 1)}
-                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-left transition-all ${
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-left transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
                         checked
                           ? 'bg-emerald-950/45 border-emerald-500/60 text-theme-text'
                           : 'bg-theme-bg/80 border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
@@ -591,11 +663,19 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                 }
 
                 if (ctrl.type === 'counter') {
-                  const maxC = ctrl.maxCount ?? 6;
+                  const baseMax = ctrl.maxCount ?? 6;
+                  const maxC =
+                    parentCtrl?.type === 'counter'
+                      ? Math.min(baseMax, parentVal)
+                      : blockedByParent
+                      ? 0
+                      : baseMax;
                   return (
                     <div
                       key={ctrl.id}
-                      className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-theme-border-subtle bg-theme-bg/80"
+                      className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-theme-border-subtle bg-theme-bg/80 ${
+                        blockedByParent ? 'opacity-45' : ''
+                      }`}
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-theme-text">{ctrl.label}</div>
@@ -605,7 +685,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         <button
                           type="button"
                           onClick={() => handlePrimaryControlChange(side, ctrl.id, Math.max(0, val - 1))}
-                          disabled={val <= 0}
+                          disabled={val <= 0 || blockedByParent}
                           className="w-7 h-7 rounded-lg border border-theme-border bg-theme-card flex items-center justify-center text-theme-text disabled:opacity-40"
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -616,7 +696,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                         <button
                           type="button"
                           onClick={() => handlePrimaryControlChange(side, ctrl.id, Math.min(maxC, val + 1))}
-                          disabled={val >= maxC}
+                          disabled={val >= maxC || blockedByParent}
                           className="w-7 h-7 rounded-lg border border-theme-border bg-theme-card flex items-center justify-center text-theme-text disabled:opacity-40"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -748,7 +828,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           {round === 1 && cfg.secondaryMode === 'tactical' && (
             <p className="text-[10px] text-theme-text-muted flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-amber-400 shrink-0" />
-              <span>Round 1 guard active: Defend Stronghold, Forward Position, and Behind Enemy Lines are automatically excluded from Round 1 draws.</span>
+              <span>Round 1 rules: Defend Stronghold cannot be drawn in Round 1. Forward Position &amp; Behind Enemy Lines offer a free optional redraw if drawn.</span>
             </p>
           )}
 
@@ -799,6 +879,17 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
+                        {round === 1 && cfg.secondaryMode === 'tactical' && spec?.round1Rule === 'optional-redraw' && (
+                          <button
+                            type="button"
+                            onClick={() => optionalRedrawSecondary(side, entry.secondaryId)}
+                            className="px-2 py-1 rounded-lg bg-sky-950/60 border border-sky-500/50 text-sky-200 text-[10px] font-bold hover:bg-sky-900/70 flex items-center gap-1"
+                            title="Round 1 optional rule: shuffle this card back and draw a new one for free"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Free R1 Redraw</span>
+                          </button>
+                        )}
                         {card && (
                           <button
                             type="button"
@@ -885,7 +976,18 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {game.player.rosterId && onOpenMyArmyPlayMode && (
+              <button
+                type="button"
+                onClick={() => onOpenMyArmyPlayMode(game.player.rosterId!)}
+                className="btn-theme-primary px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"
+                title="Open your army list in Play Mode (with a quick button to return to this battle)"
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span>My Army</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMapModalOpen(true)}

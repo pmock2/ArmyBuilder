@@ -17,12 +17,16 @@ interface PlayNowViewProps {
   rosters: ArmyRoster[];
   onAddRoster: (roster: ArmyRoster) => void;
   onExitToArmies: () => void;
+  onOpenMyArmyPlayMode?: (rosterId: string) => void;
+  autoResume?: boolean;
 }
 
 export const PlayNowView: React.FC<PlayNowViewProps> = ({
   rosters,
   onAddRoster,
-  onExitToArmies
+  onExitToArmies,
+  onOpenMyArmyPlayMode,
+  autoResume = false
 }) => {
   const [deck, setDeck] = useState<MissionDeckData | null>(null);
   const [loadError, setLoadError] = useState<string>('');
@@ -30,7 +34,8 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   const [phase, setPhase] = useState<'resume-prompt' | 'setup' | 'playing' | 'results'>(() => {
     const existing = loadActivePlayNowGame();
     if (!existing) return 'setup';
-    return existing.status === 'completed' ? 'results' : 'resume-prompt';
+    if (existing.status === 'completed') return 'results';
+    return autoResume ? 'playing' : 'resume-prompt';
   });
 
   useEffect(() => {
@@ -129,6 +134,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
         onUpdateGame={handleUpdateGame}
         onFinishBattle={handleFinishBattle}
         onAbandonOrExit={onExitToArmies}
+        onOpenMyArmyPlayMode={onOpenMyArmyPlayMode}
       />
     );
   }
