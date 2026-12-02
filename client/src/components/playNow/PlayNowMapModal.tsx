@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, ZoomIn, ZoomOut } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, ZoomIn, ZoomOut, RotateCw } from 'lucide-react';
 import { MissionDeckDeployment, MissionDeckLayout } from '../../types/playNow';
 
 interface PlayNowMapModalProps {
@@ -17,6 +17,14 @@ export const PlayNowMapModal: React.FC<PlayNowMapModalProps> = ({
   deployment
 }) => {
   const [zoom, setZoom] = useState<number>(1);
+  const [rotated, setRotated] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setZoom(1);
+      setRotated(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -27,59 +35,72 @@ export const PlayNowMapModal: React.FC<PlayNowMapModalProps> = ({
     : '';
 
   const activeTitle = layout
-    ? `Layout ${layout.letter} (#${layout.number}) — ${layout.name}`
+    ? `Layout ${layout.letter} (#${layout.number})`
     : deployment
     ? deployment.name
     : 'Battlefield Map';
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col"
+      className="fixed inset-0 z-[70] bg-black flex flex-col"
       onClick={onClose}
     >
-      {/* Top Controls Bar */}
+      {/* Slim Top Controls Bar */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 bg-theme-surface/95 border-b border-theme-border"
+        className="flex items-center justify-between gap-2 px-2.5 sm:px-4 py-1.5 bg-theme-surface/95 border-b border-theme-border shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="min-w-0">
-          <h2 className="font-warhammer text-sm sm:text-base font-bold text-theme-text truncate">
-            {activeTitle}
-          </h2>
-          <p className="text-[11px] text-theme-text-muted">
-            44&quot; × 60&quot; Battlefield • Official Table Setup Measurements
-          </p>
-        </div>
+        <h2 className="font-warhammer text-xs sm:text-sm font-bold text-theme-text truncate min-w-0">
+          {activeTitle}
+        </h2>
 
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1 bg-theme-bg border border-theme-border rounded-xl p-0.5">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setRotated((r) => !r);
+              setZoom(1);
+            }}
+            className={`px-2 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-colors ${
+              rotated
+                ? 'bg-theme-accent/25 border-theme-accent text-theme-text'
+                : 'bg-theme-bg border-theme-border text-theme-text-secondary hover:text-theme-text'
+            }`}
+            title="Rotate map 90° to fill portrait screen"
+            aria-label="Rotate map"
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Rotate</span>
+          </button>
+
+          <div className="flex items-center gap-0.5 bg-theme-bg border border-theme-border rounded-lg p-0.5">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
               disabled={zoom <= 1}
-              className="p-1.5 rounded-lg text-theme-text-secondary hover:text-theme-text disabled:opacity-40"
+              className="p-1 rounded text-theme-text-secondary hover:text-theme-text disabled:opacity-40"
               aria-label="Zoom out"
             >
-              <ZoomOut className="w-4 h-4" />
+              <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-xs font-mono text-theme-text px-1.5">
+            <span className="text-[11px] font-mono text-theme-text px-1 min-w-[38px] text-center">
               {Math.round(zoom * 100)}%
             </span>
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))))}
-              disabled={zoom >= 2.5}
-              className="p-1.5 rounded-lg text-theme-text-secondary hover:text-theme-text disabled:opacity-40"
+              onClick={() => setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+              disabled={zoom >= 3}
+              className="p-1 rounded text-theme-text-secondary hover:text-theme-text disabled:opacity-40"
               aria-label="Zoom in"
             >
-              <ZoomIn className="w-4 h-4" />
+              <ZoomIn className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="btn-theme-icon min-w-[36px] min-h-[36px] rounded-xl"
+            className="btn-theme-icon min-w-[30px] min-h-[30px] rounded-lg"
             aria-label="Close full-screen map"
           >
             <X className="w-4 h-4" />
@@ -87,18 +108,41 @@ export const PlayNowMapModal: React.FC<PlayNowMapModalProps> = ({
         </div>
       </div>
 
-      {/* Scrollable Map Viewport */}
+      {/* Edge-to-Edge Map Viewport */}
       <div
-        className="flex-1 overflow-auto p-3 sm:p-6 flex items-start justify-center"
+        className={`flex-1 min-h-0 overflow-auto p-1 flex ${
+          zoom > 1 ? 'items-start justify-start' : 'items-center justify-center'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {activeImage ? (
-          <img
-            src={activeImage}
-            alt={activeTitle}
-            style={{ width: `${Math.round(zoom * 100)}%`, maxWidth: zoom === 1 ? '920px' : 'none' }}
-            className="h-auto rounded-xl border border-theme-border shadow-2xl bg-white/5 transition-all duration-150"
-          />
+          rotated ? (
+            <div className="w-full h-full flex items-center justify-center overflow-auto">
+              <img
+                src={activeImage}
+                alt={activeTitle}
+                style={{
+                  transform: `rotate(90deg) scale(${zoom})`,
+                  width: 'calc(100vh - 54px)',
+                  height: 'calc(100vw - 8px)',
+                  maxWidth: 'none',
+                  objectFit: 'contain'
+                }}
+                className="transition-transform duration-150"
+              />
+            </div>
+          ) : (
+            <img
+              src={activeImage}
+              alt={activeTitle}
+              style={
+                zoom === 1
+                  ? { width: '100%', height: '100%', objectFit: 'contain' }
+                  : { width: `${Math.round(zoom * 100)}%`, maxWidth: 'none', height: 'auto' }
+              }
+              className="transition-all duration-150"
+            />
+          )
         ) : (
           <div className="text-sm text-theme-text-muted py-12">Map image unavailable.</div>
         )}

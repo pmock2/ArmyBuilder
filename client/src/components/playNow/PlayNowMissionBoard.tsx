@@ -33,6 +33,7 @@ import { computeGameTotals } from '../../utils/playNowStorage';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { PlayNowLinkModal } from './PlayNowLiveModal';
+import { PlayNowSelect } from './PlayNowSelect';
 
 interface PlayNowMissionBoardProps {
   game: SavedGame;
@@ -735,18 +736,21 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
               </button>
             )}
 
-            <select
-              value=""
-              onChange={(e) => addSpecificSecondary(side, e.target.value)}
-              className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-xl bg-theme-bg border border-theme-border text-theme-text text-xs"
-            >
-              <option value="">+ Pick Secondary...</option>
-              {eligibleManualSecondaries.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex-1 min-w-[150px]">
+              <PlayNowSelect
+                value=""
+                onChange={(val) => addSpecificSecondary(side, val)}
+                options={eligibleManualSecondaries.map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                  subtitle: SECONDARY_MISSION_SPECS[s.id]?.whenLabel
+                }))}
+                placeholder="+ Pick Secondary..."
+                title="Pick Secondary Mission"
+                accent={isPlayer ? 'sky' : 'rose'}
+                compact
+              />
+            </div>
           </div>
 
           {rdScore.activeSecondaries.length > 0 && (
