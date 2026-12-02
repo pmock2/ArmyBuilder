@@ -1,0 +1,1458 @@
+/* Wahapedia "Report an error".
+ * Enabled only when the page has <meta name="wah-report" content="1">
+ * or the URL has ?wahreport=1.
+ * Pictures are posted to our own endpoint (default /bugreport/report.php),
+ * already scaled down. The server stores them; a public image host is not used.
+ */
+(function () {
+	if (window.__wahReportStarted) {
+		return;
+	}
+	var enabled = !!window.WAH_REPORT
+		|| /(?:^|[?&])wahreport=1(?:&|$)/.test(location.search)
+		|| !!document.querySelector('meta[name="wah-report"][content="1"]');
+	if (!enabled) {
+		return;
+	}
+	window.__wahReportStarted = true;
+
+	var ENDPOINT = window.WAH_REPORT_ENDPOINT || "/bugreport/report.php";
+	var MAX_EDGE = 1280;
+	var MAX_BYTES = 400 * 1024;
+
+	var root, panel, overlay, chip, chipAnchor, shotBlob, shotUrl, openedAt, pendingSelection, picking = false, inked = false;
+
+	function el(tag, cls, text) {
+		var node = document.createElement(tag);
+		if (cls) {
+			node.className = cls;
+		}
+		if (text) {
+			node.textContent = text;
+		}
+		return node;
+	}
+
+	function injectCss() {
+		var style = document.createElement("style");
+		style.textContent = [
+			"#wah-report-root{font:inherit;color:inherit}",
+			".wah-report-chip{position:fixed;z-index:2147483000;background:#fff;border:1px solid #c8c2b4;border-radius:4px;padding:2px 8px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}",
+			".wah-report-anchor{position:absolute;width:1px;height:1px;pointer-events:none}",
+			".tooltipster-content .wah-report-tipbtn{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}",
+			"#wah-report-overlay{position:fixed;inset:0;z-index:2147483001;background:rgba(20,16,12,.35);cursor:crosshair;touch-action:none}",
+			"#wah-report-overlay .wah-report-box{position:fixed;border:2px solid #fff;outline:1px solid #7a2e2e;background:rgba(122,46,46,.15)}",
+			"#wah-report-overlay .wah-report-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--tooltip-bg-color,#fff);color:var(--tooltip-font-color,#000);border:1px solid var(--tooltip-border-color,#000);border-radius:6px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;cursor:default;white-space:normal;max-width:calc(100vw - 24px);text-align:center}",
+			"#wah-report-overlay .wah-report-hint{color:var(--tooltip-font-color,#000)}",
+			"#wah-report-panel{position:fixed;z-index:2147483002;left:8px;right:8px;top:50%;width:auto;max-width:560px;margin-left:auto;margin-right:auto;transform:translateY(-50%);box-sizing:border-box;max-height:calc(100vh - 16px);overflow:auto;padding:14px 14px 12px;background:var(--tooltip-bg-color,#fff);color:var(--tooltip-font-color,#000);border:3px solid var(--tooltip-border-color,#000);box-shadow:5px 5px 2px 0 rgba(0,0,0,.2);font-family:inherit;font-size:inherit;font-weight:400;line-height:1.4;--pagefind-ui-text:var(--font-color);--pagefind-ui-background:var(--bg-body);--pagefind-ui-border:var(--bg-body-border);--pagefind-ui-border-width:1px;--pagefind-ui-border-radius:2px}",
+			"#wah-report-panel h2{margin:-13px 32px 8px 0;font-family:inherit;font-weight:700;font-size:1.5em;line-height:1.2;text-transform:none}",
+			"#wah-report-panel p{margin:0 0 10px}",
+			"#wah-report-panel label{display:block;margin:8px 0 2px;font-family:inherit;font-size:inherit;font-weight:700}",
+			"#wah-report-panel textarea,#wah-report-panel input[type=email],#wah-report-panel .wah-report-url{width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;font-weight:400;color:var(--pagefind-ui-text);-webkit-text-fill-color:var(--pagefind-ui-text);background:var(--pagefind-ui-background);border:var(--pagefind-ui-border-width) solid var(--pagefind-ui-border);border-radius:var(--pagefind-ui-border-radius)}",
+			"#wah-report-panel textarea{min-height:88px;resize:vertical;padding:6px 10px}",
+			"#wah-report-panel input[type=email]{height:34px;padding:0 10px}",
+			"#wah-report-panel .wah-report-url{font-size:15px;word-break:break-all;padding:6px 10px}",
+			"#wah-report-panel .wah-report-shot-block[hidden],#wah-report-panel .wah-report-remove[hidden]{display:none !important}",
+			"#wah-report-panel .wah-report-shot-scroll{width:100%;max-height:min(40vh,320px);overflow-y:auto;border:1px solid var(--tooltip-border-color,#000)}",
+			"#wah-report-panel .wah-report-draw{position:relative;width:100%;touch-action:none}",
+			"#wah-report-panel .wah-report-shot{display:block;width:100%;height:auto;max-width:none;max-height:none;border:0;margin:0}",
+			"#wah-report-panel .wah-report-ink{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair;touch-action:none;user-select:none}",
+			"#wah-report-panel .wah-report-draw-hint{margin:4px 0 0;font-weight:400}",
+			"#wah-report-panel .wah-report-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;max-width:100%}",
+			"#wah-report-panel .wah-report-file{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}",
+			"#wah-report-panel .wah-report-remove{margin-left:auto}",
+			"#wah-report-panel .wah-report-actions{margin-top:10px}",
+			"#wah-report-overlay button{font-family:inherit;font-size:inherit;font-weight:400;cursor:pointer;color:var(--tooltip-font-color,#000);background:var(--tooltip-bg-color,#fff);border:1px solid var(--tooltip-border-color,#000);border-radius:0;padding:5px 8px}",
+			"#wah-report-overlay button.wah-report-cancel{background:#d32f2f;color:#fff;border-color:#d32f2f}",
+			"#wah-report-overlay button.wah-report-cancel:hover{background:#b71c1c}",
+			"#wah-report-panel button.wah-report-tool{display:inline-flex;align-items:center;gap:2px;padding:4px 8px 4px 4px;border:1px solid var(--font-color);border-radius:4px;background:transparent;color:var(--font-color);font-family:ConduitITC,charcoal,arial black;font-weight:400;font-size:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;user-select:none}",
+			"#wah-report-panel button.wah-report-tool:hover{background:rgb(153 153 153 / 18%)}",
+			"#wah-report-panel .wah-report-tool-icon{width:21px;height:19px;margin:0 2px 0 0;display:block;flex:0 0 auto}",
+			"#wah-report-panel button.wah-report-send{font-family:monospace;font-weight:bold;font-size:1.1em;border:1px solid;border-radius:0.2em;text-align:center;padding:3px 10px 4px;margin:2px 0;cursor:pointer;user-select:none;color:var(--bg-color,#fff);background-color:#ff6c2e}",
+			"#wah-report-panel button.wah-report-send:hover{background-color:var(--bg-color,#fff);color:#ff6c2e}",
+			"#wah-report-panel button.wah-report-send:disabled{opacity:.6;cursor:default}",
+			"#wah-report-panel .lfClose{position:absolute;top:8px;right:8px;width:22px;height:22px;padding:0;margin:0;border:none;border-radius:50%;background:#d32f2f;cursor:pointer;line-height:0;box-shadow:0 1px 2px rgba(0,0,0,.25)}",
+			"#wah-report-panel .lfClose:hover{background:#b71c1c}",
+			"#wah-report-panel .lfClose:before,#wah-report-panel .lfClose:after{content:\"\";position:absolute;top:50%;left:50%;width:10px;height:2px;background:#fff;border-radius:1px}",
+			"#wah-report-panel .lfClose:before{transform:translate(-50%,-50%) rotate(45deg)}",
+			"#wah-report-panel .lfClose:after{transform:translate(-50%,-50%) rotate(-45deg)}",
+			"#wah-report-panel .wah-report-status{min-height:1.2em;margin-top:8px}",
+			".wah-report-hp{position:absolute;left:-9999px;height:0;width:0;overflow:hidden}",
+			"@media print{#wah-report-root,.wah-report-chip{display:none!important}}"
+		].join("");
+		document.head.appendChild(style);
+	}
+
+	function selectedText() {
+		var sel = window.getSelection && window.getSelection();
+		if (!sel || sel.isCollapsed || !sel.rangeCount) {
+			return "";
+		}
+		var node = sel.anchorNode;
+		var holder = node && (node.nodeType === 1 ? node : node.parentNode);
+		if (holder && root && root.contains(holder)) {
+			return "";
+		}
+		return String(sel.toString() || "").replace(/\s+/g, " ").trim().slice(0, 2000);
+	}
+
+	function inReportUi(target) {
+		if (!target || !target.closest) {
+			return false;
+		}
+		return !!target.closest(".tooltipster-base, .wah-report-chip, #wah-report-root, #wah-report-overlay");
+	}
+
+	function hideChip() {
+		if (chipAnchor && window.jQuery) {
+			try {
+				jQuery(chipAnchor).tooltipster("destroy");
+			} catch (e) {}
+		}
+		if (chipAnchor) {
+			chipAnchor.remove();
+			chipAnchor = null;
+		}
+		if (chip) {
+			chip.remove();
+			chip = null;
+		}
+	}
+
+	function bindReportClick(button, text) {
+		button.addEventListener("mousedown", function (e) {
+			e.preventDefault();
+			pendingSelection = text;
+		});
+		button.addEventListener("click", function () {
+			hideChip();
+			openPanel(pendingSelection || text);
+		});
+	}
+
+	function showChip() {
+		if (picking) {
+			return;
+		}
+		var text = selectedText();
+		hideChip();
+		if (text.length < 2 || (panel && panel.hidden === false)) {
+			return;
+		}
+		var sel = window.getSelection();
+		var rect = sel.getRangeAt(0).getBoundingClientRect();
+		if (!rect || (!rect.width && !rect.height)) {
+			return;
+		}
+		var button = el("button", "wah-report-tipbtn", "Report an error");
+		button.type = "button";
+		bindReportClick(button, text);
+		if (window.jQuery && jQuery.fn && jQuery.fn.tooltipster) {
+			chipAnchor = document.createElement("span");
+			chipAnchor.className = "wah-report-anchor";
+			chipAnchor.style.left = (rect.left + window.scrollX) + "px";
+			chipAnchor.style.top = (rect.top + window.scrollY) + "px";
+			chipAnchor.style.width = Math.max(rect.width, 8) + "px";
+			document.body.appendChild(chipAnchor);
+			jQuery(chipAnchor).tooltipster({
+				theme: ["tooltipster-noir", "tooltipster-noir-customized"],
+				content: jQuery(button),
+				trigger: "custom",
+				interactive: true,
+				arrow: true,
+				side: ["top", "bottom"],
+				distance: 2,
+				delay: [0, 0],
+				animationDuration: 0,
+				zIndex: 2147483000,
+				functionReady: function (instance) {
+					var tip = instance.elementTooltip && instance.elementTooltip();
+					if (tip) {
+						tip.style.pointerEvents = "auto";
+					}
+				}
+			});
+			jQuery(chipAnchor).tooltipster("open");
+			return;
+		}
+		chip = button;
+		chip.className = "wah-report-chip";
+		chip.style.left = Math.max(8, Math.min(rect.right, window.innerWidth - 140)) + "px";
+		chip.style.top = Math.max(8, rect.top - 32) + "px";
+		document.body.appendChild(chip);
+	}
+
+	function setStatus(text) {
+		var node = panel.querySelector(".wah-report-status");
+		node.textContent = text || "";
+	}
+
+	function clearShot() {
+		shotBlob = null;
+		if (shotUrl) {
+			URL.revokeObjectURL(shotUrl);
+			shotUrl = "";
+		}
+		var img = panel.querySelector(".wah-report-shot");
+		img.removeAttribute("src");
+		clearInk();
+		panel.querySelector(".wah-report-shot-block").hidden = true;
+		panel.querySelector(".wah-report-remove").hidden = true;
+	}
+
+	function clearInk() {
+		inked = false;
+		var canvas = panel.querySelector(".wah-report-ink");
+		if (canvas) {
+			canvas.width = 0;
+			canvas.height = 0;
+		}
+	}
+
+	function fitInk() {
+		var img = panel.querySelector(".wah-report-shot");
+		var canvas = panel.querySelector(".wah-report-ink");
+		if (!img.naturalWidth || !canvas) {
+			return;
+		}
+		canvas.width = img.naturalWidth;
+		canvas.height = img.naturalHeight;
+		inked = false;
+	}
+
+	function bindInk(canvas) {
+		var drawing = false;
+		var last = null;
+		var width = 4;
+
+		function pos(e) {
+			var rect = canvas.getBoundingClientRect();
+			return {
+				x: (e.clientX - rect.left) * (canvas.width / rect.width),
+				y: (e.clientY - rect.top) * (canvas.height / rect.height)
+			};
+		}
+
+		function mark(from, to) {
+			var ctx = canvas.getContext("2d");
+			ctx.strokeStyle = "#e10600";
+			ctx.fillStyle = "#e10600";
+			ctx.lineWidth = width;
+			ctx.lineCap = "round";
+			ctx.lineJoin = "round";
+			ctx.beginPath();
+			if (!from) {
+				ctx.arc(to.x, to.y, width / 2, 0, Math.PI * 2);
+				ctx.fill();
+			} else {
+				ctx.moveTo(from.x, from.y);
+				ctx.lineTo(to.x, to.y);
+				ctx.stroke();
+			}
+			inked = true;
+		}
+
+		canvas.addEventListener("pointerdown", function (e) {
+			if (!canvas.width || e.button > 0) {
+				return;
+			}
+			drawing = true;
+			var rect = canvas.getBoundingClientRect();
+			width = Math.max(2, 4 * (canvas.width / (rect.width || 1)));
+			last = null;
+			canvas.setPointerCapture(e.pointerId);
+			var start = pos(e);
+			mark(null, start);
+			last = start;
+			e.preventDefault();
+		});
+		canvas.addEventListener("pointermove", function (e) {
+			if (!drawing) {
+				return;
+			}
+			var events = [e];
+			if (typeof e.getCoalescedEvents === "function") {
+				try {
+					var extra = e.getCoalescedEvents();
+					if (extra && extra.length) {
+						events = extra;
+					}
+				} catch (err) {}
+			}
+			var i;
+			for (i = 0; i < events.length; i++) {
+				var next = pos(events[i]);
+				mark(last, next);
+				last = next;
+			}
+			e.preventDefault();
+		});
+		function endStroke(e) {
+			if (!drawing) {
+				return;
+			}
+			drawing = false;
+			last = null;
+			if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+				canvas.releasePointerCapture(e.pointerId);
+			}
+		}
+		canvas.addEventListener("pointerup", endStroke);
+		canvas.addEventListener("pointercancel", endStroke);
+	}
+
+	function attachPicture(file) {
+		if (!file) {
+			return;
+		}
+		if (file.type && file.type.indexOf("image/") !== 0) {
+			setStatus("Choose a picture.");
+			return;
+		}
+		var url = URL.createObjectURL(file);
+		var img = new Image();
+		img.onload = function () {
+			URL.revokeObjectURL(url);
+			var scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+			var canvas = document.createElement("canvas");
+			canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+			canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+			canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+			canvasToBlob(canvas).then(function (blob) {
+				if (!blob) {
+					setStatus("The picture is too large. Try a smaller one.");
+					return;
+				}
+				showShot(blob);
+				setStatus("");
+				fitPanel();
+			});
+		};
+		img.onerror = function () {
+			URL.revokeObjectURL(url);
+			setStatus("This picture could not be opened.");
+		};
+		img.src = url;
+	}
+
+	function showShot(blob) {
+		clearShot();
+		if (!blob) {
+			return;
+		}
+		shotBlob = blob;
+		shotUrl = URL.createObjectURL(blob);
+		panel.hidden = false;
+		panel.querySelector(".wah-report-shot-block").hidden = false;
+		panel.querySelector(".wah-report-remove").hidden = false;
+		var img = panel.querySelector(".wah-report-shot");
+		img.onload = fitInk;
+		img.src = shotUrl;
+	}
+
+	function fitPanel() {
+		if (!panel) {
+			return;
+		}
+		var view = window.visualViewport;
+		var viewW = document.documentElement.clientWidth || window.innerWidth;
+		var viewH = view ? view.height : window.innerHeight;
+		var originX = view ? view.offsetLeft : 0;
+		var originY = view ? view.offsetTop : 0;
+		var cap = viewW >= 800 ? 560 : 420;
+		var panelW = Math.min(cap, Math.max(240, viewW - 16));
+		panel.style.width = panelW + "px";
+		panel.style.maxWidth = panelW + "px";
+		panel.style.left = Math.round(originX + (viewW - panelW) / 2) + "px";
+		panel.style.right = "auto";
+		panel.style.marginLeft = "0";
+		panel.style.marginRight = "0";
+		panel.style.top = Math.round(originY + viewH / 2) + "px";
+	}
+
+	function openPanel(quote) {
+		hideChip();
+		openedAt = Date.now();
+		panel.hidden = false;
+		clearShot();
+		setStatus("");
+		var area = panel.querySelector("textarea");
+		if (quote) {
+			area.value = quote;
+		}
+		panel.querySelector(".wah-report-url").textContent = location.href;
+		fitPanel();
+		try {
+			area.focus({ preventScroll: true });
+		} catch (e) {
+			area.focus();
+		}
+	}
+
+	function closePanel() {
+		panel.hidden = true;
+		closeOverlay();
+		setStatus("");
+	}
+
+	function closeOverlay() {
+		if (overlay) {
+			overlay.remove();
+			overlay = null;
+		}
+	}
+
+	function scaleCanvas(source) {
+		var w = source.width;
+		var h = source.height;
+		var scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+		if (scale === 1) {
+			return source;
+		}
+		var copy = document.createElement("canvas");
+		copy.width = Math.max(1, Math.round(w * scale));
+		copy.height = Math.max(1, Math.round(h * scale));
+		copy.getContext("2d").drawImage(source, 0, 0, copy.width, copy.height);
+		return copy;
+	}
+
+	function canvasToBlob(canvas) {
+		return new Promise(function (resolve) {
+			function fromUrl(quality) {
+				try {
+					var url = canvas.toDataURL("image/jpeg", quality);
+					var bin = atob(url.split(",")[1]);
+					var arr = new Uint8Array(bin.length);
+					for (var i = 0; i < bin.length; i++) {
+						arr[i] = bin.charCodeAt(i);
+					}
+					return new Blob([arr], { type: "image/jpeg" });
+				} catch (e) {
+					return null;
+				}
+			}
+			function accept(blob) {
+				if (blob && blob.size > MAX_BYTES) {
+					blob = fromUrl(0.5);
+				}
+				resolve(blob && blob.size <= MAX_BYTES ? blob : null);
+			}
+			if (!canvas.toBlob) {
+				accept(fromUrl(0.72));
+				return;
+			}
+			canvas.toBlob(function (blob) {
+				if (!blob) {
+					accept(fromUrl(0.72));
+					return;
+				}
+				if (blob.size > MAX_BYTES) {
+					canvas.toBlob(function (smaller) {
+						accept(smaller || fromUrl(0.5));
+					}, "image/jpeg", 0.5);
+					return;
+				}
+				resolve(blob);
+			}, "image/jpeg", 0.72);
+		});
+	}
+
+	function useDomCapture() {
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+			return true;
+		}
+		return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+	}
+
+	var cachedCss = null;
+
+	function pageCss() {
+		if (cachedCss !== null) {
+			return cachedCss;
+		}
+		var css = [];
+		for (var i = 0; i < document.styleSheets.length; i++) {
+			try {
+				var rules = document.styleSheets[i].cssRules;
+				for (var j = 0; j < rules.length; j++) {
+					css.push(rules[j].cssText);
+				}
+			} catch (e) {}
+		}
+		cachedCss = css.join("\n").replace(/url\((?:[^)"']|"[^"]*"|'[^']*')*\)/g, "none");
+		return cachedCss;
+	}
+
+	function cssVars() {
+		var rs = getComputedStyle(document.documentElement);
+		var vars = "";
+		for (var i = 0; i < rs.length; i++) {
+			if (rs[i].charAt(0) !== "-" || rs[i].charAt(1) !== "-") {
+				continue;
+			}
+			var value = rs.getPropertyValue(rs[i]).replace(/url\((?:[^)"']|"[^"]*"|'[^']*')*\)/g, "none");
+			if (!value.replace(/\s/g, "")) {
+				continue;
+			}
+			vars += rs[i] + ":" + value + ";";
+		}
+		return vars;
+	}
+
+	function transparentColor(color) {
+		return !color || color === "transparent" || color === "rgba(0, 0, 0, 0)";
+	}
+
+	function bakeTheme(source, copy) {
+		var cs = getComputedStyle(source);
+		copy.style.color = cs.color;
+		if (!transparentColor(cs.backgroundColor)) {
+			copy.style.backgroundColor = cs.backgroundColor;
+		}
+		copy.style.borderTopColor = cs.borderTopColor;
+		copy.style.borderRightColor = cs.borderRightColor;
+		copy.style.borderBottomColor = cs.borderBottomColor;
+		copy.style.borderLeftColor = cs.borderLeftColor;
+		if (cs.outlineStyle && cs.outlineStyle !== "none") {
+			copy.style.outlineColor = cs.outlineColor;
+		}
+		if (cs.textDecorationColor) {
+			copy.style.textDecorationColor = cs.textDecorationColor;
+		}
+	}
+
+	function embedImg(source, copy) {
+		copy.removeAttribute("srcset");
+		if (!source.complete || !source.naturalWidth) {
+			copy.removeAttribute("src");
+			return;
+		}
+		try {
+			var canvas = document.createElement("canvas");
+			canvas.width = source.naturalWidth;
+			canvas.height = source.naturalHeight;
+			canvas.getContext("2d").drawImage(source, 0, 0);
+			copy.src = canvas.toDataURL("image/png");
+		} catch (e) {
+			copy.removeAttribute("src");
+		}
+	}
+
+	function outsideRect(box, rect) {
+		return box.width > 0 && box.height > 0 && (
+			box.bottom < rect.y - 8 || box.top > rect.y + rect.height + 8 ||
+			box.right < rect.x - 8 || box.left > rect.x + rect.width + 8
+		);
+	}
+
+	function backgroundUrls(value) {
+		var found = [];
+		if (!value || value === "none") {
+			return found;
+		}
+		value.replace(/url\(([^)]+)\)/g, function (all, inner) {
+			var raw = inner.trim().replace(/^["']|["']$/g, "");
+			if (raw && raw.indexOf("data:") !== 0) {
+				found.push(raw);
+			}
+			return all;
+		});
+		return found;
+	}
+
+	function loadImageData(url) {
+		return new Promise(function (resolve) {
+			var img = new Image();
+			img.onload = function () {
+				try {
+					var edge = Math.max(img.naturalWidth, img.naturalHeight);
+					var scale = edge > 900 ? 900 / edge : 1;
+					var canvas = document.createElement("canvas");
+					canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+					canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+					canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+					var png = img.naturalWidth <= 160 && img.naturalHeight <= 160;
+					resolve(canvas.toDataURL(png ? "image/png" : "image/jpeg", 0.72));
+				} catch (e) {
+					resolve("");
+				}
+			};
+			img.onerror = function () {
+				resolve("");
+			};
+			try {
+				img.src = new URL(url, location.href).href;
+			} catch (e) {
+				resolve("");
+			}
+		});
+	}
+
+	function inlineBackgrounds(pairs) {
+		var cache = {};
+		function load(url) {
+			if (!cache[url]) {
+				cache[url] = loadImageData(url);
+			}
+			return cache[url];
+		}
+		return Promise.all(pairs.map(function (pair) {
+			var found = backgroundUrls(pair.bg);
+			if (!found.length) {
+				return null;
+			}
+			return Promise.all(found.map(load)).then(function (datas) {
+				var bg = pair.bg;
+				var i;
+				for (i = 0; i < found.length; i++) {
+					if (datas[i]) {
+						bg = bg.split(found[i]).join(datas[i]);
+					}
+				}
+				if (bg !== pair.bg) {
+					pair.copy.style.backgroundImage = bg;
+					pair.copy.style.backgroundSize = pair.size;
+					pair.copy.style.backgroundPosition = pair.position;
+					pair.copy.style.backgroundRepeat = pair.repeat;
+				}
+			});
+		}));
+	}
+
+	function slimClone(source, rect, bgs) {
+		if (!source || source.nodeType !== 1) {
+			return null;
+		}
+		var tag = source.tagName;
+		if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "IFRAME" || tag === "NOSCRIPT" || tag === "CANVAS" || tag === "VIDEO") {
+			return null;
+		}
+		if (source.id === "wah-report-root" || source.id === "wah-report-overlay") {
+			return null;
+		}
+		var cs = getComputedStyle(source);
+		if (cs.display === "none" || cs.visibility === "hidden") {
+			return null;
+		}
+		var box = source.getBoundingClientRect();
+		var isBody = source === document.body;
+		if (!isBody && box.width < 1 && box.height < 1) {
+			var shell = source.cloneNode(false);
+			var kept = false;
+			var nested = source.firstChild;
+			while (nested) {
+				if (nested.nodeType === 1) {
+					var inner = slimClone(nested, rect, bgs);
+					if (inner) {
+						shell.appendChild(inner);
+						kept = true;
+					}
+				}
+				nested = nested.nextSibling;
+			}
+			return kept ? shell : null;
+		}
+		if (!isBody && outsideRect(box, rect)) {
+			var spacer = document.createElement(tag === "TR" || tag === "TD" || tag === "TH" ? tag : "div");
+			spacer.style.cssText = "box-sizing:border-box;overflow:hidden;display:" + cs.display +
+				";width:" + box.width + "px;height:" + box.height + "px;margin:" +
+				cs.marginTop + " " + cs.marginRight + " " + cs.marginBottom + " " + cs.marginLeft +
+				";padding:0;border:0";
+			return spacer;
+		}
+		var copy = source.cloneNode(false);
+		bakeTheme(source, copy);
+		if (isBody) {
+			copy.style.position = "static";
+			copy.style.top = "auto";
+			copy.style.left = "auto";
+			copy.style.height = "auto";
+			copy.style.overflow = "visible";
+		}
+		if (bgs && backgroundUrls(cs.backgroundImage).length) {
+			bgs.push({
+				copy: copy,
+				bg: cs.backgroundImage,
+				size: cs.backgroundSize,
+				position: cs.backgroundPosition,
+				repeat: cs.backgroundRepeat
+			});
+		}
+		if (tag === "IMG") {
+			embedImg(source, copy);
+		}
+		for (var child = source.firstChild; child; child = child.nextSibling) {
+			if (child.nodeType === 3) {
+				copy.appendChild(child.cloneNode(true));
+			} else if (child.nodeType === 1) {
+				var next = slimClone(child, rect, bgs);
+				if (next) {
+					copy.appendChild(next);
+				}
+			}
+		}
+		return copy;
+	}
+
+	function hostFor(rect) {
+		var node = document.elementFromPoint(rect.x + Math.min(12, rect.width / 2), rect.y + Math.min(12, rect.height / 2));
+		while (node && node !== document.documentElement) {
+			var box = node.getBoundingClientRect();
+			if (box.left <= rect.x + 1 && box.top <= rect.y + 1 && box.right >= rect.x + rect.width - 1 && box.bottom >= rect.y + rect.height - 1) {
+				return node;
+			}
+			node = node.parentElement;
+		}
+		return document.body;
+	}
+
+	function drawSvg(holder, width, height) {
+		var svgNS = "http://www.w3.org/2000/svg";
+		var svg = document.createElementNS(svgNS, "svg");
+		svg.setAttribute("xmlns", svgNS);
+		svg.setAttribute("width", String(width));
+		svg.setAttribute("height", String(height));
+		var foreign = document.createElementNS(svgNS, "foreignObject");
+		foreign.setAttribute("x", "0");
+		foreign.setAttribute("y", "0");
+		foreign.setAttribute("width", String(width));
+		foreign.setAttribute("height", String(height));
+		foreign.appendChild(holder);
+		svg.appendChild(foreign);
+		var xml = new XMLSerializer().serializeToString(svg);
+		if (xml.length > 900000) {
+			return Promise.resolve(null);
+		}
+		return new Promise(function (resolve) {
+			var img = new Image();
+			img.onload = function () {
+				var dpr = Math.min(window.devicePixelRatio || 1, 2);
+				var canvas = document.createElement("canvas");
+				canvas.width = Math.max(1, Math.round(width * dpr));
+				canvas.height = Math.max(1, Math.round(height * dpr));
+				var ctx = canvas.getContext("2d");
+				ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+				try {
+					ctx.drawImage(img, 0, 0, width, height);
+				} catch (e) {
+					resolve(null);
+					return;
+				}
+				resolve(canvasToBlob(scaleCanvas(canvas)));
+			};
+			img.onerror = function () {
+				resolve(null);
+			};
+			img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+		});
+	}
+
+	function intersectsRect(box, rect) {
+		return box.width > 0 && box.height > 0 &&
+			box.bottom > rect.y && box.top < rect.y + rect.height &&
+			box.right > rect.x && box.left < rect.x + rect.width;
+	}
+
+	function paintFlat(rect) {
+		var width = Math.max(1, Math.round(rect.width));
+		var height = Math.max(1, Math.round(rect.height));
+		var dpr = Math.min(window.devicePixelRatio || 1, 2);
+		var canvas = document.createElement("canvas");
+		canvas.width = Math.max(1, Math.round(width * dpr));
+		canvas.height = Math.max(1, Math.round(height * dpr));
+		var ctx = canvas.getContext("2d");
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx.fillStyle = getComputedStyle(document.body).backgroundColor || "#fff";
+		ctx.fillRect(0, 0, width, height);
+		var stuck = [];
+
+		function strokeSide(x1, y1, x2, y2, widthPx, color) {
+			var px = parseFloat(widthPx);
+			if (!px || px <= 0) {
+				return;
+			}
+			ctx.beginPath();
+			ctx.strokeStyle = color;
+			ctx.lineWidth = px;
+			ctx.moveTo(x1, y1);
+			ctx.lineTo(x2, y2);
+			ctx.stroke();
+		}
+
+		function drawBox(source) {
+			var cs = getComputedStyle(source);
+			var box = source.getBoundingClientRect();
+			var x = box.left - rect.x;
+			var y = box.top - rect.y;
+			if (!transparentColor(cs.backgroundColor)) {
+				ctx.fillStyle = cs.backgroundColor;
+				ctx.fillRect(x, y, box.width, box.height);
+			}
+			strokeSide(x, y + parseFloat(cs.borderTopWidth) / 2, x + box.width, y + parseFloat(cs.borderTopWidth) / 2, cs.borderTopWidth, cs.borderTopColor);
+			strokeSide(x, y + box.height - parseFloat(cs.borderBottomWidth) / 2, x + box.width, y + box.height - parseFloat(cs.borderBottomWidth) / 2, cs.borderBottomWidth, cs.borderBottomColor);
+			strokeSide(x + parseFloat(cs.borderLeftWidth) / 2, y, x + parseFloat(cs.borderLeftWidth) / 2, y + box.height, cs.borderLeftWidth, cs.borderLeftColor);
+			strokeSide(x + box.width - parseFloat(cs.borderRightWidth) / 2, y, x + box.width - parseFloat(cs.borderRightWidth) / 2, y + box.height, cs.borderRightWidth, cs.borderRightColor);
+			if (source.tagName === "IMG" && source.complete && source.naturalWidth) {
+				try {
+					var pic = new URL(source.currentSrc || source.src, location.href);
+					if (pic.origin === location.origin) {
+						ctx.drawImage(source, x, y, box.width, box.height);
+					}
+				} catch (e) {}
+			}
+		}
+
+		function drawText(source) {
+			var cs = getComputedStyle(source);
+			var child = source.firstChild;
+			ctx.fillStyle = cs.color;
+			ctx.font = cs.font;
+			ctx.textBaseline = "top";
+			while (child) {
+				if (child.nodeType === 3) {
+					var raw = child.nodeValue.replace(/\s+/g, " ").trim();
+					if (raw && cs.textTransform === "uppercase") {
+						raw = raw.toUpperCase();
+					} else if (raw && cs.textTransform === "lowercase") {
+						raw = raw.toLowerCase();
+					}
+					if (raw) {
+						var range = document.createRange();
+						range.selectNodeContents(child);
+						var lines = range.getClientRects();
+						if (lines.length === 1) {
+							ctx.fillText(raw, lines[0].left - rect.x, lines[0].top - rect.y);
+						} else if (lines.length > 1) {
+							var maxW = 0;
+							var i;
+							for (i = 0; i < lines.length; i++) {
+								maxW = Math.max(maxW, lines[i].width);
+							}
+							var words = raw.split(" ");
+							var line = "";
+							var yy = lines[0].top - rect.y;
+							var step = lines.length > 1 ? (lines[1].top - lines[0].top) : (parseFloat(cs.lineHeight) || lines[0].height);
+							for (i = 0; i < words.length; i++) {
+								var trial = line ? line + " " + words[i] : words[i];
+								if (line && ctx.measureText(trial).width > maxW + 1) {
+									ctx.fillText(line, lines[0].left - rect.x, yy);
+									line = words[i];
+									yy += step || lines[0].height;
+								} else {
+									line = trial;
+								}
+							}
+							if (line) {
+								ctx.fillText(line, lines[0].left - rect.x, yy);
+							}
+						}
+					}
+				}
+				child = child.nextSibling;
+			}
+		}
+
+		function walk(source, deferFixed) {
+			if (!source || source.nodeType !== 1) {
+				return;
+			}
+			var tag = source.tagName;
+			if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "IFRAME" || tag === "NOSCRIPT" || tag === "CANVAS" || tag === "VIDEO") {
+				return;
+			}
+			if (source.id === "wah-report-root" || source.id === "wah-report-overlay") {
+				return;
+			}
+			var cs = getComputedStyle(source);
+			if (cs.display === "none" || cs.visibility === "hidden") {
+				return;
+			}
+			if (deferFixed && (cs.position === "fixed" || cs.position === "sticky")) {
+				stuck.push(source);
+				return;
+			}
+			var box = source.getBoundingClientRect();
+			var collapsed = box.width < 1 || box.height < 1;
+			if (!collapsed && !intersectsRect(box, rect)) {
+				return;
+			}
+			if (!collapsed) {
+				drawBox(source);
+				drawText(source);
+			}
+			var child = source.firstElementChild;
+			while (child) {
+				walk(child, deferFixed);
+				child = child.nextElementSibling;
+			}
+		}
+
+		walk(document.body, true);
+		var s;
+		for (s = 0; s < stuck.length; s++) {
+			walk(stuck[s], false);
+		}
+		return canvasToBlob(scaleCanvas(canvas));
+	}
+
+	function renderClone(rect) {
+		var bgs = [];
+		var host = document.body;
+		var hostBox = host.getBoundingClientRect();
+		var clone = slimClone(host, rect, bgs);
+		if (!clone) {
+			return Promise.resolve(null);
+		}
+		var holder = document.createElement("div");
+		holder.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+		var theme = document.documentElement.getAttribute("data-theme");
+		if (theme) {
+			holder.setAttribute("data-theme", theme);
+		}
+		var bodyCs = getComputedStyle(document.body);
+		holder.setAttribute("style", cssVars() + "color:" + bodyCs.color + ";width:" + Math.ceil(hostBox.width) + "px;background:" + (bodyCs.backgroundColor || "#fff") + ";margin-left:" + (-Math.round(rect.x - hostBox.left)) + "px;margin-top:" + (-Math.round(rect.y - hostBox.top)) + "px");
+		var style = document.createElement("style");
+		style.textContent = pageCss();
+		holder.appendChild(style);
+		holder.appendChild(clone);
+		var width = Math.max(1, Math.round(rect.width));
+		var height = Math.max(1, Math.round(rect.height));
+		return inlineBackgrounds(bgs).then(function () {
+			return drawSvg(holder, width, height);
+		});
+	}
+
+	function coversViewport(rect) {
+		var view = window.visualViewport;
+		var w = view ? view.width : (document.documentElement.clientWidth || window.innerWidth);
+		var h = view ? view.height : window.innerHeight;
+		return rect.width >= w - 8 && rect.height >= h - 8;
+	}
+
+	function captureDomRect(rect) {
+		return renderClone(rect).then(function (blob) {
+			return blob || paintFlat(rect);
+		});
+	}
+
+	function captureRect(rect) {
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+			return Promise.reject(new Error("This browser cannot capture the page. Send the text without a picture."));
+		}
+		var options = {
+			video: { displaySurface: "browser" },
+			audio: false,
+			preferCurrentTab: true,
+			selfBrowserSurface: "include",
+			surfaceSwitching: "exclude",
+			monitorTypeSurfaces: "exclude"
+		};
+		var controller = null;
+		if (typeof CaptureController === "function") {
+			controller = new CaptureController();
+			options.controller = controller;
+		}
+		var pending = navigator.mediaDevices.getDisplayMedia(options);
+		if (controller) {
+			try {
+				controller.setFocusBehavior("no-focus-change");
+			} catch (e) {}
+		}
+		return pending.then(function (stream) {
+			var video = document.createElement("video");
+			video.srcObject = stream;
+			video.muted = true;
+			video.playsInline = true;
+			video.setAttribute("playsinline", "");
+			video.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+			document.body.appendChild(video);
+			return video.play().then(function () {
+				return new Promise(function (resolve, reject) {
+					var frames = 0;
+					function tick() {
+						if (video.videoWidth > 0 && video.videoHeight > 0) {
+							resolve();
+							return;
+						}
+						if (++frames > 45) {
+							reject(new Error("The picture was not taken. You can still send the text."));
+							return;
+						}
+						requestAnimationFrame(tick);
+					}
+					tick();
+				});
+			}).then(function () {
+				var scaleX = video.videoWidth / window.innerWidth;
+				var scaleY = video.videoHeight / window.innerHeight;
+				var canvas = document.createElement("canvas");
+				canvas.width = Math.max(1, Math.round(rect.width * scaleX));
+				canvas.height = Math.max(1, Math.round(rect.height * scaleY));
+				canvas.getContext("2d").drawImage(
+					video,
+					rect.x * scaleX,
+					rect.y * scaleY,
+					canvas.width,
+					canvas.height,
+					0,
+					0,
+					canvas.width,
+					canvas.height
+				);
+				stream.getTracks().forEach(function (track) {
+					track.stop();
+				});
+				if (video.parentNode) {
+					video.parentNode.removeChild(video);
+				}
+				return canvasToBlob(scaleCanvas(canvas));
+			}).catch(function (err) {
+				stream.getTracks().forEach(function (track) {
+					track.stop();
+				});
+				if (video.parentNode) {
+					video.parentNode.removeChild(video);
+				}
+				throw err;
+			});
+		});
+	}
+
+	var releaseScroll = null;
+
+	function holdScroll() {
+		if (releaseScroll) {
+			return;
+		}
+		var x = window.scrollX;
+		var y = window.scrollY;
+		var html = document.documentElement;
+		var body = document.body;
+		var width = html.clientWidth;
+		var prev = {
+			overflow: html.style.overflow,
+			position: body.style.position,
+			top: body.style.top,
+			left: body.style.left,
+			width: body.style.width,
+			right: body.style.right
+		};
+		html.style.overflow = "hidden";
+		body.style.position = "fixed";
+		body.style.top = (-y) + "px";
+		body.style.left = "0px";
+		body.style.right = "auto";
+		body.style.width = width + "px";
+		releaseScroll = function () {
+			body.style.position = prev.position;
+			body.style.top = prev.top;
+			body.style.left = prev.left;
+			body.style.width = prev.width;
+			body.style.right = prev.right;
+			html.style.overflow = prev.overflow;
+			window.scrollTo(x, y);
+			releaseScroll = null;
+		};
+	}
+
+	function releaseScrollSoon() {
+		var release = releaseScroll;
+		if (!release) {
+			return;
+		}
+		setTimeout(function () {
+			if (releaseScroll === release) {
+				release();
+			}
+		}, 350);
+	}
+
+	function blurActive() {
+		var active = document.activeElement;
+		if (active && active !== document.body && active.blur) {
+			active.blur();
+		}
+	}
+
+	function afterCapture(rect) {
+		closeOverlay();
+		panel.hidden = true;
+		var domFirst = useDomCapture();
+		var primary = domFirst ? captureDomRect(rect) : captureRect(rect);
+		primary.then(function (blob) {
+			return blob;
+		}, function () {
+			return domFirst ? null : captureDomRect(rect);
+		}).then(function (blob) {
+			if (!blob) {
+				setStatus("The picture was not taken. You can still send the text.");
+				return;
+			}
+			showShot(blob);
+			setStatus("");
+		}).then(function () {
+			picking = false;
+			panel.hidden = false;
+			fitPanel();
+			releaseScrollSoon();
+		}, function () {
+			picking = false;
+			panel.hidden = false;
+			fitPanel();
+			setStatus("The picture was not taken. You can still send the text.");
+			releaseScrollSoon();
+		});
+	}
+
+	function startOverlay(mode) {
+		picking = true;
+		holdScroll();
+		hideChip();
+		blurActive();
+		closeOverlay();
+		panel.hidden = true;
+		if (mode === "viewport") {
+			var view = window.visualViewport;
+			afterCapture(view ? {
+				x: view.offsetLeft,
+				y: view.offsetTop,
+				width: view.width,
+				height: view.height
+			} : {
+				x: 0,
+				y: 0,
+				width: document.documentElement.clientWidth || window.innerWidth,
+				height: window.innerHeight
+			});
+			return;
+		}
+		overlay = el("div");
+		overlay.id = "wah-report-overlay";
+		var bar = el("div", "wah-report-bar");
+		var hint = el("span", "wah-report-hint", "Drag a rectangle around the error.");
+		var cancel = el("button", "wah-report-cancel", "Cancel");
+		cancel.type = "button";
+		cancel.addEventListener("click", function () {
+			picking = false;
+			closeOverlay();
+			panel.hidden = false;
+			fitPanel();
+			if (releaseScroll) {
+				releaseScroll();
+			}
+		});
+		bar.appendChild(hint);
+		bar.appendChild(cancel);
+		overlay.appendChild(bar);
+		document.body.appendChild(overlay);
+
+		var box = el("div", "wah-report-box");
+		box.hidden = true;
+		overlay.appendChild(box);
+		var drag = null;
+
+		function ownUi(target) {
+			return bar.contains(target);
+		}
+
+		function finishDrag(e) {
+			if (!drag) {
+				return;
+			}
+			var x = e && e.clientX;
+			var y = e && e.clientY;
+			if (!(x || y)) {
+				x = drag.lastX;
+				y = drag.lastY;
+			}
+			var rect = {
+				x: Math.min(drag.x, x),
+				y: Math.min(drag.y, y),
+				width: Math.abs(x - drag.x),
+				height: Math.abs(y - drag.y)
+			};
+			drag = null;
+			if (rect.width < 8 || rect.height < 8) {
+				box.hidden = true;
+				return;
+			}
+			afterCapture(rect);
+		}
+
+		overlay.addEventListener("pointerdown", function (e) {
+			if (ownUi(e.target) || e.button > 0) {
+				return;
+			}
+			drag = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY };
+			box.hidden = false;
+			box.style.left = drag.x + "px";
+			box.style.top = drag.y + "px";
+			box.style.width = "0px";
+			box.style.height = "0px";
+			try {
+				overlay.setPointerCapture(e.pointerId);
+			} catch (err) {}
+		});
+		overlay.addEventListener("pointermove", function (e) {
+			if (!drag) {
+				return;
+			}
+			drag.lastX = e.clientX;
+			drag.lastY = e.clientY;
+			var x = Math.min(drag.x, e.clientX);
+			var y = Math.min(drag.y, e.clientY);
+			box.style.left = x + "px";
+			box.style.top = y + "px";
+			box.style.width = Math.abs(e.clientX - drag.x) + "px";
+			box.style.height = Math.abs(e.clientY - drag.y) + "px";
+		});
+		overlay.addEventListener("pointerup", finishDrag);
+		overlay.addEventListener("pointercancel", finishDrag);
+	}
+
+	function exportShot() {
+		var canvas = panel.querySelector(".wah-report-ink");
+		if (!inked || !canvas || !canvas.width || !shotBlob) {
+			return Promise.resolve(shotBlob);
+		}
+		var img = panel.querySelector(".wah-report-shot");
+		var out = document.createElement("canvas");
+		out.width = canvas.width;
+		out.height = canvas.height;
+		var ctx = out.getContext("2d");
+		ctx.drawImage(img, 0, 0, out.width, out.height);
+		ctx.drawImage(canvas, 0, 0);
+		return canvasToBlob(out);
+	}
+
+	function sendReport() {
+		var text = panel.querySelector("textarea").value.replace(/\s+/g, " ").trim();
+		var honey = panel.querySelector(".wah-report-hp input").value;
+		if (honey) {
+			setStatus("Sent. Thank you.");
+			return;
+		}
+		if (text.length < 3 && !shotBlob) {
+			setStatus("Describe the error or attach a picture of it.");
+			return;
+		}
+		var body = new FormData();
+		body.append("url", location.href);
+		body.append("title", document.title.slice(0, 300));
+		body.append("text", text.slice(0, 4000));
+		body.append("selection", (pendingSelection || selectedText()).slice(0, 2000));
+		body.append("email", panel.querySelector("input[type=email]").value.trim().slice(0, 200));
+		body.append("viewport", window.innerWidth + "x" + window.innerHeight);
+		body.append("openedAt", String(openedAt || Date.now()));
+		body.append("company", honey);
+		setStatus("Sending…");
+		panel.querySelector(".wah-report-send").disabled = true;
+		exportShot().then(function (blob) {
+			if (shotBlob && !blob) {
+				throw new Error("The picture is too large even after shrinking. Send the text without it.");
+			}
+			if (blob) {
+				body.append("image", blob, "shot.jpg");
+			}
+			return fetch(ENDPOINT, { method: "POST", body: body, credentials: "omit" });
+		})
+			.then(function (res) {
+				return res.json().catch(function () {
+					return { ok: false, error: "The server did not accept the report." };
+				}).then(function (data) {
+					if (!res.ok || !data.ok) {
+						throw new Error(data.error || "The server did not accept the report.");
+					}
+					return data;
+				});
+			})
+			.then(function () {
+				setStatus("Report is sent. Thank you!");
+				panel.querySelector("textarea").value = "";
+				panel.querySelector("input[type=email]").value = "";
+				clearShot();
+			})
+			.catch(function (err) {
+				setStatus(err && err.message ? err.message : "Could not send the report.");
+			})
+			.then(function () {
+				panel.querySelector(".wah-report-send").disabled = false;
+			});
+	}
+
+	function buildPanel() {
+		panel = el("div");
+		panel.id = "wah-report-panel";
+		panel.hidden = true;
+		var close = el("button", "lfClose", "");
+		close.type = "button";
+		close.setAttribute("aria-label", "Close");
+		close.addEventListener("click", closePanel);
+		var title = el("h2", "", "Report an error");
+		var lead = el("p", "", "The page address is attached. Mark the place, or just quote the wrong text.");
+		var areaLabel = el("label", "", "What is wrong");
+		areaLabel.htmlFor = "wah-report-text";
+		var area = document.createElement("textarea");
+		area.id = "wah-report-text";
+		var urlLabel = el("label", "", "Page");
+		var url = el("div", "wah-report-url", location.href);
+		var shotBlock = el("div", "wah-report-shot-block");
+		shotBlock.hidden = true;
+		var shotLabel = el("label", "", "Screenshot");
+		var shotScroll = el("div", "wah-report-shot-scroll");
+		var draw = el("div", "wah-report-draw");
+		var img = document.createElement("img");
+		img.className = "wah-report-shot";
+		img.alt = "Selected area";
+		img.draggable = false;
+		var ink = document.createElement("canvas");
+		ink.className = "wah-report-ink";
+		bindInk(ink);
+		draw.appendChild(img);
+		draw.appendChild(ink);
+		shotScroll.appendChild(draw);
+		var hint = el("p", "wah-report-draw-hint", "Draw on the picture.");
+		shotBlock.appendChild(shotLabel);
+		shotBlock.appendChild(shotScroll);
+		shotBlock.appendChild(hint);
+		var tools = el("div", "wah-report-tools");
+		function tool(label, icon, fn, extra) {
+			var button = el("button", "wah-report-tool" + (extra ? " " + extra : ""));
+			button.type = "button";
+			var img = document.createElement("img");
+			img.className = "wah-report-tool-icon img-inv";
+			button.addEventListener("mousedown", function (e) {
+				if (e.button === 0) {
+					e.preventDefault();
+				}
+			});
+			img.alt = "";
+			img.src = icon.charAt(0) === "/" ? icon : "/img/" + icon;
+			button.appendChild(img);
+			button.appendChild(document.createTextNode(label));
+			button.addEventListener("click", fn);
+			tools.appendChild(button);
+			return button;
+		}
+		var phone = window.matchMedia && window.matchMedia("(max-width: 800px)").matches;
+		var file = document.createElement("input");
+		file.type = "file";
+		file.accept = "image/*";
+		file.className = "wah-report-file";
+		file.addEventListener("change", function () {
+			var picked = file.files && file.files[0];
+			file.value = "";
+			if (picked) {
+				attachPicture(picked);
+			}
+		});
+		tools.appendChild(file);
+		if (phone) {
+			tool("Attach picture", "/wh40k11ed/img/repImage.png", function () {
+				file.click();
+			});
+		} else {
+			tool("Select area", "repArea.png", function () { startOverlay("drag"); });
+			tool("Visible page", "repVisible.png", function () { startOverlay("viewport"); });
+		}
+		var removeLabel = phone ? "Remove" : "Remove picture";
+		var remove = tool(removeLabel, "repDelete.png", clearShot, "wah-report-remove");
+		remove.hidden = true;
+		var emailLabel = el("label", "", "Email, if you want a reply");
+		emailLabel.htmlFor = "wah-report-email";
+		var email = document.createElement("input");
+		email.id = "wah-report-email";
+		email.type = "email";
+		email.maxLength = 200;
+		email.autocomplete = "off";
+		var honeyWrap = el("div", "wah-report-hp");
+		var honey = document.createElement("input");
+		honey.tabIndex = -1;
+		honey.autocomplete = "off";
+		honeyWrap.appendChild(honey);
+		var actions = el("div", "wah-report-actions");
+		var send = el("button", "wah-report-send", "Send");
+		send.type = "button";
+		send.addEventListener("click", sendReport);
+		actions.appendChild(send);
+		var status = el("div", "wah-report-status");
+		panel.appendChild(close);
+		panel.appendChild(title);
+		panel.appendChild(lead);
+		panel.appendChild(areaLabel);
+		panel.appendChild(area);
+		panel.appendChild(urlLabel);
+		panel.appendChild(url);
+		panel.appendChild(shotBlock);
+		panel.appendChild(tools);
+		panel.appendChild(emailLabel);
+		panel.appendChild(email);
+		panel.appendChild(honeyWrap);
+		panel.appendChild(actions);
+		panel.appendChild(status);
+		root.appendChild(panel);
+		panel.querySelector(".wah-report-send");
+		return send;
+	}
+
+	function bindHeaderButton() {
+		document.addEventListener("click", function (e) {
+			var btn = e.target && e.target.closest ? e.target.closest(".report_logoBW") : null;
+			if (!btn) {
+				return;
+			}
+			e.preventDefault();
+			openPanel(selectedText());
+		});
+	}
+
+	function boot() {
+		injectCss();
+		root = el("div");
+		root.id = "wah-report-root";
+		document.body.appendChild(root);
+		buildPanel();
+		fitPanel();
+		window.addEventListener("resize", fitPanel);
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener("resize", fitPanel);
+			window.visualViewport.addEventListener("scroll", fitPanel);
+		}
+		bindHeaderButton();
+		document.addEventListener("mouseup", function (e) {
+			if (picking || inReportUi(e.target)) {
+				return;
+			}
+			setTimeout(showChip, 0);
+		});
+		document.addEventListener("keyup", function (e) {
+			if (inReportUi(e.target)) {
+				return;
+			}
+			showChip();
+		});
+		document.addEventListener("mousedown", function (e) {
+			if (!chip && !chipAnchor) {
+				return;
+			}
+			if (inReportUi(e.target)) {
+				return;
+			}
+			hideChip();
+		});
+		document.addEventListener("keydown", function (e) {
+			if (e.key === "Escape") {
+				closeOverlay();
+				if (panel && !panel.hidden) {
+					closePanel();
+				}
+			}
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", boot);
+	} else {
+		boot();
+	}
+})();

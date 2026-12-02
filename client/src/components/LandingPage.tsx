@@ -19,12 +19,15 @@ import {
   ChevronDown,
   ChevronUp,
   RotateCcw,
-  Check
+  Check,
+  Swords
 } from 'lucide-react';
 import { ArmyRoster } from '../types/roster';
 import { validateClientRoster } from '../utils/validator';
+import { saveRoster, loadAllRosters } from '../utils/storage';
 import { OwnedModelsView } from './OwnedModelsView';
 import { SettingsView } from './SettingsView';
+import { PlayNowView } from './playNow/PlayNowView';
 import { ImportRosterModal } from './ImportRosterModal';
 import { PromoteStagingModal } from './PromoteStagingModal';
 import { isStagingBuild } from './StagingBanner';
@@ -72,7 +75,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<'armies' | 'owned' | 'settings'>('armies');
+  const [activeNav, setActiveNav] = useState<'armies' | 'play' | 'owned' | 'settings'>('armies');
   const [ownedModels, setOwnedModels] = useState<Record<string, OwnedFactionInventory>>(() => loadAllOwnedModels());
   const totalOwnedModels = getTotalOwnedModelsCount(ownedModels);
   const logoClickTimestampsRef = useRef<number[]>([]);
@@ -308,6 +311,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <button
                 type="button"
+                onClick={() => setActiveNav('play')}
+                title="Play Now — 11e Mission & Battle Tracker"
+                aria-label="Play Now"
+                className={`flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors ${
+                  activeNav === 'play'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/45 shadow-sm'
+                    : 'text-theme-text-secondary hover:bg-theme-surface-hover hover:text-amber-300 border border-transparent'
+                }`}
+              >
+                <Swords className="w-5 h-5 shrink-0" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setActiveNav('owned')}
                 title={`Owned Models (${totalOwnedModels})`}
                 aria-label={`Owned Models (${totalOwnedModels})`}
@@ -381,7 +398,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Main Content + Footer */}
         <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
           <main className="flex-1 max-w-7xl mx-auto w-full p-2.5 sm:p-6">
-          {activeNav === 'settings' ? (
+          {activeNav === 'play' ? (
+            <PlayNowView
+              rosters={rosters}
+              onAddRoster={(newRoster) => {
+                saveRoster(newRoster);
+                onRostersChange?.(loadAllRosters());
+              }}
+              onExitToArmies={() => setActiveNav('armies')}
+            />
+          ) : activeNav === 'settings' ? (
             <SettingsView
               rosters={rosters}
               onRostersChange={(next) => onRostersChange?.(next)}
