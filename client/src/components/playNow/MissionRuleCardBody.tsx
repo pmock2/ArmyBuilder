@@ -47,11 +47,19 @@ function highlightInlineVp(line: string): React.ReactNode {
   });
 }
 
+function isRedundantDeckHeader(line: string): boolean {
+  return /^(Secondary Mission|Primary Mission|Secondary Missions:\s*(Attacker|Defender)|Missions:\s*(Attacker|Defender))/i.test(
+    line
+  );
+}
+
 export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, fluff }) => {
+  const trimmedFluff = fluff?.trim() || '';
+
   const rawLines = text
     .split('\n')
     .map((l) => l.trim())
-    .filter((l) => l && !/^Secondary Missions:\s*Attacker/i.test(l) && l !== 'Primary Mission' && l !== 'Secondary Mission');
+    .filter((l) => l && !isRedundantDeckHeader(l) && (!trimmedFluff || l !== trimmedFluff));
 
   const actionHeaderIdx = rawLines.findIndex((l) => l.toUpperCase() === 'OBJECTIVE ACTION');
   const mainLines = actionHeaderIdx > 0 ? rawLines.slice(0, actionHeaderIdx - 1) : rawLines;
@@ -63,15 +71,6 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const upper = line.toUpperCase();
-
-      if (fluff && line === fluff.trim()) {
-        blocks.push(
-          <p key={`fluff-${i}`} className="text-xs italic text-theme-text-muted leading-relaxed">
-            {line}
-          </p>
-        );
-        continue;
-      }
 
       if (TIMING_HEADERS.has(upper)) {
         blocks.push(
@@ -107,20 +106,28 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
 
       if (upper.startsWith('OR ')) {
         blocks.push(
-          <div key={`or-${i}`} className="pl-3 border-l border-theme-border text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
-            <span className="text-[11px] font-medium text-theme-text-muted mr-1.5">Or</span>
-            {highlightInlineVp(line.slice(3))}
-          </div>
+          <React.Fragment key={`or-${i}`}>
+            <div className="flex items-center gap-3 py-0.5">
+              <div className="h-px flex-1 bg-theme-border-subtle" />
+              <span className="text-[10px] font-mono uppercase tracking-widest text-theme-text-muted">
+                OR
+              </span>
+              <div className="h-px flex-1 bg-theme-border-subtle" />
+            </div>
+            <p className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
+              {highlightInlineVp(line.slice(3))}
+            </p>
+          </React.Fragment>
         );
         continue;
       }
 
       if (line.startsWith('+ ')) {
         blocks.push(
-          <div key={`plus-${i}`} className="pl-3 border-l border-theme-border text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
-            <span className="text-xs font-medium text-theme-text-muted mr-1.5">+</span>
+          <p key={`plus-${i}`} className="text-xs sm:text-sm text-theme-text-secondary leading-relaxed">
+            <span className="font-medium text-theme-text mr-1">+</span>
             {highlightInlineVp(line.slice(2))}
-          </div>
+          </p>
         );
         continue;
       }
@@ -180,6 +187,12 @@ export const MissionRuleCardBody: React.FC<MissionRuleCardBodyProps> = ({ text, 
             })}
           </div>
         </div>
+      )}
+
+      {trimmedFluff && (
+        <p className="pt-2.5 mt-2 border-t border-theme-border-subtle text-xs italic text-theme-text-muted leading-relaxed">
+          {trimmedFluff}
+        </p>
       )}
     </div>
   );
