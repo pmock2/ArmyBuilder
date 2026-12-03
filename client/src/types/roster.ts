@@ -157,6 +157,38 @@ export function isUnitAllowedForChapter(
 ): boolean {
   const d: any = 'datasheet' in unit && (unit as any).datasheet ? (unit as any).datasheet : unit;
   const cats: string[] = d.categories || [];
+  const catsLower = cats.map((c: string) => c.toLowerCase());
+  const factionKeywordsLower: string[] = (Array.isArray(d.factionKeywords) ? d.factionKeywords : []).map(
+    (k: string) => k.toLowerCase()
+  );
+
+  // Enforce Aeldari (Asuryani/Ynnari) vs Drukhari faction exclusivity
+  // (Both catalogues share Aeldari Library in BSData.)
+  const normalizedFactionId = (factionId || '').toLowerCase();
+  const isDrukhariUnit =
+    factionKeywordsLower.includes('drukhari') || catsLower.includes('faction: drukhari');
+  const isAsuryaniUnit =
+    factionKeywordsLower.includes('asuryani') || catsLower.includes('faction: asuryani');
+  const isYnnariUnit =
+    factionKeywordsLower.includes('ynnari') || catsLower.includes('faction: ynnari');
+  const isCorsairsOrTravellingPlayers =
+    catsLower.includes('corsairs and travelling players');
+
+  if (normalizedFactionId === 'aeldari-craftworlds' || normalizedFactionId === 'aeldari') {
+    if (isDrukhariUnit) {
+      return false;
+    }
+  } else if (normalizedFactionId === 'aeldari-drukhari' || normalizedFactionId === 'drukhari') {
+    if (isYnnariUnit) {
+      return false;
+    }
+    if (isAsuryaniUnit && !isCorsairsOrTravellingPlayers) {
+      return false;
+    }
+    if (!d.isAllied && !d.isSpecial && !isDrukhariUnit && !isCorsairsOrTravellingPlayers) {
+      return false;
+    }
+  }
 
   const ALL_CHAPTER_KEYWORDS = [
     'Faction: Salamanders',

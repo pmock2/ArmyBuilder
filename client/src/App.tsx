@@ -273,6 +273,13 @@ export const App: React.FC = () => {
       }
     };
 
+    const sanitizeFactionData = (raw: FactionDetail): FactionDetail => ({
+      ...raw,
+      units: (raw.units || []).filter(u =>
+        isUnitAllowedForChapter(u, activeRoster.factionId, activeRoster.subFactionName)
+      )
+    });
+
     const fetchFaction = async () => {
       setIsLoadingFaction(true);
       const factionId = activeRoster.factionId;
@@ -280,9 +287,10 @@ export const App: React.FC = () => {
       try {
         const staticRes = await fetch(`${import.meta.env.BASE_URL}data/factions/${factionId}.json`, { cache: 'no-cache' });
         if (staticRes.ok) {
-          const data = await staticRes.json();
+          const rawData: FactionDetail = await staticRes.json();
+          const data = sanitizeFactionData(rawData);
           setFactionData(data);
-          hydrateRosterUnits(data);
+          hydrateRosterUnits(rawData);
           setIsLoadingFaction(false);
           return;
         }
@@ -293,9 +301,10 @@ export const App: React.FC = () => {
       try {
         const apiRes = await fetch(`/api/factions/${factionId}`, { cache: 'no-cache' });
         if (apiRes.ok) {
-          const data = await apiRes.json();
+          const rawData: FactionDetail = await apiRes.json();
+          const data = sanitizeFactionData(rawData);
           setFactionData(data);
-          hydrateRosterUnits(data);
+          hydrateRosterUnits(rawData);
         } else {
           console.error(`Failed to load faction data for ${factionId}`);
         }

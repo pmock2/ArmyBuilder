@@ -1,6 +1,6 @@
 // AI Roster Builder: Turns user natural language prompts into valid Warhammer 40k 11e rosters
 
-import { ArmyRoster, BattleSize, SelectedUnit, SelectedDetachment, getUnitBaseCostForModelCount, normalizeDetachmentName } from '../types/roster';
+import { ArmyRoster, BattleSize, SelectedUnit, SelectedDetachment, getUnitBaseCostForModelCount, normalizeDetachmentName, isUnitAllowedForChapter } from '../types/roster';
 import { FactionSummary, FactionDetail } from '../types/faction';
 import { callGemini } from './geminiService';
 import factionsIndexData from '../data/factions_index.json';
@@ -166,7 +166,10 @@ export async function generateRosterPlan(
       .map(e => `${e.name} (${e.pts} pts)`)
   }));
 
-  let candidateUnits = factionData.units || [];
+  const factionSubName = factionData.faction.isSubFaction ? factionData.faction.name : null;
+  let candidateUnits = (factionData.units || []).filter(u =>
+    isUnitAllowedForChapter(u, factionData.faction.id, factionSubName)
+  );
   let ownedById: Map<string, number> | null = null;
 
   if (onlyOwnedModels) {
@@ -344,9 +347,13 @@ export function buildRosterFromPlan(
   for (const uDirective of plan.units || []) {
     // Find matching datasheet (restrict to owned datasheets when onlyOwnedModels is active)
     const cleanDirName = uDirective.name.toLowerCase().trim();
+    const factionSubName = factionData.faction.isSubFaction ? factionData.faction.name : null;
+    const allowedUnits = (factionData.units || []).filter(u =>
+      isUnitAllowedForChapter(u, factionData.faction.id, factionSubName)
+    );
     const candidatePool = remainingOwned
-      ? (factionData.units || []).filter(u => remainingOwned.has(u.id))
-      : (factionData.units || []);
+      ? allowedUnits.filter(u => remainingOwned.has(u.id))
+      : allowedUnits;
     const ds = candidatePool.find(u => {
       const uName = u.name.toLowerCase();
       return uName === cleanDirName ||
