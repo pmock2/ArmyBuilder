@@ -7,7 +7,8 @@ import {
   canUnitLeadBodyguard,
   isRetinueUnit,
   canRetinueAttachToBodyguard,
-  isUnitEffectivelyBattleline
+  isUnitEffectivelyBattleline,
+  isUnitAllowedForChapter
 } from '../types/roster';
 
 export const BATTLE_SIZE_CONFIGS: Record<string, BattleSizeConfig> = {
@@ -412,7 +413,20 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
     }
   }
 
-  // 11. Dedicated Transport Embarkation Check (Warning)
+  // 11. Faction / Sub-Faction Unit Eligibility Check
+  for (const u of units) {
+    if (roster.factionId && !isUnitAllowedForChapter(u, roster.factionId, roster.subFactionName)) {
+      issues.push({
+        id: `ineligible-faction-unit-${u.instanceId}`,
+        severity: 'error',
+        title: `Invalid Unit for Faction: ${u.name}`,
+        message: `'${u.name}' is not eligible for a ${roster.subFactionName || roster.factionName} army.`,
+        unitInstanceId: u.instanceId
+      });
+    }
+  }
+
+  // 12. Dedicated Transport Embarkation Check (Warning)
   for (const u of units) {
     if (u.isDedicatedTransport && (!u.embarkedUnitIds || u.embarkedUnitIds.length === 0)) {
       issues.push({

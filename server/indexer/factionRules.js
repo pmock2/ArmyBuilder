@@ -95,13 +95,38 @@ function isDetachmentCatalogueAllowed(c, faction, primaryCat, parentCat) {
 }
 
 function isUnitAllowedForFaction(parsed, faction) {
+  const cats = parsed.categories || [];
+  const catsLower = cats.map(c => c.toLowerCase());
+  const fwsLower = (parsed.factionKeywords || []).map(k => k.toLowerCase());
+
+  if (faction.id === 'aeldari-craftworlds') {
+    const isDrukhariUnit = fwsLower.includes('drukhari') || catsLower.includes('faction: drukhari');
+    if (isDrukhariUnit) {
+      return false;
+    }
+  } else if (faction.id === 'aeldari-drukhari') {
+    const isDrukhariUnit = fwsLower.includes('drukhari') || catsLower.includes('faction: drukhari');
+    const isAsuryaniUnit = fwsLower.includes('asuryani') || catsLower.includes('faction: asuryani');
+    const isYnnariUnit = fwsLower.includes('ynnari') || catsLower.includes('faction: ynnari');
+    const isCorsairsOrTravellingPlayers = catsLower.includes('corsairs and travelling players');
+
+    if (isYnnariUnit) {
+      return false;
+    }
+    if (isAsuryaniUnit && !isCorsairsOrTravellingPlayers) {
+      return false;
+    }
+    if (!parsed.isAllied && !isDrukhariUnit && !isCorsairsOrTravellingPlayers) {
+      return false;
+    }
+  }
+
   const isAstartesFaction = faction.id === 'imperium-space-marines' ||
                             faction.parentFaction === 'imperium-space-marines' ||
                             faction.file.includes('Space Marines') ||
                             faction.file.includes('Adeptus Astartes');
   if (!isAstartesFaction) return true;
 
-  const cats = parsed.categories || [];
   const unitChapterCats = cats.filter(c => ALL_CHAPTER_KEYWORDS.includes(c));
 
   const expectedChapter = CHAPTER_KEYWORDS[faction.id];
