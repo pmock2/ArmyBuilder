@@ -315,11 +315,12 @@ export const OwnedModelsView: React.FC<OwnedModelsViewProps> = ({
   const availableUnitsForPicker = useMemo(() => {
     if (!factionData?.units || !selectedFactionId) return [];
     const subName = currentFactionSummary?.isSubFaction ? currentFactionSummary.name : undefined;
+    const roleCtx = { factionId: selectedFactionId, factionName: currentFactionSummary?.name || null };
     return factionData.units
       .filter((d) => {
         if (!isUnitAllowedForChapter(d, selectedFactionId, subName)) return false;
         if (!includeLegends && isLegendsUnit(d)) return false;
-        if (unitRoleFilter !== 'All' && getUnitRole(d) !== unitRoleFilter) return false;
+        if (unitRoleFilter !== 'All' && getUnitRole(d, roleCtx) !== unitRoleFilter) return false;
         if (unitSearch.trim()) {
           const q = unitSearch.toLowerCase();
           if (
@@ -337,11 +338,12 @@ export const OwnedModelsView: React.FC<OwnedModelsViewProps> = ({
   const pickerRoles = useMemo(() => {
     if (!factionData?.units || !selectedFactionId) return ['All'];
     const subName = currentFactionSummary?.isSubFaction ? currentFactionSummary.name : undefined;
+    const roleCtx = { factionId: selectedFactionId, factionName: currentFactionSummary?.name || null };
     const roleSet = new Set<string>();
     for (const d of factionData.units) {
       if (!isUnitAllowedForChapter(d, selectedFactionId, subName)) continue;
       if (!includeLegends && isLegendsUnit(d)) continue;
-      roleSet.add(getUnitRole(d));
+      roleSet.add(getUnitRole(d, roleCtx));
     }
     return ['All', ...ROLE_ORDER.filter((r) => roleSet.has(r))];
   }, [factionData, selectedFactionId, currentFactionSummary, includeLegends]);

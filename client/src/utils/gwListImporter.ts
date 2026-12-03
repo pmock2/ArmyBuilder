@@ -7,6 +7,7 @@ import {
   SelectedUnit,
   getUnitBaseCostForModelCount,
   isSpecialUnit,
+  isUnitAllowedForChapter,
   normalizeDetachmentName
 } from '../types/roster';
 import { FactionDetail, FactionSummary } from '../types/faction';
@@ -505,8 +506,12 @@ async function detectFaction(
     let matchedCount = 0;
     let epicHeroBonus = 0;
 
+    const subName = summary.isSubFaction ? summary.name : null;
+    const allowedUnits = (detail.units || []).filter((d) =>
+      isUnitAllowedForChapter(d, summary.id, subName)
+    );
     for (const pu of parsedUnits) {
-      const ds = findBestDatasheetMatch(pu.name, detail.units);
+      const ds = findBestDatasheetMatch(pu.name, allowedUnits);
       if (ds) {
         matchedCount++;
         if (ds.isEpicHero) epicHeroBonus += 2;
@@ -610,7 +615,13 @@ export async function parseGwTextRoster(
     subFactionName: factionData.faction.isSubFaction ? factionData.faction.name : null,
     superFaction: factionData.faction.superFaction
   });
-  const allAvailableUnits = [...factionData.units, ...specialUnits];
+  const subName = factionData.faction.isSubFaction ? factionData.faction.name : null;
+  const allAvailableUnits = [
+    ...(factionData.units || []).filter((d) =>
+      isUnitAllowedForChapter(d, factionData.faction.id, subName)
+    ),
+    ...specialUnits
+  ];
 
   for (const block of parsedUnits) {
     const ds = findBestDatasheetMatch(block.name, allAvailableUnits);

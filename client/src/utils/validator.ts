@@ -7,7 +7,8 @@ import {
   canUnitLeadBodyguard,
   isRetinueUnit,
   canRetinueAttachToBodyguard,
-  isUnitEffectivelyBattleline
+  isUnitEffectivelyBattleline,
+  isUnitAllowedForChapter
 } from '../types/roster';
 
 export const BATTLE_SIZE_CONFIGS: Record<string, BattleSizeConfig> = {
@@ -213,11 +214,21 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
     });
   }
 
-  // 6. Datasheet Duplication Limits
+  // 6. Datasheet Duplication Limits & Faction Eligibility
   const datasheetCounts: Record<string, number> = {};
   const epicHeroSeen = new Set<string>();
 
   for (const u of units) {
+    if (!isUnitAllowedForChapter(u, roster.factionId, roster.subFactionName)) {
+      issues.push({
+        id: `faction-mismatch-${u.instanceId}`,
+        severity: 'error',
+        title: `Ineligible Unit: ${u.name}`,
+        message: `'${u.name}' does not belong to ${roster.subFactionName || roster.factionName} and cannot be included in this army.`,
+        unitInstanceId: u.instanceId
+      });
+    }
+
     const name = u.name;
     datasheetCounts[name] = (datasheetCounts[name] || 0) + 1;
 

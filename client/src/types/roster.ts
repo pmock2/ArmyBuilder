@@ -157,6 +157,27 @@ export function isUnitAllowedForChapter(
 ): boolean {
   const d: any = 'datasheet' in unit && (unit as any).datasheet ? (unit as any).datasheet : unit;
   const cats: string[] = d.categories || [];
+  const catsLower = cats.map(c => c.toLowerCase());
+  const fwsLower = (d.factionKeywords || []).map((f: string) => f.toLowerCase());
+  const hasFactionKw = (kw: string) => fwsLower.includes(kw) || catsLower.includes(`faction: ${kw}`);
+
+  const fIdLower = (factionId || '').toLowerCase();
+
+  // Prevent Drukhari and Aeldari (Asuryani / Ynnari) units from leaking into each other's rosters
+  // via the shared Aeldari Library catalogue.
+  if (fIdLower === 'aeldari-craftworlds') {
+    if (hasFactionKw('drukhari')) {
+      return false;
+    }
+  } else if (fIdLower === 'aeldari-drukhari') {
+    const isDrukhariUnit = hasFactionKw('drukhari');
+    const isCorsairsOrHarlequinAllies =
+      catsLower.includes('corsairs and travelling players') ||
+      catsLower.includes('harlequin allies');
+    if (!isDrukhariUnit && !d.isAllied && !isCorsairsOrHarlequinAllies) {
+      return false;
+    }
+  }
 
   const ALL_CHAPTER_KEYWORDS = [
     'Faction: Salamanders',
@@ -231,6 +252,20 @@ export function isUnitEffectivelyAllied(
       det => normalizeDetachmentName(det.name) === 'iconoclast fiefdom'
     );
     if (!hasIconoclast) return true;
+  }
+  const isDrukhari =
+    (context?.factionId || '').toLowerCase() === 'aeldari-drukhari' ||
+    (context?.factionName || '').toLowerCase() === 'drukhari';
+  if (isDrukhari) {
+    const catsLower = (d.categories || []).map(c => c.toLowerCase());
+    const fwsLower = (d.factionKeywords || []).map(f => f.toLowerCase());
+    const isNativeDrukhari = fwsLower.includes('drukhari') || catsLower.includes('faction: drukhari');
+    if (
+      !isNativeDrukhari &&
+      (catsLower.includes('corsairs and travelling players') || catsLower.includes('harlequin allies'))
+    ) {
+      return true;
+    }
   }
   return false;
 }
