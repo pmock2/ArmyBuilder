@@ -47,6 +47,8 @@ interface PlayNowMissionBoardProps {
   liveSyncEnabled?: boolean;
   liveSyncStatus?: 'connecting' | 'connected' | 'offline';
   liveOpponentConnected?: boolean;
+  liveConnectedCount?: number;
+  liveMaxPlayers?: number;
   onRoomCreated?: (roomCode: string) => void;
   onUnlinkRoom?: () => void;
 }
@@ -70,6 +72,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   liveSyncEnabled = false,
   liveSyncStatus = 'connecting',
   liveOpponentConnected = false,
+  liveConnectedCount = 1,
+  liveMaxPlayers,
   onRoomCreated,
   onUnlinkRoom
 }) => {
@@ -1180,6 +1184,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           game={game}
           syncStatus={liveSyncStatus}
           opponentConnected={liveOpponentConnected}
+          connectedCount={liveConnectedCount}
+          maxPlayers={liveMaxPlayers}
           onRoomCreated={onRoomCreated}
           onUnlinkRoom={onUnlinkRoom}
         />

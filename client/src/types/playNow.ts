@@ -147,6 +147,10 @@ export interface PlayerGameConfig {
   rosterName: string;
   factionName: string;
   rosterSnapshot?: ArmyRoster | null;
+  partnerName?: string;
+  partnerRosterId?: string | null;
+  partnerRosterName?: string;
+  partnerFactionName?: string;
   disposition: ForceDispositionId;
   primaryMissionId: string;
   battleReady: boolean;
@@ -173,6 +177,7 @@ export interface LiveGameSyncMeta {
 export interface SavedGame {
   id: string;
   status: 'in-progress' | 'completed';
+  isDoubles?: boolean;
   createdAt: string;
   startedAt?: string;
   updatedAt: string;

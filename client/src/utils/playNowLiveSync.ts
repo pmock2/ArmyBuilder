@@ -129,24 +129,53 @@ function makeExpiresAt(): Timestamp {
   return Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000);
 }
 
+export interface LiveParticipant {
+  deviceId: string;
+  team: 'host' | 'guest';
+  joinedAt: string;
+}
+
 export interface LiveRoomDoc {
   roomCode: string;
   hostDeviceId: string;
   guestDeviceId: string | null;
   guestConnectedAt: string | null;
+  participants?: Record<string, LiveParticipant>;
+  maxPlayers?: number;
   game: SavedGame;
   updatedBy: string;
   updatedAt: string;
   expiresAt: Timestamp;
 }
 
+export interface LiveRoomPreview {
+  roomCode: string;
+  isDoubles: boolean;
+  team1Name: string;
+  team1Faction: string;
+  team2Name: string;
+  team2Faction: string;
+  connectedCount: number;
+  maxPlayers: number;
+  existingTeam: 'host' | 'guest' | null;
+}
+
+function getConnectedCount(data: LiveRoomDoc): number {
+  if (data.participants && Object.keys(data.participants).length > 0) {
+    return Object.keys(data.participants).length;
+  }
+  return data.guestDeviceId ? 2 : 1;
+}
+
 /**
- * Creates a new live room in Firestore for the host's current game.
+ * Creates a new live room in Firestore for the host's current game (2 players for Singles, up to 4 for Doubles).
  */
 export async function createLiveGameRoom(localGame: SavedGame): Promise<string> {
   const db = getDb();
   const deviceId = getLiveDeviceId();
   const hostGame = toHostPerspective(localGame, 'host');
+  const nowIso = new Date().toISOString();
+  const maxPlayers = hostGame.isDoubles ? 4 : 2;
 
   for (let attempt = 0; attempt < 4; attempt++) {
     const roomCode = generateRoomCode();
@@ -159,9 +188,13 @@ export async function createLiveGameRoom(localGame: SavedGame): Promise<string> 
       hostDeviceId: deviceId,
       guestDeviceId: null,
       guestConnectedAt: null,
+      participants: {
+        [deviceId]: { deviceId, team: 'host', joinedAt: nowIso }
+      },
+      maxPlayers,
       game: hostGame,
       updatedBy: deviceId,
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
       expiresAt: makeExpiresAt()
     };
     await setDoc(ref, payload);
@@ -171,9 +204,9 @@ export async function createLiveGameRoom(localGame: SavedGame): Promise<string> 
 }
 
 /**
- * Joins an existing live room by 6-char code and returns the game mirrored to Guest perspective.
+ * Inspects a room before joining so Doubles players can pick which team they are on.
  */
-export async function joinLiveGameRoom(rawCode: string): Promise<SavedGame> {
+export async function peekLiveGameRoom(rawCode: string): Promise<LiveRoomPreview> {
   const roomCode = normalizeRoomCode(rawCode);
   if (roomCode.length !== 6) {
     throw new Error('Room code must be 6 characters.');
@@ -188,16 +221,79 @@ export async function joinLiveGameRoom(rawCode: string): Promise<SavedGame> {
 
   const data = snap.data() as LiveRoomDoc;
   const deviceId = getLiveDeviceId();
-  const isOriginalHost = data.hostDeviceId === deviceId;
-  const role: 'host' | 'guest' = isOriginalHost ? 'host' : 'guest';
+  const existingPart = data.participants?.[deviceId];
+  const existingTeam: 'host' | 'guest' | null = existingPart
+    ? existingPart.team
+    : data.hostDeviceId === deviceId
+    ? 'host'
+    : data.guestDeviceId === deviceId
+    ? 'guest'
+    : null;
 
-  if (!isOriginalHost) {
-    await updateDoc(ref, {
-      guestDeviceId: deviceId,
-      guestConnectedAt: new Date().toISOString(),
-      expiresAt: makeExpiresAt()
-    });
+  return {
+    roomCode,
+    isDoubles: Boolean(data.game.isDoubles),
+    team1Name: data.game.player.name,
+    team1Faction: data.game.player.factionName,
+    team2Name: data.game.opponent.name,
+    team2Faction: data.game.opponent.factionName,
+    connectedCount: getConnectedCount(data),
+    maxPlayers: data.maxPlayers || (data.game.isDoubles ? 4 : 2),
+    existingTeam
+  };
+}
+
+/**
+ * Joins an existing live room by 6-char code. Supports up to 4 connected players in Doubles games.
+ */
+export async function joinLiveGameRoom(
+  rawCode: string,
+  chosenTeam?: 'host' | 'guest'
+): Promise<SavedGame> {
+  const roomCode = normalizeRoomCode(rawCode);
+  if (roomCode.length !== 6) {
+    throw new Error('Room code must be 6 characters.');
   }
+
+  const db = getDb();
+  const ref = doc(db, LIVE_GAMES_COLLECTION, roomCode);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    throw new Error(`Room "${roomCode}" was not found. Check the code and try again.`);
+  }
+
+  const data = snap.data() as LiveRoomDoc;
+  const deviceId = getLiveDeviceId();
+  const existingParticipants = data.participants || {
+    [data.hostDeviceId]: { deviceId: data.hostDeviceId, team: 'host' as const, joinedAt: data.updatedAt }
+  };
+  const alreadyJoined = Boolean(existingParticipants[deviceId]);
+  const maxPlayers = data.maxPlayers || (data.game.isDoubles ? 4 : 2);
+
+  if (!alreadyJoined && Object.keys(existingParticipants).length >= maxPlayers) {
+    throw new Error(`Room "${roomCode}" is full (${maxPlayers}/${maxPlayers} players connected).`);
+  }
+
+  const isOriginalHost = data.hostDeviceId === deviceId;
+  const role: 'host' | 'guest' =
+    chosenTeam || (isOriginalHost ? 'host' : existingParticipants[deviceId]?.team || 'guest');
+
+  const nowIso = new Date().toISOString();
+  const patch: Record<string, unknown> = {
+    [`participants.${deviceId}`]: {
+      deviceId,
+      team: role,
+      joinedAt: nowIso
+    },
+    expiresAt: makeExpiresAt()
+  };
+
+  if (role === 'guest' && !data.guestDeviceId) {
+    patch['guestDeviceId'] = deviceId;
+    patch['guestConnectedAt'] = nowIso;
+  }
+
+  await updateDoc(ref, patch);
 
   return fromHostPerspective(data.game, role, null, roomCode);
 }
@@ -267,7 +363,10 @@ export async function pushLiveGameUpdate(
 }
 
 export interface LiveSyncCallbacks {
-  onRemoteGame: (remoteLocalGame: SavedGame, meta: { opponentConnected: boolean; fromCache: boolean }) => void;
+  onRemoteGame: (
+    remoteLocalGame: SavedGame,
+    meta: { opponentConnected: boolean; connectedCount: number; maxPlayers: number; fromCache: boolean }
+  ) => void;
   onStatusChange?: (status: 'connecting' | 'connected' | 'offline') => void;
   onError?: (err: Error) => void;
 }
@@ -302,7 +401,9 @@ export function subscribeLiveGameRoom(
       callbacks.onStatusChange?.(fromCache && !navigator.onLine ? 'offline' : 'connected');
 
       const data = snap.data() as LiveRoomDoc;
-      const opponentConnected = Boolean(data.guestDeviceId);
+      const connectedCount = getConnectedCount(data);
+      const maxPlayers = data.maxPlayers || (data.game.isDoubles ? 4 : 2);
+      const opponentConnected = Boolean(data.guestDeviceId) || connectedCount > 1;
 
       // Ignore local echo from our own pending writes, still report opponentConnected
       if (snap.metadata.hasPendingWrites) {
@@ -314,11 +415,11 @@ export function subscribeLiveGameRoom(
 
       // Avoid clobbering if this snapshot is our own write echoing back
       if (data.updatedBy === deviceId && localBase && localBase.updatedAt === oriented.updatedAt) {
-        callbacks.onRemoteGame(localBase, { opponentConnected, fromCache });
+        callbacks.onRemoteGame(localBase, { opponentConnected, connectedCount, maxPlayers, fromCache });
         return;
       }
 
-      callbacks.onRemoteGame(oriented, { opponentConnected, fromCache });
+      callbacks.onRemoteGame(oriented, { opponentConnected, connectedCount, maxPlayers, fromCache });
     },
     (err) => {
       callbacks.onStatusChange?.('offline');
