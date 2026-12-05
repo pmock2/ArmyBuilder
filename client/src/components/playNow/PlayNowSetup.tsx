@@ -62,10 +62,8 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
 }) => {
   const [step, setStep] = useState<SetupStep>(1);
 
-  // Step 1: Match Format, Players & Armies
-  const [isDoubles, setIsDoubles] = useState<boolean>(() =>
-    Boolean(rosters[0]?.doublesEnabled && rosters[0]?.partnerRosterId)
-  );
+  // Step 1: Match Format, Players & Armies (always default to Singles 1v1)
+  const [isDoubles, setIsDoubles] = useState<boolean>(false);
   const [playerName, setPlayerName] = useState('You');
   const [playerPartnerName, setPlayerPartnerName] = useState('');
   const [opponentName, setOpponentName] = useState('Opponent');
@@ -283,17 +281,13 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
     [rosters, oppPartnerRosterId]
   );
 
-  // Auto-fill player disposition & doubles partner when selecting a roster
+  // Auto-fill player disposition when selecting a roster
   useEffect(() => {
     if (!playerRoster) return;
     const fromRoster =
       normalizeDispositionId(playerRoster.forceDisposition) ||
       normalizeDispositionId(playerRoster.forceDispositions?.[0]);
     if (fromRoster) setPlayerDisposition(fromRoster);
-    if (playerRoster.doublesEnabled && playerRoster.partnerRosterId) {
-      setIsDoubles(true);
-      setPlayerPartnerRosterId(playerRoster.partnerRosterId);
-    }
   }, [playerRoster?.id]);
 
   // Auto-fill opponent disposition from selected roster
@@ -1499,6 +1493,11 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
             setPlayerPartnerRosterId(id);
           } else {
             setPlayerRosterId(id);
+            const picked = rosters.find((r) => r.id === id);
+            if (picked?.doublesEnabled && picked.partnerRosterId) {
+              setIsDoubles(true);
+              setPlayerPartnerRosterId(picked.partnerRosterId);
+            }
           }
         }}
         title={
