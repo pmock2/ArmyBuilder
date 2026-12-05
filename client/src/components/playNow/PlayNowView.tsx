@@ -45,6 +45,8 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   const [sessionMode, setSessionMode] = useState<'active' | 'editing-saved'>('active');
   const [liveSyncStatus, setLiveSyncStatus] = useState<'connecting' | 'connected' | 'offline'>('connecting');
   const [liveOpponentConnected, setLiveOpponentConnected] = useState<boolean>(false);
+  const [liveConnectedCount, setLiveConnectedCount] = useState<number>(1);
+  const [liveMaxPlayers, setLiveMaxPlayers] = useState<number>(2);
   const [phase, setPhase] = useState<'hub' | 'setup' | 'playing' | 'results'>(() => {
     const existing = loadActivePlayNowGame();
     if (autoResume && existing && existing.status !== 'completed') return 'playing';
@@ -84,6 +86,8 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
         onStatusChange: (st) => setLiveSyncStatus(st),
         onRemoteGame: (remoteGame, meta) => {
           setLiveOpponentConnected(meta.opponentConnected);
+          setLiveConnectedCount(meta.connectedCount);
+          setLiveMaxPlayers(meta.maxPlayers);
           setActiveGame(remoteGame);
           saveActivePlayNowGame(remoteGame);
         },
@@ -240,6 +244,8 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
           liveSyncEnabled={sessionMode === 'active'}
           liveSyncStatus={liveSyncStatus}
           liveOpponentConnected={liveOpponentConnected}
+          liveConnectedCount={liveConnectedCount}
+          liveMaxPlayers={liveMaxPlayers}
           onRoomCreated={handleRoomCreated}
           onUnlinkRoom={handleUnlinkRoom}
         />

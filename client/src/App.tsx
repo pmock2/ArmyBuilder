@@ -45,7 +45,7 @@ import {
 } from './utils/playTracking';
 import { detectTrackableArmyRule } from './utils/armyRuleTracking';
 import { hasApiKey } from './services/geminiService';
-import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft } from 'lucide-react';
+import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft, Users } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [rosters, setRosters] = useState<ArmyRoster[]>(() => loadAllRosters());
@@ -84,6 +84,7 @@ export const App: React.FC = () => {
   const [returnToPlayNow, setReturnToPlayNow] = useState(false);
   const [landingInitialNav, setLandingInitialNav] = useState<'armies' | 'play'>('armies');
   const [autoResumePlayNow, setAutoResumePlayNow] = useState(false);
+  const [doublesAnchorId, setDoublesAnchorId] = useState<string | null>(null);
 
   // Android / mobile hardware Back button navigation stack
   useBackNavigation(Boolean(activeRoster), () => {
@@ -839,6 +840,7 @@ export const App: React.FC = () => {
     const found = all.find((r) => r.id === rosterId);
     if (!found) return;
     setReturnToPlayNow(true);
+    setDoublesAnchorId(found.doublesEnabled && found.partnerRosterId ? found.id : null);
     setActiveRoster(found);
     setIsPlayMode(true);
   };
@@ -846,10 +848,57 @@ export const App: React.FC = () => {
   const handleReturnToPlayNow = () => {
     setIsPlayMode(false);
     setReturnToPlayNow(false);
+    setDoublesAnchorId(null);
     setLandingInitialNav('play');
     setAutoResumePlayNow(true);
     setRosters(loadAllRosters());
     setActiveRoster(null);
+  };
+
+  const handleToggleDoubles = (enabled: boolean) => {
+    if (!activeRoster) return;
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesEnabled: enabled,
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+    if (enabled && updated.partnerRosterId) {
+      setDoublesAnchorId(updated.id);
+    } else if (!enabled && doublesAnchorId === updated.id) {
+      setDoublesAnchorId(null);
+    }
+  };
+
+  const handleSetPartnerRosterId = (partnerId: string | null) => {
+    if (!activeRoster) return;
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesEnabled: partnerId ? true : activeRoster.doublesEnabled,
+      partnerRosterId: partnerId,
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+    setDoublesAnchorId(updated.doublesEnabled && partnerId ? updated.id : null);
+  };
+
+  const handleImportPartnerRoster = (imported: ArmyRoster) => {
+    if (!activeRoster) return;
+    saveRoster(imported);
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesEnabled: true,
+      partnerRosterId: imported.id,
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+    setDoublesAnchorId(updated.id);
   };
 
   // If No Active Roster, Show Landing Page
@@ -1057,6 +1106,58 @@ export const App: React.FC = () => {
         </div>
       )}
 
+      {/* Doubles Mode (2v2) Play Mode Switcher Bar */}
+      {isPlayMode && (() => {
+        const anchorRoster =
+          (doublesAnchorId ? rosters.find((r) => r.id === doublesAnchorId) : null) ||
+          (activeRoster.doublesEnabled && activeRoster.partnerRosterId ? activeRoster : null);
+        if (!anchorRoster || !anchorRoster.doublesEnabled || !anchorRoster.partnerRosterId) return null;
+        if (activeRoster.id !== anchorRoster.id && activeRoster.id !== anchorRoster.partnerRosterId) return null;
+        const partnerRoster = rosters.find((r) => r.id === anchorRoster.partnerRosterId);
+        if (!partnerRoster) return null;
+
+        return (
+          <div className="bg-theme-surface/95 border-b border-theme-border-subtle px-3 sm:px-6 py-2">
+            <div className="max-w-7xl mx-auto flex items-center gap-2">
+              <Users className="w-4 h-4 text-sky-400 shrink-0 hidden sm:block" />
+              <div className="flex-1 grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-theme-bg border border-theme-border-subtle">
+                {[
+                  { roster: anchorRoster, tag: 'You' },
+                  { roster: partnerRoster, tag: 'Partner' }
+                ].map(({ roster: r, tag }) => {
+                  const selected = activeRoster.id === r.id;
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => {
+                        setDoublesAnchorId(anchorRoster.id);
+                        setActiveRoster(r);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg text-left transition-all min-w-0 ${
+                        selected
+                          ? 'bg-sky-500/20 border border-sky-400/60 text-theme-text shadow-sm'
+                          : 'border border-transparent text-theme-text-muted hover:text-theme-text hover:bg-theme-card'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[10px] font-mono uppercase font-bold text-sky-300 shrink-0">
+                          {tag}
+                        </span>
+                        <span className="text-xs font-bold truncate">{r.name}</span>
+                      </div>
+                      <div className="text-[10px] text-theme-text-muted truncate">
+                        {r.subFactionName || r.factionName}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Main Builder Scrollable Canvas */}
       <main className="max-w-7xl mx-auto w-full px-3 sm:px-6 py-3 sm:py-4">
         
@@ -1254,6 +1355,13 @@ export const App: React.FC = () => {
         onSetCustomPointsLimit={handleSetCustomPointsLimit}
         themeId={activeRoster.themeId || null}
         onSetThemeId={handleSetRosterTheme}
+        currentRosterId={activeRoster.id}
+        allRosters={rosters}
+        doublesEnabled={Boolean(activeRoster.doublesEnabled)}
+        onToggleDoubles={handleToggleDoubles}
+        partnerRosterId={activeRoster.partnerRosterId || null}
+        onSetPartnerRosterId={handleSetPartnerRosterId}
+        onImportPartnerRoster={handleImportPartnerRoster}
       />
 
       {/* Floating Rules AI Assistant Pill in Play Mode */}

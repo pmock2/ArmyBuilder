@@ -917,6 +917,8 @@ export interface ArmyRoster {
   includeLegends?: boolean;
   includeSpecialUnits?: boolean;
   themeId?: string | null;
+  doublesEnabled?: boolean;
+  partnerRosterId?: string | null;
   units: SelectedUnit[];
   notes?: string;
   createdAt: string;

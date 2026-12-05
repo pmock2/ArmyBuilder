@@ -5,6 +5,8 @@ import {
   createLiveGameRoom,
   formatRoomQrPayload,
   joinLiveGameRoom,
+  peekLiveGameRoom,
+  LiveRoomPreview,
   normalizeRoomCode
 } from '../../utils/playNowLiveSync';
 import { generateQRCode, qrToSvgDataUrl } from '../../utils/qrCode';
@@ -16,6 +18,8 @@ interface PlayNowLinkModalProps {
   game: SavedGame;
   syncStatus: 'connecting' | 'connected' | 'offline';
   opponentConnected: boolean;
+  connectedCount?: number;
+  maxPlayers?: number;
   onRoomCreated: (roomCode: string) => void;
   onUnlinkRoom: () => void;
 }
@@ -26,9 +30,12 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
   game,
   syncStatus,
   opponentConnected,
+  connectedCount = 1,
+  maxPlayers,
   onRoomCreated,
   onUnlinkRoom
 }) => {
+  const effectiveMaxPlayers = maxPlayers || (game.isDoubles ? 4 : 2);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
@@ -106,7 +113,9 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
           {!roomCode ? (
             <>
               <p className="text-xs text-theme-text-secondary leading-relaxed">
-                Link your opponent&apos;s device so both players can score in real time. Room state persists in the cloud for 24 hours—stays synced across screen locks and app switches.
+                {game.isDoubles
+                  ? 'Link up to 4 devices so both teams can track scoring together in real time. Room state persists for 24 hours across screen locks and app switches.'
+                  : 'Link your opponent’s device so both players can score in real time. Room state persists in the cloud for 24 hours—stays synced across screen locks and app switches.'}
               </p>
 
               {error && (
@@ -138,6 +147,8 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
                   <span className="font-semibold text-theme-text">
                     {syncStatus === 'offline'
                       ? 'Offline (will sync on reconnect)'
+                      : effectiveMaxPlayers > 2
+                      ? `${connectedCount} / ${effectiveMaxPlayers} Players Connected`
                       : game.liveSync?.role === 'guest'
                       ? 'Synced with Host'
                       : opponentConnected
@@ -226,6 +237,7 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
   const [scanning, setScanning] = useState(false);
+  const [doublesPreview, setDoublesPreview] = useState<LiveRoomPreview | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -243,11 +255,12 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
       stopCamera();
       setError('');
       setCodeInput('');
+      setDoublesPreview(null);
     }
     return () => stopCamera();
   }, [isOpen]);
 
-  const performJoin = async (rawCode: string) => {
+  const performJoin = async (rawCode: string, chosenTeam?: 'host' | 'guest') => {
     const clean = normalizeRoomCode(rawCode);
     if (clean.length !== 6) {
       setError('Enter a 6-character room code.');
@@ -257,7 +270,15 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
     setJoining(true);
     setError('');
     try {
-      const joined = await joinLiveGameRoom(clean);
+      if (!chosenTeam) {
+        const preview = await peekLiveGameRoom(clean);
+        if (preview.isDoubles) {
+          setDoublesPreview(preview);
+          setJoining(false);
+          return;
+        }
+      }
+      const joined = await joinLiveGameRoom(clean, chosenTeam);
       onJoinedGame(joined);
       onClose();
     } catch (err) {
@@ -341,7 +362,53 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
         </div>
 
         <div className="p-4 space-y-3">
-          {scanning ? (
+          {doublesPreview ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono font-bold text-emerald-300">
+                  Doubles Room • {doublesPreview.roomCode}
+                </span>
+                <span className="font-mono text-theme-text-muted">
+                  {doublesPreview.connectedCount}/{doublesPreview.maxPlayers} connected
+                </span>
+              </div>
+              <p className="text-xs text-theme-text-secondary">
+                Choose which team you&apos;re playing on so the scoreboard matches your perspective:
+              </p>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled={joining}
+                  onClick={() => performJoin(doublesPreview.roomCode, 'host')}
+                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-sky-500/50 bg-sky-950/35 hover:bg-sky-950/55 transition-colors disabled:opacity-50"
+                >
+                  <div className="text-xs font-bold text-sky-200">{doublesPreview.team1Name}</div>
+                  <div className="text-[11px] text-theme-text-muted truncate">{doublesPreview.team1Faction}</div>
+                </button>
+                <button
+                  type="button"
+                  disabled={joining}
+                  onClick={() => performJoin(doublesPreview.roomCode, 'guest')}
+                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-rose-500/50 bg-rose-950/35 hover:bg-rose-950/55 transition-colors disabled:opacity-50"
+                >
+                  <div className="text-xs font-bold text-rose-200">{doublesPreview.team2Name}</div>
+                  <div className="text-[11px] text-theme-text-muted truncate">{doublesPreview.team2Faction}</div>
+                </button>
+              </div>
+              {error && (
+                <p className="text-xs text-red-400 bg-red-950/40 border border-red-500/40 rounded-lg px-3 py-2">
+                  {error}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setDoublesPreview(null)}
+                className="btn-theme-secondary w-full py-2 rounded-xl text-xs font-semibold"
+              >
+                Back
+              </button>
+            </div>
+          ) : scanning ? (
             <div className="space-y-2">
               <div className="relative rounded-xl overflow-hidden bg-black border border-theme-border aspect-square">
                 <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
@@ -395,7 +462,7 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
             </p>
           )}
 
-          {!scanning && (
+          {!scanning && !doublesPreview && (
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check, Star } from 'lucide-react';
-import { BattleSize } from '../types/roster';
+import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check, Star, Users, Upload, ChevronDown } from 'lucide-react';
+import { BattleSize, ArmyRoster } from '../types/roster';
 import { getAllThemes, AppTheme } from '../utils/themeStorage';
+import { PlayNowRosterPickerModal } from './playNow/PlayNowRosterPickerModal';
+import { ImportRosterModal } from './ImportRosterModal';
 
 interface ListSettingsModalProps {
   isOpen: boolean;
@@ -19,6 +21,13 @@ interface ListSettingsModalProps {
   onSetCustomPointsLimit: (limit: number | null) => void;
   themeId?: string | null;
   onSetThemeId?: (themeId: string | null) => void;
+  currentRosterId?: string;
+  allRosters?: ArmyRoster[];
+  doublesEnabled?: boolean;
+  onToggleDoubles?: (enabled: boolean) => void;
+  partnerRosterId?: string | null;
+  onSetPartnerRosterId?: (rosterId: string | null) => void;
+  onImportPartnerRoster?: (roster: ArmyRoster) => void;
 }
 
 export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
@@ -36,13 +45,27 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
   defaultPointsLimit,
   onSetCustomPointsLimit,
   themeId = null,
-  onSetThemeId
+  onSetThemeId,
+  currentRosterId,
+  allRosters = [],
+  doublesEnabled = false,
+  onToggleDoubles,
+  partnerRosterId = null,
+  onSetPartnerRosterId,
+  onImportPartnerRoster
 }) => {
   const [nameDraft, setNameDraft] = useState(rosterName);
   const [pointsDraft, setPointsDraft] = useState<string>(
     String(customPointsLimit || defaultPointsLimit)
   );
   const [availableThemes, setAvailableThemes] = useState<AppTheme[]>(() => getAllThemes());
+  const [partnerPickerOpen, setPartnerPickerOpen] = useState(false);
+  const [partnerImportOpen, setPartnerImportOpen] = useState(false);
+
+  const eligiblePartnerRosters = allRosters.filter((r) => r.id !== currentRosterId);
+  const partnerRoster = partnerRosterId
+    ? allRosters.find((r) => r.id === partnerRosterId) || null
+    : null;
 
   useEffect(() => {
     if (isOpen) {
@@ -252,6 +275,99 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
             </button>
           </div>
 
+          {/* Setting 3.5: Doubles Mode (2v2 Partner List) */}
+          {onToggleDoubles && onSetPartnerRosterId && (
+            <div className="bg-slate-850 border border-slate-750 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-warhammer text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                    <Users className="w-4 h-4 text-sky-400" />
+                    <span>Doubles Mode (2v2)</span>
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Link a partner&apos;s list to swap between both armies in Play Mode and auto-fill Doubles setup in Play Now.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={doublesEnabled}
+                  onClick={() => onToggleDoubles(!doublesEnabled)}
+                  className={`relative inline-flex h-8 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none active:scale-95 items-center p-0.5 ${
+                    doublesEnabled
+                      ? 'bg-theme-accent ring-2 ring-theme-accent/50'
+                      : 'bg-slate-800'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                      doublesEnabled ? 'translate-x-6' : 'translate-x-0 bg-slate-300'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {doublesEnabled && (
+                <div className="pt-2 border-t border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      Partner&apos;s Army List
+                    </span>
+                    {partnerRoster && (
+                      <button
+                        type="button"
+                        onClick={() => onSetPartnerRosterId(null)}
+                        className="text-[11px] text-slate-400 hover:text-red-400 transition-colors"
+                      >
+                        Unlink
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setPartnerPickerOpen(true)}
+                    disabled={eligiblePartnerRosters.length === 0}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400/70 text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-50"
+                  >
+                    {partnerRoster ? (
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-100 truncate">
+                          {partnerRoster.name}
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate">
+                          {partnerRoster.subFactionName || partnerRoster.factionName}
+                          {partnerRoster.detachments?.[0]?.name
+                            ? ` • ${partnerRoster.detachments[0].name}`
+                            : ''}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-sm text-slate-400">
+                        {eligiblePartnerRosters.length === 0
+                          ? 'No other saved lists yet'
+                          : 'Choose saved partner list...'}
+                      </span>
+                    )}
+                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                  </button>
+
+                  {onImportPartnerRoster && (
+                    <button
+                      type="button"
+                      onClick={() => setPartnerImportOpen(true)}
+                      className="btn-theme-secondary w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Import Partner&apos;s List (Paste / QR / JSON)</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Setting 4: Special / House-Rule Units Toggle */}
           {onToggleSpecialUnits && (
             <div className="bg-slate-850 border border-slate-750 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
@@ -368,6 +484,30 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
         </div>
 
       </div>
+
+      {onSetPartnerRosterId && (
+        <PlayNowRosterPickerModal
+          isOpen={partnerPickerOpen}
+          onClose={() => setPartnerPickerOpen(false)}
+          rosters={eligiblePartnerRosters}
+          selectedRosterId={partnerRosterId || ''}
+          onSelectRoster={(id) => onSetPartnerRosterId(id)}
+          title="Select Partner's Army List"
+          accent="sky"
+        />
+      )}
+
+      {onImportPartnerRoster && (
+        <ImportRosterModal
+          isOpen={partnerImportOpen}
+          initialTab="paste"
+          onClose={() => setPartnerImportOpen(false)}
+          onImportRoster={(imported) => {
+            onImportPartnerRoster(imported);
+            setPartnerImportOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 };
