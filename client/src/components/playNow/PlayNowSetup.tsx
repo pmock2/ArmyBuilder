@@ -93,6 +93,16 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [oppDetachments, setOppDetachments] = useState<{ id: string; name: string }[]>([]);
   const [oppImportTab, setOppImportTab] = useState<'paste' | 'qr' | null>(null);
 
+  // Player Partner (Doubles mode — Manual or Saved)
+  const [playerPartnerSourceMode, setPlayerPartnerSourceMode] = useState<'manual' | 'roster'>(() =>
+    rosters[0]?.doublesEnabled && rosters[0]?.partnerRosterId ? 'roster' : 'manual'
+  );
+  const [playerPartnerSuperFaction, setPlayerPartnerSuperFaction] = useState<string>('Imperium');
+  const [playerPartnerFactionId, setPlayerPartnerFactionId] = useState<string>('');
+  const [playerPartnerSubFactionId, setPlayerPartnerSubFactionId] = useState<string>('');
+  const [playerPartnerDetachmentName, setPlayerPartnerDetachmentName] = useState<string>('');
+  const [playerPartnerDetachments, setPlayerPartnerDetachments] = useState<{ id: string; name: string }[]>([]);
+
   // Opponent Partner (Doubles mode)
   const [oppPartnerSourceMode, setOppPartnerSourceMode] = useState<'manual' | 'roster'>('manual');
   const [oppPartnerSuperFaction, setOppPartnerSuperFaction] = useState<string>('Imperium');
@@ -126,6 +136,61 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   );
   const oppSubFactions = oppSelectedFaction?.subFactions || [];
   const oppEffectiveFactionId = oppSubFactionId || oppFactionId;
+
+  const playerPartnerAvailableFactions = useMemo(
+    () =>
+      allFactions
+        .filter((f) => f.superFaction.toLowerCase() === playerPartnerSuperFaction.toLowerCase() && !f.isSubFaction)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [allFactions, playerPartnerSuperFaction]
+  );
+
+  useEffect(() => {
+    if (playerPartnerAvailableFactions.length === 0) return;
+    if (!playerPartnerAvailableFactions.some((f) => f.id === playerPartnerFactionId)) {
+      const first = playerPartnerAvailableFactions[0];
+      setPlayerPartnerFactionId(first.id);
+      setPlayerPartnerSubFactionId(first.subFactions?.[0]?.id || '');
+    }
+  }, [playerPartnerAvailableFactions, playerPartnerFactionId]);
+
+  const playerPartnerSelectedFaction = useMemo(
+    () => allFactions.find((f) => f.id === playerPartnerFactionId) || null,
+    [allFactions, playerPartnerFactionId]
+  );
+  const playerPartnerSubFactions = playerPartnerSelectedFaction?.subFactions || [];
+  const playerPartnerEffectiveFactionId = playerPartnerSubFactionId || playerPartnerFactionId;
+
+  useEffect(() => {
+    if (!isDoubles || playerPartnerSourceMode !== 'manual' || !playerPartnerEffectiveFactionId) {
+      setPlayerPartnerDetachments([]);
+      setPlayerPartnerDetachmentName('');
+      return;
+    }
+    let cancelled = false;
+    fetch(`${import.meta.env.BASE_URL}data/factions/${playerPartnerEffectiveFactionId}.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const list: { id: string; name: string }[] = Array.isArray(data?.detachments)
+          ? data.detachments
+              .map((d: { id?: string; name?: string }) => ({ id: String(d.id || d.name || ''), name: String(d.name || '') }))
+              .filter((d: { name: string }) => d.name)
+              .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name))
+          : [];
+        setPlayerPartnerDetachments(list);
+        setPlayerPartnerDetachmentName((prev) => (list.some((d) => d.name === prev) ? prev : list[0]?.name || ''));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPlayerPartnerDetachments([]);
+          setPlayerPartnerDetachmentName('');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDoubles, playerPartnerSourceMode, playerPartnerEffectiveFactionId]);
 
   const oppPartnerAvailableFactions = useMemo(
     () =>
@@ -382,9 +447,18 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
     const p2Name = isDoubles ? playerPartnerName.trim() : '';
     const pTeamName = p2Name ? `${p1Name} & ${p2Name}` : p1Name;
     const p1Faction = playerRoster?.subFactionName || playerRoster?.factionName || 'Unassigned Faction';
+    const p2SubFac = playerPartnerSubFactions.find((sf) => sf.id === playerPartnerSubFactionId);
+    const p2ManualFaction = p2SubFac?.name || playerPartnerSelectedFaction?.name || playerPartnerSuperFaction;
     const p2Faction = isDoubles
-      ? playerPartnerRoster?.subFactionName || playerPartnerRoster?.factionName || ''
+      ? playerPartnerSourceMode === 'roster' && playerPartnerRoster
+        ? playerPartnerRoster.subFactionName || playerPartnerRoster.factionName
+        : p2ManualFaction
       : '';
+    const p2RosterName = isDoubles
+      ? playerPartnerSourceMode === 'roster' && playerPartnerRoster
+        ? playerPartnerRoster.name
+        : playerPartnerDetachmentName || p2ManualFaction
+      : undefined;
     const pTeamFaction = p2Faction ? `${p1Faction} + ${p2Faction}` : p1Faction;
 
     const o1Name = opponentName.trim() || 'Opponent';
@@ -426,8 +500,8 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
         factionName: pTeamFaction,
         rosterSnapshot: playerRoster,
         partnerName: p2Name || undefined,
-        partnerRosterId: isDoubles ? playerPartnerRoster?.id || null : null,
-        partnerRosterName: isDoubles ? playerPartnerRoster?.name || undefined : undefined,
+        partnerRosterId: isDoubles && playerPartnerSourceMode === 'roster' ? playerPartnerRoster?.id || null : null,
+        partnerRosterName: p2RosterName,
         partnerFactionName: p2Faction || undefined,
         disposition: playerDisposition,
         primaryMissionId: pMission,
@@ -658,31 +732,115 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
               </div>
 
               {isDoubles && (
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">
-                    Partner Army Roster
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => rosters.length > 0 && setRosterPickerTarget('player-partner')}
-                    disabled={rosters.length === 0}
-                    className="w-full px-3 py-2.5 rounded-xl bg-theme-bg border border-theme-border hover:border-sky-400/70 text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-50"
-                  >
-                    {playerPartnerRoster ? (
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-theme-text truncate">{playerPartnerRoster.name}</div>
-                        <div className="text-[11px] text-theme-text-muted truncate">
-                          {playerPartnerRoster.subFactionName || playerPartnerRoster.factionName}
-                          {playerPartnerRoster.detachments?.[0]?.name ? ` • ${playerPartnerRoster.detachments[0].name}` : ''}
-                        </div>
+                <div className="pt-3 border-t border-theme-border-subtle space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                      Partner Army
+                    </span>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setPlayerPartnerSourceMode('manual')}
+                        className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition-colors ${
+                          playerPartnerSourceMode === 'manual'
+                            ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
+                            : 'btn-theme-secondary'
+                        }`}
+                      >
+                        Manual
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPlayerPartnerSourceMode('roster')}
+                        className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition-colors ${
+                          playerPartnerSourceMode === 'roster'
+                            ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
+                            : 'btn-theme-secondary'
+                        }`}
+                      >
+                        Saved
+                      </button>
+                    </div>
+                  </div>
+
+                  {playerPartnerSourceMode === 'manual' ? (
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {['Imperium', 'Chaos', 'Xenos'].map((sf) => (
+                          <button
+                            key={sf}
+                            type="button"
+                            onClick={() => setPlayerPartnerSuperFaction(sf)}
+                            className={`py-1.5 px-2 rounded-xl border text-xs font-bold transition-all ${
+                              playerPartnerSuperFaction === sf
+                                ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                                : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
+                            }`}
+                          >
+                            {sf}
+                          </button>
+                        ))}
                       </div>
-                    ) : (
-                      <span className="text-sm text-theme-text-muted">
-                        Select partner&apos;s army list...
-                      </span>
-                    )}
-                    <ChevronDown className="w-4 h-4 text-theme-text-muted shrink-0" />
-                  </button>
+
+                      <div className={playerPartnerSubFactions.length > 0 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : ''}>
+                        <PlayNowSelect
+                          value={playerPartnerFactionId}
+                          onChange={(nextId) => {
+                            setPlayerPartnerFactionId(nextId);
+                            const fac = allFactions.find((f) => f.id === nextId);
+                            setPlayerPartnerSubFactionId(fac?.subFactions?.[0]?.id || '');
+                          }}
+                          options={playerPartnerAvailableFactions.map((f) => ({ value: f.id, label: f.name }))}
+                          title={`Select ${playerPartnerSuperFaction} Faction`}
+                          accent="sky"
+                        />
+                        {playerPartnerSubFactions.length > 0 && (
+                          <PlayNowSelect
+                            value={playerPartnerSubFactionId}
+                            onChange={(val) => setPlayerPartnerSubFactionId(val)}
+                            options={playerPartnerSubFactions.map((sf) => ({ value: sf.id, label: sf.name }))}
+                            title="Select Subfaction / Chapter"
+                            accent="sky"
+                          />
+                        )}
+                      </div>
+
+                      <PlayNowSelect
+                        value={playerPartnerDetachmentName}
+                        onChange={(val) => setPlayerPartnerDetachmentName(val)}
+                        options={
+                          playerPartnerDetachments.length === 0
+                            ? [{ value: '', label: 'Any / Custom Detachment' }]
+                            : playerPartnerDetachments.map((d) => ({ value: d.name, label: d.name }))
+                        }
+                        placeholder="Select Partner Detachment..."
+                        title="Select Partner Detachment"
+                        accent="sky"
+                      />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => rosters.length > 0 && setRosterPickerTarget('player-partner')}
+                      disabled={rosters.length === 0}
+                      className="w-full px-3 py-2.5 rounded-xl bg-theme-bg border border-theme-border hover:border-sky-400/70 text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-50"
+                    >
+                      {playerPartnerRoster ? (
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-theme-text truncate">{playerPartnerRoster.name}</div>
+                          <div className="text-[11px] text-theme-text-muted truncate">
+                            {playerPartnerRoster.subFactionName || playerPartnerRoster.factionName}
+                            {playerPartnerRoster.detachments?.[0]?.name ? ` • ${playerPartnerRoster.detachments[0].name}` : ''}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-sm text-theme-text-muted">
+                          Select partner&apos;s army list...
+                        </span>
+                      )}
+                      <ChevronDown className="w-4 h-4 text-theme-text-muted shrink-0" />
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -1496,6 +1654,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
             const picked = rosters.find((r) => r.id === id);
             if (picked?.doublesEnabled && picked.partnerRosterId) {
               setIsDoubles(true);
+              setPlayerPartnerSourceMode('roster');
               setPlayerPartnerRosterId(picked.partnerRosterId);
             }
           }
