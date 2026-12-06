@@ -4,12 +4,15 @@ import {
   SelectedUnit,
   Enhancement,
   SelectedDetachment,
+  BattleSize,
   isLegendsUnit,
   isSpecialUnit,
   getUnitTotalPts,
   getUnitWargearPts,
-  getUnitDuplicatePenalty
+  getUnitDuplicatePenalty,
+  getDatasheetEffectiveMaxPerArmy
 } from '../types/roster';
+import { getDatasheetRosterLimitStatus } from '../utils/validator';
 import { doesEnhancementAffectLedUnit } from '../utils/equippedStats';
 import {
   RosterPlayState,
@@ -30,6 +33,7 @@ interface UnitCardProps {
   selectedDetachments?: SelectedDetachment[];
   factionId?: string | null;
   factionName?: string | null;
+  battleSize?: BattleSize;
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   isDestroyedCard?: boolean;
@@ -50,6 +54,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({
   selectedDetachments = [],
   factionId = null,
   factionName = null,
+  battleSize = 'strike-force',
   isPlayMode = false,
   playState = {},
   isDestroyedCard = false,
@@ -335,17 +340,32 @@ export const UnitCard: React.FC<UnitCardProps> = ({
               </button>
             ) : (
               <>
-                {!unit.isEpicHero && (!unit.datasheet?.maxPerArmy || unit.datasheet.maxPerArmy > 1) && (
-                  <button
-                    type="button"
-                    onClick={() => onDuplicateUnit(unit)}
-                    className="btn-theme-icon min-h-[34px] min-w-[34px] rounded-lg"
-                    title="Duplicate unit"
-                    aria-label="Duplicate unit"
-                  >
-                    <Copy className="w-3.5 h-3.5 stroke-[2]" />
-                  </button>
-                )}
+                {!unit.isEpicHero &&
+                  getDatasheetEffectiveMaxPerArmy(unit.datasheet, { factionId, factionName, detachments: selectedDetachments }) !== 1 && (() => {
+                    const dupLimit = getDatasheetRosterLimitStatus(unit.datasheet, {
+                      units: allUnitsInRoster,
+                      battleSize,
+                      factionId,
+                      factionName,
+                      detachments: selectedDetachments
+                    });
+                    return (
+                      <button
+                        type="button"
+                        disabled={dupLimit.isMaxedOut}
+                        onClick={() => onDuplicateUnit(unit)}
+                        className={`min-h-[34px] min-w-[34px] rounded-lg flex items-center justify-center ${
+                          dupLimit.isMaxedOut
+                            ? 'bg-theme-elevated/40 text-theme-text-muted border border-theme-border-subtle cursor-not-allowed'
+                            : 'btn-theme-icon'
+                        }`}
+                        title={dupLimit.blockReason || (dupLimit.isMaxedOut ? 'Maximum unit limit reached' : 'Duplicate unit')}
+                        aria-label="Duplicate unit"
+                      >
+                        <Copy className="w-3.5 h-3.5 stroke-[2]" />
+                      </button>
+                    );
+                  })()}
 
                 <button
                   type="button"

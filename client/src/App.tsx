@@ -1404,6 +1404,7 @@ export const App: React.FC = () => {
                   selectedDetachments={activeRoster.detachments}
                   factionId={activeRoster.factionId}
                   factionName={activeRoster.factionName}
+                  battleSize={activeRoster.battleSize}
                   isPlayMode={isPlayMode}
                   playState={playState}
                   armyRuleType={trackableArmyRuleType}

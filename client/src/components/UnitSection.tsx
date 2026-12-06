@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
-import { SelectedUnit, Enhancement, SelectedDetachment, getUnitTotalPts } from '../types/roster';
+import { SelectedUnit, Enhancement, SelectedDetachment, BattleSize, getUnitTotalPts } from '../types/roster';
 import {
   RosterPlayState,
   UnitPlayState,
@@ -19,6 +19,7 @@ interface UnitSectionProps {
   selectedDetachments?: SelectedDetachment[];
   factionId?: string | null;
   factionName?: string | null;
+  battleSize?: BattleSize;
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   armyRuleType?: TrackableArmyRuleType | null;
@@ -42,6 +43,7 @@ export const UnitSection: React.FC<UnitSectionProps> = ({
   selectedDetachments = [],
   factionId = null,
   factionName = null,
+  battleSize = 'strike-force',
   isPlayMode = false,
   playState = {},
   armyRuleType = null,
@@ -126,6 +128,7 @@ export const UnitSection: React.FC<UnitSectionProps> = ({
               selectedDetachments={selectedDetachments}
               factionId={factionId}
               factionName={factionName}
+              battleSize={battleSize}
               isPlayMode={isPlayMode}
               playState={playState}
               armyRuleType={armyRuleType}

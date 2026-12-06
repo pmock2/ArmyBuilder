@@ -251,6 +251,78 @@ export function isWarDogUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean
   return cats.includes('war dog') || kws.includes('war dog');
 }
 
+export function isArmigerUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const kws = (d.keywords || []).map(k => k.toLowerCase());
+  return cats.includes('armiger') || kws.includes('armiger');
+}
+
+export function isTitanicUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const kws = (d.keywords || []).map(k => k.toLowerCase());
+  return cats.includes('titanic') || kws.includes('titanic');
+}
+
+export function isCrucibleUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const kws = (d.keywords || []).map(k => k.toLowerCase());
+  const abs = (d.abilities || []).map(a => a.name.toLowerCase());
+  return cats.includes('crucible') || kws.includes('crucible') || abs.includes('crucible');
+}
+
+export function isImperialKnightUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const fks = (d.factionKeywords || []).map(k => k.toLowerCase());
+  return fks.includes('imperial knights') || cats.includes('faction: imperial knights');
+}
+
+export function isChaosKnightUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const fks = (d.factionKeywords || []).map(k => k.toLowerCase());
+  return fks.includes('chaos knights') || cats.includes('faction: chaos knights');
+}
+
+export function isAgentsOfImperiumUnit(unitOrDatasheet: Datasheet | SelectedUnit): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const cats = (d.categories || []).map(c => c.toLowerCase());
+  const fks = (d.factionKeywords || []).map(k => k.toLowerCase());
+  return fks.includes('agents of the imperium') || cats.includes('faction: agents of the imperium');
+}
+
+export function hasUnitKeywordOrCategory(
+  unitOrDatasheet: Datasheet | SelectedUnit,
+  keyword: string
+): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const kwLower = keyword.trim().toLowerCase();
+  return (
+    (d.categories || []).some(c => c.toLowerCase() === kwLower) ||
+    (d.keywords || []).some(k => k.toLowerCase() === kwLower)
+  );
+}
+
+export function hasUnitAbility(
+  unitOrDatasheet: Datasheet | SelectedUnit,
+  abilityName: string
+): boolean {
+  if (!unitOrDatasheet) return false;
+  const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const target = abilityName.trim().toLowerCase();
+  return (d.abilities || []).some(a => a.name.toLowerCase() === target);
+}
+
 export function isUnitEffectivelyAllied(
   unitOrDatasheet: Datasheet | SelectedUnit,
   context?: UnitContext
@@ -275,13 +347,37 @@ export function isUnitEffectivelyBattleline(
 ): boolean {
   const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
   if (d.isBattleline) return true;
-  if (isWarDogUnit(d)) {
-    const hasHoundpack = (context?.detachments || []).some(
-      det => normalizeDetachmentName(det.name) === 'houndpack lance'
-    );
-    if (hasHoundpack) return true;
-  }
+  const detNames = (context?.detachments || []).map(det => normalizeDetachmentName(det.name));
+  if (isWarDogUnit(d) && detNames.includes('houndpack lance')) return true;
+  if (isArmigerUnit(d) && detNames.includes('spearhead-at-arms')) return true;
+  const uName = (d.name || '').trim().toLowerCase();
+  if (uName === 'windriders' && detNames.includes('windrider host')) return true;
+  if ((uName === 'wraithblades' || uName === 'wraithguard') && detNames.includes('spirit conclave')) return true;
+  if (uName === 'troupe' && (detNames.includes('ghosts of the webway') || detNames.includes("serpent's brood"))) return true;
+  if (uName === 'tzaangors' && detNames.includes('warpmeld pact')) return true;
   return false;
+}
+
+export function getDatasheetEffectiveMaxPerArmy(
+  datasheet: Datasheet,
+  context?: UnitContext
+): number | undefined {
+  if (!datasheet) return undefined;
+  if (datasheet.maxPerArmy && datasheet.maxPerArmy > 0) {
+    return datasheet.maxPerArmy;
+  }
+  const uName = (datasheet.name || '').trim().toLowerCase();
+  if (uName === 'patriarch' && hasUnitAbility(datasheet, 'Supreme Commander')) return 1;
+  if (uName.includes("emperor's champion") && hasUnitAbility(datasheet, 'Chosen of the Emperor')) return 1;
+  if (
+    (uName === 'death jester' || uName === 'shadowseer' || uName === 'troupe master') &&
+    hasUnitAbility(datasheet, 'Travelling Players')
+  ) {
+    const detNames = (context?.detachments || []).map(det => normalizeDetachmentName(det.name));
+    if (detNames.includes('ghosts of the webway') || detNames.includes("serpent's brood")) return 3;
+    return 1;
+  }
+  return undefined;
 }
 
 export function getUnitRole(unit: Datasheet | SelectedUnit, context?: UnitContext): string {
@@ -557,6 +653,7 @@ export function isEnhancementEligibleForUnit(
   const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
   const isUnitSpecificUpgrade = Boolean(enh.isUpgrade && enh.groupId && enh.groupId === d.id);
   if (!d || d.isAllied || (d.isEpicHero && !isUnitSpecificUpgrade)) return false;
+  if (!enh.isUpgrade && isCrucibleUnit(d)) return false;
 
   // Check enhancement group link if indexed
   if (Array.isArray(d.enhancementGroupIds)) {
@@ -694,15 +791,29 @@ export function getEffectiveUnitAddedKeywords(
     }
   }
 
-  if (
-    isWarDogUnit(d) &&
-    !d.isBattleline &&
-    !nativeLower.has('battleline') &&
-    (context?.detachments || []).some(
-      (det) => normalizeDetachmentName(det.name) === 'houndpack lance'
-    )
-  ) {
+  const detNames = (context?.detachments || []).map((det) => normalizeDetachmentName(det.name));
+  const uNameLower = (d.name || '').trim().toLowerCase();
+
+  if (isWarDogUnit(d) && !d.isBattleline && !nativeLower.has('battleline') && detNames.includes('houndpack lance')) {
     added.push({ kw: 'Battleline', source: 'Detachment: Houndpack Lance' });
+  }
+  if (isArmigerUnit(d) && !d.isBattleline && !nativeLower.has('battleline') && detNames.includes('spearhead-at-arms')) {
+    added.push({ kw: 'Battleline', source: 'Detachment: Spearhead-at-Arms' });
+  }
+  if (uNameLower === 'windriders' && !nativeLower.has('battleline') && detNames.includes('windrider host')) {
+    added.push({ kw: 'Battleline', source: 'Detachment: Windrider Host' });
+  }
+  if ((uNameLower === 'wraithblades' || uNameLower === 'wraithguard') && !nativeLower.has('battleline') && detNames.includes('spirit conclave')) {
+    added.push({ kw: 'Battleline', source: 'Detachment: Spirit Conclave' });
+  }
+  if (uNameLower === 'troupe' && !nativeLower.has('battleline') && (detNames.includes('ghosts of the webway') || detNames.includes("serpent's brood"))) {
+    added.push({
+      kw: 'Battleline',
+      source: detNames.includes('ghosts of the webway') ? 'Detachment: Ghosts of the Webway' : "Detachment: Serpent's Brood"
+    });
+  }
+  if (uNameLower === 'tzaangors' && !nativeLower.has('battleline') && detNames.includes('warpmeld pact')) {
+    added.push({ kw: 'Battleline', source: 'Detachment: Warpmeld Pact' });
   }
 
   return added;
