@@ -1,6 +1,10 @@
 import {
   ArmyRoster,
   BattleSizeConfig,
+  Datasheet,
+  SelectedDetachment,
+  SelectedUnit,
+  UnitContext,
   ValidationIssue,
   ValidationResult,
   getUnitTotalPts,
@@ -8,7 +12,18 @@ import {
   isRetinueUnit,
   canRetinueAttachToBodyguard,
   isUnitEffectivelyBattleline,
-  isUnitAllowedForChapter
+  isUnitAllowedForChapter,
+  getDatasheetEffectiveMaxPerArmy,
+  isArmigerUnit,
+  isWarDogUnit,
+  isTitanicUnit,
+  isCrucibleUnit,
+  isImperialKnightUnit,
+  isChaosKnightUnit,
+  isAgentsOfImperiumUnit,
+  isDamnedUnit,
+  hasUnitKeywordOrCategory,
+  normalizeDetachmentName
 } from '../types/roster';
 
 export const BATTLE_SIZE_CONFIGS: Record<string, BattleSizeConfig> = {
@@ -37,6 +52,197 @@ export const BATTLE_SIZE_CONFIGS: Record<string, BattleSizeConfig> = {
     battlelineLimit: 8
   }
 };
+
+export const ASSIGNED_AGENTS_QUOTAS: Record<string, { retinue: number; character: number; requisitioned: number }> = {
+  incursion: { retinue: 1, character: 1, requisitioned: 1 },
+  'strike-force': { retinue: 2, character: 2, requisitioned: 1 },
+  onslaught: { retinue: 3, character: 3, requisitioned: 2 }
+};
+
+export interface DatasheetLimitStatus {
+  maxAllowed: number;
+  inRosterCount: number;
+  isMaxedOut: boolean;
+  blockReason?: string;
+  sharedLabel?: string;
+  sharedCount?: number;
+  sharedMax?: number;
+}
+
+export function getDatasheetRosterLimitStatus(
+  datasheet: Datasheet,
+  options: {
+    units: SelectedUnit[];
+    battleSize?: string;
+    factionId?: string | null;
+    factionName?: string | null;
+    detachments?: SelectedDetachment[];
+  }
+): DatasheetLimitStatus {
+  const battleSizeKey = (options.battleSize || 'strike-force').toLowerCase().replace(/\s+/g, '-');
+  const limits = BATTLE_SIZE_CONFIGS[battleSizeKey] || BATTLE_SIZE_CONFIGS['strike-force'];
+  const units = options.units || [];
+  const context: UnitContext = {
+    factionId: options.factionId,
+    factionName: options.factionName,
+    detachments: options.detachments
+  };
+
+  const inRosterCount = units.filter(
+    u => u.datasheetId === datasheet.id || u.name === datasheet.name
+  ).length;
+
+  const effectiveMaxPerArmy = getDatasheetEffectiveMaxPerArmy(datasheet, context);
+  const isEffectiveBattleline = isUnitEffectivelyBattleline(datasheet, context);
+  const baseMax = effectiveMaxPerArmy
+    ? effectiveMaxPerArmy
+    : datasheet.isEpicHero
+    ? 1
+    : isEffectiveBattleline || datasheet.isDedicatedTransport
+    ? limits.battlelineLimit
+    : limits.unitLimit;
+
+  let maxAllowed = baseMax;
+  let blockReason: string | undefined;
+  let sharedLabel: string | undefined;
+  let sharedCount: number | undefined;
+  let sharedMax: number | undefined;
+
+  const factionIdLower = (options.factionId || '').toLowerCase();
+
+  // 1. Onslaught-only Fortification restriction
+  const isOnslaughtOnly = (datasheet.abilities || []).some(a =>
+    /only include this fortification in your army in games of onslaught/i.test(a.description || '')
+  );
+  if (isOnslaughtOnly && battleSizeKey !== 'onslaught') {
+    maxAllowed = 0;
+    blockReason = 'Can only be included in Onslaught (3,000+ pts) battles';
+  }
+
+  // 2. Crucible keyword / ability cap (max 3 total Crucible units across all Crucible datasheets)
+  if (!blockReason && isCrucibleUnit(datasheet)) {
+    const crucibleCount = units.filter(u => isCrucibleUnit(u)).length;
+    sharedLabel = 'Crucible';
+    sharedCount = crucibleCount;
+    sharedMax = 3;
+    maxAllowed = Math.min(maxAllowed, 3);
+    if (crucibleCount >= 3) {
+      blockReason = `Crucible limit reached (${crucibleCount}/3 total Crucible units)`;
+    }
+  }
+
+  // 3. Freeblades: Allied Imperial Knights in non-Imperial Knights Imperium armies
+  if (!blockReason && datasheet.isAllied && isImperialKnightUnit(datasheet) && factionIdLower !== 'imperium-imperial-knights') {
+    const alliedArmigerModels = units
+      .filter(u => u.datasheet?.isAllied && isImperialKnightUnit(u) && isArmigerUnit(u))
+      .reduce((sum, u) => sum + (u.modelsCount || 1), 0);
+    const alliedTitanicIK = units.filter(
+      u => u.datasheet?.isAllied && isImperialKnightUnit(u) && isTitanicUnit(u)
+    ).length;
+
+    if (isArmigerUnit(datasheet)) {
+      sharedLabel = 'Allied Armiger';
+      sharedCount = alliedArmigerModels;
+      sharedMax = 3;
+      maxAllowed = Math.min(maxAllowed, 3);
+      if (alliedTitanicIK > 0) {
+        blockReason = 'Freeblades: Cannot include Armigers alongside an allied Titanic Knight';
+      } else if (alliedArmigerModels + (datasheet.minModels || 1) > 3) {
+        blockReason = `Freeblades limit reached (${alliedArmigerModels}/3 Armiger models)`;
+      }
+    } else if (isTitanicUnit(datasheet)) {
+      sharedLabel = 'Allied Titanic Knight';
+      sharedCount = alliedTitanicIK;
+      sharedMax = 1;
+      maxAllowed = Math.min(maxAllowed, 1);
+      if (alliedArmigerModels > 0) {
+        blockReason = 'Freeblades: Cannot include a Titanic Knight alongside allied Armigers';
+      } else if (alliedTitanicIK >= 1) {
+        blockReason = 'Freeblades limit reached (1/1 allied Titanic Knight)';
+      }
+    }
+  }
+
+  // 4. Dreadblades: Allied Chaos Knights in non-Chaos Knights Chaos armies
+  if (!blockReason && datasheet.isAllied && isChaosKnightUnit(datasheet) && factionIdLower !== 'chaos-chaos-knights') {
+    const alliedWarDogModels = units
+      .filter(u => u.datasheet?.isAllied && isChaosKnightUnit(u) && isWarDogUnit(u))
+      .reduce((sum, u) => sum + (u.modelsCount || 1), 0);
+    const alliedTitanicCK = units.filter(
+      u => u.datasheet?.isAllied && isChaosKnightUnit(u) && isTitanicUnit(u)
+    ).length;
+
+    if (isWarDogUnit(datasheet)) {
+      sharedLabel = 'Allied War Dog';
+      sharedCount = alliedWarDogModels;
+      sharedMax = 3;
+      maxAllowed = Math.min(maxAllowed, 3);
+      if (alliedTitanicCK > 0) {
+        blockReason = 'Dreadblades: Cannot include War Dogs alongside an allied Titanic Chaos Knight';
+      } else if (alliedWarDogModels + (datasheet.minModels || 1) > 3) {
+        blockReason = `Dreadblades limit reached (${alliedWarDogModels}/3 War Dog models)`;
+      }
+    } else if (isTitanicUnit(datasheet)) {
+      sharedLabel = 'Allied Titanic Knight';
+      sharedCount = alliedTitanicCK;
+      sharedMax = 1;
+      maxAllowed = Math.min(maxAllowed, 1);
+      if (alliedWarDogModels > 0) {
+        blockReason = 'Dreadblades: Cannot include a Titanic Chaos Knight alongside allied War Dogs';
+      } else if (alliedTitanicCK >= 1) {
+        blockReason = 'Dreadblades limit reached (1/1 allied Titanic Chaos Knight)';
+      }
+    }
+  }
+
+  // 5. Assigned Agents: Allied Agents of the Imperium quotas
+  if (!blockReason && datasheet.isAllied && isAgentsOfImperiumUnit(datasheet) && factionIdLower !== 'imperium-agents-of-the-imperium') {
+    const agentQuotas = ASSIGNED_AGENTS_QUOTAS[battleSizeKey] || ASSIGNED_AGENTS_QUOTAS['strike-force'];
+    const alliedAgents = units.filter(u => u.datasheet?.isAllied && isAgentsOfImperiumUnit(u));
+
+    if (hasUnitKeywordOrCategory(datasheet, 'Retinue')) {
+      const count = alliedAgents.filter(u => hasUnitKeywordOrCategory(u, 'Retinue')).length;
+      sharedLabel = 'Retinue';
+      sharedCount = count;
+      sharedMax = agentQuotas.retinue;
+      maxAllowed = Math.min(maxAllowed, agentQuotas.retinue);
+      if (count >= agentQuotas.retinue) {
+        blockReason = `Assigned Agents Retinue limit reached (${count}/${agentQuotas.retinue})`;
+      }
+    } else if (hasUnitKeywordOrCategory(datasheet, 'Requisitioned')) {
+      const count = alliedAgents.filter(u => hasUnitKeywordOrCategory(u, 'Requisitioned')).length;
+      sharedLabel = 'Requisitioned';
+      sharedCount = count;
+      sharedMax = agentQuotas.requisitioned;
+      maxAllowed = Math.min(maxAllowed, agentQuotas.requisitioned);
+      if (count >= agentQuotas.requisitioned) {
+        blockReason = `Assigned Agents Requisitioned limit reached (${count}/${agentQuotas.requisitioned})`;
+      }
+    } else if (datasheet.isCharacter) {
+      const count = alliedAgents.filter(
+        u => u.isCharacter && !hasUnitKeywordOrCategory(u, 'Retinue') && !hasUnitKeywordOrCategory(u, 'Requisitioned')
+      ).length;
+      sharedLabel = 'Agents Character';
+      sharedCount = count;
+      sharedMax = agentQuotas.character;
+      maxAllowed = Math.min(maxAllowed, agentQuotas.character);
+      if (count >= agentQuotas.character) {
+        blockReason = `Assigned Agents Character limit reached (${count}/${agentQuotas.character})`;
+      }
+    }
+  }
+
+  const isMaxedOut = inRosterCount >= maxAllowed || Boolean(blockReason);
+  return {
+    maxAllowed,
+    inRosterCount,
+    isMaxedOut,
+    blockReason,
+    sharedLabel,
+    sharedCount,
+    sharedMax
+  };
+}
 
 export const CATALOGUE_ID_TO_FACTION_SLUG: Record<string, { slug: string; name: string }> = {
   '34a5-8c7e-f468-82d1': { slug: 'aeldari-craftworlds', name: 'Aeldari' },
@@ -234,15 +440,16 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
       }
       epicHeroSeen.add(name);
     } else {
-      const maxAllowed = u.datasheet?.maxPerArmy
-        ? u.datasheet.maxPerArmy
+      const effectiveMaxPerArmy = getDatasheetEffectiveMaxPerArmy(u.datasheet, roster);
+      const maxAllowed = effectiveMaxPerArmy
+        ? effectiveMaxPerArmy
         : (isUnitEffectivelyBattleline(u, roster) || u.isDedicatedTransport) ? limits.battlelineLimit : limits.unitLimit;
       if (datasheetCounts[name] > maxAllowed) {
         issues.push({
           id: `unit-limit-${name}`,
           severity: 'error',
           title: `Datasheet Limit Exceeded: ${name}`,
-          message: u.datasheet?.maxPerArmy
+          message: effectiveMaxPerArmy
             ? `Included ${datasheetCounts[name]} copies of '${name}', exceeding the limit of ${maxAllowed} per army.`
             : `Included ${datasheetCounts[name]} copies of '${name}', exceeding the ${limits.name} limit of ${maxAllowed}.`,
           unitInstanceId: u.instanceId
@@ -361,6 +568,15 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
             unitInstanceId: u.instanceId
           });
         }
+        if (isCrucibleUnit(u)) {
+          issues.push({
+            id: `crucible-enhancement-${u.instanceId}`,
+            severity: 'error',
+            title: `Invalid Enhancement on ${u.name}`,
+            message: `Crucible characters cannot be given enhancements.`,
+            unitInstanceId: u.instanceId
+          });
+        }
         const requiresCharacter = !enh.requiredKeywords || enh.requiredKeywords.some(k => k.toLowerCase() === 'character');
         if (requiresCharacter && !u.isCharacter && !u.datasheet?.hasCharacterModel) {
           issues.push({
@@ -436,6 +652,249 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
         message: `'${u.name}' must start the battle with a friendly unit embarked within it, or it will be destroyed.`,
         unitInstanceId: u.instanceId
       });
+    }
+  }
+
+  // 13. Keyword, Allied Quota & Detachment Unit Restrictions
+  const factionIdLower = (roster.factionId || '').toLowerCase();
+  const detNames = detachments.map(d => normalizeDetachmentName(d.name));
+
+  // 13a. Onslaught-only Fortifications
+  if (battleSizeKey !== 'onslaught') {
+    for (const u of units) {
+      const isOnslaughtOnly = (u.datasheet?.abilities || []).some(a =>
+        /only include this fortification in your army in games of onslaught/i.test(a.description || '')
+      );
+      if (isOnslaughtOnly) {
+        issues.push({
+          id: `onslaught-only-${u.instanceId}`,
+          severity: 'error',
+          title: `Onslaught-Only Unit: ${u.name}`,
+          message: `'${u.name}' can only be included in games of Onslaught size or greater.`,
+          unitInstanceId: u.instanceId
+        });
+      }
+    }
+  }
+
+  // 13b. Crucible Keyword Limit (max 3 total Crucible units)
+  const crucibleUnits = units.filter(u => isCrucibleUnit(u));
+  if (crucibleUnits.length > 3) {
+    issues.push({
+      id: 'crucible-keyword-limit',
+      severity: 'error',
+      title: 'Crucible Unit Limit Exceeded',
+      message: `Included ${crucibleUnits.length} Crucible units, exceeding the maximum of 3 Crucible units per army.`
+    });
+  }
+
+  // 13c. Freeblades (Allied Imperial Knights in non-Imperial Knights Imperium armies)
+  if (factionIdLower !== 'imperium-imperial-knights') {
+    const alliedArmigers = units.filter(
+      u => u.datasheet?.isAllied && isImperialKnightUnit(u) && isArmigerUnit(u)
+    );
+    const alliedArmigerModels = alliedArmigers.reduce((sum, u) => sum + (u.modelsCount || 1), 0);
+    const alliedTitanicIK = units.filter(
+      u => u.datasheet?.isAllied && isImperialKnightUnit(u) && isTitanicUnit(u)
+    );
+    if (alliedTitanicIK.length > 0 && alliedArmigers.length > 0) {
+      issues.push({
+        id: 'freeblades-mutual-exclusion',
+        severity: 'error',
+        title: 'Freeblades Restriction Violated',
+        message: `You can include either 1 TITANIC Imperial Knight OR up to 3 ARMIGER models as Freeblade allies, not both.`
+      });
+    } else if (alliedArmigerModels > 3) {
+      issues.push({
+        id: 'freeblades-armiger-limit',
+        severity: 'error',
+        title: 'Freeblades Armiger Limit Exceeded',
+        message: `Included ${alliedArmigerModels} allied ARMIGER models, exceeding the Freeblades maximum of 3 ARMIGER models.`
+      });
+    } else if (alliedTitanicIK.length > 1) {
+      issues.push({
+        id: 'freeblades-titanic-limit',
+        severity: 'error',
+        title: 'Freeblades Titanic Knight Limit Exceeded',
+        message: `Included ${alliedTitanicIK.length} allied TITANIC Imperial Knights, exceeding the Freeblades maximum of 1.`
+      });
+    }
+  }
+
+  // 13d. Dreadblades (Allied Chaos Knights in non-Chaos Knights Chaos armies)
+  if (factionIdLower !== 'chaos-chaos-knights') {
+    const alliedWarDogs = units.filter(
+      u => u.datasheet?.isAllied && isChaosKnightUnit(u) && isWarDogUnit(u)
+    );
+    const alliedWarDogModels = alliedWarDogs.reduce((sum, u) => sum + (u.modelsCount || 1), 0);
+    const alliedTitanicCK = units.filter(
+      u => u.datasheet?.isAllied && isChaosKnightUnit(u) && isTitanicUnit(u)
+    );
+    if (alliedTitanicCK.length > 0 && alliedWarDogs.length > 0) {
+      issues.push({
+        id: 'dreadblades-mutual-exclusion',
+        severity: 'error',
+        title: 'Dreadblades Restriction Violated',
+        message: `You can include either 1 TITANIC Chaos Knight OR up to 3 WAR DOG models as Dreadblade allies, not both.`
+      });
+    } else if (alliedWarDogModels > 3) {
+      issues.push({
+        id: 'dreadblades-wardog-limit',
+        severity: 'error',
+        title: 'Dreadblades War Dog Limit Exceeded',
+        message: `Included ${alliedWarDogModels} allied WAR DOG models, exceeding the Dreadblades maximum of 3 WAR DOG models.`
+      });
+    } else if (alliedTitanicCK.length > 1) {
+      issues.push({
+        id: 'dreadblades-titanic-limit',
+        severity: 'error',
+        title: 'Dreadblades Titanic Knight Limit Exceeded',
+        message: `Included ${alliedTitanicCK.length} allied TITANIC Chaos Knights, exceeding the Dreadblades maximum of 1.`
+      });
+    }
+  }
+
+  // 13e. Assigned Agents (Allied Agents of the Imperium quotas)
+  if (factionIdLower !== 'imperium-agents-of-the-imperium') {
+    const agentQuotas = ASSIGNED_AGENTS_QUOTAS[battleSizeKey] || ASSIGNED_AGENTS_QUOTAS['strike-force'];
+    const alliedAgents = units.filter(u => u.datasheet?.isAllied && isAgentsOfImperiumUnit(u));
+    const retinueCount = alliedAgents.filter(u => hasUnitKeywordOrCategory(u, 'Retinue')).length;
+    const reqCount = alliedAgents.filter(u => hasUnitKeywordOrCategory(u, 'Requisitioned')).length;
+    const charCount = alliedAgents.filter(
+      u => u.isCharacter && !hasUnitKeywordOrCategory(u, 'Retinue') && !hasUnitKeywordOrCategory(u, 'Requisitioned')
+    ).length;
+
+    if (retinueCount > agentQuotas.retinue) {
+      issues.push({
+        id: 'assigned-agents-retinue-limit',
+        severity: 'error',
+        title: 'Assigned Agents Retinue Limit Exceeded',
+        message: `Included ${retinueCount} allied RETINUE units, exceeding the ${limits.name} limit of ${agentQuotas.retinue}.`
+      });
+    }
+    if (charCount > agentQuotas.character) {
+      issues.push({
+        id: 'assigned-agents-character-limit',
+        severity: 'error',
+        title: 'Assigned Agents Character Limit Exceeded',
+        message: `Included ${charCount} allied Agents CHARACTER units, exceeding the ${limits.name} limit of ${agentQuotas.character}.`
+      });
+    }
+    if (reqCount > agentQuotas.requisitioned) {
+      issues.push({
+        id: 'assigned-agents-requisitioned-limit',
+        severity: 'error',
+        title: 'Assigned Agents Requisitioned Limit Exceeded',
+        message: `Included ${reqCount} allied REQUISITIONED units, exceeding the ${limits.name} limit of ${agentQuotas.requisitioned}.`
+      });
+    }
+  }
+
+  // 13f. Detachment-Specific Allied & Minimum Unit Rules
+  if (factionIdLower === 'imperium-imperial-knights') {
+    const admechUnits = units.filter(
+      u => (u.datasheet?.factionKeywords || []).some(fk => fk.toLowerCase() === 'adeptus mechanicus')
+    );
+    if (admechUnits.length > 0) {
+      if (!detNames.includes('questor forgepact')) {
+        issues.push({
+          id: 'mechanicus-allies-detachment',
+          severity: 'error',
+          title: 'Questor Forgepact Required',
+          message: `Adeptus Mechanicus units can only be included in an Imperial Knights army when using the 'Questor Forgepact' detachment.`
+        });
+      } else {
+        const admechPts = admechUnits.reduce((sum, u) => sum + getUnitTotalPts(u, units), 0);
+        if (admechPts > 500) {
+          issues.push({
+            id: 'mechanicus-allies-points',
+            severity: 'error',
+            title: 'Mechanicus Allies Limit Exceeded',
+            message: `Combined Adeptus Mechanicus allies (${admechPts} pts) exceed the Questor Forgepact maximum of 500 pts.`
+          });
+        }
+      }
+    }
+  }
+
+  if (factionIdLower === 'chaos-chaos-knights') {
+    const damnedUnits = units.filter(u => isDamnedUnit(u));
+    if (damnedUnits.length > 0) {
+      if (!detNames.includes('iconoclast fiefdom')) {
+        issues.push({
+          id: 'damned-allies-detachment',
+          severity: 'error',
+          title: 'Iconoclast Fiefdom Required',
+          message: `DAMNED units can only be included in a Chaos Knights army when using the 'Iconoclast Fiefdom' detachment.`
+        });
+      } else {
+        const damnedPts = damnedUnits.reduce((sum, u) => sum + getUnitTotalPts(u, units), 0);
+        if (damnedPts > 500) {
+          issues.push({
+            id: 'damned-allies-points',
+            severity: 'error',
+            title: 'Wretched Thralls Limit Exceeded',
+            message: `Combined DAMNED units (${damnedPts} pts) exceed the Iconoclast Fiefdom maximum of 500 pts.`
+          });
+        }
+      }
+    }
+    if (detNames.includes('houndpack lance')) {
+      const warDogUnits = units.filter(u => isWarDogUnit(u)).length;
+      if (warDogUnits < 3) {
+        issues.push({
+          id: 'houndpack-lance-min-wardogs',
+          severity: 'error',
+          title: 'Houndpack Lance Minimum War Dogs',
+          message: `Houndpack Lance requires at least 3 WAR DOG units (currently ${warDogUnits}).`
+        });
+      }
+    }
+  }
+
+  if (factionIdLower === 'genestealer-cults') {
+    const broodCap = battleSizeKey === 'incursion' ? 500 : battleSizeKey === 'onslaught' ? 1500 : 1000;
+    const amUnits = units.filter(
+      u => (u.datasheet?.factionKeywords || []).some(fk => fk.toLowerCase() === 'astra militarum')
+    );
+    if (amUnits.length > 0) {
+      const amPts = amUnits.reduce((sum, u) => sum + getUnitTotalPts(u, units), 0);
+      if (!detNames.includes('brood brother auxilia')) {
+        issues.push({
+          id: 'brood-brothers-detachment',
+          severity: 'error',
+          title: 'Brood Brother Auxilia Required',
+          message: `Astra Militarum units can only be included when using the 'Brood Brother Auxilia' detachment.`
+        });
+      } else if (amPts > broodCap) {
+        issues.push({
+          id: 'brood-brothers-points',
+          severity: 'error',
+          title: 'Brood Brothers Points Limit Exceeded',
+          message: `Combined Astra Militarum units (${amPts} pts) exceed the ${limits.name} Brood Brothers cap of ${broodCap} pts.`
+        });
+      }
+    }
+    const tyrUnits = units.filter(
+      u => (u.datasheet?.factionKeywords || []).some(fk => fk.toLowerCase() === 'tyranids')
+    );
+    if (tyrUnits.length > 0) {
+      const tyrPts = tyrUnits.reduce((sum, u) => sum + getUnitTotalPts(u, units), 0);
+      if (!detNames.includes('final day')) {
+        issues.push({
+          id: 'final-day-detachment',
+          severity: 'error',
+          title: 'Final Day Detachment Required',
+          message: `Tyranids units can only be included when using the 'Final Day' detachment.`
+        });
+      } else if (tyrPts > broodCap) {
+        issues.push({
+          id: 'final-day-points',
+          severity: 'error',
+          title: 'Final Day Points Limit Exceeded',
+          message: `Combined Tyranids units (${tyrPts} pts) exceed the ${limits.name} Final Day cap of ${broodCap} pts.`
+        });
+      }
     }
   }
 

@@ -11,7 +11,7 @@ import {
   isSpecialUnit,
   isUnitAllowedForChapter
 } from '../types/roster';
-import { BATTLE_SIZE_CONFIGS } from '../utils/validator';
+import { BATTLE_SIZE_CONFIGS, getDatasheetRosterLimitStatus } from '../utils/validator';
 import { DatasheetModal } from './DatasheetModal';
 
 interface UnitBrowserModalProps {
@@ -142,12 +142,14 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
             </div>
           ) : (
             filtered.map((datasheet) => {
-              const inRosterCount = getCountInRoster(datasheet.id);
-              const isEffectiveBattleline = isUnitEffectivelyBattleline(datasheet, unitContext);
-              const maxAllowed = datasheet.maxPerArmy
-                ? datasheet.maxPerArmy
-                : datasheet.isEpicHero ? 1 : isEffectiveBattleline ? limits.battlelineLimit : limits.unitLimit;
-              const isMaxedOut = inRosterCount >= maxAllowed;
+              const limitStatus = getDatasheetRosterLimitStatus(datasheet, {
+                units: unitsInRoster,
+                battleSize,
+                factionId,
+                factionName,
+                detachments: selectedDetachments
+              });
+              const { inRosterCount, maxAllowed, isMaxedOut, blockReason, sharedLabel, sharedCount, sharedMax } = limitStatus;
               const special = isSpecialUnit(datasheet);
 
               return (
@@ -182,6 +184,18 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
                       }`}>
                         {inRosterCount}/{maxAllowed}
                       </span>
+                      {sharedLabel && sharedMax !== undefined && sharedCount !== undefined && (
+                        <span
+                          title={blockReason || `${sharedLabel} quota: ${sharedCount}/${sharedMax}`}
+                          className={`text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded-md border ${
+                            sharedCount >= sharedMax || Boolean(blockReason)
+                              ? 'bg-amber-950/60 text-amber-300 border-amber-700/50'
+                              : 'bg-theme-bg/60 text-theme-text-muted border-theme-border-subtle'
+                          }`}
+                        >
+                          {sharedLabel}: {sharedCount}/{sharedMax}
+                        </span>
+                      )}
                     </div>
 
                     <div className="font-mono text-sm font-bold text-theme-text-secondary">
@@ -210,7 +224,7 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
                           ? 'bg-theme-elevated/40 text-theme-text-muted border border-theme-border-subtle cursor-not-allowed'
                           : 'btn-theme-primary'
                       }`}
-                      title={isMaxedOut ? 'Maximum limit reached' : 'Add unit to roster'}
+                      title={blockReason || (isMaxedOut ? 'Maximum limit reached' : 'Add unit to roster')}
                       aria-label={`Add ${datasheet.name}`}
                     >
                       <Plus className="w-4 h-4 stroke-[2.5]" />
