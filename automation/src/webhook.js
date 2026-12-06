@@ -420,16 +420,26 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, { ignored: true, reason: 'untrusted author_association', authorAssoc });
       return;
     }
-    if (issueLabels.includes(IN_PROGRESS_LABEL)) {
-      sendJson(res, 200, { ignored: true, reason: 'issue already in progress' });
-      return;
-    }
-
     const explicitlyMentioned = /(^|\s)\/ai\b/i.test(commentBody);
     const inAiThread = issueLabels.includes(THREAD_LABEL) || issueLabels.includes(TRIGGER_LABEL);
     if (!inAiThread && !explicitlyMentioned) {
       sendJson(res, 200, { ignored: true, reason: 'issue not in ai-thread and no /ai command' });
       return;
+    }
+
+    if (issueLabels.includes(IN_PROGRESS_LABEL)) {
+      if (!explicitlyMentioned) {
+        sendJson(res, 200, { ignored: true, reason: 'issue already in progress' });
+        return;
+      }
+      // Explicit /AI command from trusted owner clears any stale in-progress lock so retries always work
+      try {
+        await ghApi(`/repos/${GITHUB_REPO}/issues/${payload.issue.number}/labels/${encodeURIComponent(IN_PROGRESS_LABEL)}`, {
+          method: 'DELETE'
+        });
+      } catch {
+        // Ignore if label was already cleared
+      }
     }
 
     const issueNumber = payload.issue.number;
