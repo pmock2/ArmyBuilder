@@ -26,7 +26,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { StagingBanner } from './components/StagingBanner';
 import { InstallPromptBanner } from './components/InstallPromptBanner';
 import { useBackNavigation } from './utils/backNavigation';
-import { getAllThemes, applyThemeToDocument, initTheme } from './utils/themeStorage';
+import { applyThemeToDocument, initTheme, resolveRosterTheme } from './utils/themeStorage';
 import {
   RosterPlayState,
   UnitPlayState,
@@ -208,15 +208,13 @@ export const App: React.FC = () => {
 
   // Apply per-roster UI theme when viewing an army list, or restore global theme on home page
   useEffect(() => {
-    if (activeRoster?.themeId) {
-      const found = getAllThemes().find(t => t.id === activeRoster.themeId);
-      if (found) {
-        applyThemeToDocument(found);
-        return;
-      }
+    const resolved = resolveRosterTheme(activeRoster?.themeId, activeRoster?.customTheme);
+    if (resolved) {
+      applyThemeToDocument(resolved);
+      return;
     }
     initTheme();
-  }, [activeRoster?.id, activeRoster?.themeId]);
+  }, [activeRoster?.id, activeRoster?.themeId, activeRoster?.customTheme]);
 
   // 2. Fetch Faction Data when Active Roster Changes
   useEffect(() => {
@@ -1517,6 +1515,7 @@ export const App: React.FC = () => {
         }
         onSetCustomPointsLimit={handleSetCustomPointsLimit}
         themeId={activeRoster.themeId || null}
+        customTheme={activeRoster.customTheme || null}
         onSetThemeId={handleSetRosterTheme}
         currentRosterId={activeRoster.id}
         allRosters={rosters}

@@ -1,5 +1,6 @@
 import { ArmyRoster } from '../types/roster';
 import { clearRosterPlayState } from './playTracking';
+import { getExportableCustomTheme, sanitizeAppTheme } from './themeStorage';
 
 const STORAGE_KEY = 'wh40k_11e_rosters';
 const ACTIVE_ROSTER_KEY = 'wh40k_11e_active_roster_id';
@@ -110,7 +111,11 @@ export function duplicateRoster(rosterId: string): ArmyRoster | null {
 }
 
 export function exportRosterJSON(roster: ArmyRoster) {
-  const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(roster, null, 2));
+  const exportableTheme = getExportableCustomTheme(roster.themeId, roster.customTheme);
+  const payload: ArmyRoster = exportableTheme
+    ? { ...roster, customTheme: exportableTheme }
+    : roster;
+  const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload, null, 2));
   const downloadAnchor = document.createElement('a');
   downloadAnchor.setAttribute('href', dataStr);
   const cleanName = roster.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -183,6 +188,10 @@ export function parseRosterJSON(fileContent: string): ArmyRoster {
       ? parsed.forceDispositions[0].trim()
       : null;
 
+  const sanitizedCustomTheme = parsed.customTheme
+    ? sanitizeAppTheme(parsed.customTheme, typeof parsed.themeId === 'string' ? parsed.themeId : null)
+    : undefined;
+
   return {
     ...parsed,
     id: `roster-${baseTs}-${Math.random().toString(36).slice(2, 7)}`,
@@ -191,6 +200,7 @@ export function parseRosterJSON(fileContent: string): ArmyRoster {
     detachments: Array.isArray(parsed.detachments) ? parsed.detachments : [],
     forceDisposition,
     forceDispositions: forceDisposition ? [forceDisposition] : [],
+    ...(sanitizedCustomTheme ? { customTheme: sanitizedCustomTheme } : { customTheme: undefined }),
     units: remappedUnits,
     createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : now,
     updatedAt: now
