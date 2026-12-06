@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check, Star, Users, Upload, ChevronDown } from 'lucide-react';
 import { BattleSize, ArmyRoster } from '../types/roster';
 import { getAllThemes, AppTheme } from '../utils/themeStorage';
@@ -20,6 +20,7 @@ interface ListSettingsModalProps {
   defaultPointsLimit: number;
   onSetCustomPointsLimit: (limit: number | null) => void;
   themeId?: string | null;
+  customTheme?: AppTheme | null;
   onSetThemeId?: (themeId: string | null) => void;
   currentRosterId?: string;
   allRosters?: ArmyRoster[];
@@ -45,6 +46,7 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
   defaultPointsLimit,
   onSetCustomPointsLimit,
   themeId = null,
+  customTheme = null,
   onSetThemeId,
   currentRosterId,
   allRosters = [],
@@ -59,6 +61,12 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
     String(customPointsLimit || defaultPointsLimit)
   );
   const [availableThemes, setAvailableThemes] = useState<AppTheme[]>(() => getAllThemes());
+  const displayedThemes = useMemo(() => {
+    if (customTheme && !availableThemes.some((t) => t.id === customTheme.id)) {
+      return [...availableThemes, customTheme];
+    }
+    return availableThemes;
+  }, [availableThemes, customTheme]);
   const [partnerPickerOpen, setPartnerPickerOpen] = useState(false);
   const [partnerImportOpen, setPartnerImportOpen] = useState(false);
 
@@ -437,8 +445,11 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
                   {!themeId && <Check className="w-3.5 h-3.5 shrink-0" />}
                 </button>
 
-                {availableThemes.map((t) => {
+                {displayedThemes.map((t) => {
                   const isSelected = themeId === t.id;
+                  const isImportedOnly =
+                    Boolean(customTheme && t.id === customTheme.id) &&
+                    !availableThemes.some((at) => at.id === t.id);
                   return (
                     <button
                       key={t.id}
@@ -461,6 +472,11 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
                           />
                         </span>
                         <span className="text-xs font-semibold truncate">{t.name}</span>
+                        {isImportedOnly && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 shrink-0">
+                            Shared
+                          </span>
+                        )}
                       </span>
                       {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
                     </button>

@@ -1,3 +1,5 @@
+import type { AppTheme } from '../utils/themeStorage';
+
 export type BattleSize = 'incursion' | 'strike-force' | 'onslaught';
 
 export interface BattleSizeConfig {
@@ -917,6 +919,7 @@ export interface ArmyRoster {
   includeLegends?: boolean;
   includeSpecialUnits?: boolean;
   themeId?: string | null;
+  customTheme?: AppTheme | null;
   doublesEnabled?: boolean;
   partnerRosterId?: string | null;
   units: SelectedUnit[];

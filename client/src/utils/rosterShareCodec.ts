@@ -11,9 +11,40 @@ import {
 } from '../types/roster';
 import { FactionDetail, FactionSummary } from '../types/faction';
 import { getSpecialUnitsForFaction } from '../data/specialUnits';
+import {
+  AppTheme,
+  GradientDirection,
+  getExportableCustomTheme,
+  sanitizeAppTheme
+} from './themeStorage';
 
 const PREFIX_RAW = '40K1:';
 const PREFIX_ZLIB = '40K1Z:';
+
+const GRADIENT_DIRECTIONS: GradientDirection[] = [
+  'none',
+  'to bottom',
+  'to right',
+  'to bottom right',
+  'to bottom left',
+  'to top right',
+  'radial'
+];
+
+type CompactThemeTupleV1 = [
+  string, // 0: name
+  number, // 1: gradientDirection index
+  string, // 2: bgColor
+  string, // 3: bgSecondaryColor
+  string, // 4: surfaceColor
+  string, // 5: cardColor
+  string, // 6: elevatedColor
+  string, // 7: borderColor
+  string, // 8: textColor
+  string, // 9: accentColor
+  string, // 10: accentHoverColor
+  string  // 11: accentSoftColor
+];
 
 interface CompactUnitV1 {
   d: string; // datasheetId (or name fallback)
@@ -41,6 +72,7 @@ interface CompactRosterV1 {
   lg?: 1; // includeLegends
   sp?: 1; // includeSpecialUnits
   th?: string; // themeId
+  thd?: CompactThemeTupleV1; // custom theme definition when th is a custom theme
   nt?: string; // notes
   u: CompactUnitV1[];
 }
@@ -172,6 +204,58 @@ function arraysEqual(a: string[], b: string[]): boolean {
   return true;
 }
 
+function stripHexPrefix(hex: string): string {
+  return (hex || '').trim().replace(/^#/, '').toLowerCase();
+}
+
+function encodeCompactTheme(theme: AppTheme): CompactThemeTupleV1 {
+  const gdIdx = GRADIENT_DIRECTIONS.indexOf(theme.gradientDirection);
+  return [
+    theme.name,
+    gdIdx >= 0 ? gdIdx : 3,
+    stripHexPrefix(theme.bgColor),
+    stripHexPrefix(theme.bgSecondaryColor),
+    stripHexPrefix(theme.surfaceColor),
+    stripHexPrefix(theme.cardColor),
+    stripHexPrefix(theme.elevatedColor),
+    stripHexPrefix(theme.borderColor),
+    stripHexPrefix(theme.textColor),
+    stripHexPrefix(theme.accentColor),
+    stripHexPrefix(theme.accentHoverColor),
+    stripHexPrefix(theme.accentSoftColor)
+  ];
+}
+
+function decodeCompactTheme(tuple: unknown, themeId?: string): AppTheme | null {
+  if (!Array.isArray(tuple) || tuple.length < 12) return null;
+  const gdRaw = tuple[1];
+  const gradientDirection: GradientDirection =
+    typeof gdRaw === 'number' && GRADIENT_DIRECTIONS[gdRaw]
+      ? GRADIENT_DIRECTIONS[gdRaw]
+      : typeof gdRaw === 'string' && GRADIENT_DIRECTIONS.includes(gdRaw as GradientDirection)
+      ? (gdRaw as GradientDirection)
+      : 'to bottom right';
+
+  return sanitizeAppTheme(
+    {
+      id: themeId,
+      name: tuple[0],
+      gradientDirection,
+      bgColor: tuple[2],
+      bgSecondaryColor: tuple[3],
+      surfaceColor: tuple[4],
+      cardColor: tuple[5],
+      elevatedColor: tuple[6],
+      borderColor: tuple[7],
+      textColor: tuple[8],
+      accentColor: tuple[9],
+      accentHoverColor: tuple[10],
+      accentSoftColor: tuple[11]
+    },
+    themeId
+  );
+}
+
 export async function encodeRosterToShareCode(roster: ArmyRoster): Promise<string> {
   const indexByInstanceId = new Map<string, number>();
   roster.units.forEach((u, idx) => indexByInstanceId.set(u.instanceId, idx));
@@ -272,7 +356,13 @@ export async function encodeRosterToShareCode(roster: ArmyRoster): Promise<strin
   if (disp) payload.fd = disp;
   if (roster.includeLegends) payload.lg = 1;
   if (roster.includeSpecialUnits) payload.sp = 1;
-  if (roster.themeId) payload.th = roster.themeId;
+  if (roster.themeId) {
+    payload.th = roster.themeId;
+    const customTheme = getExportableCustomTheme(roster.themeId, roster.customTheme);
+    if (customTheme) {
+      payload.thd = encodeCompactTheme(customTheme);
+    }
+  }
   if (roster.notes && roster.notes.trim()) payload.nt = roster.notes;
 
   const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
@@ -548,6 +638,8 @@ export async function decodeShareCodeToRoster(
     }
   });
 
+  const decodedCustomTheme = compact.thd ? decodeCompactTheme(compact.thd, compact.th) : null;
+
   const now = new Date().toISOString();
   const roster: ArmyRoster = {
     id: `roster-${baseTs}-${Math.random().toString(36).slice(2, 7)}`,
@@ -564,7 +656,8 @@ export async function decodeShareCodeToRoster(
     forceDispositions: compact.fd ? [compact.fd] : [],
     includeLegends: Boolean(compact.lg) || units.some((u) => /\[legends\]/i.test(u.name)),
     includeSpecialUnits: Boolean(compact.sp) || units.some((u) => isSpecialUnit(u)),
-    themeId: compact.th ?? null,
+    themeId: decodedCustomTheme ? decodedCustomTheme.id : compact.th ?? null,
+    ...(decodedCustomTheme ? { customTheme: decodedCustomTheme } : {}),
     notes: compact.nt,
     units,
     createdAt: now,
