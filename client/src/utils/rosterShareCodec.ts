@@ -320,12 +320,49 @@ export function extractShareCodeFromInput(raw: string): string | null {
   return match ? match[1] : null;
 }
 
+export function clearShareImportFromUrl(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    let modified = false;
+
+    if (url.searchParams.has('import')) {
+      url.searchParams.delete('import');
+      modified = true;
+    }
+
+    if (url.hash) {
+      const rawHash = url.hash.replace(/^#/, '');
+      const hashParams = new URLSearchParams(rawHash);
+      if (hashParams.has('import')) {
+        hashParams.delete('import');
+        const nextHash = hashParams.toString();
+        url.hash = nextHash ? `#${nextHash}` : '';
+        modified = true;
+      } else if (/import=40K1Z?:/.test(url.hash)) {
+        url.hash = '';
+        modified = true;
+      }
+    }
+
+    if (modified) {
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
+  } catch {
+    // Ignore URL manipulation errors
+  }
+}
+
 async function defaultLoadFactionDetail(factionId: string): Promise<FactionDetail> {
-  const staticRes = await fetch(`${import.meta.env.BASE_URL}data/factions/${factionId}.json`, {
-    cache: 'no-cache'
-  });
-  if (staticRes.ok) {
-    return (await staticRes.json()) as FactionDetail;
+  try {
+    const staticRes = await fetch(`${import.meta.env.BASE_URL}data/factions/${factionId}.json`, {
+      cache: 'no-cache'
+    });
+    if (staticRes.ok) {
+      return (await staticRes.json()) as FactionDetail;
+    }
+  } catch {
+    // Fallback to Express API if static fetch fails
   }
   const apiRes = await fetch(`/api/factions/${factionId}`, { cache: 'no-cache' });
   if (apiRes.ok) {
