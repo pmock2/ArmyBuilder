@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount } from './types/roster';
-import { FactionDetail } from './types/faction';
+import { FactionDetail, FactionSummary } from './types/faction';
+import factionsIndexData from './data/factions_index.json';
+import { clearShareImportFromUrl, decodeShareCodeToRoster, extractShareCodeFromInput } from './utils/rosterShareCodec';
 import { getSpecialUnitsForFaction } from './data/specialUnits';
 import { loadAllRosters, saveRoster, deleteRoster, duplicateRoster, loadActiveRosterId, saveActiveRosterId, loadPlayMode, savePlayMode } from './utils/storage';
 import { validateClientRoster, BATTLE_SIZE_CONFIGS } from './utils/validator';
@@ -24,7 +26,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { StagingBanner } from './components/StagingBanner';
 import { InstallPromptBanner } from './components/InstallPromptBanner';
 import { useBackNavigation } from './utils/backNavigation';
-import { getAllThemes, applyThemeToDocument, initTheme } from './utils/themeStorage';
+import { applyThemeToDocument, initTheme, resolveRosterTheme } from './utils/themeStorage';
 import {
   RosterPlayState,
   UnitPlayState,
@@ -45,11 +47,20 @@ import {
 } from './utils/playTracking';
 import { detectTrackableArmyRule } from './utils/armyRuleTracking';
 import { hasApiKey } from './services/geminiService';
-import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft, Users } from 'lucide-react';
+import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft, Users, AlertCircle, X } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [rosters, setRosters] = useState<ArmyRoster[]>(() => loadAllRosters());
+  const [isImportingFromUrl, setIsImportingFromUrl] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(extractShareCodeFromInput(window.location.href));
+  });
+  const [urlImportError, setUrlImportError] = useState<string | null>(null);
+  const [urlImportWarnings, setUrlImportWarnings] = useState<string[]>([]);
   const [activeRoster, setActiveRoster] = useState<ArmyRoster | null>(() => {
+    if (typeof window !== 'undefined' && extractShareCodeFromInput(window.location.href)) {
+      return null;
+    }
     const loaded = loadAllRosters();
     const savedActiveId = loadActiveRosterId();
     if (!savedActiveId) return null;
@@ -65,7 +76,12 @@ export const App: React.FC = () => {
   const [isValidationDrawerOpen, setIsValidationDrawerOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const [isPlayMode, setIsPlayMode] = useState<boolean>(() => loadPlayMode());
+  const [isPlayMode, setIsPlayMode] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && extractShareCodeFromInput(window.location.href)) {
+      return false;
+    }
+    return loadPlayMode();
+  });
   const [playState, setPlayState] = useState<RosterPlayState>(() => {
     const savedActiveId = loadActiveRosterId();
     return savedActiveId ? loadRosterPlayState(savedActiveId) : {};
@@ -89,6 +105,7 @@ export const App: React.FC = () => {
   // Android / mobile hardware Back button navigation stack
   useBackNavigation(Boolean(activeRoster), () => {
     setIsPlayMode(false);
+    setUrlImportWarnings([]);
     setRosters(loadAllRosters());
     setActiveRoster(null);
   });
@@ -106,6 +123,7 @@ export const App: React.FC = () => {
 
   // 1. Persist Active Roster ID & Play Mode across mobile browser reloads / sleep wakeups
   useEffect(() => {
+    if (isImportingFromUrl) return;
     saveActiveRosterId(activeRoster?.id || null);
     setActiveDatasheetUnitId(null);
     if (activeRoster?.id) {
@@ -115,7 +133,74 @@ export const App: React.FC = () => {
       setPlayState({});
       setArmyRuleState({});
     }
-  }, [activeRoster?.id]);
+  }, [activeRoster?.id, isImportingFromUrl]);
+
+  // Handle shared roster links (#import=40K1Z:... or ?import=40K1Z:...) on initial load and hashchange
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    let activeAttempt = 0;
+
+    const importFromCurrentUrl = async () => {
+      const shareCode = extractShareCodeFromInput(window.location.href);
+      if (!shareCode) {
+        setIsImportingFromUrl(false);
+        return;
+      }
+
+      const attemptId = ++activeAttempt;
+      setIsImportingFromUrl(true);
+      setUrlImportError(null);
+      setUrlImportWarnings([]);
+
+      try {
+        const factionsIndex = factionsIndexData as FactionSummary[];
+        const { roster, warnings } = await decodeShareCodeToRoster(shareCode, factionsIndex);
+        if (cancelled || attemptId !== activeAttempt) return;
+
+        clearShareImportFromUrl();
+        setIsPlayMode(false);
+        setReturnToPlayNow(false);
+        setLandingInitialNav('armies');
+        setAutoResumePlayNow(false);
+        setDoublesAnchorId(null);
+        setIsCreateModalOpen(false);
+        setIsBrowserModalOpen(false);
+        setIsValidationDrawerOpen(false);
+        setIsExportModalOpen(false);
+        setIsSettingsModalOpen(false);
+        setIsAiSettingsModalOpen(false);
+        setIsAiArmyCreatorOpen(false);
+        setIsAiRulesAssistantOpen(false);
+        setIsAiEvaluatorOpen(false);
+        setIsFeedbackOpen(false);
+
+        const updated = saveRoster(roster);
+        setRosters(updated);
+        setActiveRoster(roster);
+        setUrlImportWarnings(warnings);
+      } catch (err: any) {
+        if (cancelled || attemptId !== activeAttempt) return;
+        setUrlImportError(err?.message || 'Unable to open the linked army list.');
+      } finally {
+        if (!cancelled && attemptId === activeAttempt) {
+          setIsImportingFromUrl(false);
+        }
+      }
+    };
+
+    void importFromCurrentUrl();
+
+    const handleHashChange = () => {
+      void importFromCurrentUrl();
+    };
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
 
   useEffect(() => {
     savePlayMode(isPlayMode);
@@ -123,15 +208,13 @@ export const App: React.FC = () => {
 
   // Apply per-roster UI theme when viewing an army list, or restore global theme on home page
   useEffect(() => {
-    if (activeRoster?.themeId) {
-      const found = getAllThemes().find(t => t.id === activeRoster.themeId);
-      if (found) {
-        applyThemeToDocument(found);
-        return;
-      }
+    const resolved = resolveRosterTheme(activeRoster?.themeId, activeRoster?.customTheme);
+    if (resolved) {
+      applyThemeToDocument(resolved);
+      return;
     }
     initTheme();
-  }, [activeRoster?.id, activeRoster?.themeId]);
+  }, [activeRoster?.id, activeRoster?.themeId, activeRoster?.customTheme]);
 
   // 2. Fetch Faction Data when Active Roster Changes
   useEffect(() => {
@@ -901,10 +984,59 @@ export const App: React.FC = () => {
     setDoublesAnchorId(updated.id);
   };
 
+  const handleDismissUrlImportError = () => {
+    clearShareImportFromUrl();
+    setUrlImportError(null);
+  };
+
+  const urlImportErrorModal = urlImportError ? (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div className="bg-theme-surface border border-red-500/50 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-warhammer text-base font-bold text-theme-text">
+              Could Not Open Shared List
+            </h3>
+            <p className="text-xs text-theme-text-secondary mt-1 break-words">
+              {urlImportError}
+            </p>
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleDismissUrlImportError}
+            className="btn-theme-primary px-4 py-2 rounded-xl text-xs font-bold"
+          >
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
+  if (isImportingFromUrl) {
+    return (
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center p-6 text-theme-text">
+        <div className="bg-theme-surface border border-theme-border rounded-2xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl space-y-3">
+          <div className="w-10 h-10 rounded-full border-2 border-theme-accent border-t-transparent animate-spin mx-auto" />
+          <h2 className="font-warhammer text-lg font-bold tracking-wide text-theme-text">
+            Opening Shared Army List
+          </h2>
+          <p className="text-xs text-theme-text-secondary">
+            Decoding roster data and loading faction rules...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   // If No Active Roster, Show Landing Page
   if (!activeRoster) {
     return (
       <>
+        {urlImportErrorModal}
         <LandingPage
           rosters={rosters}
           onCreateNew={() => setIsCreateModalOpen(true)}
@@ -1062,6 +1194,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col pb-8">
+      {urlImportErrorModal}
       
       {/* Top HUD */}
       <Navbar
@@ -1077,6 +1210,7 @@ export const App: React.FC = () => {
           setReturnToPlayNow(false);
           setLandingInitialNav('armies');
           setAutoResumePlayNow(false);
+          setUrlImportWarnings([]);
           setRosters(loadAllRosters());
           setActiveRoster(null);
         }}
@@ -1085,6 +1219,33 @@ export const App: React.FC = () => {
         onOpenAiRules={handleOpenAiRules}
         onOpenAiEvaluate={handleOpenAiEvaluate}
       />
+
+      {/* Shared Link Import Notes */}
+      {urlImportWarnings.length > 0 && (
+        <div className="bg-amber-950/70 border-b border-amber-500/40 px-3 sm:px-6 py-2">
+          <div className="max-w-7xl mx-auto flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2 text-xs text-amber-200 min-w-0">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-semibold">Imported shared list with notes:</p>
+                <ul className="list-disc list-inside text-amber-200/90">
+                  {urlImportWarnings.map((w, i) => (
+                    <li key={i}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUrlImportWarnings([])}
+              className="p-1 rounded-lg text-amber-300 hover:text-amber-100 hover:bg-amber-900/50 shrink-0"
+              aria-label="Dismiss import notes"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Return to Active Play Now Battle */}
       {returnToPlayNow && (
@@ -1354,6 +1515,7 @@ export const App: React.FC = () => {
         }
         onSetCustomPointsLimit={handleSetCustomPointsLimit}
         themeId={activeRoster.themeId || null}
+        customTheme={activeRoster.customTheme || null}
         onSetThemeId={handleSetRosterTheme}
         currentRosterId={activeRoster.id}
         allRosters={rosters}

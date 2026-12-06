@@ -121,6 +121,61 @@ export const DEFAULT_THEMES: AppTheme[] = [
 export const ACTIVE_THEME_STORAGE_KEY = 'wh40k_11e_active_theme_id';
 export const CUSTOM_THEMES_STORAGE_KEY = 'wh40k_11e_custom_themes';
 
+const VALID_GRADIENT_DIRECTIONS: GradientDirection[] = [
+  'none',
+  'to bottom',
+  'to right',
+  'to bottom right',
+  'to bottom left',
+  'to top right',
+  'radial'
+];
+
+export function normalizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const clean = value.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback;
+  return `#${clean.toLowerCase()}`;
+}
+
+export function sanitizeAppTheme(raw: unknown, fallbackId?: string | null): AppTheme | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const base = DEFAULT_THEMES[0];
+  const id =
+    typeof obj.id === 'string' && obj.id.trim()
+      ? obj.id.trim()
+      : typeof fallbackId === 'string' && fallbackId.trim()
+      ? fallbackId.trim()
+      : `custom-theme-imported-${Date.now()}`;
+  const name =
+    typeof obj.name === 'string' && obj.name.trim()
+      ? obj.name.trim().slice(0, 64)
+      : 'Imported Theme';
+  const gradientDirection: GradientDirection =
+    typeof obj.gradientDirection === 'string' &&
+    VALID_GRADIENT_DIRECTIONS.includes(obj.gradientDirection as GradientDirection)
+      ? (obj.gradientDirection as GradientDirection)
+      : base.gradientDirection;
+
+  return {
+    id,
+    name,
+    isDefault: false,
+    bgColor: normalizeHexColor(obj.bgColor, base.bgColor),
+    bgSecondaryColor: normalizeHexColor(obj.bgSecondaryColor, base.bgSecondaryColor),
+    gradientDirection,
+    surfaceColor: normalizeHexColor(obj.surfaceColor, base.surfaceColor),
+    cardColor: normalizeHexColor(obj.cardColor, base.cardColor),
+    elevatedColor: normalizeHexColor(obj.elevatedColor, base.elevatedColor),
+    borderColor: normalizeHexColor(obj.borderColor, base.borderColor),
+    textColor: normalizeHexColor(obj.textColor, base.textColor),
+    accentColor: normalizeHexColor(obj.accentColor, base.accentColor),
+    accentHoverColor: normalizeHexColor(obj.accentHoverColor, base.accentHoverColor),
+    accentSoftColor: normalizeHexColor(obj.accentSoftColor, base.accentSoftColor)
+  };
+}
+
 function hexToRgbChannels(hex: string, fallback: string): string {
   const clean = (hex || '').trim().replace(/^#/, '');
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback;
@@ -194,4 +249,27 @@ export function initTheme(): AppTheme {
   const found = getActiveTheme();
   applyThemeToDocument(found);
   return found;
+}
+
+export function getExportableCustomTheme(
+  themeId?: string | null,
+  customTheme?: AppTheme | null
+): AppTheme | null {
+  if (!themeId) return null;
+  if (DEFAULT_THEMES.some((t) => t.id === themeId)) return null;
+  const fromStorage = loadCustomThemes().find((t) => t.id === themeId);
+  if (fromStorage) return fromStorage;
+  if (customTheme && customTheme.id === themeId) return customTheme;
+  return null;
+}
+
+export function resolveRosterTheme(
+  themeId?: string | null,
+  customTheme?: AppTheme | null
+): AppTheme | null {
+  if (!themeId) return null;
+  const found = getAllThemes().find((t) => t.id === themeId);
+  if (found) return found;
+  if (customTheme && customTheme.id === themeId) return customTheme;
+  return null;
 }
