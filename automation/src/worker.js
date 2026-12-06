@@ -139,14 +139,31 @@ function createRepoTools(repoDir) {
     },
     {
       name: 'search_code',
-      description: 'Search for a regex pattern across the repository using ripgrep.',
+      description: 'Search for a regex pattern across the repository using ripgrep. Excludes giant faction JSON catalogues unless subpath is explicitly set.',
       parameters: {
         type: Type.OBJECT,
         properties: {
           query: { type: Type.STRING, description: 'Regex pattern to search for' },
-          subpath: { type: Type.STRING, description: 'Optional relative directory/file to scope search (e.g. "client/src")' }
+          subpath: { type: Type.STRING, description: 'Optional relative directory/file to scope search (e.g. "client/src")' },
+          contextLines: { type: Type.INTEGER, description: 'Optional number of context lines before/after each match (0-5, default 0)' }
         },
         required: ['query']
+      }
+    },
+    {
+      name: 'query_faction_data',
+      description: 'Fast structured query across all (or one) Warhammer 40k faction JSON catalogues in client/src/data/factions/. ALWAYS use this instead of read_file when inspecting faction army rules, detachments, units, keywords, abilities, or maxPerArmy limits.',
+      parameters: {
+        type: Type.OBJECT,
+        properties: {
+          factionSlug: { type: Type.STRING, description: 'Optional faction filename slug without .json (e.g. "imperium-imperial-knights"). Omit to scan ALL factions.' },
+          unitPattern: { type: Type.STRING, description: 'Optional regex to match unit names' },
+          keyword: { type: Type.STRING, description: 'Optional case-insensitive keyword/category/factionKeyword to match' },
+          abilityPattern: { type: Type.STRING, description: 'Optional regex to match unit ability names or descriptions' },
+          rulePattern: { type: Type.STRING, description: 'Optional regex to match armyRules or detachment rules (name or description)' },
+          includeCustomMaxPerArmy: { type: Type.BOOLEAN, description: 'If true, include units with custom maxPerArmy values' },
+          limit: { type: Type.INTEGER, description: 'Max matching units to return (default 40, max 100)' }
+        }
       }
     },
     {
@@ -220,19 +237,117 @@ function createRepoTools(repoDir) {
 
       if (name === 'search_code') {
         const searchTarget = args.subpath ? resolveRepoPath(repoDir, args.subpath) : repoDir;
-        const res = spawnSync(
-          'rg',
-          ['-n', '--max-count', '50', '--glob', '!node_modules/**', '--glob', '!.git/**', '--glob', '!dist/**', args.query, searchTarget],
-          { cwd: repoDir, encoding: 'utf8', maxBuffer: 1024 * 1024 }
-        );
-        const lines = (res.stdout || '').split('\n').filter(Boolean).slice(0, 60);
+        const ctx = Math.max(0, Math.min(5, Number(args.contextLines || 0)));
+        const rgArgs = ['-n', '--max-count', '50', '--glob', '!node_modules/**', '--glob', '!.git/**', '--glob', '!dist/**'];
+        if (!args.subpath) {
+          rgArgs.push('--glob', '!client/src/data/factions/**', '--glob', '!client/public/data/factions/**', '--glob', '!server/data/factions/**');
+        }
+        if (ctx > 0) {
+          rgArgs.push('-C', String(ctx));
+        }
+        rgArgs.push(args.query, searchTarget);
+        const res = spawnSync('rg', rgArgs, { cwd: repoDir, encoding: 'utf8', maxBuffer: 1024 * 1024 });
+        const lines = (res.stdout || '').split('\n').filter(Boolean).slice(0, ctx > 0 ? 120 : 60);
         return { matches: lines.map(l => l.replace(repoDir + path.sep, '')) };
+      }
+
+      if (name === 'query_faction_data') {
+        const factionsDir = path.join(repoDir, 'client', 'src', 'data', 'factions');
+        const allFiles = fs.readdirSync(factionsDir).filter(f => f.endsWith('.json')).sort();
+        const targetFiles = args.factionSlug
+          ? allFiles.filter(f => f === `${String(args.factionSlug).replace(/\.json$/i, '')}.json`)
+          : allFiles;
+        const unitRe = args.unitPattern ? new RegExp(args.unitPattern, 'i') : null;
+        const abilityRe = args.abilityPattern ? new RegExp(args.abilityPattern, 'i') : null;
+        const ruleRe = args.rulePattern ? new RegExp(args.rulePattern, 'i') : null;
+        const kwLower = args.keyword ? String(args.keyword).trim().toLowerCase() : '';
+        const maxUnits = Math.max(1, Math.min(100, Number(args.limit || 40)));
+
+        const armyRules = [];
+        const detachmentRules = [];
+        const units = [];
+
+        for (const file of targetFiles) {
+          const slug = file.replace(/\.json$/i, '');
+          const data = JSON.parse(fs.readFileSync(path.join(factionsDir, file), 'utf8'));
+
+          if (ruleRe) {
+            for (const ar of (data.armyRules || [])) {
+              if (ruleRe.test(`${ar.name || ''} ${ar.description || ''}`)) {
+                armyRules.push({ faction: slug, name: ar.name, description: String(ar.description || '').slice(0, 500) });
+              }
+            }
+            for (const det of (data.detachments || [])) {
+              for (const r of (det.rules || [])) {
+                if (ruleRe.test(`${r.name || ''} ${r.description || ''}`)) {
+                  detachmentRules.push({
+                    faction: slug,
+                    detachment: det.name,
+                    name: r.name,
+                    description: String(r.description || '').slice(0, 500)
+                  });
+                }
+              }
+            }
+          }
+
+          if (unitRe || abilityRe || kwLower || args.includeCustomMaxPerArmy) {
+            for (const u of (data.units || [])) {
+              if (units.length >= maxUnits) break;
+              const uName = String(u.name || '');
+              const kws = [...(u.keywords || []), ...(u.categories || []), ...(u.factionKeywords || [])].map(k => String(k).toLowerCase());
+              const matchingAbilities = abilityRe
+                ? (u.abilities || []).filter(a => abilityRe.test(`${a.name || ''} ${a.description || ''}`))
+                : [];
+
+              const matchesUnit = !unitRe || unitRe.test(uName);
+              const matchesKw = !kwLower || kws.includes(kwLower);
+              const matchesAb = !abilityRe || matchingAbilities.length > 0;
+              const matchesMax = !args.includeCustomMaxPerArmy || (u.maxPerArmy && u.maxPerArmy !== 3 && u.maxPerArmy !== 6);
+
+              if (matchesUnit && matchesKw && matchesAb && matchesMax) {
+                units.push({
+                  faction: slug,
+                  id: u.id,
+                  name: uName,
+                  baseCost: u.baseCost,
+                  isAllied: Boolean(u.isAllied),
+                  isBattleline: Boolean(u.isBattleline),
+                  isEpicHero: Boolean(u.isEpicHero),
+                  maxPerArmy: u.maxPerArmy ?? null,
+                  categories: u.categories || [],
+                  keywords: u.keywords || [],
+                  factionKeywords: u.factionKeywords || [],
+                  matchingAbilities: matchingAbilities.map(a => ({ name: a.name, description: String(a.description || '').slice(0, 300) }))
+                });
+              }
+            }
+          }
+        }
+
+        return {
+          scannedFactions: targetFiles.length,
+          armyRules: armyRules.slice(0, 40),
+          detachmentRules: detachmentRules.slice(0, 50),
+          units,
+          unitsTruncated: units.length >= maxUnits
+        };
       }
 
       if (name === 'read_file') {
         const abs = resolveRepoPath(repoDir, args.path);
         const content = fs.readFileSync(abs, 'utf8');
         const lines = content.split('\n');
+        const normalizedRel = String(args.path || '').replace(/\\/g, '/');
+        if (normalizedRel.includes('data/factions/') && normalizedRel.endsWith('.json') && lines.length > 2000) {
+          const requestedSpan = Number(args.endLine || (Number(args.startLine || 1) + 500)) - Number(args.startLine || 1);
+          if (requestedSpan > 120) {
+            return {
+              totalLines: lines.length,
+              hint: `This is a large faction JSON catalogue (${lines.length} lines). Use query_faction_data instead of read_file to inspect units, keywords, abilities, or rules without bloating context. If you truly need raw JSON lines, request <= 120 lines.`
+            };
+          }
+        }
         const start = Math.max(1, Number(args.startLine || 1));
         const end = Math.min(lines.length, Number(args.endLine || start + 500));
         const slice = lines.slice(start - 1, end).map((l, idx) => `${start + idx}: ${l}`).join('\n');
@@ -280,6 +395,26 @@ function createRepoTools(repoDir) {
   return { declarations, execute, ensureClientDeps };
 }
 
+let activeIssueNumber = null;
+
+process.on('SIGTERM', async () => {
+  console.warn(`[SIGTERM] Container terminating${activeIssueNumber ? ` while processing issue #${activeIssueNumber}` : ''}. Cleaning up lock label...`);
+  if (activeIssueNumber) {
+    const num = activeIssueNumber;
+    activeIssueNumber = null;
+    try {
+      await removeLabel(num, IN_PROGRESS_LABEL);
+      await commentIssue(
+        num,
+        '🤖 Cloud Run job reached its time limit before finishing. I have cleared the `ai-fix-in-progress` lock so you can comment `/AI` to retry.'
+      );
+    } catch (err) {
+      console.error('SIGTERM cleanup failed:', err.message);
+    }
+  }
+  process.exit(143);
+});
+
 async function processIssue(issue) {
   const issueNumber = issue.number;
   const labelNames = (issue.labels || []).map(l => l.name);
@@ -287,6 +422,8 @@ async function processIssue(issue) {
     console.log(`Issue #${issueNumber} already in progress, skipping.`);
     return;
   }
+
+  activeIssueNumber = issueNumber;
 
   const modelName = labelNames.includes('ai-fix-pro') ? PRO_MODEL : DEFAULT_MODEL;
   const repoDir = `/tmp/repo-${issueNumber}`;
@@ -347,7 +484,8 @@ async function processIssue(issue) {
     const tools = createRepoTools(repoDir);
     const systemInstruction = [
       'You are an autonomous software engineer collaborating with the repository owner on a GitHub issue in the Warhammer 40k 11th Edition Army Builder repository.',
-      `You have a budget of ${MAX_TURNS} turns total. Work efficiently: batch multiple search_code, read_file, or edit_file calls in parallel within a single turn whenever possible, and avoid reading unrelated files.`,
+      `You have a budget of ${MAX_TURNS} turns total. Work efficiently: batch multiple search_code, query_faction_data, read_file, or edit_file calls in parallel within a single turn whenever possible, and avoid reading unrelated files.`,
+      'IMPORTANT: Never read large faction JSON files (client/src/data/factions/*.json) line-by-line with read_file. Always use query_faction_data to inspect faction army rules, detachments, units, keywords, abilities, or maxPerArmy limits in a single fast call.',
       'If an Issue Comment Thread is present, treat the latest user comment(s) as follow-up feedback, refinements, or questions building on prior work and commits.',
       'If the user is only asking a question or requesting clarification that does not require code changes, inspect any relevant code and reply clearly without modifying files.',
       'Otherwise, locate relevant files using search_code and read_file, make minimal and accurate edits with edit_file/write_file promptly once you have enough context, and always run run_build before finishing.',
@@ -536,6 +674,7 @@ async function processIssue(issue) {
     }
     throw err;
   } finally {
+    activeIssueNumber = null;
     fs.rmSync(repoDir, { recursive: true, force: true });
     await removeLabel(issueNumber, IN_PROGRESS_LABEL);
   }

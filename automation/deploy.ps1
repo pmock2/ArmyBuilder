@@ -85,7 +85,7 @@ Write-Host "==> Deploying Cloud Run Job: armybuilder-ai-fixer"
   --service-account $saEmail `
   --tasks 1 `
   --max-retries 0 `
-  --task-timeout 15m `
+  --task-timeout 25m `
   --cpu 2 `
   --memory 2Gi `
   --set-env-vars "GOOGLE_CLOUD_PROJECT=$ProjectId,GOOGLE_CLOUD_LOCATION=$Region,VERTEX_LOCATION=global,GITHUB_REPO=$GithubRepo,BASE_BRANCH=$BaseBranch" `
