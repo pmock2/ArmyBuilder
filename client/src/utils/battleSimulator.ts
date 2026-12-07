@@ -1,0 +1,2109 @@
+import {
+  ArmyRoster,
+  SelectedUnit,
+  getUnitTotalPts
+} from '../types/roster';
+import { FactionDetail } from '../types/faction';
+import { computeUnitEquippedData, ComputedWeaponProfile } from './equippedStats';
+
+export interface SimSettings {
+  coverMode: 'standard' | 'open'; // standard = cover >12", open = no cover
+  startingGap: 28 | 18; // 28" standard deployment gap vs 18" close quarters
+  smartTactics: boolean; // auto-embark transports & use strategic reserves when advantageous
+  trials?: number; // default 1200 for instant UI responsiveness
+}
+
+export interface AiArmyRuleAdjustment {
+  rerollHitOnes?: boolean;
+  rerollWoundOnes?: boolean;
+  rerollOneHit?: boolean;
+  rerollOneWound?: boolean;
+  plusOneHitRanged?: boolean;
+  plusOneHitMelee?: boolean;
+  plusOneWoundRanged?: boolean;
+  plusOneWoundMelee?: boolean;
+  sustainedHits1Ranged?: boolean;
+  sustainedHits1Melee?: boolean;
+  lethalHitsRanged?: boolean;
+  lethalHitsMelee?: boolean;
+  armyFnp?: number; // e.g. 6 for 6+
+  regenWoundsPerTurn?: number;
+  advanceAndShootTurn1?: boolean;
+  advanceAndChargeTurn2?: boolean;
+  appliedRuleLabels?: string[];
+}
+
+export interface DiceExpr {
+  diceCount: number;
+  diceSides: number; // 0 if flat
+  flat: number;
+  avg: number;
+}
+
+export interface ParsedSimWeapon {
+  id: string;
+  rawName: string;
+  rootGroup: string; // groups ➤ multi-mode siblings
+  isMultiMode: boolean;
+  hunterTarget: 'monster_vehicle' | null;
+  hasBaseNonHunterSibling?: boolean;
+  count: number; // number of guns across the full starting unit
+  scalesWithModels: boolean;
+  ownerRole: 'bodyguard' | 'attached';
+  isMelee: boolean;
+  range: number;
+  attacks: DiceExpr;
+  skill: number; // 2..6 (0 for Torrent)
+  strength: number;
+  ap: number; // positive magnitude e.g. 3 for AP-3
+  damage: DiceExpr;
+  // Weapon keywords
+  torrent: boolean;
+  heavy: boolean;
+  assault: boolean;
+  closeQuarters: boolean;
+  twinLinked: boolean;
+  lance: boolean;
+  ignoresCover: boolean;
+  blast: number; // 0 if not blast, else X per 5 models (standard Blast = 1)
+  cleave: number;
+  melta: number;
+  rapidFire: DiceExpr | null;
+  sustained: DiceExpr | null;
+  sustainedRestriction: 'all' | 'non_mv' | 'mv';
+  lethal: boolean;
+  lethalRestriction: 'all' | 'non_mv' | 'mv';
+  devWounds: boolean;
+  devRestriction: 'all' | 'non_mv' | 'mv';
+  conversion: boolean;
+  oneShot: boolean;
+  hazardous: boolean;
+  extraAttacks: boolean;
+  antiRules: { keyword: string; threshold: number }[];
+}
+
+export interface SimModelSubPool {
+  label: string;
+  role: 'bodyguard' | 'attached';
+  maxModels: number;
+  woundsPerModel: number;
+  T: number;
+  sv: number;
+  inv: number; // 7 if none
+  invRangedOnly: boolean;
+  fnp: number; // 7 if none
+}
+
+export interface SimUnit {
+  id: string;
+  name: string;
+  pts: number;
+  M: number;
+  T: number; // primary bodyguard toughness
+  totalStartingModels: number;
+  totalStartingWounds: number;
+  subPools: SimModelSubPool[];
+  keywords: Set<string>;
+  isVehicle: boolean;
+  isMonster: boolean;
+  isWalker: boolean;
+  isTitanic: boolean;
+  isFly: boolean;
+  isInfantry: boolean;
+  isDedicatedTransport: boolean;
+  transportCapacity: number;
+  canTransportGravis: boolean;
+  canTransportJump: boolean;
+  isGravis: boolean;
+  isJumpPack: boolean;
+  isTerminator: boolean;
+  hasDeepStrike: boolean;
+  hasMysteriousGuardian: boolean;
+  hasExplosives: boolean;
+  // Auto-detected datasheet & detachment rules
+  rerollOneHit: boolean;
+  rerollOneWound: boolean;
+  rerollOneDamage: boolean;
+  rerollHitOnes: boolean;
+  rerollWoundOnes: boolean;
+  rerollAllDamageRanged: boolean;
+  plusHitAboveHalf: boolean;
+  plusHitClosest: boolean;
+  plusWoundIsolated: boolean;
+  sustainedWithin24: boolean;
+  sustainedStationary: boolean;
+  stealth: boolean;
+  minusWoundHighS: boolean;
+  defenderShield4Plus: boolean;
+  regenPerTurn: number;
+  damagedThreshold: number; // e.g. 4, 6, 9, 33
+  freeCrushingImpact: boolean;
+  freeStratPerTurn: boolean;
+  hammerOfWrath4Plus: boolean;
+  ramJetsD3Move: boolean;
+  detectedBadges: string[];
+  rangedGroups: ParsedSimWeapon[][];
+  meleeGroups: ParsedSimWeapon[][];
+  extraMeleeGroups: ParsedSimWeapon[][];
+}
+
+export interface RangeBracketResult {
+  key: 'long' | 'mid' | 'close' | 'combined';
+  label: string;
+  subLabel: string;
+  armyAWounds: number;
+  armyAPtsKilled: number;
+  armyAIqr: [number, number];
+  armyBWounds: number;
+  armyBPtsKilled: number;
+  armyBIqr: [number, number];
+}
+
+export interface RoundTrajectoryPoint {
+  round: number;
+  aShootW: number;
+  aMeleeW: number;
+  bShootW: number;
+  bMeleeW: number;
+  aPtsLeft: number;
+  bPtsLeft: number;
+  aWoundsPct: number;
+  bWoundsPct: number;
+  aCumWinPct: number;
+  bCumWinPct: number;
+}
+
+export interface UnitMvpEntry {
+  id: string;
+  name: string;
+  pts: number;
+  totalWounds: number;
+  avgShootWounds: number;
+  avgMeleeWounds: number;
+  avgTotalWoundsDealt: number;
+  avgPtsDestroyed: number;
+  roi: number; // avgPtsDestroyed / pts
+  survivalPct: number;
+  badges: string[];
+}
+
+export interface SimulationReport {
+  armyAName: string;
+  armyAFaction: string;
+  armyAPts: number;
+  armyATotalWounds: number;
+  armyAUnitCount: number;
+  armyADetectedRules: string[];
+  armyBName: string;
+  armyBFaction: string;
+  armyBPts: number;
+  armyBTotalWounds: number;
+  armyBUnitCount: number;
+  armyBDetectedRules: string[];
+  // Win rates (%)
+  overallWinA: number;
+  overallWinB: number;
+  overallDraw: number;
+  aFirstWinA: number;
+  aFirstWinB: number;
+  bFirstWinA: number;
+  bFirstWinB: number;
+  firstTurnSwing: number;
+  // Trajectories
+  trajectoryAFirst: RoundTrajectoryPoint[];
+  trajectoryBFirst: RoundTrajectoryPoint[];
+  // Range bracket comparison
+  rangeBrackets: RangeBracketResult[];
+  // Unit MVPs
+  mvpA: UnitMvpEntry[];
+  mvpB: UnitMvpEntry[];
+  computeTimeMs: number;
+}
+
+function d6(): number {
+  return Math.floor(Math.random() * 6) + 1;
+}
+
+function d3(): number {
+  return Math.floor(Math.random() * 3) + 1;
+}
+
+export function parseDiceExpr(raw: string | undefined | null, fallback = 1): DiceExpr {
+  if (!raw) return { diceCount: 0, diceSides: 0, flat: fallback, avg: fallback };
+  const s = String(raw).trim().toUpperCase().replace(/\s+/g, '');
+  const m = s.match(/^(\d*)D(3|6)(?:([+-])(\d+))?$/);
+  if (m) {
+    const cnt = m[1] ? parseInt(m[1], 10) : 1;
+    const sides = parseInt(m[2], 10);
+    const sign = m[3] === '-' ? -1 : 1;
+    const flat = m[4] ? sign * parseInt(m[4], 10) : 0;
+    const avg = Math.max(0, cnt * ((sides + 1) / 2) + flat);
+    return { diceCount: cnt, diceSides: sides, flat, avg };
+  }
+  const num = parseInt(s.replace(/[^0-9-]/g, ''), 10);
+  const val = Number.isFinite(num) ? num : fallback;
+  return { diceCount: 0, diceSides: 0, flat: val, avg: val };
+}
+
+function rollDiceExpr(expr: DiceExpr): number {
+  if (expr.diceCount <= 0 || expr.diceSides <= 0) return Math.max(0, expr.flat);
+  let sum = expr.flat;
+  for (let i = 0; i < expr.diceCount; i++) {
+    sum += expr.diceSides === 3 ? d3() : d6();
+  }
+  return Math.max(0, sum);
+}
+
+function parseIntStat(raw: string | undefined | null, fallback: number): number {
+  if (!raw) return fallback;
+  const m = String(raw).match(/-?\d+/);
+  return m ? parseInt(m[0], 10) : fallback;
+}
+
+export function woundThreshold(S: number, T: number): number {
+  if (S >= 2 * T) return 2;
+  if (S > T) return 3;
+  if (S === T) return 4;
+  if (S * 2 <= T) return 6;
+  return 5;
+}
+
+function parseRestriction(kwText: string, prefixRegex: RegExp): 'all' | 'non_mv' | 'mv' {
+  const m = kwText.match(prefixRegex);
+  if (!m) return 'all';
+  const tail = (m[1] || '').toLowerCase();
+  if (tail.includes('non-monster') || tail.includes('non-vehicle')) return 'non_mv';
+  if (tail.includes('monster') || tail.includes('vehicle')) return 'mv';
+  return 'all';
+}
+
+function restrictionMatchesTarget(rest: 'all' | 'non_mv' | 'mv', tgtIsMV: boolean): boolean {
+  if (rest === 'all') return true;
+  if (rest === 'non_mv') return !tgtIsMV;
+  return tgtIsMV;
+}
+
+function parseComputedWeapon(
+  cw: ComputedWeaponProfile,
+  isMelee: boolean,
+  ownerModels: number,
+  ownerRole: 'bodyguard' | 'attached',
+  idx: number
+): ParsedSimWeapon {
+  const disp = cw.displayName || cw.name;
+  const countMatch = disp.match(/^(\d+)x\s+(.+)$/i);
+  const count = countMatch ? Math.max(1, parseInt(countMatch[1], 10)) : 1;
+
+  const cleanName = cw.name.replace(/^➤\s*/, '').trim();
+  const isMultiMode = cw.name.includes('➤') || cleanName.includes(' - ');
+  const hunterMatch = cleanName.match(/HUNTER\s*:\s*Monster\/Vehicle/i);
+  const nameWithoutHunter = cleanName.replace(/\s*HUNTER\s*:\s*[^\s]+/gi, '').trim();
+  const rootGroup = isMultiMode
+    ? `${ownerRole}:${nameWithoutHunter.split(/\s+-\s+/)[0].trim().toLowerCase()}`
+    : `${ownerRole}:${nameWithoutHunter.toLowerCase()}:${idx}`;
+
+  const allKw = [cw.baseKeywords || '', ...(cw.addedKeywords || []).map((k) => k.kw)]
+    .filter(Boolean)
+    .join(', ');
+  const kwLower = allKw.toLowerCase();
+
+  const torrent = /\btorrent\b/i.test(allKw) || cw.skill.value === '-' || cw.skill.value.toUpperCase() === 'N/A';
+  const skill = torrent ? 0 : Math.min(6, Math.max(2, parseIntStat(cw.skill.value, 4)));
+  const range = isMelee ? 0 : Math.max(1, parseIntStat(cw.range.value, 24));
+  const attacks = parseDiceExpr(cw.A.value, 1);
+  const strength = Math.max(1, parseIntStat(cw.S.value, 4));
+  const ap = Math.abs(parseIntStat(cw.AP.value, 0));
+  const damage = parseDiceExpr(cw.D.value, 1);
+
+  const meltaM = allKw.match(/\bmelta\s+(\d+)/i);
+  const rfM = allKw.match(/\brapid\s+fire\s+([0-9dD+-]+)/i);
+  const sustM = allKw.match(/\bsustained\s+hits\s+([0-9dD+-]+)/i);
+  const blastM = allKw.match(/\bblast(?:\s+(\d+))?\b/i);
+  const cleaveM = allKw.match(/\bcleave\s+(\d+)/i);
+
+  const antiRules: { keyword: string; threshold: number }[] = [];
+  const antiRegex = /\banti-([a-z\s-]+?)\s+(\d)\+/gi;
+  let am: RegExpExecArray | null;
+  while ((am = antiRegex.exec(allKw)) !== null) {
+    antiRules.push({
+      keyword: am[1].trim().toUpperCase(),
+      threshold: parseInt(am[2], 10)
+    });
+  }
+
+  return {
+    id: `${ownerRole}-${cw.name}-${idx}`,
+    rawName: cw.name,
+    rootGroup,
+    isMultiMode,
+    hunterTarget: hunterMatch ? 'monster_vehicle' : null,
+    count,
+    scalesWithModels: ownerModels > 1 && count > 1,
+    ownerRole,
+    isMelee,
+    range,
+    attacks,
+    skill,
+    strength,
+    ap,
+    damage,
+    torrent,
+    heavy: /\bheavy\b/i.test(allKw),
+    assault: /\bassault\b/i.test(allKw),
+    closeQuarters: /\b(close-quarters|pistol)\b/i.test(allKw),
+    twinLinked: /\btwin-linked\b/i.test(allKw),
+    lance: /\blance\b/i.test(allKw),
+    ignoresCover: /\bignores\s+cover\b/i.test(allKw),
+    blast: blastM ? (blastM[1] ? parseInt(blastM[1], 10) : 1) : 0,
+    cleave: cleaveM ? parseInt(cleaveM[1], 10) : 0,
+    melta: meltaM ? parseInt(meltaM[1], 10) : 0,
+    rapidFire: rfM ? parseDiceExpr(rfM[1], 1) : null,
+    sustained: sustM ? parseDiceExpr(sustM[1], 1) : null,
+    sustainedRestriction: parseRestriction(kwLower, /sustained\s+hits\s+[0-9d+-]+(?:\s*:\s*([^,\]]+))?/),
+    lethal: /\blethal\s+hits\b/i.test(allKw),
+    lethalRestriction: parseRestriction(kwLower, /lethal\s+hits(?:\s*:\s*([^,\]]+))?/),
+    devWounds: /\bdevastating\s+wounds\b/i.test(allKw),
+    devRestriction: parseRestriction(kwLower, /devastating\s+wounds(?:\s*:\s*([^,\]]+))?/),
+    conversion: /\bconversion\b/i.test(allKw),
+    oneShot: /\bone\s+shot\b/i.test(allKw),
+    hazardous: /\bhazardous\b/i.test(allKw),
+    extraAttacks: /\bextra\s+attacks\b/i.test(allKw),
+    antiRules
+  };
+}
+
+function groupWeaponProfiles(weapons: ParsedSimWeapon[]): ParsedSimWeapon[][] {
+  // Handle HUNTER:Monster/Vehicle siblings + ➤ mode siblings
+  const byRoot = new Map<string, ParsedSimWeapon[]>();
+  for (const w of weapons) {
+    const key = w.rootGroup;
+    const arr = byRoot.get(key) || [];
+    arr.push(w);
+    byRoot.set(key, arr);
+  }
+  const groups: ParsedSimWeapon[][] = [];
+  for (const arr of byRoot.values()) {
+    const hasHunter = arr.some((x) => x.hunterTarget !== null);
+    const hasNonHunter = arr.some((x) => x.hunterTarget === null);
+    if (hasHunter && hasNonHunter) {
+      for (const x of arr) x.hasBaseNonHunterSibling = true;
+    }
+    groups.push(arr);
+  }
+  return groups;
+}
+
+function detectArmyWideDefaults(
+  roster: ArmyRoster,
+  factionData?: FactionDetail | null,
+  aiAdj?: AiArmyRuleAdjustment | null
+) {
+  const armyTexts = [
+    ...(factionData?.armyRules || []).map((r) => `${r.name}: ${r.description}`),
+    ...(roster.detachments || []).flatMap((d) => (d.rules || []).map((r) => `${d.name} - ${r.name}: ${r.description}`))
+  ].join('\n');
+
+  const detectedRules: string[] = [];
+  let ironstormVehicles = false;
+  let dreadReroll1s = false;
+  let codeChivalricMartial = false;
+  let armyFnp = 7;
+  let regenPerTurn = 0;
+  let combatDoctrines = false;
+  let waaagh = false;
+  let darkPacts = false;
+  let oathOfMoment = false;
+  let synapseMeleeS = false;
+
+  if (/Ironstorm Auto-Targeters/i.test(armyTexts)) {
+    ironstormVehicles = true;
+    detectedRules.push('Ironstorm Auto-Targeters (Vehicle Hit/Wound RR)');
+  }
+  if (/Enduring Vengeance|Dreadnought units can re-roll hit rolls of 1/i.test(armyTexts)) {
+    dreadReroll1s = true;
+    detectedRules.push('Enduring Vengeance (Dreadnought Hit RR 1s)');
+  }
+  if (/Code Chivalric/i.test(armyTexts) || roster.factionId.includes('imperial-knights')) {
+    codeChivalricMartial = true;
+    detectedRules.push('Code Chivalric: Martial Valour (1 Hit & 1 Wound RR)');
+  }
+  const fnpMatch = armyTexts.match(/models from your army have the Feel No Pain (\d)\+/i);
+  if (fnpMatch) {
+    armyFnp = Math.min(armyFnp, parseInt(fnpMatch[1], 10));
+    detectedRules.push(`Army Feel No Pain ${fnpMatch[1]}+`);
+  }
+  if (/regains 1 lost wound/i.test(armyTexts)) {
+    regenPerTurn = Math.max(regenPerTurn, 1);
+    detectedRules.push('+1 Wound Regen / Turn');
+  }
+  if (/Combat Doctrines/i.test(armyTexts)) {
+    combatDoctrines = true;
+    detectedRules.push('Combat Doctrines (T1 Assault Guns / T2 Adv+Charge)');
+  }
+  if (/\bWaaagh!\b/i.test(armyTexts)) {
+    waaagh = true;
+    detectedRules.push('Waaagh! (R2 Adv+Charge, +1A/+1S Melee, 5++)');
+  }
+  if (/\bDark Pacts\b/i.test(armyTexts)) {
+    darkPacts = true;
+    detectedRules.push('Dark Pacts (Sustained Hits 1 / Lethal Hits)');
+  }
+  if (/\bOath of Moment\b/i.test(armyTexts)) {
+    oathOfMoment = true;
+    detectedRules.push('Oath of Moment (Focus Target Hit Rerolls)');
+  }
+  if (/\bSynapse\b/i.test(armyTexts) && /melee|\+1/i.test(armyTexts)) {
+    synapseMeleeS = true;
+    detectedRules.push('Synapse (+1 Melee Strength)');
+  }
+
+  if (aiAdj?.armyFnp && aiAdj.armyFnp >= 2 && aiAdj.armyFnp <= 6) {
+    armyFnp = Math.min(armyFnp, aiAdj.armyFnp);
+  }
+  if (aiAdj?.regenWoundsPerTurn) {
+    regenPerTurn = Math.max(regenPerTurn, aiAdj.regenWoundsPerTurn);
+  }
+  if (aiAdj?.appliedRuleLabels?.length) {
+    for (const lbl of aiAdj.appliedRuleLabels) {
+      if (!detectedRules.includes(lbl)) detectedRules.push(lbl);
+    }
+  }
+
+  return {
+    armyTexts,
+    detectedRules,
+    ironstormVehicles,
+    dreadReroll1s,
+    codeChivalricMartial,
+    armyFnp,
+    regenPerTurn,
+    combatDoctrines: combatDoctrines || Boolean(aiAdj?.advanceAndShootTurn1),
+    assaultDocT2: combatDoctrines || Boolean(aiAdj?.advanceAndChargeTurn2),
+    waaagh,
+    darkPacts,
+    oathOfMoment,
+    synapseMeleeS,
+    aiAdj: aiAdj || null
+  };
+}
+
+export function buildSimArmy(
+  roster: ArmyRoster,
+  factionData?: FactionDetail | null,
+  aiAdj?: AiArmyRuleAdjustment | null
+): { units: SimUnit[]; detectedRules: string[]; meta: ReturnType<typeof detectArmyWideDefaults> } {
+  const meta = detectArmyWideDefaults(roster, factionData, aiAdj);
+  const allSelected = roster.units || [];
+
+  // Map attached companions under their bodyguard unit
+  const attachedChildrenMap = new Map<string, SelectedUnit[]>();
+  const childIds = new Set<string>();
+
+  for (const u of allSelected) {
+    if (u.attachedToBodyguardId) {
+      const bg = allSelected.find((x) => x.instanceId === u.attachedToBodyguardId);
+      if (bg) {
+        const arr = attachedChildrenMap.get(bg.instanceId) || [];
+        if (!arr.some((c) => c.instanceId === u.instanceId)) arr.push(u);
+        attachedChildrenMap.set(bg.instanceId, arr);
+        childIds.add(u.instanceId);
+      }
+    }
+  }
+  for (const bg of allSelected) {
+    for (const refId of [bg.attachedLeaderId, bg.attachedSupportId, bg.attachedRetinueId]) {
+      if (!refId) continue;
+      const child = allSelected.find((x) => x.instanceId === refId);
+      if (child && child.instanceId !== bg.instanceId) {
+        const arr = attachedChildrenMap.get(bg.instanceId) || [];
+        if (!arr.some((c) => c.instanceId === child.instanceId)) arr.push(child);
+        attachedChildrenMap.set(bg.instanceId, arr);
+        childIds.add(child.instanceId);
+      }
+    }
+  }
+
+  // Check army-wide aura buffs (like Vulkan Forgefather +2S to Melta/Torrent!)
+  const hasForgefather = allSelected.some((u) =>
+    (u.datasheet.abilities || []).some((a) => /Forgefather/i.test(a.name))
+  );
+  if (hasForgefather && !meta.detectedRules.some((r) => r.includes('Forgefather'))) {
+    meta.detectedRules.push('Forgefather (+2S to Melta & Torrent <=24")');
+  }
+
+  const simUnits: SimUnit[] = [];
+
+  for (const primary of allSelected) {
+    if (childIds.has(primary.instanceId)) continue;
+    const companions = attachedChildrenMap.get(primary.instanceId) || [];
+    const members: { unit: SelectedUnit; role: 'bodyguard' | 'attached' }[] = [
+      { unit: primary, role: 'bodyguard' },
+      ...companions.map((c) => ({ unit: c, role: 'attached' as const }))
+    ];
+
+    const combinedName =
+      companions.length > 0
+        ? `${primary.name} + ${companions.map((c) => c.name).join(' + ')}`
+        : primary.name;
+    const totalPts = members.reduce((sum, m) => sum + getUnitTotalPts(m.unit), 0);
+
+    const kwSet = new Set<string>();
+    const subPools: SimModelSubPool[] = [];
+    const allRanged: ParsedSimWeapon[] = [];
+    const allMelee: ParsedSimWeapon[] = [];
+    const badges = new Set<string>();
+
+    let rerollOneHit = Boolean(meta.aiAdj?.rerollOneHit);
+    let rerollOneWound = Boolean(meta.aiAdj?.rerollOneWound);
+    let rerollOneDamage = false;
+    let rerollHitOnes = Boolean(meta.aiAdj?.rerollHitOnes);
+    let rerollWoundOnes = Boolean(meta.aiAdj?.rerollWoundOnes);
+    let rerollAllDamageRanged = false;
+    let plusHitAboveHalf = false;
+    let plusHitClosest = false;
+    let plusWoundIsolated = false;
+    let sustainedWithin24 = false;
+    let sustainedStationary = false;
+    let stealth = false;
+    let minusWoundHighS = false;
+    let defenderShield4Plus = false;
+    let regenPerTurn = meta.regenPerTurn;
+    let damagedThreshold = 0;
+    let freeCrushingImpact = false;
+    let freeStratPerTurn = false;
+    let hammerOfWrath4Plus = false;
+    let ramJetsD3Move = false;
+    let hasDeepStrike = false;
+    let hasMysteriousGuardian = false;
+
+    for (const { unit: su, role } of members) {
+      const ds = su.datasheet;
+      for (const k of [...(ds.keywords || []), ...(ds.categories || []), ...(ds.factionKeywords || [])]) {
+        kwSet.add(k.toUpperCase().replace(/^FACTION:\s*/i, '').trim());
+      }
+
+      const eq = computeUnitEquippedData(ds, su, undefined, allSelected);
+      const modelsCount = Math.max(ds.minModels || 1, su.modelsCount || ds.minModels || 1);
+
+      const abText = eq.computedAbilities.map((a) => `${a.name}: ${a.description}`).join('\n');
+      let unitFnp = meta.armyFnp;
+      const fnpM = abText.match(/Feel No Pain (\d)\+/i);
+      if (fnpM && !/against\s+\*\*?mortal/i.test(abText)) {
+        unitFnp = Math.min(unitFnp, parseInt(fnpM[1], 10));
+      }
+
+      const invRaw = eq.modInSv.value || ds.stats.InSv || '';
+      const invVal = invRaw ? parseIntStat(invRaw, 7) : 7;
+      const invRangedOnly =
+        invVal <= 6 &&
+        (/ranged|\*/i.test(invRaw) || /invulnerable save against ranged attacks/i.test(abText));
+
+      const isHeteroHero =
+        (ds.isEpicHero || ds.isCharacter) && Boolean(ds.extraStats && ds.extraStats.length > 0);
+      const effectivePoolModels = isHeteroHero ? 1 : modelsCount;
+
+      subPools.push({
+        label: su.name,
+        role,
+        maxModels: effectivePoolModels,
+        woundsPerModel: Math.max(1, parseIntStat(eq.modW.value, 1)),
+        T: Math.max(1, parseIntStat(eq.modT.value, 4)),
+        sv: Math.min(7, Math.max(2, parseIntStat(eq.modSv.value, 4))),
+        inv: invVal >= 2 && invVal <= 6 ? invVal : 7,
+        invRangedOnly,
+        fnp: unitFnp
+      });
+
+      if (invVal <= 5) badges.add(`${invVal}++${invRangedOnly ? ' (Rng)' : ''}`);
+      if (unitFnp <= 6) badges.add(`${unitFnp}+ FNP`);
+
+      // Parse abilities on this member
+      if (/re-roll one hit roll/i.test(abText)) rerollOneHit = true;
+      if (/re-roll one wound roll/i.test(abText)) rerollOneWound = true;
+      if (/re-roll one damage roll/i.test(abText)) rerollOneDamage = true;
+      if (/re-roll (?:a )?hit rolls? of 1/i.test(abText)) rerollHitOnes = true;
+      if (/re-roll (?:a )?wound rolls? of 1/i.test(abText)) rerollWoundOnes = true;
+      if (/ranged attacks can re-roll damage rolls|allocated to a .*? re-roll the Damage roll/i.test(abText)) {
+        rerollAllDamageRanged = true;
+        badges.add('RR Dmg');
+      }
+      if (/not below half-strength have \+1 to hit/i.test(abText)) plusHitAboveHalf = true;
+      if (/closest eligible target, add 1 to the Hit roll/i.test(abText)) plusHitClosest = true;
+      if (/not within 6" of any other enemy units have \+1 to wound/i.test(abText)) plusWoundIsolated = true;
+      if (/within 24" of this unit have \[SUSTAINED HITS 1\]/i.test(abText)) sustainedWithin24 = true;
+      if (/Remains Stationary.*?\[SUSTAINED HITS 1\]/i.test(abText)) sustainedStationary = true;
+      if (/\bStealth\b/i.test(abText)) {
+        stealth = true;
+        badges.add('Stealth');
+      }
+      if (/S greater than (?:this|that) unit's T have -1 to wound|Strength characteristic.*?greater than.*?subtract 1 from the Wound roll/i.test(abText)) {
+        minusWoundHighS = true;
+        badges.add('-1 Wound (High S)');
+      }
+      if (/Selfless Protector/i.test(abText)) {
+        defenderShield4Plus = true;
+        badges.add('4++ Shield Aura');
+      }
+      const dmgBracket = abText.match(/Damaged:?\s*(?:1-)?(\d+)/i);
+      if (dmgBracket) damagedThreshold = Math.max(damagedThreshold, parseInt(dmgBracket[1], 10));
+      if (/Brutalis Charge/i.test(abText)) {
+        freeCrushingImpact = true;
+        badges.add('0CP Crushing Impact');
+      }
+      if (/Legendary Freeblade|reduce the CP cost of that use of that stratagem by 1CP/i.test(abText)) {
+        freeStratPerTurn = true;
+        badges.add('-1CP Strat/Turn');
+      }
+      if (/Hammer of Wrath/i.test(abText)) {
+        hammerOfWrath4Plus = true;
+        badges.add('Hammer of Wrath');
+      }
+      if (/Ram Jets/i.test(abText)) ramJetsD3Move = true;
+      if (/\bDeep Strike\b/i.test(abText) || kwSet.has('DEEP STRIKE')) hasDeepStrike = true;
+      if (su.enhancement && /Mysterious Guardian/i.test(su.enhancement.name)) {
+        hasMysteriousGuardian = true;
+        hasDeepStrike = true;
+        badges.add('Mysterious Guardian');
+      }
+
+      // Check Thundercharge (+2A to melee weapons when dual melee equipped on Destrier)
+      const hasThundercharge =
+        /Thundercharge/i.test(abText) &&
+        eq.computedMeleeWeapons.some((w) => /thundershock spear/i.test(w.name)) &&
+        eq.computedMeleeWeapons.some((w) => /bellatus reaper chainsword/i.test(w.name));
+
+      eq.computedRangedWeapons.forEach((cw, idx) => {
+        const pw = parseComputedWeapon(cw, false, effectivePoolModels, role, idx);
+        if (hasForgefather && (pw.melta > 0 || pw.torrent)) {
+          pw.strength += 2;
+        }
+        if (meta.darkPacts) {
+          pw.sustained = pw.sustained || { diceCount: 0, diceSides: 0, flat: 1, avg: 1 };
+        }
+        if (meta.aiAdj?.sustainedHits1Ranged && !pw.sustained) {
+          pw.sustained = { diceCount: 0, diceSides: 0, flat: 1, avg: 1 };
+        }
+        if (meta.aiAdj?.lethalHitsRanged) pw.lethal = true;
+        allRanged.push(pw);
+      });
+
+      eq.computedMeleeWeapons.forEach((cw, idx) => {
+        const pw = parseComputedWeapon(cw, true, effectivePoolModels, role, idx);
+        if (hasThundercharge && !/titanic feet/i.test(pw.rawName)) {
+          pw.attacks = {
+            ...pw.attacks,
+            flat: pw.attacks.flat + 2,
+            avg: pw.attacks.avg + 2
+          };
+        }
+        if (meta.synapseMeleeS) pw.strength += 1;
+        if (meta.darkPacts) {
+          pw.lethal = true;
+        }
+        if (meta.aiAdj?.sustainedHits1Melee && !pw.sustained) {
+          pw.sustained = { diceCount: 0, diceSides: 0, flat: 1, avg: 1 };
+        }
+        if (meta.aiAdj?.lethalHitsMelee) pw.lethal = true;
+        allMelee.push(pw);
+      });
+    }
+
+    const isVehicle = kwSet.has('VEHICLE');
+    const isMonster = kwSet.has('MONSTER');
+    const isWalker = kwSet.has('WALKER');
+    const isTitanic = kwSet.has('TITANIC');
+    const isFly = kwSet.has('FLY');
+    const isInfantry = kwSet.has('INFANTRY');
+    const isDread = kwSet.has('DREADNOUGHT');
+
+    if (meta.ironstormVehicles && isVehicle && !isWalker) {
+      rerollOneHit = true;
+      rerollOneWound = true;
+      badges.add('Ironstorm RR');
+    }
+    if (meta.dreadReroll1s && isDread) {
+      rerollHitOnes = true;
+      badges.add('Hit RR 1s');
+    }
+    if (meta.codeChivalricMartial && (isVehicle || isWalker || kwSet.has('IMPERIAL KNIGHTS'))) {
+      rerollOneHit = true;
+      rerollOneWound = true;
+      badges.add('Martial Valour RR');
+    }
+
+    // Parse transport capacity if present on primary datasheet
+    let transportCapacity = 0;
+    let canTransportGravis = true;
+    let canTransportJump = false;
+    const primaryAbText = (primary.datasheet.abilities || []).map((a) => `${a.name}: ${a.description}`).join(' ');
+    const capM = primaryAbText.match(/transport capacity of (\d+)/i);
+    if (capM) {
+      transportCapacity = parseInt(capM[1], 10);
+      if (/cannot transport[^.]*gravis/i.test(primaryAbText)) canTransportGravis = false;
+      if (!/cannot transport[^.]*jump pack/i.test(primaryAbText) && /jump pack/i.test(primaryAbText)) {
+        canTransportJump = true;
+      }
+    }
+
+    const primaryEq = computeUnitEquippedData(primary.datasheet, primary, undefined, allSelected);
+    const moveVal = Math.max(4, parseIntStat(primaryEq.modM.value, 6));
+    const bgPool = subPools[0];
+    const totalStartingModels = subPools.reduce((s, p) => s + p.maxModels, 0);
+    const totalStartingWounds = subPools.reduce((s, p) => s + p.maxModels * p.woundsPerModel, 0);
+
+    // Filter non-vehicle Close-Quarters sidearms when primary non-Close-Quarters ranged weapons exist on same role
+    const filteredRanged = allRanged.filter((w) => {
+      if (isVehicle || isMonster || !w.closeQuarters) return true;
+      const roleHasPrimaryGun = allRanged.some(
+        (other) => other.ownerRole === w.ownerRole && !other.closeQuarters
+      );
+      return !roleHasPrimaryGun;
+    });
+
+    const standardMelee = allMelee.filter((w) => !w.extraAttacks);
+    const extraMelee = allMelee.filter((w) => w.extraAttacks);
+
+    simUnits.push({
+      id: primary.instanceId,
+      name: combinedName,
+      pts: totalPts,
+      M: moveVal,
+      T: bgPool.T,
+      totalStartingModels,
+      totalStartingWounds,
+      subPools,
+      keywords: kwSet,
+      isVehicle,
+      isMonster,
+      isWalker,
+      isTitanic,
+      isFly,
+      isInfantry,
+      isDedicatedTransport: Boolean(primary.datasheet.isDedicatedTransport),
+      transportCapacity,
+      canTransportGravis,
+      canTransportJump,
+      isGravis: kwSet.has('GRAVIS'),
+      isJumpPack: kwSet.has('JUMP PACK'),
+      isTerminator: kwSet.has('TERMINATOR'),
+      hasDeepStrike,
+      hasMysteriousGuardian,
+      hasExplosives: kwSet.has('EXPLOSIVES') || kwSet.has('GRENADES'),
+      rerollOneHit,
+      rerollOneWound,
+      rerollOneDamage,
+      rerollHitOnes,
+      rerollWoundOnes,
+      rerollAllDamageRanged,
+      plusHitAboveHalf,
+      plusHitClosest,
+      plusWoundIsolated,
+      sustainedWithin24,
+      sustainedStationary,
+      stealth,
+      minusWoundHighS,
+      defenderShield4Plus,
+      regenPerTurn,
+      damagedThreshold,
+      freeCrushingImpact,
+      freeStratPerTurn,
+      hammerOfWrath4Plus,
+      ramJetsD3Move,
+      detectedBadges: Array.from(badges).slice(0, 4),
+      rangedGroups: groupWeaponProfiles(filteredRanged),
+      meleeGroups: groupWeaponProfiles(standardMelee),
+      extraMeleeGroups: groupWeaponProfiles(extraMelee)
+    });
+  }
+
+  return { units: simUnits, detectedRules: meta.detectedRules, meta };
+}
+
+interface LiveUnitState {
+  unit: SimUnit;
+  pools: { modelsLeft: number; curW: number; spec: SimModelSubPool }[];
+  pos: number; // 1D battlefield coordinate in inches (Side A at 0..4 moving +1; Side B at gap+4..gap+8 moving -1)
+  engaged: boolean;
+  stationary: boolean;
+  advanced: boolean;
+  chargedThisTurn: boolean;
+  usedOneShot: boolean;
+  embarkedInId: string | null;
+  passengers: string[];
+  inReserve: boolean;
+  usedMysteriousGuardian: boolean;
+  screened4Plus: boolean;
+  shootWoundsDealt: number;
+  meleeWoundsDealt: number;
+  ptsDestroyed: number;
+}
+
+function getLiveModelsLeft(st: LiveUnitState): number {
+  return st.pools.reduce((s, p) => s + p.modelsLeft, 0);
+}
+
+function getLiveWoundsLeft(st: LiveUnitState): number {
+  return st.pools.reduce(
+    (s, p) => s + (p.modelsLeft > 0 ? (p.modelsLeft - 1) * p.spec.woundsPerModel + p.curW : 0),
+    0
+  );
+}
+
+function isLiveAlive(st: LiveUnitState): boolean {
+  return st.pools.some((p) => p.modelsLeft > 0);
+}
+
+function getActiveToughness(st: LiveUnitState): number {
+  const bg = st.pools.find((p) => p.spec.role === 'bodyguard' && p.modelsLeft > 0);
+  if (bg) return bg.spec.T;
+  const firstAlive = st.pools.find((p) => p.modelsLeft > 0);
+  return firstAlive ? firstAlive.spec.T : st.unit.T;
+}
+
+// Fast analytical expected damage of a single weapon profile vs a target (used for choosing ➤ mode & target priority)
+function estimateWeaponEv(
+  w: ParsedSimWeapon,
+  att: LiveUnitState,
+  tgt: LiveUnitState,
+  dist: number,
+  cover: boolean,
+  isMelee: boolean
+): number {
+  if (!isMelee && dist > w.range) return -1;
+  const tgtIsMV = tgt.unit.isMonster || tgt.unit.isVehicle;
+  if (w.hunterTarget === 'monster_vehicle' && !tgtIsMV && w.hasBaseNonHunterSibling) return -1;
+  if (w.hunterTarget === null && tgtIsMV && w.hasBaseNonHunterSibling) return -1;
+
+  const tgtModels = Math.max(1, getLiveModelsLeft(tgt));
+  const poolModels = att.pools
+    .filter((p) => p.spec.role === w.ownerRole)
+    .reduce((s, p) => s + p.modelsLeft, 0);
+  const startRoleModels = att.unit.subPools
+    .filter((p) => p.role === w.ownerRole)
+    .reduce((s, p) => s + p.maxModels, 0);
+  if (poolModels <= 0) return 0;
+
+  const effCount = w.scalesWithModels
+    ? Math.max(1, Math.round((w.count * poolModels) / Math.max(1, startRoleModels)))
+    : w.count;
+
+  let avgShotsPerGun = w.attacks.avg;
+  if (!isMelee && w.rapidFire && dist <= w.range / 2) avgShotsPerGun += w.rapidFire.avg;
+  if (!isMelee && w.blast > 0) avgShotsPerGun += w.blast * Math.floor(tgtModels / 5);
+  if (isMelee && w.cleave > 0) avgShotsPerGun += w.cleave * Math.floor(tgtModels / 5);
+  const shots = avgShotsPerGun * effCount;
+
+  let pHit = 1;
+  let sustAvg = 0;
+  let lethalP = 0;
+  if (!w.torrent) {
+    const need = Math.min(6, Math.max(2, w.skill - (!isMelee && w.heavy && att.stationary ? 1 : 0)));
+    pHit = (7 - need) / 6;
+    if (att.unit.rerollHitOnes) pHit *= 7 / 6;
+    pHit = Math.min(0.97, pHit);
+    const critP = !isMelee && w.conversion && dist > 12 ? 0.5 : 1 / 6;
+    if (w.sustained && restrictionMatchesTarget(w.sustainedRestriction, tgtIsMV)) {
+      sustAvg = critP * w.sustained.avg;
+    }
+    if (w.lethal && restrictionMatchesTarget(w.lethalRestriction, tgtIsMV)) {
+      lethalP = critP;
+    }
+  }
+
+  const tgtT = getActiveToughness(tgt);
+  let wNeed = woundThreshold(w.strength, tgtT);
+  if (isMelee && w.lance && att.chargedThisTurn) wNeed = Math.max(2, wNeed - 1);
+  if (tgt.unit.minusWoundHighS && w.strength > tgtT) wNeed = Math.min(6, wNeed + 1);
+  for (const ar of w.antiRules) {
+    if (tgt.unit.keywords.has(ar.keyword)) wNeed = Math.min(wNeed, ar.threshold);
+  }
+  let pWound = (7 - wNeed) / 6;
+  if (w.twinLinked) pWound = 1 - (1 - pWound) * (1 - pWound);
+
+  const activePool = tgt.pools.find((p) => p.modelsLeft > 0)?.spec || tgt.unit.subPools[0];
+  let armor = activePool.sv + w.ap;
+  if (!isMelee && cover && !w.ignoresCover && w.ap > 0) armor -= 1;
+  const effInv = !isMelee && tgt.screened4Plus ? Math.min(4, activePool.inv) : activePool.inv;
+  const canUseInv = !(isMelee && activePool.invRangedOnly);
+  const svNeed = canUseInv ? Math.min(armor, effInv) : armor;
+  const pUnsaved = svNeed > 6 ? 1 : Math.max(1 / 6, (svNeed - 1) / 6);
+
+  const devActive = w.devWounds && restrictionMatchesTarget(w.devRestriction, tgtIsMV);
+  let devCritP = devActive ? 1 / 6 : 0;
+  if (devActive) {
+    for (const ar of w.antiRules) {
+      if (tgt.unit.keywords.has(ar.keyword)) devCritP = Math.max(devCritP, (7 - ar.threshold) / 6);
+    }
+  }
+
+  const meltaB = !isMelee && w.melta > 0 && dist <= w.range / 2 ? w.melta : 0;
+  // Cap per-hit damage to model wounds so Volcano Cannons don't think 5x18=90W into 2W Scouts beats shooting a 16W Tank!
+  const cappedDmg = Math.min(activePool.woundsPerModel, w.damage.avg + meltaB) * (activePool.fnp <= 6 ? (activePool.fnp - 1) / 6 : 1);
+
+  const normalHits = shots * Math.max(0, pHit - lethalP + sustAvg);
+  const autoWounds = shots * lethalP;
+  const expectedUnsaved =
+    autoWounds * pUnsaved +
+    normalHits * (devActive ? Math.max(0, pWound - devCritP) * pUnsaved + devCritP : pWound * pUnsaved);
+
+  return expectedUnsaved * cappedDmg;
+}
+
+function applySingleDamagePacket(tgt: LiveUnitState, rawDmg: number): { woundsLost: number; killedUnit: boolean } {
+  if (rawDmg <= 0 || !isLiveAlive(tgt)) return { woundsLost: 0, killedUnit: false };
+  const active = tgt.pools.find((p) => p.modelsLeft > 0);
+  if (!active) return { woundsLost: 0, killedUnit: false };
+
+  let actual = rawDmg;
+  if (active.spec.fnp <= 6) {
+    let f = 0;
+    for (let i = 0; i < rawDmg; i++) {
+      if (d6() < active.spec.fnp) f++;
+    }
+    actual = f;
+  }
+  if (actual <= 0) return { woundsLost: 0, killedUnit: false };
+
+  let lost = 0;
+  if (actual >= active.curW) {
+    lost = active.curW;
+    active.modelsLeft--;
+    active.curW = active.spec.woundsPerModel;
+  } else {
+    lost = actual;
+    active.curW -= actual;
+  }
+  const killedUnit = !isLiveAlive(tgt);
+  return { woundsLost: lost, killedUnit };
+}
+
+function executeWeaponAttack(
+  w: ParsedSimWeapon,
+  att: LiveUnitState,
+  tgt: LiveUnitState,
+  opts: {
+    dist: number;
+    cover: boolean;
+    isMelee: boolean;
+    rrPool: { hit: number; wound: number; dmg: number };
+    armyMeta: ReturnType<typeof detectArmyWideDefaults>;
+    round: number;
+    isOathTarget: boolean;
+    overrideWeaponCount?: number;
+  }
+): number {
+  if (!isLiveAlive(tgt)) return 0;
+  const { dist, cover, isMelee, rrPool, armyMeta, round, isOathTarget } = opts;
+  if (!isMelee && dist > w.range) return 0;
+  if (!isMelee && att.engaged && w.blast > 0) return 0;
+  if (w.oneShot && att.usedOneShot) return 0;
+  if (w.oneShot) att.usedOneShot = true;
+
+  const poolModels = att.pools
+    .filter((p) => p.spec.role === w.ownerRole)
+    .reduce((s, p) => s + p.modelsLeft, 0);
+  if (poolModels <= 0) return 0;
+  const startRoleModels = att.unit.subPools
+    .filter((p) => p.role === w.ownerRole)
+    .reduce((s, p) => s + p.maxModels, 0);
+
+  const effCount =
+    opts.overrideWeaponCount !== undefined
+      ? opts.overrideWeaponCount
+      : w.scalesWithModels
+      ? Math.max(1, Math.round((w.count * poolModels) / Math.max(1, startRoleModels)))
+      : w.count;
+
+  const tgtModels = Math.max(1, getLiveModelsLeft(tgt));
+  const tgtIsMV = tgt.unit.isMonster || tgt.unit.isVehicle;
+  const waaaghActive = armyMeta.waaagh && round === 2 && isMelee;
+
+  let totalShots = 0;
+  for (let g = 0; g < effCount; g++) {
+    let s = rollDiceExpr(w.attacks) + (waaaghActive ? 1 : 0);
+    if (!isMelee && w.rapidFire && dist <= w.range / 2) s += rollDiceExpr(w.rapidFire);
+    if (!isMelee && w.blast > 0) s += w.blast * Math.floor(tgtModels / 5);
+    if (isMelee && w.cleave > 0) s += w.cleave * Math.floor(tgtModels / 5);
+    totalShots += s;
+  }
+  if (totalShots <= 0) return 0;
+
+  // Hit Rolls
+  let normalHits = 0;
+  let autoWounds = 0;
+  if (w.torrent) {
+    normalHits = totalShots;
+  } else {
+    let hitMod = 0;
+    if (!isMelee && w.heavy && att.stationary) hitMod += 1;
+    if (!isMelee && att.unit.plusHitAboveHalf && getLiveWoundsLeft(tgt) * 2 > tgt.unit.totalStartingWounds) hitMod += 1;
+    if (!isMelee && att.unit.plusHitClosest) hitMod += 1;
+    if (!isMelee && armyMeta.aiAdj?.plusOneHitRanged) hitMod += 1;
+    if (isMelee && armyMeta.aiAdj?.plusOneHitMelee) hitMod += 1;
+    if (!isMelee && tgt.unit.stealth) hitMod -= 1;
+    if (!isMelee && att.engaged && (att.unit.isVehicle || att.unit.isMonster)) hitMod -= 1;
+    if (att.unit.damagedThreshold > 0 && getLiveWoundsLeft(att) <= att.unit.damagedThreshold) hitMod -= 1;
+    hitMod = Math.max(-1, Math.min(1, hitMod));
+
+    const hitNeed = Math.min(6, Math.max(2, w.skill - hitMod));
+    const critThresh = !isMelee && w.conversion && dist > 12 ? 4 : 6;
+    const sustExpr =
+      w.sustained && restrictionMatchesTarget(w.sustainedRestriction, tgtIsMV) ? w.sustained : null;
+    const bonusSust1 =
+      (!isMelee && att.unit.sustainedWithin24 && dist <= 24 ? 1 : 0) +
+      (!isMelee && att.unit.sustainedStationary && att.stationary ? 1 : 0);
+    const useLethal = w.lethal && restrictionMatchesTarget(w.lethalRestriction, tgtIsMV);
+
+    for (let i = 0; i < totalShots; i++) {
+      let r = d6();
+      let ok = r === 6 || (r !== 1 && r >= hitNeed);
+      if (!ok) {
+        if (isOathTarget || (att.unit.rerollHitOnes && r === 1)) {
+          r = d6();
+          ok = r === 6 || (r !== 1 && r >= hitNeed);
+        } else if (rrPool.hit > 0) {
+          rrPool.hit--;
+          r = d6();
+          ok = r === 6 || (r !== 1 && r >= hitNeed);
+        }
+      }
+      if (ok) {
+        if (r >= critThresh) {
+          if (sustExpr) normalHits += rollDiceExpr(sustExpr);
+          if (bonusSust1 > 0 && r === 6) normalHits += bonusSust1;
+          if (useLethal && r === 6) autoWounds++;
+          else normalHits++;
+        } else {
+          normalHits++;
+        }
+      }
+    }
+  }
+
+  // Wound Rolls
+  const effS = w.strength + (waaaghActive ? 1 : 0);
+  const tgtT = getActiveToughness(tgt);
+  let baseWoundNeed = woundThreshold(effS, tgtT);
+  let woundMod = 0;
+  if (isMelee && w.lance && att.chargedThisTurn) woundMod += 1;
+  if (!isMelee && att.unit.plusWoundIsolated) woundMod += 1;
+  if (!isMelee && armyMeta.aiAdj?.plusOneWoundRanged) woundMod += 1;
+  if (isMelee && armyMeta.aiAdj?.plusOneWoundMelee) woundMod += 1;
+  if (tgt.unit.minusWoundHighS && effS > tgtT) woundMod -= 1;
+  woundMod = Math.max(-1, Math.min(1, woundMod));
+
+  let finalWoundNeed = Math.min(6, Math.max(2, baseWoundNeed - woundMod));
+  let antiCritThresh = 6;
+  for (const ar of w.antiRules) {
+    if (tgt.unit.keywords.has(ar.keyword)) {
+      antiCritThresh = Math.min(antiCritThresh, ar.threshold);
+      finalWoundNeed = Math.min(finalWoundNeed, ar.threshold);
+    }
+  }
+
+  const devActive = w.devWounds && restrictionMatchesTarget(w.devRestriction, tgtIsMV);
+  let normWounds = autoWounds;
+  let devWoundsCount = 0;
+
+  for (let i = 0; i < normalHits; i++) {
+    let r = d6();
+    let ok = r >= antiCritThresh || (r !== 1 && r >= finalWoundNeed);
+    if (!ok) {
+      if (w.twinLinked || (att.unit.rerollWoundOnes && r === 1)) {
+        r = d6();
+        ok = r >= antiCritThresh || (r !== 1 && r >= finalWoundNeed);
+      } else if (rrPool.wound > 0) {
+        rrPool.wound--;
+        r = d6();
+        ok = r >= antiCritThresh || (r !== 1 && r >= finalWoundNeed);
+      }
+    }
+    if (ok) {
+      if (devActive && r >= antiCritThresh) devWoundsCount++;
+      else normWounds++;
+    }
+  }
+
+  // Resolve Saves & Damage packet by packet (respecting sub-pools & no spillover past unit death!)
+  const meltaB = !isMelee && w.melta > 0 && dist <= w.range / 2 ? w.melta : 0;
+  let totalLostW = 0;
+
+  const rollPacketDmg = (): number => {
+    let dv = rollDiceExpr(w.damage);
+    if (w.damage.diceCount > 0) {
+      if (!isMelee && att.unit.rerollAllDamageRanged && dv < w.damage.avg) {
+        dv = rollDiceExpr(w.damage);
+      } else if (rrPool.dmg > 0 && dv < w.damage.avg) {
+        rrPool.dmg--;
+        dv = rollDiceExpr(w.damage);
+      }
+    }
+    return Math.max(1, dv + meltaB);
+  };
+
+  for (let i = 0; i < normWounds; i++) {
+    if (!isLiveAlive(tgt)) break;
+    const active = tgt.pools.find((p) => p.modelsLeft > 0)!.spec;
+    let armor = active.sv + w.ap;
+    if (!isMelee && cover && !w.ignoresCover && w.ap > 0) armor -= 1;
+    let effInv = active.inv;
+    if (!isMelee && tgt.screened4Plus) effInv = Math.min(effInv, 4);
+    const canUseInv = !(isMelee && active.invRangedOnly);
+    const svNeed = canUseInv ? Math.min(armor, effInv) : armor;
+
+    const sr = d6();
+    if (sr === 1 || sr < svNeed) {
+      const res = applySingleDamagePacket(tgt, rollPacketDmg());
+      totalLostW += res.woundsLost;
+    }
+  }
+
+  for (let i = 0; i < devWoundsCount; i++) {
+    if (!isLiveAlive(tgt)) break;
+    const res = applySingleDamagePacket(tgt, rollPacketDmg());
+    totalLostW += res.woundsLost;
+  }
+
+  return totalLostW;
+}
+
+function unitDistance(a: LiveUnitState, b: LiveUnitState): number {
+  return Math.max(1, Math.abs(a.pos - b.pos));
+}
+
+function makeFreshLiveSide(
+  units: SimUnit[],
+  startingGap: number,
+  smartTactics: boolean,
+  isSideA = true
+): LiveUnitState[] {
+  const states: LiveUnitState[] = units.map((u) => {
+    const maxRange = Math.max(
+      0,
+      ...u.rangedGroups.flatMap((g) => g.map((w) => w.range))
+    );
+    const isBackline = maxRange >= 36 && u.meleeGroups.every((g) => g.every((w) => w.ap <= 1));
+    const startPos = isSideA
+      ? isBackline
+        ? 0
+        : 4
+      : isBackline
+      ? 8 + startingGap
+      : 4 + startingGap;
+    return {
+      unit: u,
+      pools: u.subPools.map((sp) => ({
+        modelsLeft: sp.maxModels,
+        curW: sp.woundsPerModel,
+        spec: sp
+      })),
+      pos: startPos,
+      engaged: false,
+      stationary: false,
+      advanced: false,
+      chargedThisTurn: false,
+      usedOneShot: false,
+      embarkedInId: null,
+      passengers: [],
+      inReserve: false,
+      usedMysteriousGuardian: false,
+      screened4Plus: false,
+      shootWoundsDealt: 0,
+      meleeWoundsDealt: 0,
+      ptsDestroyed: 0
+    };
+  });
+
+  if (smartTactics) {
+    // 1. Auto-embark short-range infantry (<=18" guns or melee) into eligible Transports!
+    const transports = states
+      .filter((s) => s.unit.transportCapacity > 0)
+      .sort((a, b) => (a.unit.isDedicatedTransport === b.unit.isDedicatedTransport ? b.unit.pts - a.unit.pts : a.unit.isDedicatedTransport ? -1 : 1));
+
+    const infantryCands = states
+      .filter((s) => s.unit.isInfantry && s.unit.transportCapacity === 0 && !s.unit.isTerminator)
+      .sort((a, b) => b.unit.pts - a.unit.pts);
+
+    for (const tr of transports) {
+      let capLeft = tr.unit.transportCapacity;
+      for (const inf of infantryCands) {
+        if (inf.embarkedInId) continue;
+        if (inf.unit.isJumpPack && !tr.unit.canTransportJump) continue;
+        if (inf.unit.isGravis && !tr.unit.canTransportGravis) continue;
+        const maxGunRange = Math.max(0, ...inf.unit.rangedGroups.flatMap((g) => g.map((w) => w.range)));
+        // Dedicated transports MUST embark someone; regular transports embark <=24" short-range/melee units
+        if (!tr.unit.isDedicatedTransport && maxGunRange > 24) continue;
+        const slotMult = inf.unit.isGravis ? 2 : 1;
+        const slotsNeeded = inf.unit.totalStartingModels * slotMult;
+        if (slotsNeeded <= capLeft) {
+          inf.embarkedInId = tr.unit.id;
+          tr.passengers.push(inf.unit.id);
+          capLeft -= slotsNeeded;
+        }
+      }
+    }
+
+    // 2. Apply Knight Defender 4++ screen to up to 2 highest-value friendly Knights on Turn 1
+    const hasDefender = states.some((s) => s.unit.defenderShield4Plus);
+    if (hasDefender) {
+      let screened = 0;
+      for (const s of [...states].sort((a, b) => b.unit.pts - a.unit.pts)) {
+        if (s.unit.defenderShield4Plus) continue;
+        if (s.unit.isVehicle && screened < 2) {
+          s.screened4Plus = true;
+          screened++;
+        }
+      }
+    }
+  }
+
+  return states;
+}
+
+// Compute single-phase Range Bracket alpha strike (Side A shooting/fighting into Side B)
+function computeAlphaBracket(
+  attackers: SimUnit[],
+  attMeta: ReturnType<typeof detectArmyWideDefaults>,
+  defenders: SimUnit[],
+  dist: number,
+  includeMelee: boolean,
+  cover: boolean,
+  trials: number
+): { avgWounds: number; avgPtsKilled: number; iqr: [number, number] } {
+  if (attackers.length === 0 || defenders.length === 0) {
+    return { avgWounds: 0, avgPtsKilled: 0, iqr: [0, 0] };
+  }
+  const woundSamples = new Float64Array(trials);
+  let ptsKilledSum = 0;
+
+  for (let t = 0; t < trials; t++) {
+    const attSide = makeFreshLiveSide(attackers, dist, false, true);
+    const defSide = makeFreshLiveSide(defenders, dist, false, false);
+    for (const a of attSide) {
+      a.pos = 0;
+      a.stationary = dist >= 15 && !includeMelee;
+      a.chargedThisTurn = includeMelee;
+      a.engaged = false;
+    }
+    for (const d of defSide) d.pos = dist;
+
+    // Oath target = highest-points defender
+    const oathTarget = attMeta.oathOfMoment
+      ? [...defSide].sort((a, b) => b.unit.pts - a.unit.pts)[0]?.unit.id || null
+      : null;
+
+    let totalW = 0;
+    // Shooting
+    for (const att of attSide) {
+      const rrPool = {
+        hit: att.unit.rerollOneHit ? 1 : 0,
+        wound: att.unit.rerollOneWound ? 1 : 0,
+        dmg: att.unit.rerollOneDamage ? 1 : 0
+      };
+      // Sort weapon groups from highest max damage to lowest so single-die rerolls go to big guns first
+      const sortedGroups = [...att.unit.rangedGroups].sort(
+        (ga, gb) => Math.max(...gb.map((w) => w.damage.avg)) - Math.max(...ga.map((w) => w.damage.avg))
+      );
+      for (const grp of sortedGroups) {
+        const aliveDefs = defSide.filter(isLiveAlive);
+        if (aliveDefs.length === 0) break;
+        let bestTgt = aliveDefs[0];
+        let bestW = grp[0];
+        let bestScore = -1;
+        for (const candTgt of aliveDefs) {
+          const unitValRatio = candTgt.unit.pts / Math.max(1, candTgt.unit.totalStartingWounds);
+          for (const candW of grp) {
+            const ev = estimateWeaponEv(candW, att, candTgt, dist, cover, false) * unitValRatio;
+            if (ev > bestScore) {
+              bestScore = ev;
+              bestTgt = candTgt;
+              bestW = candW;
+            }
+          }
+        }
+        if (bestScore <= 0) continue;
+        totalW += executeWeaponAttack(bestW, att, bestTgt, {
+          dist,
+          cover,
+          isMelee: false,
+          rrPool,
+          armyMeta: attMeta,
+          round: 2,
+          isOathTarget: bestTgt.unit.id === oathTarget
+        });
+      }
+    }
+
+    // Melee + Charge Mortals
+    if (includeMelee) {
+      let usedCrushing = false;
+      for (const att of attSide) {
+        const aliveDefs = defSide.filter(isLiveAlive);
+        if (aliveDefs.length === 0) break;
+        aliveDefs.sort((a, b) => b.unit.pts - a.unit.pts);
+        const mTgt = aliveDefs[0];
+
+        if (att.unit.hammerOfWrath4Plus) {
+          const mCnt = getLiveModelsLeft(att);
+          for (let i = 0; i < mCnt; i++) {
+            if (d6() >= 4) totalW += applySingleDamagePacket(mTgt, 1).woundsLost;
+          }
+        }
+        if (
+          (att.unit.freeCrushingImpact || (att.unit.freeStratPerTurn && !usedCrushing && att.unit.isVehicle)) &&
+          isLiveAlive(mTgt)
+        ) {
+          if (!att.unit.freeCrushingImpact) usedCrushing = true;
+          let mw = 0;
+          for (let i = 0; i < att.unit.T; i++) if (d6() >= 5) mw++;
+          mw = Math.min(6, mw);
+          for (let i = 0; i < mw; i++) totalW += applySingleDamagePacket(mTgt, 1).woundsLost;
+        }
+
+        const rrPool = {
+          hit: att.unit.rerollOneHit && attMeta.codeChivalricMartial ? 1 : 0,
+          wound: att.unit.rerollOneWound && attMeta.codeChivalricMartial ? 1 : 0,
+          dmg: 0
+        };
+
+        // Select best primary melee weapon per role (bodyguard vs attached) + any Extra Attacks weapons!
+        for (const role of ['bodyguard', 'attached'] as const) {
+          const roleGroups = att.unit.meleeGroups.filter((g) => g[0]?.ownerRole === role);
+          if (roleGroups.length === 0 || !isLiveAlive(mTgt)) continue;
+          let bestW: ParsedSimWeapon | null = null;
+          let bestEv = -1;
+          for (const grp of roleGroups) {
+            for (const candW of grp) {
+              const ev = estimateWeaponEv(candW, att, mTgt, 0, false, true);
+              if (ev > bestEv) {
+                bestEv = ev;
+                bestW = candW;
+              }
+            }
+          }
+          if (bestW && bestEv > 0) {
+            totalW += executeWeaponAttack(bestW, att, mTgt, {
+              dist: 0,
+              cover: false,
+              isMelee: true,
+              rrPool,
+              armyMeta: attMeta,
+              round: 2,
+              isOathTarget: mTgt.unit.id === oathTarget
+            });
+          }
+        }
+
+        for (const grp of att.unit.extraMeleeGroups) {
+          if (!isLiveAlive(mTgt)) break;
+          totalW += executeWeaponAttack(grp[0], att, mTgt, {
+            dist: 0,
+            cover: false,
+            isMelee: true,
+            rrPool,
+            armyMeta: attMeta,
+            round: 2,
+            isOathTarget: mTgt.unit.id === oathTarget
+          });
+        }
+      }
+    }
+
+    woundSamples[t] = totalW;
+    let killedPts = 0;
+    for (const d of defSide) {
+      const fracLost = 1 - getLiveWoundsLeft(d) / Math.max(1, d.unit.totalStartingWounds);
+      killedPts += d.unit.pts * Math.max(0, Math.min(1, fracLost));
+    }
+    ptsKilledSum += killedPts;
+  }
+
+  woundSamples.sort();
+  const mean = woundSamples.reduce((a, b) => a + b, 0) / trials;
+  return {
+    avgWounds: mean,
+    avgPtsKilled: ptsKilledSum / trials,
+    iqr: [
+      Math.round(woundSamples[Math.floor(trials * 0.25)]),
+      Math.round(woundSamples[Math.floor(trials * 0.75)])
+    ]
+  };
+}
+
+// Run 4-Round Turn-by-Turn Battle Simulation for a fixed turn order (firstIsA: true | false)
+function simulateFourRoundMatch(
+  unitsA: SimUnit[],
+  metaA: ReturnType<typeof detectArmyWideDefaults>,
+  unitsB: SimUnit[],
+  metaB: ReturnType<typeof detectArmyWideDefaults>,
+  firstIsA: boolean,
+  settings: SimSettings,
+  gamesCount: number
+) {
+  const totalPtsA = Math.max(1, unitsA.reduce((s, u) => s + u.pts, 0));
+  const totalPtsB = Math.max(1, unitsB.reduce((s, u) => s + u.pts, 0));
+  const totalWoundsA = Math.max(1, unitsA.reduce((s, u) => s + u.totalStartingWounds, 0));
+  const totalWoundsB = Math.max(1, unitsB.reduce((s, u) => s + u.totalStartingWounds, 0));
+
+  const roundAgg = [1, 2, 3, 4].map((round) => ({
+    round,
+    aShootW: 0,
+    aMeleeW: 0,
+    bShootW: 0,
+    bMeleeW: 0,
+    aPtsLeft: 0,
+    bPtsLeft: 0,
+    aWoundsLeft: 0,
+    bWoundsLeft: 0,
+    aTablings: 0,
+    bTablings: 0
+  }));
+
+  const mvpAccA = new Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>();
+  const mvpAccB = new Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>();
+  for (const u of unitsA) mvpAccA.set(u.id, { shootW: 0, meleeW: 0, ptsKilled: 0, survived: 0 });
+  for (const u of unitsB) mvpAccB.set(u.id, { shootW: 0, meleeW: 0, ptsKilled: 0, survived: 0 });
+
+  let winsA = 0;
+  let winsB = 0;
+
+  for (let g = 0; g < gamesCount; g++) {
+    const sideA = makeFreshLiveSide(unitsA, settings.startingGap, settings.smartTactics, true);
+    const sideB = makeFreshLiveSide(unitsB, settings.startingGap, settings.smartTactics, false);
+    const mapA = new Map(sideA.map((s) => [s.unit.id, s]));
+    const mapB = new Map(sideB.map((s) => [s.unit.id, s]));
+
+    // Smart Strategic Reserves when Going Second against heavy long-range shooting!
+    const setupSecondTurnReserves = (goingSecondSide: LiveUnitState[], totalPts: number) => {
+      if (!settings.smartTactics || goingSecondSide.length <= 1) return;
+      const cap = totalPts * 0.5;
+      let resPts = 0;
+      // Prioritize high-value short-range / melee units not already embarked
+      const cands = goingSecondSide
+        .filter((s) => !s.embarkedInId && s.passengers.length === 0 && !s.unit.defenderShield4Plus)
+        .filter((s) => {
+          const maxRng = Math.max(0, ...s.unit.rangedGroups.flatMap((gr) => gr.map((w) => w.range)));
+          const strongMelee = s.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.damage.avg >= 2));
+          return s.unit.hasDeepStrike || maxRng <= 24 || strongMelee;
+        })
+        .sort((a, b) => b.unit.pts - a.unit.pts);
+
+      for (const c of cands) {
+        // Always leave at least 50% of points on the battlefield
+        if (resPts + c.unit.pts <= cap) {
+          c.inReserve = true;
+          resPts += c.unit.pts;
+        }
+      }
+    };
+
+    if (firstIsA) setupSecondTurnReserves(sideB, totalPtsB);
+    else setupSecondTurnReserves(sideA, totalPtsA);
+
+    const runPlayerTurn = (
+      active: LiveUnitState[],
+      activeMap: Map<string, LiveUnitState>,
+      activeMeta: ReturnType<typeof detectArmyWideDefaults>,
+      enemy: LiveUnitState[],
+      enemyMap: Map<string, LiveUnitState>,
+      round: number,
+      isSideA: boolean
+    ) => {
+      if (!enemy.some(isLiveAlive) || !active.some(isLiveAlive)) return;
+
+      let cp = 2;
+      const dir = isSideA ? 1 : -1;
+      const devDoc = activeMeta.combatDoctrines && round === 1;
+      const assDoc = (activeMeta.assaultDocT2 || activeMeta.waaagh) && round === 2;
+
+      const getClosestEnemy = (fromPos: number): LiveUnitState | null => {
+        const aliveE = enemy.filter((e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve);
+        if (aliveE.length === 0) return null;
+        aliveE.sort((a, b) => Math.abs(a.pos - fromPos) - Math.abs(b.pos - fromPos));
+        return aliveE[0];
+      };
+
+      const stepToward = (fromPos: number, targetPos: number, maxStep: number, minStandOff = 2): number => {
+        const curGap = Math.abs(targetPos - fromPos);
+        if (curGap <= minStandOff) return fromPos;
+        const moveAmt = Math.min(maxStep, curGap - minStandOff);
+        return fromPos + Math.sign(targetPos - fromPos || dir) * moveAmt;
+      };
+
+      // 1. Command phase regeneration
+      for (const u of active) {
+        if (!isLiveAlive(u)) continue;
+        if (u.unit.regenPerTurn > 0) {
+          const p = u.pools.find((x) => x.modelsLeft > 0 && x.curW < x.spec.woundsPerModel);
+          if (p) p.curW = Math.min(p.spec.woundsPerModel, p.curW + u.unit.regenPerTurn);
+        }
+        if (round > 1) u.screened4Plus = false;
+      }
+
+      // 2. Movement & Reserves Arrival
+      for (const u of active) {
+        if (!isLiveAlive(u) || u.embarkedInId) continue;
+        u.stationary = false;
+        u.advanced = false;
+        u.chargedThisTurn = false;
+        if (u.engaged) {
+          if (!enemy.some((e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve && unitDistance(u, e) <= 2)) {
+            u.engaged = false;
+          } else {
+            continue;
+          }
+        }
+
+        const nearestE = getClosestEnemy(u.pos);
+        const enemyFrontPos = nearestE ? nearestE.pos : isSideA ? 4 + settings.startingGap : 4;
+
+        if (u.inReserve) {
+          if (round >= 2 || u.usedMysteriousGuardian) {
+            u.inReserve = false;
+            u.pos = enemyFrontPos - dir * 9; // Arrive >9" away from enemy frontline!
+          }
+          continue;
+        }
+
+        const curDist = Math.abs(enemyFrontPos - u.pos);
+        const effM = u.unit.M + (u.unit.ramJetsD3Move ? d3() : 0);
+        const maxGunRng = Math.max(0, ...u.unit.rangedGroups.flatMap((gr) => gr.map((w) => w.range)));
+        const hasMelta = u.unit.rangedGroups.some((gr) => gr.some((w) => w.melta > 0));
+        const hasConversion = u.unit.rangedGroups.some((gr) => gr.some((w) => w.conversion));
+        const wantsMelee = u.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.strength >= 7));
+
+        // Transport Disembark logic
+        if (u.passengers.length > 0 && curDist <= 21) {
+          u.pos = stepToward(u.pos, enemyFrontPos, effM, 5);
+          for (const pid of u.passengers) {
+            const pass = activeMap.get(pid);
+            if (pass && pass.embarkedInId === u.unit.id) {
+              pass.embarkedInId = null;
+              pass.pos = stepToward(u.pos, enemyFrontPos, 3, 2);
+            }
+          }
+          u.passengers = [];
+          continue;
+        }
+
+        if (hasConversion && !wantsMelee) {
+          if (curDist > 24) u.pos = stepToward(u.pos, enemyFrontPos, effM, 13);
+          else u.stationary = true;
+          continue;
+        }
+
+        if (!wantsMelee && !hasMelta && maxGunRng >= 36 && curDist <= maxGunRng) {
+          u.stationary = true;
+          continue;
+        }
+
+        if (devDoc || (assDoc && wantsMelee && curDist > effM + 5)) {
+          u.pos = stepToward(u.pos, enemyFrontPos, effM + d6(), 2);
+          u.advanced = true;
+        } else {
+          u.pos = stepToward(u.pos, enemyFrontPos, effM, wantsMelee ? 2 : 8);
+        }
+      }
+
+      // Explosives Stratagem (1 CP -> 6D6 on 4+ = ~3 MW within 8")
+      let turnShootW = 0;
+      if (cp > 0) {
+        let bestExpPair: { carrier: LiveUnitState; target: LiveUnitState } | null = null;
+        for (const u of active) {
+          if (!isLiveAlive(u) || u.embarkedInId || u.inReserve || u.engaged || u.advanced || !u.unit.hasExplosives) continue;
+          const in8 = enemy
+            .filter((e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve && !e.engaged && unitDistance(u, e) <= 8)
+            .sort((a, b) => b.unit.pts - a.unit.pts)[0];
+          if (in8) {
+            bestExpPair = { carrier: u, target: in8 };
+            break;
+          }
+        }
+        if (bestExpPair) {
+          cp--;
+          const { carrier: expCarrier, target: nearEnemy } = bestExpPair;
+          const wBefore = getLiveWoundsLeft(nearEnemy);
+          for (let i = 0; i < 6; i++) {
+            if (d6() >= 4) applySingleDamagePacket(nearEnemy, 1);
+          }
+          const dealt = wBefore - getLiveWoundsLeft(nearEnemy);
+          turnShootW += dealt;
+          expCarrier.shootWoundsDealt += dealt;
+          expCarrier.ptsDestroyed += (dealt / Math.max(1, nearEnemy.unit.totalStartingWounds)) * nearEnemy.unit.pts;
+        }
+      }
+
+      // 3. Shooting Phase
+      const oathTargetId = activeMeta.oathOfMoment
+        ? enemy
+            .filter((e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve)
+            .sort((a, b) => b.unit.pts - a.unit.pts)[0]?.unit.id || null
+        : null;
+
+      for (const att of active) {
+        if (!isLiveAlive(att) || att.embarkedInId || att.inReserve) continue;
+        if (att.advanced && !devDoc && !att.unit.rangedGroups.some((gr) => gr.some((w) => w.assault))) continue;
+        if (att.engaged && !att.unit.isVehicle && !att.unit.isMonster) continue;
+
+        const rrPool = {
+          hit: att.unit.rerollOneHit ? 1 : 0,
+          wound: att.unit.rerollOneWound ? 1 : 0,
+          dmg: att.unit.rerollOneDamage ? 1 : 0
+        };
+
+        const sortedGroups = [...att.unit.rangedGroups].sort(
+          (ga, gb) => Math.max(...gb.map((w) => w.damage.avg)) - Math.max(...ga.map((w) => w.damage.avg))
+        );
+
+        for (const grp of sortedGroups) {
+          if (att.advanced && !devDoc && !grp.some((w) => w.assault)) continue;
+          const legalTargets = enemy.filter(
+            (e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve && (!e.engaged || grp.every((w) => w.blast === 0))
+          );
+          if (legalTargets.length === 0) break;
+
+          let bestTgt = legalTargets[0];
+          let bestW = grp[0];
+          let bestScore = -1;
+          for (const candTgt of legalTargets) {
+            const dCheck = unitDistance(att, candTgt);
+            const coverHere = settings.coverMode === 'standard' && dCheck > 12;
+            const valPerW = candTgt.unit.pts / Math.max(1, candTgt.unit.totalStartingWounds);
+            for (const candW of grp) {
+              const ev = estimateWeaponEv(candW, att, candTgt, dCheck, coverHere, false) * valPerW;
+              if (ev > bestScore) {
+                bestScore = ev;
+                bestTgt = candTgt;
+                bestW = candW;
+              }
+            }
+          }
+          if (bestScore <= 0) continue;
+
+          const dActual = unitDistance(att, bestTgt);
+          const coverActual = settings.coverMode === 'standard' && dActual > 12;
+          const wasAlive = isLiveAlive(bestTgt);
+          const dealt = executeWeaponAttack(bestW, att, bestTgt, {
+            dist: dActual,
+            cover: coverActual,
+            isMelee: false,
+            rrPool,
+            armyMeta: activeMeta,
+            round,
+            isOathTarget: bestTgt.unit.id === oathTargetId
+          });
+          turnShootW += dealt;
+          att.shootWoundsDealt += dealt;
+          att.ptsDestroyed += (dealt / Math.max(1, bestTgt.unit.totalStartingWounds)) * bestTgt.unit.pts;
+
+          // Emergency disembark if transport destroyed!
+          if (wasAlive && !isLiveAlive(bestTgt) && bestTgt.passengers.length > 0) {
+            for (const pid of bestTgt.passengers) {
+              const pass = enemyMap.get(pid);
+              if (pass && pass.embarkedInId === bestTgt.unit.id) {
+                pass.embarkedInId = null;
+                pass.pos = bestTgt.pos;
+                const mCnt = getLiveModelsLeft(pass);
+                for (let m = 0; m < mCnt; m++) {
+                  if (d6() === 1) applySingleDamagePacket(pass, 1);
+                }
+              }
+            }
+            bestTgt.passengers = [];
+          }
+        }
+      }
+
+      // 4. Charge & Fight Phase
+      let turnMeleeW = 0;
+      let usedCrushingThisPhase = false;
+      for (const att of active) {
+        if (!isLiveAlive(att) || att.embarkedInId || att.inReserve || att.engaged) continue;
+        if (att.advanced && !assDoc) continue;
+        const wantsCharge =
+          att.unit.hammerOfWrath4Plus ||
+          att.unit.freeCrushingImpact ||
+          att.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.strength >= 7)) ||
+          att.unit.meleeGroups.some((gr) => gr.some((w) => w.attacks.avg * w.count >= 12));
+        if (!wantsCharge) continue;
+
+        const legalChargeTargets = enemy
+          .filter((e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve && unitDistance(att, e) <= 12)
+          .sort((a, b) => unitDistance(att, a) - unitDistance(att, b) || b.unit.pts - a.unit.pts);
+        if (legalChargeTargets.length === 0) continue;
+
+        const cTgt = legalChargeTargets[0];
+        const chargeNeed = Math.ceil(unitDistance(att, cTgt));
+
+        let cRoll = d6() + d6();
+        if (cRoll < chargeNeed && cp > 0 && att.unit.pts >= 250) {
+          cp--;
+          cRoll = d6() + d6();
+        }
+        if (cRoll >= chargeNeed) {
+          att.engaged = true;
+          att.chargedThisTurn = true;
+          att.pos = cTgt.pos - dir * 1;
+          cTgt.engaged = true;
+
+          // Charge Mortal Wounds
+          if (att.unit.hammerOfWrath4Plus) {
+            const mCnt = getLiveModelsLeft(att);
+            let mwDealt = 0;
+            for (let i = 0; i < mCnt; i++) {
+              if (d6() >= 4) mwDealt += applySingleDamagePacket(cTgt, 1).woundsLost;
+            }
+            turnMeleeW += mwDealt;
+            att.meleeWoundsDealt += mwDealt;
+            att.ptsDestroyed += (mwDealt / Math.max(1, cTgt.unit.totalStartingWounds)) * cTgt.unit.pts;
+          }
+          if (
+            (att.unit.freeCrushingImpact || (!usedCrushingThisPhase && (att.unit.freeStratPerTurn || cp > 0) && (att.unit.isVehicle || att.unit.isMonster) && att.unit.T >= 10)) &&
+            isLiveAlive(cTgt)
+          ) {
+            if (!att.unit.freeCrushingImpact) {
+              if (!att.unit.freeStratPerTurn) cp--;
+              usedCrushingThisPhase = true;
+            }
+            let mw = 0;
+            for (let i = 0; i < att.unit.T; i++) if (d6() >= 5) mw++;
+            mw = Math.min(6, mw);
+            let mwDealt = 0;
+            for (let i = 0; i < mw; i++) mwDealt += applySingleDamagePacket(cTgt, 1).woundsLost;
+            turnMeleeW += mwDealt;
+            att.meleeWoundsDealt += mwDealt;
+            att.ptsDestroyed += (mwDealt / Math.max(1, cTgt.unit.totalStartingWounds)) * cTgt.unit.pts;
+          }
+        }
+      }
+
+      // Fight activations (Active player's engaged units + Opponent's engaged units fight back!)
+      const resolveMeleeFighter = (
+        fighter: LiveUnitState,
+        opponents: LiveUnitState[],
+        oppMap: Map<string, LiveUnitState>,
+        fMeta: ReturnType<typeof detectArmyWideDefaults>,
+        fOathId: string | null
+      ): number => {
+        if (!isLiveAlive(fighter) || !fighter.engaged) return 0;
+        const engagedEnemies = opponents.filter(
+          (e) => isLiveAlive(e) && !e.embarkedInId && !e.inReserve && unitDistance(fighter, e) <= 2.5
+        );
+        if (engagedEnemies.length === 0) {
+          fighter.engaged = false;
+          return 0;
+        }
+        engagedEnemies.sort((a, b) => b.unit.pts - a.unit.pts);
+        const mTgt = engagedEnemies[0];
+        const wasAlive = isLiveAlive(mTgt);
+
+        const rrPool = {
+          hit: fighter.unit.rerollOneHit && fMeta.codeChivalricMartial ? 1 : 0,
+          wound: fighter.unit.rerollOneWound && fMeta.codeChivalricMartial ? 1 : 0,
+          dmg: 0
+        };
+
+        let dealtSum = 0;
+        for (const role of ['bodyguard', 'attached'] as const) {
+          const roleGroups = fighter.unit.meleeGroups.filter((gr) => gr[0]?.ownerRole === role);
+          if (roleGroups.length === 0 || !isLiveAlive(mTgt)) continue;
+          let bestW: ParsedSimWeapon | null = null;
+          let bestEv = -1;
+          for (const grp of roleGroups) {
+            for (const candW of grp) {
+              const ev = estimateWeaponEv(candW, fighter, mTgt, 0, false, true);
+              if (ev > bestEv) {
+                bestEv = ev;
+                bestW = candW;
+              }
+            }
+          }
+          if (bestW && bestEv > 0) {
+            dealtSum += executeWeaponAttack(bestW, fighter, mTgt, {
+              dist: 0,
+              cover: false,
+              isMelee: true,
+              rrPool,
+              armyMeta: fMeta,
+              round,
+              isOathTarget: mTgt.unit.id === fOathId
+            });
+          }
+        }
+        for (const grp of fighter.unit.extraMeleeGroups) {
+          if (!isLiveAlive(mTgt)) break;
+          dealtSum += executeWeaponAttack(grp[0], fighter, mTgt, {
+            dist: 0,
+            cover: false,
+            isMelee: true,
+            rrPool,
+            armyMeta: fMeta,
+            round,
+            isOathTarget: mTgt.unit.id === fOathId
+          });
+        }
+
+        fighter.meleeWoundsDealt += dealtSum;
+        fighter.ptsDestroyed += (dealtSum / Math.max(1, mTgt.unit.totalStartingWounds)) * mTgt.unit.pts;
+
+        if (wasAlive && !isLiveAlive(mTgt) && mTgt.passengers.length > 0) {
+          for (const pid of mTgt.passengers) {
+            const pass = oppMap.get(pid);
+            if (pass && pass.embarkedInId === mTgt.unit.id) {
+              pass.embarkedInId = null;
+              pass.pos = mTgt.pos;
+            }
+          }
+          mTgt.passengers = [];
+        }
+        return dealtSum;
+      };
+
+      // Chargers (Fights First) swing first, then alternating ongoing combats / enemy clapback!
+      for (const att of active.filter((u) => u.chargedThisTurn)) {
+        turnMeleeW += resolveMeleeFighter(att, enemy, enemyMap, activeMeta, oathTargetId);
+      }
+      const enemyMetaRef = isSideA ? metaB : metaA;
+      let enemyClapbackW = 0;
+      for (const def of enemy.filter((e) => isLiveAlive(e) && e.engaged)) {
+        enemyClapbackW += resolveMeleeFighter(def, active, activeMap, enemyMetaRef, null);
+      }
+      for (const att of active.filter((u) => !u.chargedThisTurn && u.engaged)) {
+        turnMeleeW += resolveMeleeFighter(att, enemy, enemyMap, activeMeta, oathTargetId);
+      }
+
+      // End of turn: Opponent's Mysterious Guardian pickup if unengaged & >14" from nearest attacker
+      for (const e of enemy) {
+        const closestAtt = active
+          .filter((a) => isLiveAlive(a) && !a.embarkedInId && !a.inReserve)
+          .sort((a, b) => unitDistance(e, a) - unitDistance(e, b))[0];
+        const gapToAtt = closestAtt ? unitDistance(e, closestAtt) : 99;
+        if (isLiveAlive(e) && e.unit.hasMysteriousGuardian && !e.usedMysteriousGuardian && !e.engaged && !e.inReserve && gapToAtt > 14) {
+          e.usedMysteriousGuardian = true;
+          e.inReserve = true;
+        }
+      }
+
+      if (isSideA) {
+        roundAgg[round - 1].aShootW += turnShootW;
+        roundAgg[round - 1].aMeleeW += turnMeleeW;
+        roundAgg[round - 1].bMeleeW += enemyClapbackW;
+      } else {
+        roundAgg[round - 1].bShootW += turnShootW;
+        roundAgg[round - 1].bMeleeW += turnMeleeW;
+        roundAgg[round - 1].aMeleeW += enemyClapbackW;
+      }
+    };
+
+    for (let r = 1; r <= 4; r++) {
+      if (sideA.some(isLiveAlive) && sideB.some(isLiveAlive)) {
+        if (firstIsA) {
+          runPlayerTurn(sideA, mapA, metaA, sideB, mapB, r, true);
+          runPlayerTurn(sideB, mapB, metaB, sideA, mapA, r, false);
+        } else {
+          runPlayerTurn(sideB, mapB, metaB, sideA, mapA, r, false);
+          runPlayerTurn(sideA, mapA, metaA, sideB, mapB, r, true);
+        }
+      }
+
+      const aPtsNow = sideA.filter(isLiveAlive).reduce((s, u) => s + u.unit.pts, 0);
+      const bPtsNow = sideB.filter(isLiveAlive).reduce((s, u) => s + u.unit.pts, 0);
+      const aWNow = sideA.reduce((s, u) => s + getLiveWoundsLeft(u), 0);
+      const bWNow = sideB.reduce((s, u) => s + getLiveWoundsLeft(u), 0);
+
+      roundAgg[r - 1].aPtsLeft += aPtsNow;
+      roundAgg[r - 1].bPtsLeft += bPtsNow;
+      roundAgg[r - 1].aWoundsLeft += aWNow;
+      roundAgg[r - 1].bWoundsLeft += bWNow;
+      if (bPtsNow === 0 && aPtsNow > 0) roundAgg[r - 1].aTablings++;
+      if (aPtsNow === 0 && bPtsNow > 0) roundAgg[r - 1].bTablings++;
+    }
+
+    // Determine game winner by tabling or remaining army value % (proportional to starting points!)
+    const finalAFrac = sideA.reduce((s, u) => s + (getLiveWoundsLeft(u) / Math.max(1, u.unit.totalStartingWounds)) * u.unit.pts, 0) / totalPtsA;
+    const finalBFrac = sideB.reduce((s, u) => s + (getLiveWoundsLeft(u) / Math.max(1, u.unit.totalStartingWounds)) * u.unit.pts, 0) / totalPtsB;
+
+    if (finalBFrac <= 0.001 && finalAFrac > 0.001) winsA++;
+    else if (finalAFrac <= 0.001 && finalBFrac > 0.001) winsB++;
+    else if (finalAFrac > finalBFrac + 0.03) winsA++;
+    else if (finalBFrac > finalAFrac + 0.03) winsB++;
+
+    for (const s of sideA) {
+      const acc = mvpAccA.get(s.unit.id)!;
+      acc.shootW += s.shootWoundsDealt;
+      acc.meleeW += s.meleeWoundsDealt;
+      acc.ptsKilled += s.ptsDestroyed;
+      if (isLiveAlive(s)) acc.survived++;
+    }
+    for (const s of sideB) {
+      const acc = mvpAccB.get(s.unit.id)!;
+      acc.shootW += s.shootWoundsDealt;
+      acc.meleeW += s.meleeWoundsDealt;
+      acc.ptsKilled += s.ptsDestroyed;
+      if (isLiveAlive(s)) acc.survived++;
+    }
+  }
+
+  const trajectory: RoundTrajectoryPoint[] = roundAgg.map((ra) => ({
+    round: ra.round,
+    aShootW: ra.aShootW / gamesCount,
+    aMeleeW: ra.aMeleeW / gamesCount,
+    bShootW: ra.bShootW / gamesCount,
+    bMeleeW: ra.bMeleeW / gamesCount,
+    aPtsLeft: Math.round(ra.aPtsLeft / gamesCount),
+    bPtsLeft: Math.round(ra.bPtsLeft / gamesCount),
+    aWoundsPct: Math.round((ra.aWoundsLeft / gamesCount / totalWoundsA) * 100),
+    bWoundsPct: Math.round((ra.bWoundsLeft / gamesCount / totalWoundsB) * 100),
+    aCumWinPct: Number(((ra.aTablings / gamesCount) * 100).toFixed(1)),
+    bCumWinPct: Number(((ra.bTablings / gamesCount) * 100).toFixed(1))
+  }));
+
+  return {
+    winAPct: (winsA / gamesCount) * 100,
+    winBPct: (winsB / gamesCount) * 100,
+    trajectory,
+    mvpAccA,
+    mvpAccB
+  };
+}
+
+export function runMatchupSimulation(
+  rosterA: ArmyRoster,
+  rosterB: ArmyRoster,
+  settings: SimSettings,
+  factionDataA?: FactionDetail | null,
+  factionDataB?: FactionDetail | null,
+  aiAdjA?: AiArmyRuleAdjustment | null,
+  aiAdjB?: AiArmyRuleAdjustment | null
+): SimulationReport {
+  const t0 = performance.now();
+  const builtA = buildSimArmy(rosterA, factionDataA, aiAdjA);
+  const builtB = buildSimArmy(rosterB, factionDataB, aiAdjB);
+
+  const gamesPerOrder = Math.max(250, Math.floor((settings.trials || 1200) / 2));
+  const alphaTrials = Math.max(400, Math.floor((settings.trials || 1200) * 0.6));
+  const useCover = settings.coverMode === 'standard';
+
+  const resAFirst = simulateFourRoundMatch(
+    builtA.units,
+    builtA.meta,
+    builtB.units,
+    builtB.meta,
+    true,
+    settings,
+    gamesPerOrder
+  );
+  const resBFirst = simulateFourRoundMatch(
+    builtA.units,
+    builtA.meta,
+    builtB.units,
+    builtB.meta,
+    false,
+    settings,
+    gamesPerOrder
+  );
+
+  const overallWinA = Number(((resAFirst.winAPct + resBFirst.winAPct) / 2).toFixed(1));
+  const overallWinB = Number(((resAFirst.winBPct + resBFirst.winBPct) / 2).toFixed(1));
+  const overallDraw = Number(Math.max(0, 100 - overallWinA - overallWinB).toFixed(1));
+  const firstTurnSwing = Number(Math.abs(resAFirst.winAPct - resBFirst.winAPct).toFixed(1));
+
+  // Range Bracket Alpha Strike Matrix
+  const bracketDefs: { key: RangeBracketResult['key']; label: string; subLabel: string; dist: number; melee: boolean; cover: boolean }[] = [
+    { key: 'long', label: 'Long Range (>24")', subLabel: 'Turn 1 Opening Salvos (30")', dist: 30, melee: false, cover: useCover },
+    { key: 'mid', label: 'Mid Range (18")', subLabel: '24" Guns Active, Outside Melta', dist: 18, melee: false, cover: useCover },
+    { key: 'close', label: 'Point-Blank / Melta (<=9")', subLabel: 'All Melta & Rapid Fire Active', dist: 9, melee: false, cover: false },
+    { key: 'combined', label: 'Full Combined Arms', subLabel: 'Point-Blank Shooting + Melee Charges', dist: 9, melee: true, cover: false }
+  ];
+
+  const rangeBrackets: RangeBracketResult[] = bracketDefs.map((bd) => {
+    const aToB = computeAlphaBracket(builtA.units, builtA.meta, builtB.units, bd.dist, bd.melee, bd.cover, alphaTrials);
+    const bToA = computeAlphaBracket(builtB.units, builtB.meta, builtA.units, bd.dist, bd.melee, bd.cover, alphaTrials);
+    return {
+      key: bd.key,
+      label: bd.label,
+      subLabel: bd.subLabel,
+      armyAWounds: Number(aToB.avgWounds.toFixed(1)),
+      armyAPtsKilled: Math.round(aToB.avgPtsKilled),
+      armyAIqr: aToB.iqr,
+      armyBWounds: Number(bToA.avgWounds.toFixed(1)),
+      armyBPtsKilled: Math.round(bToA.avgPtsKilled),
+      armyBIqr: bToA.iqr
+    };
+  });
+
+  // Combine MVP stats across both turn orders
+  const totalGames = gamesPerOrder * 2;
+  const buildMvpList = (
+    units: SimUnit[],
+    acc1: Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>,
+    acc2: Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>
+  ): UnitMvpEntry[] => {
+    return units
+      .map((u) => {
+        const s1 = acc1.get(u.id)!;
+        const s2 = acc2.get(u.id)!;
+        const avgShoot = (s1.shootW + s2.shootW) / totalGames;
+        const avgMelee = (s1.meleeW + s2.meleeW) / totalGames;
+        const avgPts = (s1.ptsKilled + s2.ptsKilled) / totalGames;
+        const surv = ((s1.survived + s2.survived) / totalGames) * 100;
+        return {
+          id: u.id,
+          name: u.name,
+          pts: u.pts,
+          totalWounds: u.totalStartingWounds,
+          avgShootWounds: Number(avgShoot.toFixed(1)),
+          avgMeleeWounds: Number(avgMelee.toFixed(1)),
+          avgTotalWoundsDealt: Number((avgShoot + avgMelee).toFixed(1)),
+          avgPtsDestroyed: Math.round(avgPts),
+          roi: Number((avgPts / Math.max(1, u.pts)).toFixed(2)),
+          survivalPct: Math.round(surv),
+          badges: u.detectedBadges
+        };
+      })
+      .sort((a, b) => b.avgPtsDestroyed - a.avgPtsDestroyed || b.avgTotalWoundsDealt - a.avgTotalWoundsDealt);
+  };
+
+  const mvpA = buildMvpList(builtA.units, resAFirst.mvpAccA, resBFirst.mvpAccA);
+  const mvpB = buildMvpList(builtB.units, resAFirst.mvpAccB, resBFirst.mvpAccB);
+
+  const armyAPts = builtA.units.reduce((s, u) => s + u.pts, 0);
+  const armyBPts = builtB.units.reduce((s, u) => s + u.pts, 0);
+  const armyAWounds = builtA.units.reduce((s, u) => s + u.totalStartingWounds, 0);
+  const armyBWounds = builtB.units.reduce((s, u) => s + u.totalStartingWounds, 0);
+
+  return {
+    armyAName: rosterA.name,
+    armyAFaction:
+      rosterA.subFactionName && rosterA.subFactionName !== rosterA.factionName
+        ? `${rosterA.factionName} (${rosterA.subFactionName})`
+        : rosterA.factionName,
+    armyAPts,
+    armyATotalWounds: armyAWounds,
+    armyAUnitCount: builtA.units.length,
+    armyADetectedRules: builtA.detectedRules,
+    armyBName: rosterB.name,
+    armyBFaction:
+      rosterB.subFactionName && rosterB.subFactionName !== rosterB.factionName
+        ? `${rosterB.factionName} (${rosterB.subFactionName})`
+        : rosterB.factionName,
+    armyBPts,
+    armyBTotalWounds: armyBWounds,
+    armyBUnitCount: builtB.units.length,
+    armyBDetectedRules: builtB.detectedRules,
+    overallWinA,
+    overallWinB,
+    overallDraw,
+    aFirstWinA: Number(resAFirst.winAPct.toFixed(1)),
+    aFirstWinB: Number(resAFirst.winBPct.toFixed(1)),
+    bFirstWinA: Number(resBFirst.winAPct.toFixed(1)),
+    bFirstWinB: Number(resBFirst.winBPct.toFixed(1)),
+    firstTurnSwing,
+    trajectoryAFirst: resAFirst.trajectory,
+    trajectoryBFirst: resBFirst.trajectory,
+    rangeBrackets,
+    mvpA,
+    mvpB,
+    computeTimeMs: Math.round(performance.now() - t0)
+  };
+}
