@@ -20,7 +20,8 @@ import {
   ChevronUp,
   RotateCcw,
   Check,
-  Swords
+  Swords,
+  Crosshair
 } from 'lucide-react';
 import { ArmyRoster } from '../types/roster';
 import { validateClientRoster } from '../utils/validator';
@@ -28,6 +29,7 @@ import { saveRoster, loadAllRosters } from '../utils/storage';
 import { OwnedModelsView } from './OwnedModelsView';
 import { SettingsView } from './SettingsView';
 import { PlayNowView } from './playNow/PlayNowView';
+import { MatchupSimulatorView } from './MatchupSimulatorView';
 import { ImportRosterModal } from './ImportRosterModal';
 import { PromoteStagingModal } from './PromoteStagingModal';
 import { isStagingBuild } from './StagingBanner';
@@ -58,7 +60,7 @@ interface LandingPageProps {
   onOpenAiRules?: () => void;
   onOpenAiSettings?: () => void;
   onOpenFeedback?: () => void;
-  initialNav?: 'armies' | 'play' | 'owned' | 'settings';
+  initialNav?: 'armies' | 'play' | 'sim' | 'owned' | 'settings';
   autoResumePlayNow?: boolean;
   onOpenArmyInPlayMode?: (rosterId: string) => void;
 }
@@ -81,7 +83,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<'armies' | 'play' | 'owned' | 'settings'>(initialNav);
+  const [activeNav, setActiveNav] = useState<'armies' | 'play' | 'sim' | 'owned' | 'settings'>(initialNav);
   const [ownedModels, setOwnedModels] = useState<Record<string, OwnedFactionInventory>>(() => loadAllOwnedModels());
   const totalOwnedModels = getTotalOwnedModelsCount(ownedModels);
   const logoClickTimestampsRef = useRef<number[]>([]);
@@ -335,9 +337,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => setActiveNav('play')}
                 title="Play Now — 11e Mission & Battle Tracker"
                 aria-label="Play Now"
-                className="flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors text-theme-text-secondary hover:bg-theme-surface-hover hover:text-amber-300 border border-transparent"
+                className={`flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors ${
+                  activeNav === 'play'
+                    ? 'bg-theme-accent/20 text-theme-accent-soft border border-theme-accent/40 shadow-sm'
+                    : 'text-theme-text-secondary hover:bg-theme-surface-hover hover:text-amber-300 border border-transparent'
+                }`}
               >
                 <Swords className="w-5 h-5 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveNav('sim')}
+                title="Battle Simulator — Monte Carlo + AI Matchup Engine"
+                aria-label="Battle Simulator"
+                className={`flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium transition-colors ${
+                  activeNav === 'sim'
+                    ? 'bg-theme-accent/20 text-theme-accent-soft border border-theme-accent/40 shadow-sm'
+                    : 'text-theme-text-secondary hover:bg-theme-surface-hover hover:text-theme-text border border-transparent'
+                }`}
+              >
+                <Crosshair className="w-5 h-5 shrink-0" />
               </button>
 
               <button
@@ -427,6 +447,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onOpenMyArmyPlayMode={onOpenArmyInPlayMode}
               onFullscreenChange={setPlayNowFullscreen}
               autoResume={autoResumePlayNow}
+            />
+          ) : activeNav === 'sim' ? (
+            <MatchupSimulatorView
+              rosters={rosters}
+              onExitToArmies={() => setActiveNav('armies')}
+              onOpenAiSettings={onOpenAiSettings}
             />
           ) : activeNav === 'settings' ? (
             <SettingsView
