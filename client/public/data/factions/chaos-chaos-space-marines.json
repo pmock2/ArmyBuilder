@@ -670,7 +670,7 @@
       "id": "56cd-b0f6-199-92c7",
       "name": "Soul Link",
       "pts": 5,
-      "description": "At the start of your Command phase, you can select one other HERETIC ASTARTES INFANTRY CHARACTER model from your army (excluding EPIC HEROES). Until the start of your next Command phase, the bearer gains the PSYKER keyword, and replace the bearer's datasheet abilities with the datasheet abilities of the CHARACTER you selected.",
+      "description": "Heretic Astartes Infantry model only. (Once per battle, per army) At the start of the first battle round, you can use this ability. If you do, select one other friendly Heretic Astartes Character model: that model is soul-linked until the end of the battle. When this model is destroyed, if a friendly soul-linked model is on the battlefield, at the end of the phase, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining, and that friendly model is no longer soul-linked.",
       "isUpgrade": false,
       "groupId": "f4dd-5662-f7ca-a614",
       "detachment": "Deceptors",

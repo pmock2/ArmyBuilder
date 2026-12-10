@@ -21,6 +21,7 @@ const FACTION_DIRS = [
   path.join(ROOT, 'client', 'public', 'data', 'factions'),
   path.join(ROOT, 'client', 'src', 'data', 'factions')
 ];
+const STRATAGEMS_FILE = path.join(ROOT, 'client', 'src', 'data', 'stratagems_data.json');
 
 function norm(str) {
   return String(str || '')
@@ -146,7 +147,9 @@ function applyUnitPatch(unit, patch, logChanges) {
         }
         continue;
       }
-      const existing = unit.abilities.find((a) => norm(a.name) === norm(abPatch.name));
+      const existing = unit.abilities.find(
+        (a) => norm(a.name) === norm(abPatch.name) || (abPatch.newName && norm(a.name) === norm(abPatch.newName))
+      );
       if (existing) {
         if (abPatch.newName && existing.name !== abPatch.newName) {
           existing.name = abPatch.newName;
@@ -297,9 +300,21 @@ function applyAllPatches() {
         }
         for (const rPatch of detPatch.rules || []) {
           const dr = (det.rules || []).find((r) => norm(r.name) === norm(rPatch.name));
-          if (dr && rPatch.description !== undefined && dr.description !== rPatch.description) {
-            dr.description = rPatch.description;
-            allChanges.push(`[${fMeta.id}] Detachment "${det.name}" rule "${dr.name}" updated`);
+          if (dr) {
+            if (rPatch.newName && dr.name !== rPatch.newName) {
+              allChanges.push(`[${fMeta.id}] Detachment "${det.name}" rule renamed "${dr.name}" -> "${rPatch.newName}"`);
+              dr.name = rPatch.newName;
+              factionModified = true;
+            }
+            if (rPatch.description !== undefined && dr.description !== rPatch.description) {
+              dr.description = rPatch.description;
+              allChanges.push(`[${fMeta.id}] Detachment "${det.name}" rule "${dr.name}" updated`);
+              factionModified = true;
+            }
+          } else if (rPatch.addIfMissing && rPatch.description !== undefined) {
+            det.rules = det.rules || [];
+            det.rules.push({ name: rPatch.newName || rPatch.name, description: rPatch.description });
+            allChanges.push(`[${fMeta.id}] Detachment "${det.name}" rule "${rPatch.newName || rPatch.name}" added`);
             factionModified = true;
           }
         }
@@ -309,10 +324,15 @@ function applyAllPatches() {
         if (!matchesFactionSelector(fMeta, enhPatch.factions)) continue;
         const enh = (factionJson.enhancements || []).find(
           (e) =>
-            norm(e.name) === norm(enhPatch.name) &&
+            (norm(e.name) === norm(enhPatch.name) || (enhPatch.newName && norm(e.name) === norm(enhPatch.newName))) &&
             (!enhPatch.detachment || !e.detachment || norm(e.detachment) === norm(enhPatch.detachment))
         );
         if (!enh) continue;
+        if (enhPatch.newName && enh.name !== enhPatch.newName) {
+          allChanges.push(`[${fMeta.id}] Enhancement "${enh.name}"${enh.detachment ? ` (${enh.detachment})` : ''} renamed -> "${enhPatch.newName}"`);
+          enh.name = enhPatch.newName;
+          factionModified = true;
+        }
         if (enhPatch.pts !== undefined && enh.pts !== enhPatch.pts) {
           allChanges.push(`[${fMeta.id}] Enhancement "${enh.name}"${enh.detachment ? ` (${enh.detachment})` : ''} ${enh.pts} -> ${enhPatch.pts} pts`);
           enh.pts = enhPatch.pts;
@@ -345,6 +365,74 @@ function applyAllPatches() {
           fs.writeFileSync(path.join(dir, fFile), outStr, 'utf8');
         }
       }
+      filesUpdated++;
+    }
+  }
+
+  // Apply stratagem patches to client/src/data/stratagems_data.json
+  if (fs.existsSync(STRATAGEMS_FILE)) {
+    const stratData = JSON.parse(fs.readFileSync(STRATAGEMS_FILE, 'utf8'));
+    let stratModified = false;
+
+    for (const { data: patchDoc } of patches) {
+      for (const sp of patchDoc.stratagems || []) {
+        const isCore = sp.scope === 'core' || !sp.detachment;
+        let list;
+        let detKey = null;
+        if (isCore) {
+          stratData.coreStratagems = stratData.coreStratagems || [];
+          list = stratData.coreStratagems;
+        } else {
+          stratData.detachmentStratagems = stratData.detachmentStratagems || {};
+          detKey = norm(sp.detachment);
+          if (!stratData.detachmentStratagems[detKey]) {
+            if (!sp.addIfMissing) continue;
+            stratData.detachmentStratagems[detKey] = [];
+          }
+          list = stratData.detachmentStratagems[detKey];
+        }
+
+        const existing = list.find(
+          (s) => norm(s.name) === norm(sp.name) || (sp.newName && norm(s.name) === norm(sp.newName))
+        );
+
+        if (existing) {
+          let changed = false;
+          if (sp.newName && existing.name !== sp.newName) {
+            allChanges.push(`[stratagems:${detKey || 'core'}] Renamed "${existing.name}" -> "${sp.newName}"`);
+            existing.name = sp.newName;
+            changed = true;
+          }
+          for (const field of ['cp', 'turn', 'phase', 'category', 'description', 'detachment']) {
+            if (sp[field] !== undefined && existing[field] !== sp[field]) {
+              existing[field] = sp[field];
+              changed = true;
+            }
+          }
+          if (changed) {
+            allChanges.push(`[stratagems:${detKey || 'core'}] Updated "${existing.name}" (${existing.cp}CP)`);
+            stratModified = true;
+          }
+        } else if (sp.addIfMissing) {
+          const newEntry = {
+            id: sp.id || `patch-${detKey || 'core'}-${norm(sp.newName || sp.name).replace(/[^a-z0-9]+/g, '-')}`,
+            name: sp.newName || sp.name,
+            cp: sp.cp !== undefined ? sp.cp : 1,
+            turn: sp.turn || 'your',
+            phase: sp.phase || 'Any',
+            category: sp.category || sp.detachment || 'Detachment',
+            description: sp.description || '',
+            ...(detKey ? { detachment: sp.detachment } : {})
+          };
+          list.push(newEntry);
+          allChanges.push(`[stratagems:${detKey || 'core'}] Added "${newEntry.name}" (${newEntry.cp}CP)`);
+          stratModified = true;
+        }
+      }
+    }
+
+    if (stratModified) {
+      fs.writeFileSync(STRATAGEMS_FILE, JSON.stringify(stratData, null, 2), 'utf8');
       filesUpdated++;
     }
   }

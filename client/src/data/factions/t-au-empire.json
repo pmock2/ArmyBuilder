@@ -141,7 +141,7 @@
       "rules": [
         {
           "name": "Integrated Command Structure",
-          "description": "Friendly **KROOT/VESPID STINGWINGS** units have the Harnessed Alien Instincts ability.\n\nFriendly **GHOSTKEEL BATTLESUIT/STEALTH BATTLESUITS** units have the Localised Stealth Projectors (Aura) ability\n\nThis **detachment** has the **AUXILIARIES** tag and cannot be taken with another **AUXILIARIES detachment**."
+          "description": "Friendly KROOT/VESPID STINGWINGS units have the following ability:\n**Harnessed Alien Instincts:** In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is prey-marked: While a unit is prey-marked, that unit has +3\" detection range.\n\nFriendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability:\n**Localised Stealth Projectors (Aura):** When a friendly KROOT/VESPID STINGWINGS unit within 9\" of this unit has shot, those attacks do not prevent that unit from being hidden.\n\nThis detachment has the AUXILIARIES tag and cannot be taken with another AUXILIARIES detachment."
         }
       ]
     },

@@ -12,7 +12,7 @@
   "armyRules": [
     {
       "name": "Power from Pain",
-      "description": "All **^^Drukhari^^** units have a Pain ability, tagged with the word 'Pain'. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is **^^Drukhari^^**, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).\n\n**GAINING PAIN TOKENS**\n\nIf your Army Faction is **^^Drukhari^^**, you gain Pain tokens as follows:\n■ 1 Pain token at the start of your Command phase.\n■ 1 Pain token each time an enemy unit is destroyed.\n■ 1 Pain token each time an enemy unit fails a Battle-shock test.\n\nEach time you gain a Pain token, keep it to one side – this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.\n\n**EMPOWERED THROUGH PAIN**\n\nEach Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities."
+      "description": "All **^^Drukhari^^** units have a Pain ability, tagged with the word 'Pain'. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is **^^Drukhari^^**, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).\n\n**GAINING PAIN TOKENS**\n\nIf your Army Faction is **^^Drukhari^^**, you gain Pain tokens as follows:\n■ 2 Pain tokens at the start of the battle.\n■ 1 Pain token at the start of your Command phase.\n■ 1 Pain token each time an enemy unit is destroyed.\n■ 1 Pain token each time an enemy unit fails a Battle-shock test.\n\nEach time you gain a Pain token, keep it to one side – this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.\n\n**EMPOWERED THROUGH PAIN**\n\nEach Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities."
     },
     {
       "name": "Strategic Commander",
@@ -284,7 +284,7 @@
       "id": "3779-7a56-8add-3c27",
       "name": "Labyrinthine Cunning",
       "pts": 25,
-      "description": "**^^Archon^^** model only. At the start of your Command phase, if the bearer is on the battlefield, you can do one of the following:\nSpend 1 Pain token and gain 1CP.\nRoll one D6: on a 4+, you gain 1CP.",
+      "description": "ARCHON model only.\nThis unit’s ranged attacks have [ASSAULT].\nWhen this unit is selected to make an advance/fall-back move, that advance/fall-back move does not prevent this unit from being:\n- Eligible to shoot.\n- Eligible to declare a charge.\n- Eligible to start an action.",
       "isUpgrade": false,
       "groupId": "4e2c-4ba5-749f-745a",
       "detachment": "Realspace Raiders",
@@ -841,9 +841,9 @@
     },
     {
       "id": "c8af-ef33-9ff2-d116",
-      "name": "Periapt of Torments",
+      "name": "Prelude Performer",
       "pts": 20,
-      "description": "**SUCCUBUS** model only. Enemy units cannot target this unit with **snap shooting** attacks.",
+      "description": "SUCCUBUS model only. This unit has Scouts 8\".",
       "isUpgrade": false,
       "groupId": "4e2c-4ba5-749f-745a",
       "detachment": "Exhibition of Slaughter",
