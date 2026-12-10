@@ -23645,12 +23645,12 @@
       "baseWeaponCounts": {
         "ranged:Bolt pistol": 1,
         "Bolt pistol": 1,
-        "ranged:âž¤ Artificer Firearm - Infernus": 1,
-        "âž¤ Artificer Firearm - Infernus": 1,
-        "ranged:âž¤ Artificer Firearm - Purgatus": 1,
-        "âž¤ Artificer Firearm - Purgatus": 1,
-        "ranged:âž¤ Artificer Firearm - Damnatus": 1,
-        "âž¤ Artificer Firearm - Damnatus": 1
+        "ranged:➤ Artificer Firearm - Infernus": 1,
+        "➤ Artificer Firearm - Infernus": 1,
+        "ranged:➤ Artificer Firearm - Purgatus": 1,
+        "➤ Artificer Firearm - Purgatus": 1,
+        "ranged:➤ Artificer Firearm - Damnatus": 1,
+        "➤ Artificer Firearm - Damnatus": 1
       },
       "enhancementGroupIds": [
         "9e5d-de4c-c5d1-1d3e"
