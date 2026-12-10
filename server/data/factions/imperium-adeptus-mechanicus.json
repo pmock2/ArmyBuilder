@@ -14264,7 +14264,7 @@
       "maxModels": 2,
       "costTiers": [
         {
-          "models": 2,
+          "models": 1,
           "cost": 415
         }
       ],
@@ -14372,8 +14372,8 @@
           "description": "Once per battle, at the start of any phase, you can select one friendly **^^Imperium^^** unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked."
         },
         {
-          "name": "Legendary Freeblade",
-          "description": "Once per turn, when you target this model with a stratagem, you may reduce the CP cost of that use of that stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Deadly Demise D6",
@@ -14405,11 +14405,15 @@
         },
         {
           "name": "Using Sir Hekhtur",
-          "description": "If your Canis Rex model is destroyed, this model is treated as a model disembarking from a destroyed **^^Transport^^** and must perform an Emergency Disembarkation. Sir Hekhtur cannot be selected as the target of any of your Stratagems other than Core Stratagems. Your Canis Rex unit is not considered to be destroyed until Sir Hekhtur is also destroyed."
+          "description": "If your Canis Rex model is destroyed, this model is treated as a model disembarking from a destroyed Transport and must perform an Emergency Disembarkation. Sir Hekhtur cannot be selected as the target of any of your Stratagems other than Core Stratagems. Your Canis Rex model/unit is not considered to be destroyed or to have left the battlefield until Sir Hekhtur is also destroyed."
         },
         {
           "name": "Lone Operative",
           "description": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15000,7 +15004,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -15010,7 +15014,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -15020,7 +15024,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "20",
           "AP": "-3",
@@ -15030,7 +15034,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - sweep",
           "range": "Melee",
-          "A": "8",
+          "A": "10",
           "WS": "3+",
           "S": "10",
           "AP": "-2",
@@ -15062,6 +15066,10 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15235,7 +15243,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -15247,7 +15255,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -15266,7 +15274,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "20",
                   "AP": "-3",
@@ -15278,7 +15286,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "8",
+                  "A": "10",
                   "WS": "3+",
                   "S": "10",
                   "AP": "-2",
@@ -15440,7 +15448,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -15450,7 +15458,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -15460,7 +15468,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "20",
           "AP": "-3",
@@ -15470,7 +15478,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - sweep",
           "range": "Melee",
-          "A": "8",
+          "A": "10",
           "WS": "3+",
           "S": "10",
           "AP": "-2",
@@ -15502,6 +15510,10 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15675,7 +15687,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -15687,7 +15699,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -15706,7 +15718,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "20",
                   "AP": "-3",
@@ -15718,7 +15730,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "8",
+                  "A": "10",
                   "WS": "3+",
                   "S": "10",
                   "AP": "-2",
@@ -15929,6 +15941,10 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16249,7 +16265,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -16259,7 +16275,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -16269,7 +16285,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "20",
           "AP": "-3",
@@ -16279,7 +16295,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - sweep",
           "range": "Melee",
-          "A": "8",
+          "A": "10",
           "WS": "3+",
           "S": "10",
           "AP": "-2",
@@ -16315,6 +16331,10 @@
         {
           "name": "Devastating Wounds",
           "description": "Each time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **critical wound**, the attack sequence for that attack ends and the target unit suffers a number of **mortal wounds** equal to the **D** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks. \n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost. \n***Example:** An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts 3 **mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost.*"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16488,7 +16508,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -16500,7 +16520,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -16519,7 +16539,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "20",
                   "AP": "-3",
@@ -16531,7 +16551,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "8",
+                  "A": "10",
                   "WS": "3+",
                   "S": "10",
                   "AP": "-2",
@@ -16759,6 +16779,10 @@
         {
           "name": "Sustained Hits",
           "description": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -17169,7 +17193,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -17179,7 +17203,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -17189,7 +17213,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "20",
           "AP": "-3",
@@ -17199,7 +17223,7 @@
         {
           "name": "➤ Thunderstrike gauntlet - sweep",
           "range": "Melee",
-          "A": "8",
+          "A": "10",
           "WS": "3+",
           "S": "10",
           "AP": "-2",
@@ -17231,6 +17255,10 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -17423,7 +17451,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -17435,7 +17463,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -17454,7 +17482,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "20",
                   "AP": "-3",
@@ -17466,7 +17494,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "8",
+                  "A": "10",
                   "WS": "3+",
                   "S": "10",
                   "AP": "-2",
@@ -17541,13 +17569,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 425,
+      "baseCost": 435,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 425
+          "cost": 435
         }
       ],
       "stats": {
@@ -17564,20 +17592,20 @@
       "rangedWeapons": [
         {
           "name": "➤ Plasma decimator - standard",
-          "range": "48\"",
+          "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "8",
+          "S": "9",
           "AP": "-3",
           "D": "2",
           "keywords": "Blast"
         },
         {
           "name": "➤ Plasma decimator - supercharge",
-          "range": "48\"",
+          "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "9",
+          "S": "10",
           "AP": "-4",
           "D": "3",
           "keywords": "Blast, Hazardous"
@@ -17662,7 +17690,11 @@
         },
         {
           "name": "Ion Aegis (Aura)",
-          "description": "While a friendly **^^Armiger^^** model is within 6\" of this model, each time a ranged attack targets that model, it has the Benefit of Cover against that attack."
+          "description": "Friendly ARMIGER units within 6\" of this unit have Feel No Pain 6+."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -17858,13 +17890,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 390,
+      "baseCost": 400,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 390
+          "cost": 400
         }
       ],
       "stats": {
@@ -17882,12 +17914,12 @@
         {
           "name": "Conflagration cannon",
           "range": "18\"",
-          "A": "3D6",
+          "A": "D6+6",
           "BS": "N/A",
-          "S": "8",
-          "AP": "-1",
+          "S": "10",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Ignores Cover, Torrent"
+          "keywords": "Torrent"
         },
         {
           "name": "Thundercoil harpoon",
@@ -17969,7 +18001,11 @@
         },
         {
           "name": "Ion Aegis (Aura)",
-          "description": "While a friendly **^^Armiger^^** model is within 6\" of this model, each time a ranged attack targets that model, it has the Benefit of Cover against that attack."
+          "description": "Friendly ARMIGER units within 6\" of this unit have Feel No Pain 6+."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -18142,7 +18178,8 @@
         "Faction: Imperial Knights",
         "Knight Asterius",
         "Acastus",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "keywords": [
         "Vehicle",
@@ -18152,7 +18189,8 @@
         "Imperium",
         "Knight Asterius",
         "Acastus",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "factionKeywords": [
         "Imperial Knights"
@@ -18252,6 +18290,14 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "A Class of Their Own",
+          "description": "This unit cannot be given an enhancement, unless otherwise stated."
         }
       ],
       "transportCapacity": null,
@@ -18308,7 +18354,8 @@
         "Faction: Imperial Knights",
         "Acastus",
         "Knight Porphyrion",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "keywords": [
         "Vehicle",
@@ -18318,7 +18365,8 @@
         "Imperium",
         "Acastus",
         "Knight Porphyrion",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "factionKeywords": [
         "Imperial Knights"
@@ -18434,6 +18482,14 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "A Class of Their Own",
+          "description": "This unit cannot be given an enhancement, unless otherwise stated."
         }
       ],
       "transportCapacity": null,
@@ -18728,6 +18784,10 @@
         {
           "name": "Damaged: 1-10 Wounds Remaining",
           "description": "While this model has 1-10 wounds remaining, subtract 5 from this model's Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -18828,14 +18888,14 @@
           "S": "6",
           "AP": "-2",
           "D": "2",
-          "keywords": "Twin-linked"
+          "keywords": "Ignores Cover, Twin-linked"
         }
       ],
       "meleeWeapons": [
         {
           "name": "➤ Tempest warblade - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -18845,7 +18905,7 @@
         {
           "name": "➤ Tempest warblade - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -18877,6 +18937,10 @@
         {
           "name": "Invulnerable Save (5+*)",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -18981,19 +19045,19 @@
         {
           "name": "Acheron flame cannon",
           "range": "18\"",
-          "A": "2D6",
+          "A": "D6+6",
           "BS": "N/A",
-          "S": "8",
-          "AP": "-1",
+          "S": "10",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Torrent, Ignores Cover"
+          "keywords": "Torrent"
         }
       ],
       "meleeWeapons": [
         {
           "name": "➤ Reaper chainfist - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -19003,7 +19067,7 @@
         {
           "name": "➤ Reaper chainfist - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -19035,6 +19099,10 @@
         {
           "name": "Invulnerable Save (5+*)",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19215,6 +19283,10 @@
         {
           "name": "Super-Heavy Walker",
           "description": "Each time a unit with this ability makes a normal, advance or fall-back move:\n- Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n- Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19410,6 +19482,10 @@
         {
           "name": "Damaged: 1-9 Wounds Remaining",
           "description": "While this model has 1-9 wounds remaining, subtract 5 from this model's Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19698,6 +19774,10 @@
         {
           "name": "Damaged: 1-9 Wounds Remaining",
           "description": "While this model has 1-9 wounds remaining, subtract 5 from this model's Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -20264,7 +20344,7 @@
           "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "8",
+          "S": "9",
           "AP": "-2",
           "D": "2",
           "keywords": "Blast"
@@ -20274,7 +20354,7 @@
           "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "9",
+          "S": "10",
           "AP": "-3",
           "D": "3",
           "keywords": "Blast, Hazardous"
@@ -20326,6 +20406,10 @@
         {
           "name": "Code Chivalric",
           "description": "If your Army Faction is **^^Imperial Knights^^**, at the end of the Read Mission Objectives step, you must determine your army's Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part.\n\nTo determine your army's Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table. The selected Deed will describe what needs to be achieved in order to complete that Deed.\n\nTo determine your army's Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\n\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -20410,13 +20494,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 125,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 110
+          "cost": 125
         }
       ],
       "stats": {
@@ -20707,13 +20791,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 110,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 100
+          "cost": 110
         }
       ],
       "stats": {
@@ -20991,13 +21075,13 @@
         "IMPERIAL NAVY BREACHERS",
         "VOIDSMEN-AT-ARMS"
       ],
-      "baseCost": 75,
+      "baseCost": 105,
       "minModels": 4,
       "maxModels": 4,
       "costTiers": [
         {
           "models": 4,
-          "cost": 75
+          "cost": 105
         }
       ],
       "stats": {
@@ -21216,13 +21300,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 50,
+      "baseCost": 70,
       "minModels": 6,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 6,
-          "cost": 50
+          "cost": 70
         }
       ],
       "stats": {
@@ -22001,13 +22085,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 100,
       "minModels": 11,
       "maxModels": 11,
       "costTiers": [
         {
           "models": 11,
-          "cost": 85
+          "cost": 100
         }
       ],
       "stats": {
@@ -22184,13 +22268,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 85,
       "minModels": 11,
       "maxModels": 11,
       "costTiers": [
         {
           "models": 11,
-          "cost": 90
+          "cost": 85
         }
       ],
       "stats": {
@@ -22835,13 +22919,13 @@
         "SUBDUCTOR SQUAD",
         "VIGILANT SQUAD"
       ],
-      "baseCost": 75,
+      "baseCost": 110,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 110
         }
       ],
       "stats": {
@@ -22909,6 +22993,10 @@
         {
           "name": "Authority of the Inquisition",
           "description": "While this model is leading a unit, it can embark within any ^^**Transport^^** that its Bodyguard unit can embark within."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -22986,13 +23074,13 @@
         "SUBDUCTOR SQUAD",
         "VIGILANT SQUAD"
       ],
-      "baseCost": 75,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 95
         }
       ],
       "stats": {
@@ -23046,8 +23134,8 @@
           "description": "While this model is leading a unit, models in that unit have a 6+ invulnerable save, and 4+ invulnerable save against Psychic Attacks and attacks made by DAEMON models."
         },
         {
-          "name": "Spy Network",
-          "description": "Each time your opponent gains a CP as the result of an ability, roll one D6: on a 2+, you also gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Leader",
@@ -23064,6 +23152,10 @@
         {
           "name": "Glovodan Psyber-eagle",
           "description": "In your Command phase, you can select one enemy unit within 18\" of the bearer. Until the start of your next Command phase, that unit cannot have the Benefit of Cover."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -23218,6 +23310,10 @@
         {
           "name": "Authority of the Inquisition",
           "description": "While this model is leading a unit, it can embark within any ^^**Transport^^** that its Bodyguard unit can embark within."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -23686,13 +23782,13 @@
         "SUBDUCTOR SQUAD",
         "VIGILANT SQUAD"
       ],
-      "baseCost": 55,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 55
+          "cost": 65
         }
       ],
       "stats": {
@@ -23774,8 +23870,8 @@
           "description": "While this model is leading a unit, it can embark within any ^^**Transport^^** that its Bodyguard unit can embark within."
         },
         {
-          "name": "Power of the Rosette",
-          "description": "Each time you target this model’s unit with a Stratagem, roll one D6: on a 3+, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Blessed Wardings",
@@ -23784,6 +23880,10 @@
         {
           "name": "Psychic gifts",
           "description": "The bearer has the PSYKER keyword."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -25400,13 +25500,13 @@
         "IMPERIAL NAVY BREACHERS",
         "VOIDSMEN-AT-ARMS"
       ],
-      "baseCost": 60,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 60
+          "cost": 75
         }
       ],
       "stats": {
@@ -25734,17 +25834,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 50,
+      "baseCost": 60,
       "minModels": 6,
       "maxModels": 12,
       "costTiers": [
         {
           "models": 6,
-          "cost": 50
+          "cost": 60
         },
         {
           "models": 12,
-          "cost": 100
+          "cost": 120
         }
       ],
       "stats": {
@@ -26278,13 +26378,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 190,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 175
+          "cost": 190
         }
       ],
       "stats": {
@@ -27284,13 +27384,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 110,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 100
+          "cost": 110
         }
       ],
       "stats": {
@@ -28242,13 +28342,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 115,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 90
+          "cost": 115
         }
       ],
       "stats": {
@@ -29595,6 +29695,10 @@
         {
           "name": "Purgatus Quarry",
           "description": "At the start of the first battle round, select up to one enemy unit to be this unit’s **hunted**:\n- This unit’s attacks that target this unit’s **hunted** unit can re-roll **wound rolls** of 1.\n- Each time this unit’s **hunted** is **destroyed**, select up to one enemy unit to be this unit’s **hunted**."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -29722,6 +29826,10 @@
         {
           "name": "Feel No Pain 6+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -41433,6 +41541,10 @@
         {
           "name": "Assigned Agents",
           "description": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\n\nIf your army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\n\nIncursion: 1 RETINUE, 1 CHARACTER, 1 REQUISITIONED\nStrike Force: 2 RETINUE, 2 CHARACTER, 1 REQUISITIONED\nOnslaught: 3 RETINUE, 3 CHARACTER, 2 REQUISITIONED\n\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,

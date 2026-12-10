@@ -277,6 +277,8 @@ function applyAllPatches() {
     }
   }
 
+  const loadedFactions = [];
+
   for (const fFile of factionFiles) {
     const raw = fs.readFileSync(path.join(primaryDir, fFile), 'utf8');
     const factionJson = JSON.parse(raw);
@@ -381,11 +383,65 @@ function applyAllPatches() {
       }
     }
 
-    if (factionModified) {
-      const outStr = JSON.stringify(factionJson, null, 2);
+    loadedFactions.push({ fFile, fMeta, factionJson, factionModified });
+  }
+
+  // Pass 2: Sync all allied unit copies (u.isAllied === true) from their canonical home datasheet by ID
+  const canonicalById = new Map();
+  for (const { factionJson } of loadedFactions) {
+    for (const u of factionJson.units || []) {
+      if (!u.isAllied && u.id && !canonicalById.has(u.id)) {
+        canonicalById.set(u.id, u);
+      }
+    }
+  }
+
+  const ALLIED_SYNC_FIELDS = [
+    'baseCost',
+    'costTiers',
+    'duplicatePenalties',
+    'stats',
+    'keywords',
+    'categories',
+    'abilities',
+    'rangedWeapons',
+    'meleeWeapons',
+    'wargearGroups'
+  ];
+
+  for (const entry of loadedFactions) {
+    let alliedSyncedCount = 0;
+    for (const u of entry.factionJson.units || []) {
+      if (!u.isAllied || !u.id) continue;
+      const canon = canonicalById.get(u.id);
+      if (!canon) continue;
+      let uChanged = false;
+      for (const field of ALLIED_SYNC_FIELDS) {
+        const nextVal = canon[field];
+        if (nextVal === undefined) {
+          if (u[field] !== undefined) {
+            delete u[field];
+            uChanged = true;
+          }
+        } else if (JSON.stringify(u[field]) !== JSON.stringify(nextVal)) {
+          u[field] = JSON.parse(JSON.stringify(nextVal));
+          uChanged = true;
+        }
+      }
+      if (uChanged) {
+        entry.factionModified = true;
+        alliedSyncedCount++;
+      }
+    }
+    if (alliedSyncedCount > 0) {
+      allChanges.push(`[${entry.fMeta.id}] Synced ${alliedSyncedCount} allied unit datasheet(s) from canonical home faction`);
+    }
+
+    if (entry.factionModified) {
+      const outStr = JSON.stringify(entry.factionJson, null, 2);
       for (const dir of FACTION_DIRS) {
         if (fs.existsSync(dir)) {
-          fs.writeFileSync(path.join(dir, fFile), outStr, 'utf8');
+          fs.writeFileSync(path.join(dir, entry.fFile), outStr, 'utf8');
         }
       }
       filesUpdated++;
