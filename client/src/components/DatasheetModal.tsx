@@ -14,6 +14,8 @@ import {
   getEligibleEnhancementsForUnit,
   getUnitBaseCostForModelCount,
   getEffectiveOptionMaxCount,
+  getEffectiveGroupMaxCount,
+  clampSelectedOptionsForModelCount,
   getEffectiveUnitAddedKeywords,
   getEffectiveCanLead,
   canUnitLeadBodyguard,
@@ -318,46 +320,12 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
 
     const newBaseCost = getUnitBaseCostForModelCount(unit, nextCount);
 
-    // If models decreased, clamp any special options whose counts exceed effective max for the new model count
-    let updatedSelectedOptions = selectedUnit.selectedOptions;
-    if (unit.wargearGroups && selectedUnit.selectedOptions) {
-      let optionsChanged = false;
-      const nextOptMap = { ...selectedUnit.selectedOptions };
-      for (const group of unit.wargearGroups) {
-        const curList = nextOptMap[group.id];
-        if (curList && curList.length > 0) {
-          const counts: Record<string, number> = {};
-          for (const optId of curList) {
-            counts[optId] = (counts[optId] || 0) + 1;
-          }
-          let groupNeedsClamp = false;
-          for (const opt of group.options) {
-            const effMax = getEffectiveOptionMaxCount(opt, unit, nextCount, group);
-            if ((counts[opt.id] || 0) > effMax) {
-              groupNeedsClamp = true;
-              break;
-            }
-          }
-          if (groupNeedsClamp) {
-            optionsChanged = true;
-            const newGroupList: string[] = [];
-            const running: Record<string, number> = {};
-            for (const optId of curList) {
-              const opt = group.options.find((o) => o.id === optId);
-              const effMax = opt ? getEffectiveOptionMaxCount(opt, unit, nextCount, group) : 1;
-              if ((running[optId] || 0) < effMax) {
-                running[optId] = (running[optId] || 0) + 1;
-                newGroupList.push(optId);
-              }
-            }
-            nextOptMap[group.id] = newGroupList;
-          }
-        }
-      }
-      if (optionsChanged) {
-        updatedSelectedOptions = nextOptMap;
-      }
-    }
+    // If models decreased, clamp any special options or squad loadout totals that exceed effective max for the new model count
+    const { selectedOptions: updatedSelectedOptions } = clampSelectedOptionsForModelCount(
+      unit,
+      selectedUnit.selectedOptions,
+      nextCount
+    );
 
     onUpdateUnit({
       ...selectedUnit,
@@ -1018,10 +986,16 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                           type="button"
                           onClick={() => {
                             const newBaseCost = getUnitBaseCostForModelCount(unit, tier.models);
+                            const { selectedOptions: updatedSelectedOptions } = clampSelectedOptionsForModelCount(
+                              unit,
+                              selectedUnit.selectedOptions,
+                              tier.models
+                            );
                             onUpdateUnit({
                               ...selectedUnit,
                               modelsCount: tier.models,
-                              cost: newBaseCost
+                              cost: newBaseCost,
+                              selectedOptions: updatedSelectedOptions
                             });
                           }}
                           className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all border ${
@@ -1338,12 +1312,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
 
                     const selectedIds = getGroupSelectedIds(group.id, group.defaultOptionIds);
                     const canToggle = true;
-                    const isSquadLoadout = group.id.endsWith('-squad-options') && group.min >= 1;
-                    const defaultLoadoutLen = group.defaultOptionIds?.length || 0;
-                    const effectiveGroupMax =
-                      isSquadLoadout && group.max >= minSquadModels - 1
-                        ? Math.min(group.max, Math.max(group.min, currentModelsCount - Math.max(0, minSquadModels - defaultLoadoutLen)))
-                        : group.max;
+                    const effectiveGroupMax = getEffectiveGroupMaxCount(group, unit, currentModelsCount);
                     const effectiveGroupMin = group.requiresOption && group.isExclusive ? 1 : group.min;
 
                     return (
