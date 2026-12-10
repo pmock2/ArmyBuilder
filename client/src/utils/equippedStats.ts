@@ -5,7 +5,8 @@ import {
   StatModifier,
   WargearOption,
   WeaponProfile,
-  Ability
+  Ability,
+  isRetinueUnit
 } from '../types/roster';
 
 export interface SourcedStatModifier {
@@ -65,8 +66,41 @@ const KNOWN_UNBRACKETED_WEAPON_KEYWORDS: RegExp[] = [
   /\blance\b/gi,
   /\bassault\b/gi,
   /\bprecision\b/gi,
-  /\btwin-linked\b/gi
+  /\btwin-linked\b/gi,
+  /\brapid\s+fire\s+\d+\b/gi,
+  /\banti-[a-z/]+\s+\d\+/gi,
+  /\bheavy\b/gi
 ];
+
+const KNOWN_FILTER_WEAPON_KEYWORDS = new Set([
+  'melta',
+  'torrent',
+  'psychic',
+  'blast',
+  'heavy',
+  'pistol',
+  'twin-linked',
+  'flamer',
+  'hazardous',
+  'indirect fire',
+  'lance',
+  'lethal hits',
+  'sustained hits',
+  'devastating wounds',
+  'precision',
+  'ignores cover',
+  'rapid fire',
+  'assault'
+]);
+
+const CONDITIONAL_CLAUSE_RE =
+  /\b(?:if\b|when\b|while\b|whilst\b|once\s+per|in\s+your\b|in\s+the\b|at\s+the\s+start|at\s+the\s+end|each\s+time\b|until\s+the\s+end|until\s+the\s+start|select\s+one|you\s+can\b|unless\b|provided\b|that\s+target|targeting\b|remained\s+stationary|within\s+\d|against\b|excluding\b|except\b|made\s+a\s+charge|charge\s+move|normal\s+move|advance\s+move|fall-?back\s+move|empowered|battle-?shocked|below\s+half|below\s+starting|on\s+top\s+of|bodyguard\s+models|other\s+character\s+models)\b/i;
+
+const MENTIONS_UNIT_RE =
+  /\b(?:this\s+unit|that\s+unit|the\s+bearer's\s+unit|this\s+model's\s+unit)\b|(?:^|[,.:]\s*|\band\s+|\bby\s+)(?:all\s+)?models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's)\s+unit\b/i;
+
+const UNIT_POSSESSIVE_RE = "(?:this|that|the\\s+bearer's|this\\s+model's)\\s+unit's";
+const UNIT_EQUIPPER_RE = "(?:(?:(?:all\\s+)?models\\s+in\\s+)?(?:this|that|the\\s+bearer's|this\\s+model's)\\s+unit)";
 
 function formatWeaponKeywordLabel(raw: string): string {
   const cleaned = raw.replace(/[\[\]\*\^]/g, '').replace(/\s+/g, ' ').trim();
@@ -97,6 +131,98 @@ function formatWeaponKeywordLabel(raw: string): string {
   return `${formattedMain}: ${suffixPart}`;
 }
 
+function expandAbilityClauses(body: string): string[] {
+  const lines = body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const expandedBlocks: string[] = [];
+  let activeStem: string | null = null;
+
+  for (const line of lines) {
+    const isBullet = /^[-•▪\*]\s*/.test(line);
+    const cleanedLine = line.replace(/^[-•▪\*]\s*/, '').trim();
+    if (!cleanedLine) continue;
+
+    if (isBullet && activeStem) {
+      expandedBlocks.push(`${activeStem} ${cleanedLine}`);
+      continue;
+    }
+
+    if (cleanedLine.endsWith(':') && !/[.!?]\s+\S/.test(cleanedLine)) {
+      activeStem = cleanedLine.slice(0, -1).trim();
+      continue;
+    }
+
+    activeStem = null;
+    expandedBlocks.push(cleanedLine);
+  }
+
+  const clauses: string[] = [];
+  for (const block of expandedBlocks) {
+    const sentences = block
+      .split(/(?<=[.!?])\s+|;+\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const sentence of sentences) {
+      const parts = sentence
+        .split(/,\s*and\s+|\s+and\s+(?=(?:ranged\s+|melee\s+|weapons\s+|models\s+|this\s+|that\s+|add\s+|improve\s+|change\s+|set\s+))/i)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      clauses.push(...parts);
+    }
+  }
+  return clauses;
+}
+
+function pushWeaponStatTokenMods(
+  mods: StatModifier[],
+  targets: ('ranged' | 'melee')[],
+  statToken: string,
+  val: number,
+  requiredWeaponKeyword?: string,
+  requiredWeaponName?: string
+) {
+  const token = statToken.trim().toLowerCase();
+  let stat: StatModifier['stat'] | null = null;
+  let type: 'increment' | 'decrement' = 'increment';
+
+  if (token === 'a' || token === 'attack' || token === 'attacks') {
+    stat = 'A';
+    type = 'increment';
+  } else if (token === 's' || token === 'strength') {
+    stat = 'S';
+    type = 'increment';
+  } else if (token === 'd' || token === 'damage') {
+    stat = 'D';
+    type = 'increment';
+  } else if (token === 'r' || token === 'range') {
+    stat = 'range';
+    type = 'increment';
+  } else if (token === 'ap' || token === 'armour penetration') {
+    stat = 'AP';
+    type = 'decrement';
+  } else if (token === 'bs' || token === 'ballistic skill') {
+    stat = 'BS';
+    type = 'decrement';
+  } else if (token === 'ws' || token === 'weapon skill') {
+    stat = 'WS';
+    type = 'decrement';
+  }
+
+  if (!stat || !(val > 0)) return;
+  for (const t of targets) {
+    if (stat === 'BS' && t !== 'ranged') continue;
+    if (stat === 'WS' && t !== 'melee') continue;
+    if (stat === 'range' && t !== 'ranged') continue;
+    const mod: StatModifier = { target: t, stat, type, value: val };
+    if (requiredWeaponKeyword) mod.requiredWeaponKeyword = requiredWeaponKeyword;
+    if (requiredWeaponName) mod.requiredWeaponName = requiredWeaponName;
+    mods.push(mod);
+  }
+}
+
 /**
  * Extracts unconditional unit-wide StatModifiers from a datasheet or wargear ability
  * (such as Tactical Precision granting [LETHAL HITS: non-MONSTER/VEHICLE] to the unit's attacks).
@@ -109,142 +235,245 @@ export function extractStatModifiersFromAbility(
   const raw = ability.description
     .replace(/[\*\^]/g, '')
     .replace(/[\u2011\u2013\u2014]/g, '-')
-    .replace(/[’‘]/g, "'");
-  const normalized = raw.replace(/\s+/g, ' ').trim();
+    .replace(/[’‘]/g, "'")
+    .replace(/^[\s:•▪\-]+/, '')
+    .trim();
 
-  const leadingMatch = normalized.match(
-    /^while\s+(?:(?:this\s+(?:model|unit)|the\s+bearer)\s+is\s+)?leading\s+a(?:\s+bodyguard)?\s+unit,?\s*(.+)$/i
+  const leadingMatch = raw.match(
+    /^while\s+(?:(?:this\s+(?:model|unit)|the\s+bearer)\s+is\s+)?leading\s+a(?:\s+bodyguard)?\s+unit(?:\s+and\s+contains\s+(?:a|an)\s+[^,]+)?,?\s*([\s\S]+)$/i
   );
   const requiresLeading = Boolean(leadingMatch);
-  const body = (leadingMatch ? leadingMatch[1] : normalized).trim();
+  let body = (leadingMatch ? leadingMatch[1] : raw).trim();
 
-  // Reject conditional, phase-limited, activated, or target-restricted abilities
-  if (
-    /\b(?:if\b|when\b|while\b|once\s+per|in\s+your\b|in\s+the\b|at\s+the\s+start|at\s+the\s+end|each\s+time\b|until\s+the\s+end|select\s+one|you\s+can\b|unless\b|that\s+target|targeting\b|remained\s+stationary|within\s+\d|against\b|excluding\b|made\s+a\s+charge|charge\s+move|normal\s+move|advance\s+move|fall-?back\s+move|empowered|battle-?shocked|below\s+half|below\s+starting)\b/i.test(
-      body
-    )
-  ) {
-    return null;
-  }
-
-  // Must apply to the unit / models in the unit (not solely a single model)
-  const mentionsUnit =
-    /\b(?:this\s+unit|that\s+unit|the\s+bearer's\s+unit|models\s+in\s+(?:this|that|the\s+bearer's)\s+unit)\b/i.test(
-      body
+  if (!leadingMatch) {
+    const containsModelMatch = body.match(
+      /^while\s+this\s+unit\s+contains\s+(?:a|an)\s+[^,.:]+,?\s*([\s\S]+)$/i
     );
-  if (!mentionsUnit) {
-    return null;
+    if (containsModelMatch) {
+      body = containsModelMatch[1].trim();
+    }
   }
 
+  const clauses = expandAbilityClauses(body);
   const mods: StatModifier[] = [];
 
-  // 1. Weapon keyword grants (e.g. "This unit's attacks have [LETHAL HITS: non-MONSTER/VEHICLE].")
-  const attacksMatch = body.match(
-    /\b(?:this|that|the\s+bearer's)\s+unit's\s+(ranged\s+|melee\s+)?attacks\s+have\s+(.+)$/i
-  );
-  const weaponsMatch = body.match(
-    /\b(ranged\s+|melee\s+)?weapons\s+equipped\s+by\s+models\s+in\s+(?:this|that|the\s+bearer's)\s+unit\s+have\s+(?:the\s+)?(.+)$/i
-  );
+  for (const clause of clauses) {
+    if (CONDITIONAL_CLAUSE_RE.test(clause)) continue;
+    if (!MENTIONS_UNIT_RE.test(clause)) continue;
 
-  const kwScopeMatch = attacksMatch || weaponsMatch;
-  if (kwScopeMatch) {
-    const scopeWord = (kwScopeMatch[1] || '').trim().toLowerCase();
-    const targets: ('ranged' | 'melee')[] =
-      scopeWord === 'ranged'
-        ? ['ranged']
-        : scopeWord === 'melee'
-        ? ['melee']
-        : ['ranged', 'melee'];
-    const tail = kwScopeMatch[2];
+    // 1. Weapon keyword & "+X A/S/AP/D/R" grants
+    const attacksMatch = clause.match(
+      new RegExp(`\\b${UNIT_POSSESSIVE_RE}\\s+(ranged\\s+|melee\\s+)?(?:attacks|weapons)\\s+have(?:\\s+the)?\\s+(.+)$`, 'i')
+    );
+    const weaponsMatch = clause.match(
+      new RegExp(`\\b(ranged\\s+|melee\\s+)?weapons\\s+equipped\\s+by\\s+${UNIT_EQUIPPER_RE}\\s+have(?:\\s+the)?\\s+(.+)$`, 'i')
+    );
 
-    const bracketMatches = Array.from(tail.matchAll(/\[([^\]]+)\]/g));
-    const keywordsToAdd: string[] = [];
-
-    if (bracketMatches.length > 0) {
-      for (const bm of bracketMatches) {
-        const formatted = formatWeaponKeywordLabel(bm[1]);
-        if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
-          keywordsToAdd.push(formatted);
-        }
-      }
-    } else {
-      for (const pattern of KNOWN_UNBRACKETED_WEAPON_KEYWORDS) {
-        const m = tail.match(pattern);
-        if (m) {
-          for (const rawKw of m) {
-            const formatted = formatWeaponKeywordLabel(rawKw);
-            if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
-              keywordsToAdd.push(formatted);
-            }
-          }
-        }
-      }
-    }
-
-    for (const kw of keywordsToAdd) {
-      for (const t of targets) {
-        mods.push({
-          target: t,
-          stat: 'keywords',
-          type: 'append',
-          value: kw
-        });
-      }
-    }
-  }
-
-  // 2. Unconditional OC bonus
-  const plusOcMatch = body.match(
-    /(?:this|that)\s+unit\s+has\s+\+(\d+)\s+OC\b|add\s+(\d+)\s+to\s+the\s+objective\s+control\s+characteristic\s+of\s+models\s+in\s+(?:this|that|the\s+bearer's)\s+unit/i
-  );
-  if (plusOcMatch) {
-    const val = Number(plusOcMatch[1] || plusOcMatch[2]);
-    if (val > 0) {
-      mods.push({
-        target: 'unit',
-        stat: 'OC',
-        type: 'increment',
-        value: val
-      });
-    }
-  }
-
-  // 3. Unconditional AP improvement
-  const apMatch = body.match(
-    /improve\s+the\s+(?:armour\s+penetration|AP)\s+characteristic\s+of\s+(ranged\s+|melee\s+)?weapons\s+equipped\s+by\s+models\s+in\s+(?:this|that|the\s+bearer's)\s+unit\s+by\s+(\d+)/i
-  );
-  if (apMatch) {
-    const scopeWord = (apMatch[1] || '').trim().toLowerCase();
-    const val = Number(apMatch[2]);
-    if (val > 0) {
+    const kwScopeMatch = attacksMatch || weaponsMatch;
+    if (kwScopeMatch) {
+      const scopeWord = (kwScopeMatch[1] || '').trim().toLowerCase();
       const targets: ('ranged' | 'melee')[] =
         scopeWord === 'ranged'
           ? ['ranged']
           : scopeWord === 'melee'
           ? ['melee']
           : ['ranged', 'melee'];
-      for (const t of targets) {
-        mods.push({
-          target: t,
-          stat: 'AP',
-          type: 'decrement',
-          value: val
-        });
+      const tail = kwScopeMatch[2];
+
+      const bracketMatches = Array.from(tail.matchAll(/\[([^\]]+)\]/g));
+      const keywordsToAdd: string[] = [];
+
+      if (bracketMatches.length > 0) {
+        for (const bm of bracketMatches) {
+          const formatted = formatWeaponKeywordLabel(bm[1]);
+          if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
+            keywordsToAdd.push(formatted);
+          }
+        }
+      } else if (!/^\+\d+/.test(tail.trim())) {
+        for (const pattern of KNOWN_UNBRACKETED_WEAPON_KEYWORDS) {
+          const m = tail.match(pattern);
+          if (m) {
+            for (const rawKw of m) {
+              const formatted = formatWeaponKeywordLabel(rawKw);
+              if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
+                keywordsToAdd.push(formatted);
+              }
+            }
+          }
+        }
+      }
+
+      for (const kw of keywordsToAdd) {
+        for (const t of targets) {
+          mods.push({
+            target: t,
+            stat: 'keywords',
+            type: 'append',
+            value: kw
+          });
+        }
+      }
+
+      // Check inline "+X A/S/AP/D/R/BS/WS" in the same tail (e.g. "This unit's melee attacks have +1 A.")
+      const weaponBonusMatches = Array.from(
+        tail.matchAll(/\+(\d+)(?:["″])?\s*((?:(?:A|S|AP|D|R|Range|BS|WS)(?:\s*,\s*|\s+and\s+)?)+)(?=\.|$|\s+(?:and|or)\b)/gi)
+      );
+      for (const bm of weaponBonusMatches) {
+        const val = Number(bm[1]);
+        const statList = bm[2]
+          .split(/\s*,\s*|\s+and\s+/i)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        for (const st of statList) {
+          pushWeaponStatTokenMods(mods, targets, st, val);
+        }
       }
     }
-  }
 
-  // 4. Unconditional Invulnerable save
-  const inSvMatch = body.match(
-    /\b(?:this\s+unit|that\s+unit|models\s+in\s+(?:this|that|the\s+bearer's)\s+unit)\s+(?:has|have)\s+a\s+(\d\+)\s+(?:invulnerable\s+save|InvSv)\b/i
-  );
-  if (inSvMatch) {
-    mods.push({
-      target: 'unit',
-      stat: 'InSv',
-      type: 'set',
-      value: inSvMatch[1]
-    });
+    // 2. "add X to the <chars> characteristic of <weapons>" or "improve the <chars> characteristic of <weapons> by X"
+    const addWeaponCharMatch = clause.match(
+      new RegExp(
+        `add\\s+(\\d+)(?:["″])?\\s+to\\s+the\\s+(.+?)\\s+characteristics?\\s+of\\s+(?:(ranged|melee)\\s+)?(?:([A-Za-z0-9\\s-]+?)\\s+)?weapons\\s+equipped\\s+by\\s+${UNIT_EQUIPPER_RE}\\b`,
+        'i'
+      )
+    );
+    const improveWeaponCharMatch = clause.match(
+      new RegExp(
+        `improve\\s+the\\s+(.+?)\\s+characteristics?\\s+of\\s+(?:(ranged|melee)\\s+)?(?:([A-Za-z0-9\\s-]+?)\\s+)?weapons\\s+equipped\\s+by\\s+${UNIT_EQUIPPER_RE}\\s+by\\s+(\\d+)(?:["″])?`,
+        'i'
+      )
+    );
+
+    const wCharMatch = addWeaponCharMatch || improveWeaponCharMatch;
+    if (wCharMatch) {
+      const val = Number(addWeaponCharMatch ? wCharMatch[1] : wCharMatch[4]);
+      const charsRaw = addWeaponCharMatch ? wCharMatch[2] : wCharMatch[1];
+      const scopeWord = (wCharMatch[3] || '').trim().toLowerCase();
+      const filterWord = (addWeaponCharMatch ? wCharMatch[4] : wCharMatch[3] || '').trim();
+
+      let reqKw: string | undefined;
+      let reqName: string | undefined;
+      if (filterWord) {
+        if (KNOWN_FILTER_WEAPON_KEYWORDS.has(filterWord.toLowerCase())) {
+          reqKw = filterWord;
+        } else {
+          reqName = filterWord;
+        }
+      }
+
+      const targets: ('ranged' | 'melee')[] =
+        scopeWord === 'ranged'
+          ? ['ranged']
+          : scopeWord === 'melee'
+          ? ['melee']
+          : reqKw?.toLowerCase() === 'melta'
+          ? ['ranged']
+          : ['ranged', 'melee'];
+
+      const charTokens: string[] = [];
+      if (/\battacks?\b/i.test(charsRaw)) charTokens.push('attacks');
+      if (/\bstrength\b/i.test(charsRaw)) charTokens.push('strength');
+      if (/\bdamage\b/i.test(charsRaw)) charTokens.push('damage');
+      if (/\brange\b/i.test(charsRaw)) charTokens.push('range');
+      if (/\b(?:armour\s+penetration|AP)\b/i.test(charsRaw)) charTokens.push('ap');
+      if (/\b(?:ballistic\s+skill|BS)\b/i.test(charsRaw)) charTokens.push('bs');
+      if (/\b(?:weapon\s+skill|WS)\b/i.test(charsRaw)) charTokens.push('ws');
+
+      for (const ct of charTokens) {
+        pushWeaponStatTokenMods(mods, targets, ct, val, reqKw, reqName);
+      }
+    }
+
+    // 3. Unit characteristic increments (short "+X T/OC/M/W" and long "add/improve ... characteristic of models in unit")
+    const shortUnitBonusMatches = Array.from(
+      clause.matchAll(
+        /(?:this|that|the\s+bearer's|this\s+model's)\s+unit\s+(?:has|have)\s+\+(\d+)(?:["″])?\s*(M|T|W|OC)\b/gi
+      )
+    );
+    for (const m of shortUnitBonusMatches) {
+      const val = Number(m[1]);
+      const stat = m[2].toUpperCase() as 'M' | 'T' | 'W' | 'OC';
+      if (val > 0) {
+        mods.push({ target: 'unit', stat, type: 'increment', value: val });
+      }
+    }
+
+    const addUnitCharMatch = clause.match(
+      new RegExp(
+        `add\\s+(\\d+)(?:["″])?\\s+to\\s+the\\s+(.+?)\\s+characteristics?\\s+of\\s+${UNIT_EQUIPPER_RE}\\b`,
+        'i'
+      )
+    );
+    const improveUnitCharMatch = clause.match(
+      new RegExp(
+        `improve\\s+the\\s+(.+?)\\s+characteristics?\\s+of\\s+${UNIT_EQUIPPER_RE}\\s+by\\s+(\\d+)(?:["″])?`,
+        'i'
+      )
+    );
+    const uCharMatch = addUnitCharMatch || improveUnitCharMatch;
+    if (uCharMatch && !/\bweapons\s+equipped\s+by\b/i.test(clause)) {
+      const val = Number(addUnitCharMatch ? uCharMatch[1] : uCharMatch[2]);
+      const charsRaw = addUnitCharMatch ? uCharMatch[2] : uCharMatch[1];
+      if (val > 0) {
+        if (/\b(?:move|movement)\b/i.test(charsRaw)) {
+          mods.push({ target: 'unit', stat: 'M', type: 'increment', value: val });
+        }
+        if (/\btoughness\b/i.test(charsRaw)) {
+          mods.push({ target: 'unit', stat: 'T', type: 'increment', value: val });
+        }
+        if (/\bwounds?\b/i.test(charsRaw)) {
+          mods.push({ target: 'unit', stat: 'W', type: 'increment', value: val });
+        }
+        if (/\b(?:objective\s+control|OC)\b/i.test(charsRaw)) {
+          mods.push({ target: 'unit', stat: 'OC', type: 'increment', value: val });
+        }
+        if (/\b(?:leadership|Ld)\b/i.test(charsRaw)) {
+          mods.push({ target: 'unit', stat: 'Ld', type: 'decrement', value: val });
+        }
+        if (/\bsave\b/i.test(charsRaw) && !/\binvulnerable\b/i.test(charsRaw)) {
+          mods.push({ target: 'unit', stat: 'Sv', type: 'decrement', value: val });
+        }
+      }
+    }
+
+    // 4. Unit characteristic sets (Sv, InSv, M, Ld)
+    const svSetMatch =
+      clause.match(/(?:has|have)\s+(?:a\s+)?Save\s+characteristic\s+of\s+(\d\+)/i) ||
+      clause.match(
+        new RegExp(`\\b(?:change|set)\\s+the\\s+Save\\s+characteristic\\s+of\\s+${UNIT_EQUIPPER_RE}\\s+to\\s+(\\d\\+)`, 'i')
+      );
+    if (svSetMatch) {
+      mods.push({ target: 'unit', stat: 'Sv', type: 'set', value: svSetMatch[1] });
+    }
+
+    const inSvSetMatch =
+      clause.match(/(?:has|have)\s+(?:a\s+|an\s+)?(\d\+)\s+(?:invulnerable\s+save|InvSv)\b/i) ||
+      clause.match(/(?:has|have)\s+(?:an\s+)?invulnerable\s+save\s+characteristic\s+of\s+(\d\+)/i) ||
+      (/\b(?:has|have)\b/i.test(clause)
+        ? clause.match(/\b(?:a|an)\s+(\d\+)\s+(?:invulnerable\s+save|InvSv)\b/i)
+        : null);
+    if (inSvSetMatch) {
+      mods.push({ target: 'unit', stat: 'InSv', type: 'set', value: inSvSetMatch[1] });
+    }
+
+    const moveSetMatch =
+      clause.match(/(?:has|have)\s+(?:a\s+)?Move\s+characteristic\s+of\s+(\d+)(?:["″])?/i) ||
+      clause.match(
+        new RegExp(`\\b(?:change|set)\\s+the\\s+Move\\s+characteristic\\s+of\\s+${UNIT_EQUIPPER_RE}\\s+to\\s+(\\d+)(?:["″])?`, 'i')
+      );
+    if (moveSetMatch) {
+      mods.push({ target: 'unit', stat: 'M', type: 'set', value: `${moveSetMatch[1]}"` });
+    }
+
+    const ldSetMatch =
+      clause.match(/(?:has|have)\s+(?:a\s+)?Leadership\s+characteristic\s+of\s+(\d+\+)/i) ||
+      clause.match(
+        new RegExp(`\\b(?:change|set)\\s+the\\s+Leadership\\s+characteristic\\s+of\\s+${UNIT_EQUIPPER_RE}\\s+to\\s+(\\d+\\+)`, 'i')
+      );
+    if (ldSetMatch) {
+      mods.push({ target: 'unit', stat: 'Ld', type: 'set', value: ldSetMatch[1] });
+    }
   }
 
   return mods.length > 0 ? { mods, requiresLeading } : null;
@@ -369,7 +598,7 @@ export function doesStatModifierApplyToLedUnit(enh: Enhancement, sm: StatModifie
 
   if (sm.target === 'ranged' || sm.target === 'melee') {
     const mentionsUnitWeapons =
-      /weapons\s+equipped\s+by\s+(?:the\s+)?models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit|this\s+unit['’]?s\s+(?:ranged\s+|melee\s+)?(?:weapons|attacks)|models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit\s+have\s+the\s+\[/i.test(
+      /weapons\s+equipped\s+by\s+(?:(?:the\s+)?models\s+in\s+)?(?:that|this|the\s+bearer['’]?s|this\s+model['’]?s)\s+unit|(?:that|this|the\s+bearer['’]?s|this\s+model['’]?s)\s+unit['’]?s\s+(?:ranged\s+|melee\s+)?(?:weapons|attacks)|(?:ranged|melee)\s+attacks\s+made\s+by\s+(?:models\s+in\s+)?(?:that|this|the\s+bearer['’]?s|this\s+model['’]?s)\s+unit|models\s+in\s+(?:that|this|the\s+bearer['’]?s|this\s+model['’]?s)\s+unit\s+have\s+(?:the\s+)?\[/i.test(
         desc
       );
     const mentionsBearerWeaponsOnly =
@@ -413,12 +642,29 @@ export function applyStatDelta(rawVal: string, delta: number): string {
   return rawVal;
 }
 
+export function doesWeaponMatchModifier(
+  mod: StatModifier,
+  weaponKeywords?: string,
+  weaponName?: string
+): boolean {
+  if (mod.requiredWeaponKeyword) {
+    const kwLower = (weaponKeywords || '').toLowerCase();
+    if (!kwLower.includes(mod.requiredWeaponKeyword.toLowerCase())) return false;
+  }
+  if (mod.requiredWeaponName) {
+    const nameLower = (weaponName || '').toLowerCase();
+    if (!nameLower.includes(mod.requiredWeaponName.toLowerCase())) return false;
+  }
+  return true;
+}
+
 export function computeModifiedStat(
   baseVal: string,
   statName: StatModifier['stat'],
   activeMods: SourcedStatModifier[],
   target: StatModifier['target'],
-  weaponKeywords?: string
+  weaponKeywords?: string,
+  weaponName?: string
 ): ComputedStatValue {
   let current = baseVal || '';
   const sources: string[] = [];
@@ -426,18 +672,18 @@ export function computeModifiedStat(
   for (const item of activeMods) {
     const { mod, source } = item;
     if (mod.target !== target || mod.stat !== statName) continue;
-    if (mod.requiredWeaponKeyword) {
-      const kwLower = (weaponKeywords || '').toLowerCase();
-      if (!kwLower.includes(mod.requiredWeaponKeyword.toLowerCase())) continue;
-    }
+    if (!doesWeaponMatchModifier(mod, weaponKeywords, weaponName)) continue;
 
     if (mod.type === 'set') {
-      if (statName === 'InSv') {
+      if (statName === 'InSv' || statName === 'Sv' || statName === 'Ld') {
         const curNum = parseInt(current, 10);
         const nextNum = parseInt(String(mod.value), 10);
         if (Number.isFinite(curNum) && Number.isFinite(nextNum) && curNum <= nextNum) {
           continue;
         }
+      }
+      if (current === String(mod.value)) {
+        continue;
       }
       current = String(mod.value);
       if (!sources.includes(source)) sources.push(source);
@@ -451,12 +697,7 @@ export function computeModifiedStat(
     }
   }
 
-  const isModified =
-    sources.length > 0 &&
-    (current !== (baseVal || '') ||
-      activeMods.some(
-        (m) => m.mod.target === target && m.mod.stat === statName && m.mod.type === 'set'
-      ));
+  const isModified = sources.length > 0 && current !== (baseVal || '');
   return {
     value: current,
     baseValue: baseVal || '',
@@ -725,6 +966,7 @@ export function computeUnitEquippedData(
     };
 
     const resolveRoleLabel = (u: SelectedUnit): string => {
+      if (isRetinueUnit(u)) return 'Retinue';
       if (u.isSupport && !u.isLeader) return 'Support';
       if (u.isLeader) return 'Leader';
       return 'Leader';
@@ -776,6 +1018,28 @@ export function computeUnitEquippedData(
         attachedCompanionUnits.length > 0)
   );
 
+  // Fallback extraction for direct enhancement if no explicit statModifiers exist
+  if (activeEnhancement && (!activeEnhancement.statModifiers || activeEnhancement.statModifiers.length === 0)) {
+    const enhAbilityDescs = (activeEnhancement.profiles || [])
+      .filter((p) => p.type === 'ability' && p.description)
+      .map((p) => ({ name: p.name, description: p.description! }));
+    if (enhAbilityDescs.length === 0 && activeEnhancement.description) {
+      enhAbilityDescs.push({ name: activeEnhancement.name, description: activeEnhancement.description });
+    }
+    for (const ab of enhAbilityDescs) {
+      const extracted = extractStatModifiersFromAbility(ab);
+      if (!extracted) continue;
+      if (extracted.requiresLeading && !isAttachedToUnit) continue;
+      for (const sm of extracted.mods) {
+        activeStatModifiers.push({
+          mod: sm,
+          source: `Enhancement: ${activeEnhancement.name}`,
+          sourceType: 'enhancement'
+        });
+      }
+    }
+  }
+
   // 2. Include unit-affecting enhancements from attached companion units
   const inheritedLeaderEnhancements: { enhancement: Enhancement; leaderName: string }[] = [];
   const inheritedEnhancementAbilityNames = new Set<string>();
@@ -792,9 +1056,28 @@ export function computeUnitEquippedData(
 
     const sourceLabel = `${roleLabel} (${comp.name}) • ${compEnh.name}`;
 
-    if (compEnh.statModifiers) {
+    if (compEnh.statModifiers && compEnh.statModifiers.length > 0) {
       for (const sm of compEnh.statModifiers) {
         if (doesStatModifierApplyToLedUnit(compEnh, sm)) {
+          activeStatModifiers.push({
+            mod: sm,
+            source: sourceLabel,
+            sourceType: 'enhancement'
+          });
+        }
+      }
+    } else {
+      const enhAbilityDescs = (compEnh.profiles || [])
+        .filter((p) => p.type === 'ability' && p.description)
+        .map((p) => ({ name: p.name, description: p.description! }));
+      if (enhAbilityDescs.length === 0 && compEnh.description) {
+        enhAbilityDescs.push({ name: compEnh.name, description: compEnh.description });
+      }
+      for (const ab of enhAbilityDescs) {
+        const extracted = extractStatModifiersFromAbility(ab);
+        if (!extracted) continue;
+        if (extracted.requiresLeading && roleLabel === 'Bodyguard') continue;
+        for (const sm of extracted.mods) {
           activeStatModifiers.push({
             mod: sm,
             source: sourceLabel,
@@ -880,17 +1163,12 @@ export function computeUnitEquippedData(
       Boolean(unit.extraStats && unit.extraStats.length > 0);
 
     if (currentModels <= 1 || isHeterogeneousCharacterUnit) {
-      // Single model unit (e.g. Character, Vehicle) or heterogeneous multi-model Character/Hero unit
-      // (e.g. Canis Rex + Sir Hekhtur, The Silent King + Menhirs, Fabius Bile + Surgeon Acolyte)
       const baseCount = (typedKey && unit.baseWeaponCounts?.[typedKey] !== undefined)
         ? unit.baseWeaponCounts[typedKey]
         : (unit.baseWeaponCounts?.[weaponName] || 1);
       totalCount = optSum > 0 ? optSum : baseCount;
     } else {
-      // Multi-model squad (e.g. 5 Intercessors, 3 Eradicators, 10 Boyz, 5 Terminators)
       if (isBaseWeapon && ((typedKey && squadLoadoutWeaponKeys.has(typedKey)) || squadLoadoutWeaponKeys.has(weaponName))) {
-        // Explicit squad loadout group defines each non-leader model's carried weapons
-        // (e.g. Terminator w/ Power Fist carries Storm bolter, Terminator w/ Heavy Weapon does not).
         const mandatoryBaseCount = (typedKey && unit.baseWeaponCounts?.[typedKey] !== undefined)
           ? unit.baseWeaponCounts[typedKey]
           : (unit.baseWeaponCounts?.[weaponName] || 0);
@@ -913,8 +1191,6 @@ export function computeUnitEquippedData(
         }
         totalCount = Math.max(0, mandatoryBaseCount - exclusiveReplacements + optSum);
       } else if (isBaseWeapon) {
-        // Base squad weapon: default count is currentModels
-        // Minus any models that replaced this base weapon in a specialist or sergeant loadout
         let replacements = 0;
         const hasNonPistolBaseRanged =
           weaponType === 'ranged' &&
@@ -927,7 +1203,6 @@ export function computeUnitEquippedData(
           const selIds = getGroupSelectedIds(group.id, group.defaultOptionIds);
 
           if (group.isExclusive) {
-            // Check if this exclusive group's default option originally provided this weapon
             const defaultOpts = group.options.filter(o => (group.defaultOptionIds || []).includes(o.id));
             const defaultHadThisWeapon = defaultOpts.some(o =>
               o.profiles?.some(p => sameWeaponName(p.name, weaponName))
@@ -940,8 +1215,6 @@ export function computeUnitEquippedData(
               replacements += group.perModel ? perModelCount : 1;
             }
           } else if (group.id.endsWith('-squad-options')) {
-            // Squad specialist options (e.g. Heavy Intercessor w/ Heavy Bolter, Intercessor w/ Grenade Launcher).
-            // Specialist options list the weapons that model carries; only subtract if this base weapon was replaced.
             for (const opt of group.options) {
               const c = selIds.filter(id => id === opt.id).length;
               if (c > 0) {
@@ -952,8 +1225,6 @@ export function computeUnitEquippedData(
                 const equipsThisType = effProfiles.some(p => p.type === weaponType);
                 if (!equipsThisType) continue;
 
-                // If the specialist still carries a base melee weapon (e.g. Close combat weapon alongside
-                // an added melee weapon), it did not replace base melee weapons.
                 if (
                   weaponType === 'melee' &&
                   effProfiles.some(p => p.type === 'melee' && isBaseWeaponName(p.name))
@@ -961,7 +1232,6 @@ export function computeUnitEquippedData(
                   continue;
                 }
 
-                // Only replace sidearm pistol if the squad has no other ranged weapon or the option equips a pistol
                 const isSidearmPistol =
                   weaponType === 'ranged' &&
                   weaponName.toLowerCase().includes('pistol') &&
@@ -974,9 +1244,6 @@ export function computeUnitEquippedData(
               }
             }
           } else if (!group.perModel && !group.requiresOption) {
-            // Single-model optional wargear (e.g. "Reiver Sergeant — Optional Wargear"):
-            // Additional optional wargear does not replace other base weapons,
-            // but if this group's default granted this exact base weapon and it was deselected, subtract 1.
             const defaultOpts = group.options.filter(o => (group.defaultOptionIds || []).includes(o.id));
             const defaultHadThisWeapon = defaultOpts.some(o =>
               o.profiles?.some(p => sameWeaponName(p.name, weaponName))
@@ -1083,7 +1350,7 @@ export function computeUnitEquippedData(
   }
 
   // 4. Inherit unconditional unit-affecting abilities from attached companion units
-  //    (e.g., Lieutenant in Phobos Armour's Tactical Precision granting [LETHAL HITS: non-MONSTER/VEHICLE])
+  //    (e.g., Lieutenant in Phobos Armour's Tactical Precision, Sanguinary Priest's Blood Chalice, etc.)
   const inheritedUnitAbilities: { ability: Ability; ownerName: string; roleLabel: string }[] = [];
   for (const { unit: comp, roleLabel } of attachedCompanionUnits) {
     const compAbilities = getUnitDirectEquippedAbilities(comp.datasheet, comp);
@@ -1268,16 +1535,22 @@ export function computeUnitEquippedData(
   const computedRangedWeapons: ComputedWeaponProfile[] = equippedRangedRaw.map((w) => ({
     name: w.name,
     displayName: getEquippedWeaponDisplayName(w.name, 'ranged'),
-    range: computeModifiedStat(w.range, 'range', activeStatModifiers, 'ranged', w.keywords),
-    A: computeModifiedStat(w.A, 'A', activeStatModifiers, 'ranged', w.keywords),
-    skill: computeModifiedStat(w.BS || '3+', 'BS', activeStatModifiers, 'ranged', w.keywords),
-    S: computeModifiedStat(w.S, 'S', activeStatModifiers, 'ranged', w.keywords),
-    AP: computeModifiedStat(w.AP, 'AP', activeStatModifiers, 'ranged', w.keywords),
-    D: computeModifiedStat(w.D, 'D', activeStatModifiers, 'ranged', w.keywords),
+    range: computeModifiedStat(w.range, 'range', activeStatModifiers, 'ranged', w.keywords, w.name),
+    A: computeModifiedStat(w.A, 'A', activeStatModifiers, 'ranged', w.keywords, w.name),
+    skill: computeModifiedStat(w.BS || '3+', 'BS', activeStatModifiers, 'ranged', w.keywords, w.name),
+    S: computeModifiedStat(w.S, 'S', activeStatModifiers, 'ranged', w.keywords, w.name),
+    AP: computeModifiedStat(w.AP, 'AP', activeStatModifiers, 'ranged', w.keywords, w.name),
+    D: computeModifiedStat(w.D, 'D', activeStatModifiers, 'ranged', w.keywords, w.name),
     baseKeywords: w.keywords,
     addedKeywords: dedupeAddedKeywords(
       activeStatModifiers
-        .filter((m) => m.mod.target === 'ranged' && m.mod.stat === 'keywords' && m.mod.type === 'append')
+        .filter(
+          (m) =>
+            m.mod.target === 'ranged' &&
+            m.mod.stat === 'keywords' &&
+            m.mod.type === 'append' &&
+            doesWeaponMatchModifier(m.mod, w.keywords, w.name)
+        )
         .map((m) => ({ kw: String(m.mod.value), source: m.source }))
     ),
     weaponSource: weaponSourceMap[w.name]
@@ -1287,15 +1560,21 @@ export function computeUnitEquippedData(
     name: w.name,
     displayName: getEquippedWeaponDisplayName(w.name, 'melee'),
     range: { value: 'Melee', baseValue: 'Melee', isModified: false, sources: [] },
-    A: computeModifiedStat(w.A, 'A', activeStatModifiers, 'melee', w.keywords),
-    skill: computeModifiedStat(w.WS || '3+', 'WS', activeStatModifiers, 'melee', w.keywords),
-    S: computeModifiedStat(w.S, 'S', activeStatModifiers, 'melee', w.keywords),
-    AP: computeModifiedStat(w.AP, 'AP', activeStatModifiers, 'melee', w.keywords),
-    D: computeModifiedStat(w.D, 'D', activeStatModifiers, 'melee', w.keywords),
+    A: computeModifiedStat(w.A, 'A', activeStatModifiers, 'melee', w.keywords, w.name),
+    skill: computeModifiedStat(w.WS || '3+', 'WS', activeStatModifiers, 'melee', w.keywords, w.name),
+    S: computeModifiedStat(w.S, 'S', activeStatModifiers, 'melee', w.keywords, w.name),
+    AP: computeModifiedStat(w.AP, 'AP', activeStatModifiers, 'melee', w.keywords, w.name),
+    D: computeModifiedStat(w.D, 'D', activeStatModifiers, 'melee', w.keywords, w.name),
     baseKeywords: w.keywords,
     addedKeywords: dedupeAddedKeywords(
       activeStatModifiers
-        .filter((m) => m.mod.target === 'melee' && m.mod.stat === 'keywords' && m.mod.type === 'append')
+        .filter(
+          (m) =>
+            m.mod.target === 'melee' &&
+            m.mod.stat === 'keywords' &&
+            m.mod.type === 'append' &&
+            doesWeaponMatchModifier(m.mod, w.keywords, w.name)
+        )
         .map((m) => ({ kw: String(m.mod.value), source: m.source }))
     ),
     weaponSource: weaponSourceMap[w.name]

@@ -71,6 +71,7 @@ export interface StatModifier {
   type: 'increment' | 'decrement' | 'set' | 'append';
   value: number | string;
   requiredWeaponKeyword?: string;
+  requiredWeaponName?: string;
 }
 
 export interface WargearOption {

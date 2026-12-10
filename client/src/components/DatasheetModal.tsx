@@ -22,7 +22,7 @@ import {
   getAttachedCryptekForBodyguard,
   canRetinueAttachToBodyguard
 } from '../types/roster';
-import { computeUnitEquippedData, computeModifiedStat } from '../utils/equippedStats';
+import { computeUnitEquippedData, computeModifiedStat, doesWeaponMatchModifier } from '../utils/equippedStats';
 import {
   RosterPlayState,
   getUnitPlayStatus,
@@ -1702,21 +1702,28 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                         {weapons.map((w, idx) => {
                           const mods = dm.equipped.activeStatModifiers;
                           const rangeStat = isRanged
-                            ? computeModifiedStat((w as any).range, 'range', mods, 'ranged', w.keywords)
+                            ? computeModifiedStat((w as any).range, 'range', mods, 'ranged', w.keywords, w.name)
                             : null;
-                          const aStat = computeModifiedStat(w.A, 'A', mods, weaponType, w.keywords);
+                          const aStat = computeModifiedStat(w.A, 'A', mods, weaponType, w.keywords, w.name);
                           const skillStat = computeModifiedStat(
                             isRanged ? (w as any).BS || '3+' : (w as any).WS || '3+',
                             isRanged ? 'BS' : 'WS',
                             mods,
                             weaponType,
-                            w.keywords
+                            w.keywords,
+                            w.name
                           );
-                          const sStat = computeModifiedStat(w.S, 'S', mods, weaponType, w.keywords);
-                          const apStat = computeModifiedStat(w.AP, 'AP', mods, weaponType, w.keywords);
-                          const dStat = computeModifiedStat(w.D, 'D', mods, weaponType, w.keywords);
+                          const sStat = computeModifiedStat(w.S, 'S', mods, weaponType, w.keywords, w.name);
+                          const apStat = computeModifiedStat(w.AP, 'AP', mods, weaponType, w.keywords, w.name);
+                          const dStat = computeModifiedStat(w.D, 'D', mods, weaponType, w.keywords, w.name);
                           const addedKws = mods
-                            .filter((m) => m.mod.target === weaponType && m.mod.stat === 'keywords' && m.mod.type === 'append')
+                            .filter(
+                              (m) =>
+                                m.mod.target === weaponType &&
+                                m.mod.stat === 'keywords' &&
+                                m.mod.type === 'append' &&
+                                doesWeaponMatchModifier(m.mod, w.keywords, w.name)
+                            )
                             .map((m) => ({ kw: String(m.mod.value), source: m.source }));
                           const weaponSource = dm.equipped.weaponSourceMap[w.name];
 
