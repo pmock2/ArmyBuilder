@@ -56733,8 +56733,8 @@
       ],
       "abilities": [
         {
-          "name": "The Lord Solar",
-          "description": "At the start of your Command phase, If this model is on the battlefield, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "The Collegiate Astrolex",
@@ -56751,6 +56751,10 @@
         {
           "name": "Voice Of Command",
           "description": "If your Army Faction is **^^Astra Militarum^^**, **^^Officer^^** models with this ability can issue Orders. Each **^^Officer^^**'s datasheet will specify how many Orders it can issue and which units are eligible to receive those Orders. Each time an **^^Officer^^** model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that **^^Officer^^** model to issue it to. **^^Officer^^** models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a **^^Transport^^** or were set up on the battlefield.\n\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\n\nOnly **^^Astra Militarum^^** models gain the benefit of an Order issued to their unit.\n\n**MOVE! MOVE! MOVE!**\nAdd 3\" to the Move characteristic of models in this unit.\n\n**FIX BAYONETS!**\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n\n**TAKE AIM!**\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n\n**FIRST RANK, FIRE! SECOND RANK, FIRE!**\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\n\n**TAKE COVER!**\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\n\n**DUTY AND HONOUR!**\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -56816,13 +56820,13 @@
       "canLead": [
         "- **^^Tempestus Scions"
       ],
-      "baseCost": 85,
+      "baseCost": 90,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 85
+          "cost": 90
         }
       ],
       "stats": {
@@ -57551,7 +57555,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 2,
-          "penalty": 10
+          "penalty": 20
         }
       ]
     },
@@ -58792,13 +58796,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 70,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 70
         },
         {
           "models": 10,
@@ -59267,13 +59271,7 @@
       "enhancementGroupIds": [],
       "isAllied": true,
       "canBeLed": true,
-      "canHaveSupport": false,
-      "duplicatePenalties": [
-        {
-          "afterCount": 2,
-          "penalty": 10
-        }
-      ]
+      "canHaveSupport": false
     },
     {
       "id": "b6b2-9971-ec0c-349e",
@@ -59311,13 +59309,13 @@
         "- ^^**Cadian Shock Troops",
         "- **^^Kasrkin"
       ],
-      "baseCost": 85,
+      "baseCost": 70,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 85
+          "cost": 70
         }
       ],
       "stats": {
@@ -59361,8 +59359,8 @@
           "description": "While this model is leading a unit, that unit can be affected by up to two different Orders at the same time."
         },
         {
-          "name": "Tactical Genius",
-          "description": "Once per battle round, one unit from your army with this ability can use it when a friendly **^^Regiment^^** unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that usage of that Stratagem by 1 CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Leader",
@@ -59371,6 +59369,10 @@
         {
           "name": "Voice Of Command",
           "description": "If your Army Faction is **^^Astra Militarum^^**, **^^Officer^^** models with this ability can issue Orders. Each **^^Officer^^**'s datasheet will specify how many Orders it can issue and which units are eligible to receive those Orders. Each time an **^^Officer^^** model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that **^^Officer^^** model to issue it to. **^^Officer^^** models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a **^^Transport^^** or were set up on the battlefield.\n\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\n\nOnly **^^Astra Militarum^^** models gain the benefit of an Order issued to their unit.\n\n**MOVE! MOVE! MOVE!**\nAdd 3\" to the Move characteristic of models in this unit.\n\n**FIX BAYONETS!**\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n\n**TAKE AIM!**\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n\n**FIRST RANK, FIRE! SECOND RANK, FIRE!**\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\n\n**TAKE COVER!**\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\n\n**DUTY AND HONOUR!**\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -61418,6 +61420,10 @@
         {
           "name": "Devastating Wounds",
           "description": "Each time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **critical wound**, the attack sequence for that attack ends and the target unit suffers a number of **mortal wounds** equal to the **D** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks. \n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost. \n***Example:** An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts 3 **mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost.*"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -62052,13 +62058,13 @@
         "- **KRIEG COMBAT ENGINEERS",
         "- **TEMPESTUS SCIONS"
       ],
-      "baseCost": 110,
+      "baseCost": 130,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 110
+          "cost": 130
         }
       ],
       "stats": {
@@ -62142,6 +62148,10 @@
         {
           "name": "Voice Of Command",
           "description": "If your Army Faction is **^^Astra Militarum^^**, **^^Officer^^** models with this ability can issue Orders. Each **^^Officer^^**'s datasheet will specify how many Orders it can issue and which units are eligible to receive those Orders. Each time an **^^Officer^^** model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that **^^Officer^^** model to issue it to. **^^Officer^^** models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a **^^Transport^^** or were set up on the battlefield.\n\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\n\nOnly **^^Astra Militarum^^** models gain the benefit of an Order issued to their unit.\n\n**MOVE! MOVE! MOVE!**\nAdd 3\" to the Move characteristic of models in this unit.\n\n**FIX BAYONETS!**\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n\n**TAKE AIM!**\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n\n**FIRST RANK, FIRE! SECOND RANK, FIRE!**\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\n\n**TAKE COVER!**\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\n\n**DUTY AND HONOUR!**\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -62194,7 +62204,8 @@
         "Squadron",
         "Commissar Graves",
         "Character",
-        "Frame"
+        "Frame",
+        "Commissar"
       ],
       "keywords": [
         "Imperium",
@@ -62204,7 +62215,8 @@
         "Squadron",
         "Commissar Graves",
         "Character",
-        "Frame"
+        "Frame",
+        "Commissar"
       ],
       "factionKeywords": [
         "Astra Militarum"
@@ -62297,7 +62309,7 @@
         },
         {
           "name": "Mechanised Spearhead",
-          "description": "In your Movement phase, each time a friendly **^^Astra Militarum Regiment^^** unit disembarks from a **^^Transport^^** that is within 6\" of this model, after that unit has been set up, this model can issue 1 Order to that **^^Regiment^^** unit, regardless of how many Orders this model has already issued this turn."
+          "description": "Friendly REGIMENT units within 12\" of this model that disembarked from a TRANSPORT this turn are eligible to declare a charge."
         },
         {
           "name": "Aquiline Prow",
@@ -62310,6 +62322,14 @@
         {
           "name": "Deadly Demise D3",
           "description": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+        },
+        {
+          "name": "Rush Them!",
+          "description": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
+        },
+        {
+          "name": "Vox-net",
+          "description": "Each time this model issues an Order, it can issue that Order to an eligible unit up to 12\" away."
         }
       ],
       "transportCapacity": null,
@@ -62358,7 +62378,8 @@
         "Character",
         "Infantry",
         "Leader",
-        "Officer"
+        "Officer",
+        "Commissar"
       ],
       "keywords": [
         "Imperium",
@@ -62367,7 +62388,8 @@
         "Character",
         "Infantry",
         "Leader",
-        "Officer"
+        "Officer",
+        "Commissar"
       ],
       "factionKeywords": [
         "Astra Militarum"
@@ -62451,6 +62473,10 @@
         {
           "name": "Voice Of Command",
           "description": "If your Army Faction is **^^Astra Militarum^^**, **^^Officer^^** models with this ability can issue Orders. Each **^^Officer^^**'s datasheet will specify how many Orders it can issue and which units are eligible to receive those Orders. Each time an **^^Officer^^** model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that **^^Officer^^** model to issue it to. **^^Officer^^** models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a **^^Transport^^** or were set up on the battlefield.\n\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\n\nOnly **^^Astra Militarum^^** models gain the benefit of an Order issued to their unit.\n\n**MOVE! MOVE! MOVE!**\nAdd 3\" to the Move characteristic of models in this unit.\n\n**FIX BAYONETS!**\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n\n**TAKE AIM!**\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n\n**FIRST RANK, FIRE! SECOND RANK, FIRE!**\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\n\n**TAKE COVER!**\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\n\n**DUTY AND HONOUR!**\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+        },
+        {
+          "name": "Rush Them!",
+          "description": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
         }
       ],
       "transportCapacity": null,

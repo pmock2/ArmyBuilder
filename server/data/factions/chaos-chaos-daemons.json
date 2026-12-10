@@ -13521,7 +13521,8 @@
         "Chaos",
         "Acastus",
         "Knight Asterius",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "keywords": [
         "Vehicle",
@@ -13531,7 +13532,8 @@
         "Chaos",
         "Acastus",
         "Knight Asterius",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "factionKeywords": [
         "Chaos Knights"
@@ -13631,6 +13633,14 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "A Class of Their Own",
+          "description": "This unit cannot be given an enhancement, unless otherwise stated."
         }
       ],
       "transportCapacity": null,
@@ -13687,7 +13697,8 @@
         "Chaos",
         "Acastus",
         "Knight Porphyrion",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "keywords": [
         "Vehicle",
@@ -13697,7 +13708,8 @@
         "Chaos",
         "Acastus",
         "Knight Porphyrion",
-        "Frame"
+        "Frame",
+        "Character"
       ],
       "factionKeywords": [
         "Chaos Knights"
@@ -13817,6 +13829,14 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "A Class of Their Own",
+          "description": "This unit cannot be given an enhancement, unless otherwise stated."
         }
       ],
       "transportCapacity": null,
@@ -14032,12 +14052,12 @@
         {
           "name": "Acheron flame cannon",
           "range": "18\"",
-          "A": "2D6",
+          "A": "D6+6",
           "BS": "N/A",
-          "S": "8",
-          "AP": "-1",
+          "S": "10",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Ignores Cover, Torrent"
+          "keywords": "Torrent"
         },
         {
           "name": "Twin heavy bolter",
@@ -14054,7 +14074,7 @@
         {
           "name": "➤ Reaper chainfist - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -14064,7 +14084,7 @@
         {
           "name": "➤ Reaper chainfist - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -14100,6 +14120,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -14287,6 +14311,10 @@
         {
           "name": "Super-Heavy Walker",
           "description": "Each time a unit with this ability makes a normal, advance or fall-back move:\n- Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n- Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -14396,14 +14424,14 @@
           "S": "6",
           "AP": "-2",
           "D": "2",
-          "keywords": "Twin-linked"
+          "keywords": "Ignores Cover, Twin-linked"
         }
       ],
       "meleeWeapons": [
         {
           "name": "➤ Tempest warblade - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -14413,7 +14441,7 @@
         {
           "name": "➤ Tempest warblade - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -14449,6 +14477,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -14600,6 +14632,10 @@
         {
           "name": "Super-Heavy Walker",
           "description": "Each time a unit with this ability makes a normal, advance or fall-back move:\n- Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n- Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -14791,6 +14827,10 @@
         {
           "name": "Huntmaster (Aura)",
           "description": "While a friendly ^^**War Dog^^** model is within 6\" of this model, ranged weapons equipped by that **^^War Dog^^** model have the [ASSAULT] ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15088,6 +15128,10 @@
         {
           "name": "Super-Heavy Walker",
           "description": "Each time a unit with this ability makes a normal, advance or fall-back move:\n- Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n- Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15360,6 +15404,10 @@
         {
           "name": "Damaged: 1-9 wounds remaining",
           "description": "While this model has 1-9 wounds remaining, subtract 5 from this model’s Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15486,7 +15534,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -15496,7 +15544,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -15506,7 +15554,7 @@
         {
           "name": "➤ Warpstrike claw - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "20",
           "AP": "-3",
@@ -15516,7 +15564,7 @@
         {
           "name": "➤ Warpstrike claw - sweep",
           "range": "Melee",
-          "A": "8",
+          "A": "10",
           "WS": "3+",
           "S": "10",
           "AP": "-2",
@@ -15531,7 +15579,7 @@
         },
         {
           "name": "Obsessive Ruthlessness",
-          "description": "This unit’s ranged attacks that target a MONSTER/VEHICLE unit can ignore modifiers to this unit’s: \n- BS. \n- Hit rolls and wound rolls."
+          "description": "This unit’s ranged attacks that target a MONSTER/VEHICLE unit can ignore modifiers to this unit’s:\n- BS and WS.\n- Hit rolls and wound rolls."
         },
         {
           "name": "Super-Heavy Walker",
@@ -15552,6 +15600,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15576,7 +15628,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -15588,7 +15640,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -15607,7 +15659,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "20",
                   "AP": "-3",
@@ -15619,7 +15671,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "8",
+                  "A": "10",
                   "WS": "3+",
                   "S": "10",
                   "AP": "-2",
@@ -15823,7 +15875,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -15833,7 +15885,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -15843,7 +15895,7 @@
         {
           "name": "➤ Warpstrike claw - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "20",
           "AP": "-3",
@@ -15853,7 +15905,7 @@
         {
           "name": "➤ Warpstrike claw - sweep",
           "range": "Melee",
-          "A": "8",
+          "A": "10",
           "WS": "3+",
           "S": "10",
           "AP": "-2",
@@ -15889,6 +15941,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16086,7 +16142,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -16098,7 +16154,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -16242,7 +16298,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "20",
                   "AP": "-3",
@@ -16254,7 +16310,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "8",
+                  "A": "10",
                   "WS": "3+",
                   "S": "10",
                   "AP": "-2",
@@ -16523,6 +16579,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16601,13 +16661,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 390,
+      "baseCost": 400,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 390
+          "cost": 400
         }
       ],
       "stats": {
@@ -16667,7 +16727,7 @@
           "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "8",
+          "S": "9",
           "AP": "-3",
           "D": "2",
           "keywords": "Blast"
@@ -16677,7 +16737,7 @@
           "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "9",
+          "S": "10",
           "AP": "-4",
           "D": "3",
           "keywords": "Blast, Hazardous"
@@ -16685,12 +16745,12 @@
         {
           "name": "Darkflame cannon",
           "range": "18\"",
-          "A": "3D6",
+          "A": "D6+6",
           "BS": "N/A",
-          "S": "8",
-          "AP": "-1",
+          "S": "10",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Ignores Cover, Torrent"
+          "keywords": "Torrent"
         },
         {
           "name": "Warpshock harpoon",
@@ -16718,7 +16778,7 @@
       "abilities": [
         {
           "name": "Infernal Aegis (Aura)",
-          "description": "While a friendly ^^**War Dog^^** model is within 6\" of this model, that ^^**War Dog^^** model has the Benefit of Cover."
+          "description": "Friendly WAR DOG units within 6\" of this unit have Feel No Pain 6+."
         },
         {
           "name": "Bastion of Corruption",
@@ -16743,6 +16803,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16900,7 +16964,7 @@
                   "range": "36\"",
                   "A": "D6+3",
                   "BS": "3+",
-                  "S": "8",
+                  "S": "9",
                   "AP": "-3",
                   "D": "2",
                   "keywords": "Blast"
@@ -16912,7 +16976,7 @@
                   "range": "36\"",
                   "A": "D6+3",
                   "BS": "3+",
-                  "S": "9",
+                  "S": "10",
                   "AP": "-4",
                   "D": "3",
                   "keywords": "Blast, Hazardous"
@@ -16934,12 +16998,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "18\"",
-                  "A": "3D6",
+                  "A": "D6+6",
                   "BS": "N/A",
-                  "S": "8",
-                  "AP": "-1",
+                  "S": "10",
+                  "AP": "-2",
                   "D": "2",
-                  "keywords": "Ignores Cover, Torrent"
+                  "keywords": "Torrent"
                 },
                 {
                   "name": "Ignores Cover",
@@ -18640,16 +18704,16 @@
           "A": "D6+6",
           "BS": "N/A",
           "S": "8",
-          "AP": "-1",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Ignores Cover, Torrent"
+          "keywords": "Torrent"
         },
         {
           "name": "Terrorpulse missiles",
-          "range": "36\"",
+          "range": "18\"",
           "A": "D6+6",
           "BS": "3+",
-          "S": "8",
+          "S": "10",
           "AP": "-2",
           "D": "2",
           "keywords": "Blast"
@@ -18659,7 +18723,7 @@
         {
           "name": "➤ Fellbore - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-3",
@@ -18671,7 +18735,7 @@
           "range": "Melee",
           "A": "10",
           "WS": "3+",
-          "S": "9",
+          "S": "10",
           "AP": "-2",
           "D": "2",
           "keywords": ""
@@ -18705,6 +18769,10 @@
         {
           "name": "*Invulnerable Save",
           "description": "This model has a 5+ invulnerable save against ranged attacks."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -37176,8 +37244,8 @@
           "description": "In your Command phase, select one Warmaster ability. Until the start of your next Command phase, this model has that ability."
         },
         {
-          "name": "Dark Destiny",
-          "description": "Each time this model makes a Dark Pact and does not fail the resulting **leadership roll**, if the result of that roll was 7+, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Leader",
@@ -37190,6 +37258,10 @@
         {
           "name": "Dark Pacts",
           "description": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -37258,13 +37330,13 @@
       "canLead": [
         "RAPTORS"
       ],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 85
         }
       ],
       "stats": {
@@ -37332,6 +37404,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -37467,6 +37543,10 @@
         {
           "name": "Feel No Pain 5+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -37612,6 +37692,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -37824,6 +37908,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -38111,13 +38199,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 90
         }
       ],
       "stats": {
@@ -38370,6 +38458,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -39100,13 +39192,13 @@
         "NEMESIS CLAW",
         "RED CORSAIRS RAIDERS"
       ],
-      "baseCost": 75,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 65
         }
       ],
       "stats": {
@@ -39827,13 +39919,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 75,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 80
+          "cost": 75
         },
         {
           "models": 6,
@@ -40635,17 +40727,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 150,
       "minModels": 2,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 2,
-          "cost": 160
-        },
-        {
-          "models": 3,
-          "cost": 360
+          "cost": 150
         }
       ],
       "stats": {
@@ -41177,6 +41265,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -41589,13 +41681,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 130,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 140
+          "cost": 130
         }
       ],
       "stats": {
@@ -42001,13 +42093,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 145,
+      "baseCost": 135,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 145
+          "cost": 135
         }
       ],
       "stats": {
@@ -42413,13 +42505,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 180,
+      "baseCost": 170,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 180
+          "cost": 170
         }
       ],
       "stats": {
@@ -43027,7 +43119,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "32fb-57a9-da74-ec85",
@@ -43207,7 +43299,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "414a-4588-16c8-46c9",
@@ -44691,13 +44783,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 65,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 75
         }
       ],
       "stats": {
@@ -56882,13 +56974,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 155
         }
       ],
       "stats": {
@@ -64170,13 +64262,13 @@
         "LEGIONARIES",
         "RED CORSAIRS RAIDERS"
       ],
-      "baseCost": 150,
+      "baseCost": 140,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 150
+          "cost": 140
         }
       ],
       "stats": {
@@ -64444,17 +64536,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 120,
+      "baseCost": 110,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 120
+          "cost": 110
         },
         {
           "models": 10,
-          "cost": 220
+          "cost": 200
         }
       ],
       "stats": {
@@ -64891,6 +64983,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -69423,6 +69519,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,

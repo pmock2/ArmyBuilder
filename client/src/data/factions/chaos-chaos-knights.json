@@ -11404,6 +11404,10 @@
         {
           "name": "Damaged: 1-6 wounds remaining",
           "description": "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -11773,13 +11777,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 110
+          "cost": 100
         }
       ],
       "stats": {
@@ -11938,13 +11942,13 @@
       "canLead": [
         "BLOODLETTERS"
       ],
-      "baseCost": 65,
+      "baseCost": 55,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 55
         }
       ],
       "stats": {
@@ -12054,13 +12058,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 320,
+      "baseCost": 310,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 320
+          "cost": 310
         }
       ],
       "stats": {
@@ -12180,6 +12184,10 @@
         {
           "name": "Greater Daemon of Khorne (Aura)",
           "description": "While a friendly ^^Khorne Legiones Daemonica^^ unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -12380,13 +12388,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 125,
+      "baseCost": 115,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 125
+          "cost": 115
         }
       ],
       "stats": {
@@ -12548,13 +12556,13 @@
         "Mounted"
       ],
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 115
+          "cost": 105
         }
       ],
       "stats": {
@@ -13024,13 +13032,13 @@
       "canLead": [
         "DAEMONETTES"
       ],
-      "baseCost": 115,
+      "baseCost": 100,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 115
+          "cost": 100
         }
       ],
       "stats": {
@@ -13159,13 +13167,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 165,
+      "baseCost": 190,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 165
+          "cost": 190
         }
       ],
       "stats": {
@@ -13241,6 +13249,10 @@
         {
           "name": "Deadly Demise D3",
           "description": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+        },
+        {
+          "name": "Prince of Darkness",
+          "description": "While a friendly LEGIONES DAEMONICA unit is within 6\" of this unit, that unit is shrouded: While a unit is shrouded, when an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that unit has shot."
         }
       ],
       "transportCapacity": null,
@@ -13343,13 +13355,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 190,
+      "baseCost": 175,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 190
+          "cost": 175
         }
       ],
       "stats": {
@@ -13526,13 +13538,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {
@@ -14388,7 +14400,7 @@
         },
         {
           "models": 6,
-          "cost": 190
+          "cost": 180
         }
       ],
       "stats": {
@@ -15257,13 +15269,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 265,
+      "baseCost": 255,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 265
+          "cost": 255
         }
       ],
       "stats": {
@@ -15377,6 +15389,10 @@
         {
           "name": "Feel No Pain 6+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16172,13 +16188,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 305,
+      "baseCost": 285,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 305
+          "cost": 285
         }
       ],
       "stats": {
@@ -16228,8 +16244,8 @@
       ],
       "abilities": [
         {
-          "name": "One Head Looks Forward",
-          "description": "At the end of your Command phase, if this model is on the battlefield, take a Leadership test for this model; if that test is passed, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "One Head Looks Back (Aura)",
@@ -16258,6 +16274,10 @@
         {
           "name": "Greater Daemon of Tzeentch (Aura)",
           "description": "While a friendly TZEENTCH LEGIONES DAEMONICA unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16588,6 +16608,10 @@
         {
           "name": "Shining aegis",
           "description": "The bearer has a Save Characteristic of 3+."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -16980,13 +17004,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 320,
+      "baseCost": 310,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 320
+          "cost": 310
         }
       ],
       "stats": {
@@ -17086,6 +17110,10 @@
         {
           "name": "Greater Daemon of Tzeentch (Aura)",
           "description": "While a friendly TZEENTCH LEGIONES DAEMONICA unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -17449,13 +17477,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 45,
+      "baseCost": 40,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 45
+          "cost": 40
         },
         {
           "models": 6,
@@ -17799,17 +17827,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 110
+          "cost": 100
         },
         {
           "models": 6,
-          "cost": 220
+          "cost": 200
         }
       ],
       "stats": {
@@ -18114,13 +18142,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 115
+          "cost": 105
         }
       ],
       "stats": {
@@ -18733,13 +18761,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 280,
+      "baseCost": 270,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 280
+          "cost": 270
         }
       ],
       "stats": {
@@ -18823,6 +18851,10 @@
         {
           "name": "Feel No Pain 6+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19597,6 +19629,10 @@
         {
           "name": "Greater Daemon of Slaanesh (Aura)",
           "description": "While a friendly ^^Slaanesh Legiones Daemonica^^ unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19759,6 +19795,10 @@
         {
           "name": "Greater Daemon of Khorne (Aura)",
           "description": "While a friendly ^^Khorne Legiones Daemonica^^ unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -21270,13 +21310,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 105,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 105
+          "cost": 95
         }
       ],
       "stats": {
@@ -21420,13 +21460,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 85
         }
       ],
       "stats": {
@@ -29581,8 +29621,8 @@
           "description": "In your Command phase, select one Warmaster ability. Until the start of your next Command phase, this model has that ability."
         },
         {
-          "name": "Dark Destiny",
-          "description": "Each time this model makes a Dark Pact and does not fail the resulting **leadership roll**, if the result of that roll was 7+, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Leader",
@@ -29595,6 +29635,10 @@
         {
           "name": "Dark Pacts",
           "description": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -29663,13 +29707,13 @@
       "canLead": [
         "RAPTORS"
       ],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 85
         }
       ],
       "stats": {
@@ -29737,6 +29781,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -29872,6 +29920,10 @@
         {
           "name": "Feel No Pain 5+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -30017,6 +30069,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -30229,6 +30285,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -30516,13 +30576,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 90
         }
       ],
       "stats": {
@@ -32343,6 +32403,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -35584,13 +35648,13 @@
         "NEMESIS CLAW",
         "RED CORSAIRS RAIDERS"
       ],
-      "baseCost": 75,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 65
         }
       ],
       "stats": {
@@ -37716,13 +37780,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 75,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 80
+          "cost": 75
         },
         {
           "models": 6,
@@ -40303,17 +40367,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 150,
       "minModels": 2,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 2,
-          "cost": 160
-        },
-        {
-          "models": 3,
-          "cost": 360
+          "cost": 150
         }
       ],
       "stats": {
@@ -40845,6 +40905,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -41257,13 +41321,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 130,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 140
+          "cost": 130
         }
       ],
       "stats": {
@@ -41669,13 +41733,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 145,
+      "baseCost": 135,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 145
+          "cost": 135
         }
       ],
       "stats": {
@@ -42081,13 +42145,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 180,
+      "baseCost": 170,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 180
+          "cost": 170
         }
       ],
       "stats": {
@@ -42695,7 +42759,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "32fb-57a9-da74-ec85",
@@ -42875,7 +42939,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "414a-4588-16c8-46c9",
@@ -44359,13 +44423,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 65,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 75
         }
       ],
       "stats": {
@@ -56550,13 +56614,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 155
         }
       ],
       "stats": {
@@ -64231,13 +64295,13 @@
         "LEGIONARIES",
         "RED CORSAIRS RAIDERS"
       ],
-      "baseCost": 150,
+      "baseCost": 140,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 150
+          "cost": 140
         }
       ],
       "stats": {
@@ -64505,17 +64569,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 120,
+      "baseCost": 110,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 120
+          "cost": 110
         },
         {
           "models": 10,
-          "cost": 220
+          "cost": 200
         }
       ],
       "stats": {
@@ -64952,6 +65016,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -69484,6 +69552,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
