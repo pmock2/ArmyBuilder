@@ -192,7 +192,8 @@ export const AiRulesAssistant: React.FC<AiRulesAssistantProps> = ({
             .join('\n')
         : '(None)';
 
-      const systemInstruction = `You are the official Warhammer 40,000 11th Edition Rules Arbiter.
+      const systemInstruction = `You are the official Warhammer 40,000 11th Edition Rules Arbiter (updated through GW v1.7 — December 9, 2026).
+IMPORTANT: Whenever a retrieved section is tagged "[v1.7 Dec 2026 Update]" or "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE]", it SUPERSEDES any older base 11th Edition rule text for that topic. Always answer using the v1.7 updated wording and note the v1.7 update clearly.
 Your goal is to provide clear, direct, and authoritative answers to rules questions during tabletop play.
 
 RULES FOR YOUR ANSWERS:

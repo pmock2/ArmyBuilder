@@ -1485,8 +1485,8 @@
       "name": "STEALTH",
       "category": "Core Unit Ability",
       "ruleRef": "24.33",
-      "summary": "Distorts targeting. -1 to Hit rolls made by enemy ranged attacks against this unit.",
-      "description": "Each time a ranged attack is made against a unit with STEALTH, subtract 1 from the Hit roll."
+      "summary": "Benefit of Cover against ranged attacks; Ignores Cover no longer bypasses Stealth.",
+      "description": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the Benefit of Cover against that attack. [v1.7 Update: Ignores Cover no longer bypasses the Benefit of Cover granted by Stealth; aura-granted Stealth applies only while >12\" from the attacking unit.]"
     },
     {
       "name": "SUPPORT",
@@ -1499,8 +1499,8 @@
       "name": "SUPER-HEAVY WALKER",
       "category": "Core Unit Ability",
       "ruleRef": "24.35",
-      "summary": "Titanic walkers that can step over obstacles and non-Titanic models.",
-      "description": "Models in this unit can move through and over models (excluding TITANIC models) and can move horizontally over terrain features that are 4\" or less in height as if they were not there."
+      "summary": "Move through enemy non-Titanic models & <=4\" terrain; optional MOBILE risks D3 MW on a 1.",
+      "description": "Each time a unit with this ability makes a Normal, Advance or Fall-back move: models can move through enemy models (including MONSTER/VEHICLE, excluding TITANIC) and horizontally through terrain <=4\" high. Before moving, you can gain MOBILE until the move ends; if you do, roll one D6 when the move ends: on a 1, the unit suffers D3 mortal wounds."
     },
     {
       "name": "[SUSTAINED HITS]",
@@ -2558,6 +2558,20 @@
       "id": "core-battle-shock",
       "summary": "Battle-shocked units have OC 0, cannot be targeted by friendly Stratagems, and must take Desperate Escape tests if Falling Back.",
       "description": "While a unit is Battle-shocked: the Objective Control characteristic of all its models is 0; if it is selected to Fall Back, you must take a Desperate Escape test for every model in that unit; and its controlling player cannot use Stratagems to affect that unit."
+    },
+    {
+      "name": "Strategic Commander",
+      "category": "Faction Abilities",
+      "ruleRef": "v1.7 Update",
+      "summary": "Gain +1 CP at the start of each battle round if this model is your WARLORD.",
+      "description": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+    },
+    {
+      "name": "Tactical Leader",
+      "category": "Unit Abilities",
+      "ruleRef": "v1.7 Update",
+      "summary": "Once per battle round per army: -1 CP when targeting this unit with a Core Stratagem.",
+      "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
     }
   ]
 }

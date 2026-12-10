@@ -12,7 +12,11 @@
   "armyRules": [
     {
       "name": "Reanimation Protocols",
-      "description": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: \n- When a unit’s Reanimation Protocols activate, that unit heals D3 wounds."
+      "description": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: When a unit’s Reanimation Protocols activate, that unit heals D3 wounds."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1283,8 +1287,8 @@
           "description": "This model can be attached to the following units: IMMORTALS, LYCHGUARD, NECRON WARRIORS"
         },
         {
-          "name": "Grand Strategist",
-          "description": "At the start of your Command phase, if this model is on the battlefield, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Lord of the Storm",
@@ -1293,6 +1297,10 @@
         {
           "name": "Reanimation Protocols",
           "description": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: \n- When a unit’s Reanimation Protocols activate, that unit heals D3 wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1973,6 +1981,10 @@
         {
           "name": "Reanimation Protocols",
           "description": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: \n- When a unit’s Reanimation Protocols activate, that unit heals D3 wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2928,6 +2940,10 @@
         {
           "name": "Resurrection orb",
           "description": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, select up to one friendly NECRONS INFANTRY/NECRONS MOUNTED unit within 6\" of this unit. That unit resurrects: \n- When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3269,12 +3285,16 @@
           "description": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: \n- When a unit’s Reanimation Protocols activate, that unit heals D3 wounds."
         },
         {
-          "name": "My Will Be Done",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Resurrection orb",
           "description": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, this unit resurrects: \n- When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3771,13 +3791,13 @@
         "IMMORTALS",
         "NECRON WARRIORS"
       ],
-      "baseCost": 70,
+      "baseCost": 60,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 70
+          "cost": 60
         }
       ],
       "stats": {
@@ -4003,17 +4023,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 80,
       "minModels": 10,
       "maxModels": 20,
       "costTiers": [
         {
           "models": 10,
-          "cost": 85
+          "cost": 80
         },
         {
           "models": 20,
-          "cost": 190
+          "cost": 180
         }
       ],
       "stats": {
@@ -4218,7 +4238,7 @@
         },
         {
           "models": 10,
-          "cost": 130
+          "cost": 120
         }
       ],
       "stats": {
@@ -4490,13 +4510,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 65
         }
       ],
       "stats": {
@@ -5087,11 +5107,11 @@
       "maxModels": 4,
       "costTiers": [
         {
-          "models": 1,
+          "models": 3,
           "cost": 85
         },
         {
-          "models": 4,
+          "models": 6,
           "cost": 170
         }
       ],
@@ -6074,17 +6094,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 65,
+      "baseCost": 60,
       "minModels": 1,
       "maxModels": 2,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 60
         },
         {
           "models": 2,
-          "cost": 110
+          "cost": 100
         }
       ],
       "stats": {
@@ -6353,11 +6373,11 @@
       "maxModels": 4,
       "costTiers": [
         {
-          "models": 1,
+          "models": 3,
           "cost": 80
         },
         {
-          "models": 4,
+          "models": 6,
           "cost": 150
         }
       ],
@@ -7997,13 +8017,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 130,
+      "baseCost": 125,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 130
+          "cost": 125
         }
       ],
       "stats": {
@@ -9049,6 +9069,10 @@
         {
           "name": "Triarchal Menhirs",
           "description": "If this unit’s Szarekh model is destroyed, all of this unit’s remaining Triarchal Menhir models are also destroyed."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -10507,12 +10531,16 @@
           "description": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: \n- When a unit’s Reanimation Protocols activate, that unit heals D3 wounds."
         },
         {
-          "name": "My Will Be Done",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Resurrection orb",
           "description": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, this unit resurrects: \n- When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -11024,13 +11052,13 @@
         "IMMORTALS",
         "NECRON WARRIORS"
       ],
-      "baseCost": 75,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 65
         }
       ],
       "stats": {

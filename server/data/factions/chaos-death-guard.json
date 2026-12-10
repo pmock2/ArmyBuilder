@@ -13,6 +13,10 @@
     {
       "name": "Nurgle's Gift (Aura)",
       "description": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more ^^**Death Guard^^** units from your army, it is Afflicted.\n\nCONTAGION RANGE\n1st Battle Round: Contagion Range = 3\"\n2nd Battle Round: Contagion Range = 6\"\n3rd Battle Round Onwards: Contagion Range = 9\"\n\nContagion Range cannot be greater than 12\" after modifiers.\n\n**AFFLICTED**\n\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\n\n**Skullsquirm Blight**\n- Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n- Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\n\n**Rattlejoint Ague**\nWorsen the Save characteristic of models in this unit by 1.\n\n**Scabrous Soulrot**\nWorsen the Move, Leadership and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model's Objective Control characteristic to a minimum of 1)."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -203,7 +207,7 @@
     {
       "id": "8192-f68c-a482-67fb",
       "name": "Host of the Hybridised Pox",
-      "pts": 40,
+      "pts": 25,
       "description": "(Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the **Plagues** listed in **Nurgle’s Gift** (see Codex: Death Guard). Enemy units within **Contagion Range** of this unit also have the effect of that **Plague** in addition to your army’s chosen **Plague** until the end of the battle.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
@@ -223,7 +227,7 @@
     {
       "id": "9dbc-d91b-ac2e-ad5a",
       "name": "Rejuvenating Swarm",
-      "pts": 20,
+      "pts": 30,
       "description": "Attacks that target this unit with a **S** greater than this unit’s **T** have ‑1 to **wound rolls**.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
@@ -684,7 +688,7 @@
     {
       "id": "aa99-5dce-1f78-7d30",
       "name": "Cornucophagus",
-      "pts": 35,
+      "pts": 20,
       "description": "In the Declare Battle Formations step, select one Plague. Until the end of the battle, while an enemy is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
@@ -921,13 +925,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 185,
+      "baseCost": 170,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 185
+          "cost": 170
         }
       ],
       "stats": {
@@ -981,8 +985,8 @@
           "description": "While this model is within 3\" of one or more friendly ^^**Death Guard Infantry^^** units, this model has the Lone Operative ability."
         },
         {
-          "name": "Fevered Strategist",
-          "description": "Once per Battle Round, one model from your army with this ability can use it when a friendly ^^**Death Guard^^** unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Miasma of Pestilence (Aura)",
@@ -995,6 +999,10 @@
         {
           "name": "Nurgle's Gift (Aura)",
           "description": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more ^^**Death Guard^^** units from your army, it is Afflicted.\n\nCONTAGION RANGE\n1st Battle Round: Contagion Range = 3\"\n2nd Battle Round: Contagion Range = 6\"\n3rd Battle Round Onwards: Contagion Range = 9\"\n\nContagion Range cannot be greater than 12\" after modifiers.\n\n**AFFLICTED**\n\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\n\n**Skullsquirm Blight**\n- Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n- Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\n\n**Rattlejoint Ague**\nWorsen the Save characteristic of models in this unit by 1.\n\n**Scabrous Soulrot**\nWorsen the Move, Leadership and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model's Objective Control characteristic to a minimum of 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1130,6 +1138,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1198,13 +1210,13 @@
         "DEATHSHROUD TERMINATORS",
         "POXWALKERS"
       ],
-      "baseCost": 90,
+      "baseCost": 105,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 90
+          "cost": 105
         }
       ],
       "stats": {
@@ -1261,6 +1273,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2230,6 +2246,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2360,6 +2380,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2852,13 +2876,13 @@
         "PLAGUE MARINES",
         "POXWALKERS"
       ],
-      "baseCost": 60,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 60
+          "cost": 75
         }
       ],
       "stats": {
@@ -2965,7 +2989,13 @@
         "c93c-acdd-5ab4-afb8"
       ],
       "canBeLed": false,
-      "canHaveSupport": false
+      "canHaveSupport": false,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "8467-b3a2-2597-de0d",
@@ -2998,13 +3028,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 100,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 90
+          "cost": 100
         },
         {
           "models": 7,
@@ -3012,7 +3042,7 @@
         },
         {
           "models": 10,
-          "cost": 175
+          "cost": 190
         }
       ],
       "stats": {
@@ -4050,7 +4080,7 @@
         },
         {
           "models": 20,
-          "cost": 130
+          "cost": 140
         }
       ],
       "stats": {
@@ -5676,7 +5706,7 @@
         },
         {
           "models": 10,
-          "cost": 370
+          "cost": 390
         }
       ],
       "stats": {
@@ -8213,7 +8243,7 @@
                   "description": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "5504-cafe-9887-8607",
@@ -8413,7 +8443,7 @@
                   "description": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "477e-9d15-9c18-8806",
@@ -8578,13 +8608,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 85
         }
       ],
       "stats": {
@@ -8864,13 +8894,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 375,
+      "baseCost": 390,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 375
+          "cost": 390
         }
       ],
       "stats": {
@@ -8956,6 +8986,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19794,6 +19828,10 @@
         {
           "name": "Nurgle's Gift (Aura)",
           "description": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more ^^**Death Guard^^** units from your army, it is Afflicted.\n\nCONTAGION RANGE\n1st Battle Round: Contagion Range = 3\"\n2nd Battle Round: Contagion Range = 6\"\n3rd Battle Round Onwards: Contagion Range = 9\"\n\nContagion Range cannot be greater than 12\" after modifiers.\n\n**AFFLICTED**\n\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\n\n**Skullsquirm Blight**\n- Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n- Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\n\n**Rattlejoint Ague**\nWorsen the Save characteristic of models in this unit by 1.\n\n**Scabrous Soulrot**\nWorsen the Move, Leadership and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model's Objective Control characteristic to a minimum of 1)."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -19860,13 +19898,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 265,
+      "baseCost": 255,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 265
+          "cost": 255
         }
       ],
       "stats": {
@@ -20168,13 +20206,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 115
+          "cost": 105
         }
       ],
       "stats": {
@@ -20314,17 +20352,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 110
+          "cost": 100
         },
         {
           "models": 6,
-          "cost": 220
+          "cost": 200
         }
       ],
       "stats": {
@@ -20497,13 +20535,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 280,
+      "baseCost": 270,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 280
+          "cost": 270
         }
       ],
       "stats": {
@@ -20738,13 +20776,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 45,
+      "baseCost": 40,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 45
+          "cost": 40
         },
         {
           "models": 6,
@@ -40235,17 +40273,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 70,
       "minModels": 1,
       "maxModels": 2,
       "costTiers": [
         {
           "models": 1,
-          "cost": 80
+          "cost": 70
         },
         {
           "models": 2,
-          "cost": 150
+          "cost": 140
         }
       ],
       "stats": {
@@ -44017,13 +44055,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 265,
+      "baseCost": 255,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 265
+          "cost": 255
         }
       ],
       "stats": {
@@ -46209,13 +46247,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 45,
+      "baseCost": 40,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 45
+          "cost": 40
         },
         {
           "models": 6,
@@ -46559,17 +46597,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 110
+          "cost": 100
         },
         {
           "models": 6,
-          "cost": 220
+          "cost": 200
         }
       ],
       "stats": {
@@ -46874,13 +46912,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 115
+          "cost": 105
         }
       ],
       "stats": {
@@ -47493,13 +47531,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 280,
+      "baseCost": 270,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 280
+          "cost": 270
         }
       ],
       "stats": {

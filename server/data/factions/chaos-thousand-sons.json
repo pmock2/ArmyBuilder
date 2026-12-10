@@ -13,6 +13,10 @@
     {
       "name": "Cabal of Sorcerers",
       "description": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -211,7 +215,7 @@
     {
       "id": "eef6-4b12-1eff-f412",
       "name": "Lord of Forbidden Lore",
-      "pts": 20,
+      "pts": 15,
       "description": "Each time the bearer manifests a Ritual, while resolving the Ritual, add 6\" to its range.",
       "isUpgrade": false,
       "groupId": "25f1-9949-5ee8-8b93",
@@ -666,7 +670,7 @@
     {
       "id": "ae8c-980f-21c4-5290",
       "name": "Stave Abominus",
-      "pts": 20,
+      "pts": 15,
       "description": "The bearer's melee weapons have the [Sustained Hits D3] and [Devastating Wounds] abilities.",
       "isUpgrade": false,
       "groupId": "25f1-9949-5ee8-8b93",
@@ -774,7 +778,7 @@
     {
       "id": "44f2-27ca-fad5-70ad",
       "name": "Curse of Life",
-      "pts": 20,
+      "pts": 30,
       "description": "When this model **heals** as a result of the **Sorcerous Invigoration detachment rule**, you can add 3 to the number of wounds **healed**. ",
       "isUpgrade": false,
       "groupId": "25f1-9949-5ee8-8b93",
@@ -971,13 +975,13 @@
         "TZAANGOR ENLIGHTENED",
         "TZAANGOR ENLIGHTENED WITH FATECASTER GREATBOWS"
       ],
-      "baseCost": 105,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 105
+          "cost": 95
         }
       ],
       "stats": {
@@ -1041,6 +1045,10 @@
         {
           "name": "Cabal of Sorcerers",
           "description": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2362,13 +2370,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 185,
+      "baseCost": 175,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 185
+          "cost": 175
         }
       ],
       "stats": {
@@ -2775,6 +2783,10 @@
         {
           "name": "Damaged: 1-6 wounds remaining",
           "description": "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Destroyer of Futures",
+          "description": "When you use the Fire Overwatch/Counteroffensive stratagem, if you target this unit with that stratagem, that use is -1 CP."
         }
       ],
       "transportCapacity": null,
@@ -2872,7 +2884,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "b9fb-f8bb-f436-dd8f",
@@ -3052,7 +3064,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "5096-9f9b-0bf8-ce5f",
@@ -3284,6 +3296,10 @@
         {
           "name": "Cabal of Sorcerers",
           "description": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3391,13 +3407,13 @@
         "TZAANGOR ENLIGHTENED",
         "TZAANGOR ENLIGHTENED WITH FATECASTER GREATBOWS"
       ],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 85
         }
       ],
       "stats": {
@@ -3471,6 +3487,10 @@
         {
           "name": "Cabal of Sorcerers",
           "description": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3817,13 +3837,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 110
+          "cost": 100
         }
       ],
       "stats": {
@@ -4414,13 +4434,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 160,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 160
         }
       ],
       "stats": {
@@ -4598,13 +4618,13 @@
       "canLead": [
         "RUBRIC MARINES"
       ],
-      "baseCost": 105,
+      "baseCost": 100,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 105
+          "cost": 100
         }
       ],
       "stats": {
@@ -4752,13 +4772,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 455,
+      "baseCost": 440,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 455
+          "cost": 440
         }
       ],
       "stats": {
@@ -4840,6 +4860,10 @@
         {
           "name": "Cabal of Sorcerers",
           "description": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -5250,17 +5274,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 115
+          "cost": 105
         },
         {
           "models": 10,
-          "cost": 210
+          "cost": 190
         }
       ],
       "stats": {
@@ -5673,13 +5697,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 200,
+      "baseCost": 190,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 200
+          "cost": 190
         },
         {
           "models": 10,
@@ -5955,13 +5979,13 @@
       "canLead": [
         "RUBRIC MARINES"
       ],
-      "baseCost": 100,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 100
+          "cost": 95
         }
       ],
       "stats": {
@@ -6361,13 +6385,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 170,
+      "baseCost": 185,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 170
+          "cost": 185
         }
       ],
       "stats": {
@@ -6445,6 +6469,14 @@
         {
           "name": "Cabal of Sorcerers",
           "description": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Glamour of Tzeentch",
+          "description": "While a friendly THOUSAND SONS INFANTRY unit is within 6\" of this unit, that unit is shrouded: When an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that enemy unit has shot."
         }
       ],
       "transportCapacity": null,
@@ -6515,13 +6547,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 170,
+      "baseCost": 160,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 170
+          "cost": 160
         }
       ],
       "stats": {
@@ -6599,6 +6631,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -6634,8 +6670,8 @@
       "canHaveSupport": false,
       "duplicatePenalties": [
         {
-          "afterCount": 1,
-          "penalty": 10
+          "afterCount": 2,
+          "penalty": 20
         }
       ]
     },
@@ -17168,13 +17204,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 320,
+      "baseCost": 310,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 320
+          "cost": 310
         }
       ],
       "stats": {
@@ -17599,13 +17635,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 115
+          "cost": 105
         }
       ],
       "stats": {
@@ -17830,13 +17866,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 305,
+      "baseCost": 285,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 305
+          "cost": 285
         }
       ],
       "stats": {
@@ -37695,13 +37731,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 125,
+      "baseCost": 90,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 125
+          "cost": 90
         }
       ],
       "stats": {
@@ -41487,13 +41523,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 305,
+      "baseCost": 285,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 305
+          "cost": 285
         }
       ],
       "stats": {
@@ -42295,13 +42331,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 320,
+      "baseCost": 310,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 320
+          "cost": 310
         }
       ],
       "stats": {
@@ -42876,13 +42912,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 150,
+      "baseCost": 105,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 150
+          "cost": 105
         }
       ],
       "stats": {

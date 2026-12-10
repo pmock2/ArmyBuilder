@@ -13,6 +13,10 @@
     {
       "name": "Battle Focus",
       "description": "If your Army Faction is **^^Asuryani^^**, at the start of the battle round, you receive a number of Battle Focus tokens based on the battle size, as shown below:\n\n■ Incursion - 2\n■ Strike Force - 4\n■ Onslaught - 6\n\nEach time one of the triggers shown in the Agile Manoeuvres section of your codex occurs, you can spend one Battle focus token to enable the relevant eligible unit to perform that Agile Manoeuvre. A unit is eligible to perform an Agile Manoeuvre if it has this ability and has not already performed an Agile Manoeuvre in the same phase. Unless otherwise stated, you cannot trigger the same Agile Manoeuvre more than once per phase. At the end of the battle round, all unspent Battle Focus tokens are lost."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -2237,13 +2241,13 @@
       "canLead": [
         "- **^^Dire Avengers"
       ],
-      "baseCost": 135,
+      "baseCost": 125,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 135
+          "cost": 125
         }
       ],
       "stats": {
@@ -2483,8 +2487,8 @@
           "description": "While this model is leading a unit, you can re-roll Advance rolls made for that unit, and you can re-roll any rolls made for that unit while it is performing an Agile Manoeuvre."
         },
         {
-          "name": "Path of Command",
-          "description": "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that usage of that stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Leader",
@@ -2497,6 +2501,10 @@
         {
           "name": "Battle Focus",
           "description": "If your Army Faction is **^^Asuryani^^**, at the start of the battle round, you receive a number of Battle Focus tokens based on the battle size, as shown below:\n\n■ Incursion - 2\n■ Strike Force - 4\n■ Onslaught - 6\n\nEach time one of the triggers shown in the Agile Manoeuvres section of your codex occurs, you can spend one Battle focus token to enable the relevant eligible unit to perform that Agile Manoeuvre. A unit is eligible to perform an Agile Manoeuvre if it has this ability and has not already performed an Agile Manoeuvre in the same phase. Unless otherwise stated, you cannot trigger the same Agile Manoeuvre more than once per phase. At the end of the battle round, all unspent Battle Focus tokens are lost."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3190,8 +3198,8 @@
       ],
       "abilities": [
         {
-          "name": "Path of Command",
-          "description": "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that usage of that stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Indomitable Strength of Will",
@@ -3208,6 +3216,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -4305,12 +4317,12 @@
       "maxModels": 10,
       "costTiers": [
         {
-          "models": 1,
+          "models": 5,
           "cost": 70
         },
         {
           "models": 10,
-          "cost": 140
+          "cost": 125
         }
       ],
       "stats": {
@@ -4895,13 +4907,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 145,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 160
+          "cost": 145
         }
       ],
       "stats": {
@@ -5419,13 +5431,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 65,
+      "baseCost": 60,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 60
         }
       ],
       "stats": {
@@ -5948,13 +5960,13 @@
         "If this model is not already attached to a unit",
         "even if one **WARLOCKS** unit has already been attached to it"
       ],
-      "baseCost": 120,
+      "baseCost": 110,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 120
+          "cost": 110
         }
       ],
       "stats": {
@@ -6018,6 +6030,14 @@
         {
           "name": "Battle Focus",
           "description": "If your Army Faction is **^^Asuryani^^**, at the start of the battle round, you receive a number of Battle Focus tokens based on the battle size, as shown below:\n\n■ Incursion - 2\n■ Strike Force - 4\n■ Onslaught - 6\n\nEach time one of the triggers shown in the Agile Manoeuvres section of your codex occurs, you can spend one Battle focus token to enable the relevant eligible unit to perform that Agile Manoeuvre. A unit is eligible to perform an Agile Manoeuvre if it has this ability and has not already performed an Agile Manoeuvre in the same phase. Unless otherwise stated, you cannot trigger the same Agile Manoeuvre more than once per phase. At the end of the battle round, all unspent Battle Focus tokens are lost."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "transportCapacity": null,
@@ -7317,13 +7337,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 150,
+      "baseCost": 140,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 150
+          "cost": 140
         }
       ],
       "stats": {
@@ -7497,7 +7517,13 @@
       },
       "enhancementGroupIds": [],
       "canBeLed": false,
-      "canHaveSupport": false
+      "canHaveSupport": false,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "9262-3993-1368-be5a",
@@ -7991,13 +8017,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 155,
+      "baseCost": 140,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 155
+          "cost": 140
         }
       ],
       "stats": {
@@ -8896,13 +8922,13 @@
       "canLead": [
         "Dark Reapers"
       ],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {
@@ -9007,13 +9033,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 165,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 165
+          "cost": 155
         }
       ],
       "stats": {
@@ -9973,13 +9999,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 85,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 90
+          "cost": 85
         },
         {
           "models": 6,
@@ -10127,17 +10153,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 80,
       "minModels": 2,
       "maxModels": 4,
       "costTiers": [
         {
           "models": 2,
-          "cost": 90
+          "cost": 80
         },
         {
           "models": 4,
-          "cost": 180
+          "cost": 160
         }
       ],
       "stats": {
@@ -10389,13 +10415,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 105,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 105
+          "cost": 95
         }
       ],
       "stats": {
@@ -10699,6 +10725,10 @@
         {
           "name": "Disparate Paths",
           "description": "When mustering you army, you can include Harlequins units in your army, even though they do not have the Asuryani Faction keyword. Unless otherwise stated, you cannot select Harlequins or Ynnari as your Army Faction."
+        },
+        {
+          "name": "Acrobatic Escape",
+          "description": "When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls."
         }
       ],
       "transportCapacity": "This model has a transport capacity of 6 Harlequins Infantry models.",
@@ -11250,13 +11280,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 95
+          "cost": 90
         },
         {
           "models": 10,
@@ -11889,13 +11919,25 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 75,
       "minModels": 5,
       "maxModels": 12,
       "costTiers": [
         {
           "models": 5,
-          "cost": 85
+          "cost": 75
+        },
+        {
+          "models": 6,
+          "cost": 90
+        },
+        {
+          "models": 11,
+          "cost": 175
+        },
+        {
+          "models": 12,
+          "cost": 180
         }
       ],
       "stats": {
@@ -12859,13 +12901,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 115
+          "cost": 105
         }
       ],
       "stats": {
@@ -14565,17 +14607,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 105,
+      "baseCost": 100,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 105
+          "cost": 100
         },
         {
           "models": 10,
-          "cost": 200
+          "cost": 190
         }
       ],
       "stats": {
@@ -15634,22 +15676,22 @@
         {
           "name": "Heavy Wraithcannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "3+",
           "S": "20",
           "AP": "-4",
-          "D": "2D6",
+          "D": "D6+4",
           "keywords": "Devastating Wounds"
         },
         {
           "name": "Suncannon",
           "range": "48\"",
-          "A": "D6+4",
+          "A": "8",
           "BS": "3+",
           "S": "10",
           "AP": "-3",
           "D": "3",
-          "keywords": "Blast"
+          "keywords": "Blast 2"
         },
         {
           "name": "Scatter Laser",
@@ -15704,8 +15746,8 @@
           "description": "Each time this model makes a Normal, Advance or Fall Back move, it can move through models (excluding Titanic models) and sections of terrain features that are 4\" or less in height. When doing so:\nIt can move within Engagement Range of enemy models, but cannot end that move within Engagement Range of them.\nIt can also move through sections of terrain features that are more than 4\" in height, but if it does, after it has moved, roll one D6: on a 1, this model is battle-shocked."
         },
         {
-          "name": "Point-blank Devastation",
-          "description": "Each time this model's Heavy Wraithcannon or Suncannon targets a unit within half range, you can re-roll the dice to determine the number of attacks made."
+          "name": "Relentless Fusillade",
+          "description": "When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot."
         },
         {
           "name": "Deadly Demise D6",
@@ -15742,11 +15784,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "3+",
                   "S": "20",
                   "AP": "-4",
-                  "D": "2D6",
+                  "D": "D6+4",
                   "keywords": "Devastating Wounds"
                 },
                 {
@@ -15799,12 +15841,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "48\"",
-                  "A": "D6+4",
+                  "A": "8",
                   "BS": "3+",
                   "S": "10",
                   "AP": "-3",
                   "D": "3",
-                  "keywords": "Blast"
+                  "keywords": "Blast 2"
                 },
                 {
                   "name": "Blast",
@@ -15823,11 +15865,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "3+",
                   "S": "20",
                   "AP": "-4",
-                  "D": "2D6",
+                  "D": "D6+4",
                   "keywords": "Devastating Wounds"
                 },
                 {
@@ -16476,7 +16518,7 @@
       "abilities": [
         {
           "name": "Herald of Ynnead",
-          "description": "At the start of the Fight phase, select one enemy unit within Engagement Range of this model. Until the end of the phase, each time a friendly **AELDARI** model makes an attack that targets that unit, you can re‑roll a Wound roll of 1."
+          "description": "At the start of the Fight phase, select one enemy unit within Engagement Range of this model. Until the end of the phase, each time a friendly AELDARI model makes an attack that targets that unit, that model’s attacks can: Re-roll hit rolls of 1; Re-roll wound rolls of 1."
         },
         {
           "name": "Word of the Phoenix (Psychic)",
@@ -16552,17 +16594,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 70,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 70
         },
         {
           "models": 10,
-          "cost": 145
+          "cost": 130
         }
       ],
       "stats": {
@@ -22933,8 +22975,8 @@
           "description": "While this model is leading a unit, each time a model in that unit makes an attack, re-roll a Wound roll of 1. While that unit is below its Starting Strength, each time a model in that unit makes an attack, you can re-roll the Wound roll instead."
         },
         {
-          "name": "Reborn Mastermind",
-          "description": "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that usage of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Battle Focus",
@@ -25620,11 +25662,11 @@
         {
           "name": "Heavy Wraithcannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "3+",
           "S": "20",
           "AP": "-4",
-          "D": "2D6",
+          "D": "D6+4",
           "keywords": "Devastating Wounds"
         },
         {
@@ -25662,12 +25704,12 @@
         {
           "name": "➤ Titanic Ghostglaive - Strike",
           "range": "Melee",
-          "A": "5",
+          "A": "8",
           "WS": "3+",
-          "S": "16",
+          "S": "14",
           "AP": "-3",
-          "D": "6",
-          "keywords": ""
+          "D": "5",
+          "keywords": "Cleave 2, Devastating Wounds"
         },
         {
           "name": "➤ Titanic Ghostglaive - Sweep",
@@ -25724,11 +25766,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "3+",
                   "S": "20",
                   "AP": "-4",
-                  "D": "2D6",
+                  "D": "D6+4",
                   "keywords": "Devastating Wounds"
                 },
                 {
@@ -25975,6 +26017,10 @@
         {
           "name": "Scouts 7\"",
           "description": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -26302,13 +26348,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 70,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 70
         },
         {
           "models": 10,

@@ -1580,5 +1580,789 @@
     "sectionNum": "24.34",
     "level": 3,
     "text": "Specialist combatants may be assigned to front-line squads to bolster their fighting effectiveness.\n\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\n\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+  },
+  {
+    "id": "v1.7-universal-rules-updates",
+    "title": "[v1.7 Dec 2026 Update] Universal Rules Updates (Stratagems, CP Cost, Aura Ranges)",
+    "sectionNum": "v1.7",
+    "level": 2,
+    "text": "Universal Rules Updates\nModifying a Stratagem's CP Cost\nRules that enable you to target a friendly unit with a stratagem for 0CP, but that do not specify the name of the stratagem, instead reduce the CP cost of that use of that stratagem by 1CP.\nStratagems That Can Be Used More Than Once Per Phase / Turn\nParts of a rule that allow a player to use a stratagem even if they have already targeted another unit with that stratagem in the same phase can only be used if the name of the stratagem is specified in that rule. Similarly, if a stratagem is limited to one use per player per turn, per battle round or per battle, such parts of that rule can only be used if the name of the stratagem is specified in that rule.\nStratagems That Prevent Units From Being Targeted\nIf a stratagem has an effect that says the target unit ‘can only be selected as the target of a ranged attack if the attacking model is within 12\"’, or ‘cannot be targeted by ranged attacks unless the attacking model is within 12\"’, that effect is changed to say ‘can only be selected as the target of a ranged attack if the attacking model is within 18\".'\nStratagems That Add New Units To Your Army\nIf a stratagem has the effect of adding ‘a new unit to your army that is identical to your destroyed unit’, add the following Restriction to that stratagem: ‘RESTRICTIONS: You can only use this stratagem once per battle.'\nMove Types for Disembarking Units\n■ If a rule allows a unit to be eligible to declare a charge after disembarking from a TRANSPORT model that made a normal move that turn, that unit makes an assault disembark move (18.06) for that disembarkation (instead of a disembark move).\n\n■ If a rule allows a unit to disembark from a TRANSPORT model that made an advance move that turn, that unit makes a shock disembark move (18.07) for that disembarkation (instead of a disembark move)."
+  },
+  {
+    "id": "v1.7-event-companion",
+    "title": "[v1.7 Dec 2026 Update] Event Companion & Mission Deck Updates (Determined Acquisition, Layouts)",
+    "sectionNum": "v1.7",
+    "level": 2,
+    "text": "Event Companion\nErrata\nChapter Approved Mission Deck, Determined Acquisition Primary MissionAny Battle Round Condition: Change to: ‘You control one or more objectives that you did not control at the start of the turn (excluding your home objective).’\nSecond Battle Round Onwards Condition: Change to: ‘For each objective you control (excluding your home objective).’\nFAQs\nOn layouts that have a terrain area 6\" from a battlefield edge, can a unit come in 6\" from the battlefield edge via strategic reserves and start the Plunder action for that terrain area, or contest that objective?Yes.\nWhen using the Punishment Primary Mission, can I condemn an enemy Aircraft unit?Yes."
+  },
+  {
+    "id": "v1.7-core-1",
+    "title": "[v1.7 Dec 2026 Update] 01.02.06",
+    "sectionNum": "01.02.06",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n01.02.06Add:\n\n▪ A unit must be split into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).  If a rule states a specific starting strength of the split units, but this is not possible based on the number of models in the unit being split (e.g. due to attached Leader/Support models), split the unit as stated above."
+  },
+  {
+    "id": "v1.7-core-2",
+    "title": "[v1.7 Dec 2026 Update] 09.07.02 Desperate Escape and Moving Through ModelsWhen you select a unit to make a fall-back m",
+    "sectionNum": "09.07.02",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n09.07.02 Desperate Escape and Moving Through ModelsWhen you select a unit to make a fall-back move, if that unit has an ability that allows models in that unit to move through all types of model, you do not need to select the desperate escape mode for models in that unit to move through enemy models."
+  },
+  {
+    "id": "v1.7-core-3",
+    "title": "[v1.7 Dec 2026 Update] 12.08 - Consolidation Move, After Moving Section, Ongoing Consolidation",
+    "sectionNum": "12.08",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n12.08 - Consolidation Move, After Moving Section, Ongoing ConsolidationChange to:\n\nEach model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight"
+  },
+  {
+    "id": "v1.7-core-4",
+    "title": "[v1.7 Dec 2026 Update] 13.09 - Change to First Bullet Point",
+    "sectionNum": "13.09",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n13.09 - Change to First Bullet PointChange to: 'That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.'"
+  },
+  {
+    "id": "v1.7-core-5",
+    "title": "[v1.7 Dec 2026 Update] 17.01 Moving Monsters And Vehicles Update",
+    "sectionNum": "17.01",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n17.01 Moving Monsters And Vehicles UpdateChange to:\nEach time you make a normal or advance move with a unit, MONSTER/VEHICLE models in that unit can be moved through friendly and enemy models (excluding enemy MONSTER/VEHICLE models)."
+  },
+  {
+    "id": "v1.7-core-6",
+    "title": "[v1.7 Dec 2026 Update] 17.03 - Change to First SentenceAdd the following to the first sentence: '(excluding attacks ma",
+    "sectionNum": "17.03",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n17.03 - Change to First SentenceAdd the following to the first sentence: '(excluding attacks made with [BLAST] weapons)'."
+  },
+  {
+    "id": "v1.7-core-7",
+    "title": "[v1.7 Dec 2026 Update] 18.05 - Change to Emergency Disembark MoveWHILE MOVING: Set up each model in your unit:",
+    "sectionNum": "18.05",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n18.05 - Change to Emergency Disembark MoveWHILE MOVING: Set up each model in your unit:\n\nWholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT.\n\n\nOr: If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged.\n\n\nEach model that still cannot be set up is destroyed."
+  },
+  {
+    "id": "v1.7-core-8",
+    "title": "[v1.7 Dec 2026 Update] 18.05 EMERGENCY DISEMBARK MOVE, While Moving Section Update",
+    "sectionNum": "18.05",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n18.05 EMERGENCY DISEMBARK MOVE, While Moving Section UpdateChange to:\nWHILE MOVING: Set up each model in your unit:\nWholly within the set-up distance of that TRANSPORT, and within 3” of that TRANSPORT if possible.\nOr: If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, within 3” of that TRANSPORT if possible, and engaged.\nEach model that cannot be set up in this way is destroyed."
+  },
+  {
+    "id": "v1.7-core-9",
+    "title": "[v1.7 Dec 2026 Update] 24.18 [IGNORES COVER] Update",
+    "sectionNum": "24.18",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\n24.18 [IGNORES COVER] UpdateChange to:\nWhen an [Ignores Cover] attack targets a unit:\nIf that unit has Stealth, [Ignores Cover] has no effect.\n\nOtherwise, that unit cannot have the benefit of cover against that attack (13.08), including from other rules that give a model or unit the benefit of cover."
+  },
+  {
+    "id": "v1.7-core-10",
+    "title": "[v1.7 Dec 2026 Update] Add new ‘SOLID TERRAIN’ section after the Designer’s NoteSOLID TERRAIN",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nAdd new ‘SOLID TERRAIN’ section after the Designer’s NoteSOLID TERRAIN\n\nIf a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3\" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.\n\nTo clarify for the Battlefields: Armageddon terrain set, the highlighted areas on the following images are considered to be enclosed.’"
+  },
+  {
+    "id": "v1.7-core-11",
+    "title": "[v1.7 Dec 2026 Update] CP Generated by a WarlordWhen a rule states that 'At the start of the battle round, if a model ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCP Generated by a WarlordWhen a rule states that 'At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.' you do not gain the 1CP while your WARLORD is destroyed."
+  },
+  {
+    "id": "v1.7-core-12",
+    "title": "[v1.7 Dec 2026 Update] Desperate Escape Test UpdatesSecond example added, and the following section",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDesperate Escape Test UpdatesSecond example added, and the following section updated:\n\nIf a stratagem or ability instructs a unit to make a Desperate Escape test, that unit:\nMust use the desperate escape mode when it is selected to make a fall-back move.\n\nMust make one hazard roll for each model in that unit.\n\nMust make a battle-shock roll."
+  },
+  {
+    "id": "v1.7-core-13",
+    "title": "[v1.7 Dec 2026 Update] Drawing a LineWhen a rule tells you to draw a line, unless otherwise stated:",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDrawing a LineWhen a rule tells you to draw a line, unless otherwise stated:\nThat line has no thickness.\nThat line must be straight."
+  },
+  {
+    "id": "v1.7-core-14",
+    "title": "[v1.7 Dec 2026 Update] Grenades StratagemThe Grenade Stratagem is the same as the Explosives stratagem.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nGrenades StratagemThe Grenade Stratagem is the same as the Explosives stratagem."
+  },
+  {
+    "id": "v1.7-core-15",
+    "title": "[v1.7 Dec 2026 Update] Replacing One Model with AnotherWhen a rule tells you to place one model where another model wa",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nReplacing One Model with AnotherWhen a rule tells you to place one model where another model was, or to replace one model with another:\nMark the point on the battlefield beneath the centre of the base of the model to be replaced (or its central axis, for a unit with FRAME).\n\nPlace the other model so that the centre of its base (or its central axis, for a unit with FRAME) is directly over that point.\n\nIf you cannot do the above because you would need to place one model on top of another model, or because you would need to place a model overhanging the battlefield edge, instead place the new model as close as possible to that point."
+  },
+  {
+    "id": "v1.7-core-16",
+    "title": "[v1.7 Dec 2026 Update] SUPER-HEAVY WALKER Update24.35 SUPER-HEAVY WALKER Update",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nSUPER-HEAVY WALKER Update24.35 SUPER-HEAVY WALKER Update\nChange to:\nEach time a unit with this ability makes a normal, advance or fall-back move:\n\n▪ Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n▪ Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+  },
+  {
+    "id": "v1.7-core-17",
+    "title": "[v1.7 Dec 2026 Update] Tank Shock StratagemThe Tank Shock Stratagem is the same as the Crushing Impact stratagem.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nTank Shock StratagemThe Tank Shock Stratagem is the same as the Crushing Impact stratagem."
+  },
+  {
+    "id": "v1.7-core-18",
+    "title": "[v1.7 Dec 2026 Update] Aerialists ability allows you to get into a transport even though they disembarked a transport ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nAerialists ability allows you to get into a transport even though they disembarked a transport this turn?Yes, as the unit embarking is not making a normal, advance or fall-back move as part of this embarkation."
+  },
+  {
+    "id": "v1.7-core-19",
+    "title": "[v1.7 Dec 2026 Update] After using an ability that increases the CP cost of a stratagem, if my opponent does not have ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nAfter using an ability that increases the CP cost of a stratagem, if my opponent does not have the necessary CP available for the selected stratagem, what happens?No CP are spent and that stratagem's effects are not resolved (but that stratagem still counts as having been used this phase)."
+  },
+  {
+    "id": "v1.7-core-20",
+    "title": "[v1.7 Dec 2026 Update] After using an ability that increases the CP cost of a stratagem, must my opponent continue to ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nAfter using an ability that increases the CP cost of a stratagem, must my opponent continue to use the selected stratagem at the increased cost if they have the necessary CP available?Yes."
+  },
+  {
+    "id": "v1.7-core-21",
+    "title": "[v1.7 Dec 2026 Update] Are models that are within the boundary of a terrain area, but not on the ground floor of a ter",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nAre models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?Yes"
+  },
+  {
+    "id": "v1.7-core-22",
+    "title": "[v1.7 Dec 2026 Update] Are Upgrades enhancements?Yes, Upgrades are a type of enhancement (but not all enhancements are",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nAre Upgrades enhancements?Yes, Upgrades are a type of enhancement (but not all enhancements are Upgrades)."
+  },
+  {
+    "id": "v1.7-core-23",
+    "title": "[v1.7 Dec 2026 Update] A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANS",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nA unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction?Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no."
+  },
+  {
+    "id": "v1.7-core-24",
+    "title": "[v1.7 Dec 2026 Update] Can a model be within range of a weapon if it is not visibleYes",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan a model be within range of a weapon if it is not visibleYes"
+  },
+  {
+    "id": "v1.7-core-25",
+    "title": "[v1.7 Dec 2026 Update] Can an attached unit be given an Upgrade?Yes.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan an attached unit be given an Upgrade?Yes."
+  },
+  {
+    "id": "v1.7-core-26",
+    "title": "[v1.7 Dec 2026 Update] Can an Epic Hero unit form an attached unit with a unit that has an enhancement?Yes.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan an Epic Hero unit form an attached unit with a unit that has an enhancement?Yes."
+  },
+  {
+    "id": "v1.7-core-27",
+    "title": "[v1.7 Dec 2026 Update] Can a unit be controlling more than one objective at once?Yes.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan a unit be controlling more than one objective at once?Yes."
+  },
+  {
+    "id": "v1.7-core-28",
+    "title": "[v1.7 Dec 2026 Update] Can a unit have both an Upgrade and an enhancement?No, units are prevented from having two enha",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan a unit have both an Upgrade and an enhancement?No, units are prevented from having two enhancements, and Upgrades are enhancements."
+  },
+  {
+    "id": "v1.7-core-29",
+    "title": "[v1.7 Dec 2026 Update] Can a unit that used the rapid disembark mode this turn (e.g. using a Trukk's Pilin' Out abilit",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan a unit that used the rapid disembark mode this turn (e.g. using a Trukk's Pilin' Out ability) be targeted with the Heroic Intervention stratagem?No."
+  },
+  {
+    "id": "v1.7-core-30",
+    "title": "[v1.7 Dec 2026 Update] Can I group or allocate a wound to a destroyed model?No.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan I group or allocate a wound to a destroyed model?No."
+  },
+  {
+    "id": "v1.7-core-31",
+    "title": "[v1.7 Dec 2026 Update] Can I select a unit to shoot or fight if it doesn't have melee or ranged weapons?Yes, it just m",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan I select a unit to shoot or fight if it doesn't have melee or ranged weapons?Yes, it just makes no attacks and then the fight type or shoot type is resolved."
+  },
+  {
+    "id": "v1.7-core-32",
+    "title": "[v1.7 Dec 2026 Update] Can I use a stratagem that specifically targets a stated number of units (e.g. 'two') when I ha",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan I use a stratagem that specifically targets a stated number of units (e.g. 'two') when I have fewer than that number of eligible units to target?No."
+  },
+  {
+    "id": "v1.7-core-33",
+    "title": "[v1.7 Dec 2026 Update] Can I use the Insane Bravery stratagem on a battle-shocked unit?No, as a unit's controlling pla",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nCan I use the Insane Bravery stratagem on a battle-shocked unit?No, as a unit's controlling player cannot target that unit with stratagems (01.07)."
+  },
+  {
+    "id": "v1.7-core-34",
+    "title": "[v1.7 Dec 2026 Update] Do a unit's abilities continue to function while they are embarked within a TRANSPORT?Yes, with",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDo a unit's abilities continue to function while they are embarked within a TRANSPORT?Yes, within the restrictions specified by the ability itself.  Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail.\n\nExample: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability.  While Azrael's Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects 'weapons equipped by models' in Azrael's unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead)."
+  },
+  {
+    "id": "v1.7-core-35",
+    "title": "[v1.7 Dec 2026 Update] Does an Arkanyst Evaluator's Science Guild Support ability give that model Lone Operative if th",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDoes an Arkanyst Evaluator's Science Guild Support ability give that model Lone Operative if the only other unit within 3\" is another Arkanyst Evaluator?No."
+  },
+  {
+    "id": "v1.7-core-36",
+    "title": "[v1.7 Dec 2026 Update] Does my model or unit become engaged while moving through a enemy units engagement range during",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDoes my model or unit become engaged while moving through a enemy units engagement range during a move?No"
+  },
+  {
+    "id": "v1.7-core-37",
+    "title": "[v1.7 Dec 2026 Update] Does the limit to the combined points value of my units in strategic reserves only apply until ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDoes the limit to the combined points value of my units in strategic reserves only apply until the start of the first battle round?Yes."
+  },
+  {
+    "id": "v1.7-core-38",
+    "title": "[v1.7 Dec 2026 Update] Does vertical movement in a unit that has taken to the skies count towards the distance a model",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDoes vertical movement in a unit that has taken to the skies count towards the distance a model has used for the purposes of [Heavy]?No."
+  },
+  {
+    "id": "v1.7-core-39",
+    "title": "[v1.7 Dec 2026 Update] Do models destroyed when a unit is out of coherency count for mission objectives?Yes.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDo models destroyed when a unit is out of coherency count for mission objectives?Yes."
+  },
+  {
+    "id": "v1.7-core-40",
+    "title": "[v1.7 Dec 2026 Update] Do rules that affect a keyword include multi-word keywords that contain that keyword? For examp",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nDo rules that affect a keyword include multi-word keywords that contain that keyword? For example, would rules that affect Commissar units affect a unit that has the Commissar Graves keyword?No."
+  },
+  {
+    "id": "v1.7-core-41",
+    "title": "[v1.7 Dec 2026 Update] How do modifiers to the charge roll (or to the maximum distance of the charge move, such as Tak",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nHow do modifiers to the charge roll (or to the maximum distance of the charge move, such as Take to the Skies) affect the selection of charge targets?A charging unit may only select charge targets that are within the maximum distance of their charge roll, including any modifiers. If such a modifier occurs after selecting a charge target and causes that charge target to no longer be within the maximum distance, the charging unit would then select new targets (Target No Longer Eligible Or Viable, 04.03.03).\n\nExample: A unit's charge roll is 7\", and that unit has a datasheet ability which adds 1 to charge rolls: that charge's maximum distance is 8\", so you can select charge targets within 8\".\n\nExample: A FLYING unit chooses to take to the skies and rolls a charge roll of 9\"; that charge's maximum distance is 7\" (9\" minus the 2\" from taking to the skies), so you can select charge targets within 7\"."
+  },
+  {
+    "id": "v1.7-core-42",
+    "title": "[v1.7 Dec 2026 Update] How many mortals do you take from Hazardous tests for a combined vehicle/monster and Infantry u",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nHow many mortals do you take from Hazardous tests for a combined vehicle/monster and Infantry unitThe roll would be all at once and it would be 1 MW per fail"
+  },
+  {
+    "id": "v1.7-core-43",
+    "title": "[v1.7 Dec 2026 Update] If a stratagem contains a section that carries an additional CP cost (such as the Into the Fray",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a stratagem contains a section that carries an additional CP cost (such as the Into the Fray option of Heroic Intervention), is that additional cost considered to be a modifier?No, a stratagem that costs 1CP and is making use of an optional +1CP section has an original cost of 2CP."
+  },
+  {
+    "id": "v1.7-core-44",
+    "title": "[v1.7 Dec 2026 Update] I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nI failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [Hazardous] weapons?No, you allocate the mortal wounds to the unit as per Mortal Wounds(06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)"
+  },
+  {
+    "id": "v1.7-core-45",
+    "title": "[v1.7 Dec 2026 Update] If an ability places my unit in strategic reserves and says that my unit must make an ingress m",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf an ability places my unit in strategic reserves and says that my unit must make an ingress move in this/my next Movement phase, can that unit make an ingress move in my first turn?Yes."
+  },
+  {
+    "id": "v1.7-core-46",
+    "title": "[v1.7 Dec 2026 Update] If an ability says that when my unit arrives from strategic reserves, I treat the battle round ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf an ability says that when my unit arrives from strategic reserves, I treat the battle round number as being one higher than it is, can the unit using that ability make an ingress move in my first turn?Yes."
+  },
+  {
+    "id": "v1.7-core-47",
+    "title": "[v1.7 Dec 2026 Update] If an attached unit with a Character model contains a bodyguard unit with an enhancement, and t",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf an attached unit with a Character model contains a bodyguard unit with an enhancement, and that bodyguard unit is destroyed, does the Character model still have the benefit of the enhancement?No."
+  },
+  {
+    "id": "v1.7-core-48",
+    "title": "[v1.7 Dec 2026 Update] If a rule allows my unit to pile-in or consolidate an extra distance in the Fight phase, when c",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule allows my unit to pile-in or consolidate an extra distance in the Fight phase, when can I use that rule?For pile-in moves, during the Pile-in step(12.02), and for consolidation moves, during the Consolidate step(12.07) of the Fight phase."
+  },
+  {
+    "id": "v1.7-core-49",
+    "title": "[v1.7 Dec 2026 Update] If a rule modifies how far a unit or model can move during a pile-in move or consolidation move",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule modifies how far a unit or model can move during a pile-in move or consolidation move does it also change the distance of the target units?No"
+  },
+  {
+    "id": "v1.7-core-50",
+    "title": "[v1.7 Dec 2026 Update] If a rule refers to an 'objective marker', does this mean an 'objective'?Yes (excluding rules i",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule refers to an 'objective marker', does this mean an 'objective'?Yes (excluding rules in the Core Rules)'."
+  },
+  {
+    "id": "v1.7-core-51",
+    "title": "[v1.7 Dec 2026 Update] If a rule says a unit auto passes Desperate Escape tests does that mean it would auto pass the ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule says a unit auto passes Desperate Escape tests does that mean it would auto pass the hazard rolls from a desperate escape move?Yes"
+  },
+  {
+    "id": "v1.7-core-52",
+    "title": "[v1.7 Dec 2026 Update] If a rule says a unit can embark into a Transport in a turn that unit disembarked, does this ig",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule says a unit can embark into a Transport in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)?Yes"
+  },
+  {
+    "id": "v1.7-core-53",
+    "title": "[v1.7 Dec 2026 Update] If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?No, the unit would make 1 single hazard roll."
+  },
+  {
+    "id": "v1.7-core-54",
+    "title": "[v1.7 Dec 2026 Update] If a rule's effect lasts until the end of a specific part of the battle (e.g. until the end of ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a rule's effect lasts until the end of a specific part of the battle (e.g. until the end of the phase, until the end of the turn), is that rule still in effect at the end of that part of the battle?Yes. For example, if an ability gave a unit +1 OC until the end of the turn, at the end of the turn, that unit would still have +1 OC. That unit would not have +1 OC at the start of the next turn."
+  },
+  {
+    "id": "v1.7-core-55",
+    "title": "[v1.7 Dec 2026 Update] If a unit becomes battle-shocked after starting an action does it stop performing that action?Y",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a unit becomes battle-shocked after starting an action does it stop performing that action?Yes"
+  },
+  {
+    "id": "v1.7-core-56",
+    "title": "[v1.7 Dec 2026 Update] If a unit has a rule that allows it to start an action when it is battle-shocked can it also co",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?Yes"
+  },
+  {
+    "id": "v1.7-core-57",
+    "title": "[v1.7 Dec 2026 Update] If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?Yes."
+  },
+  {
+    "id": "v1.7-core-58",
+    "title": "[v1.7 Dec 2026 Update] If a weapon has a [Rapid Fire] ability that includes a random number – e.g. [Rapid Fire D6+3] –",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a weapon has a [Rapid Fire] ability that includes a random number – e.g. [Rapid Fire D6+3] – is the +3 a modifier, and can I use the Command Re-roll stratagem to re-roll that dice?The +3 is not a modifier, and you can use the Command Re-roll stratagem to re-roll that dice, as it is a roll to determine the number of attacks generated with a weapon."
+  },
+  {
+    "id": "v1.7-core-59",
+    "title": "[v1.7 Dec 2026 Update] If a weapon has a [Rapid Fire] ability that includes a random number – e.g. [Rapid Fire D6+3] –",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf a weapon has a [Rapid Fire] ability that includes a random number – e.g. [Rapid Fire D6+3] – is the +3 a modifier, and can I use the Command Re-roll stratagem to re-roll that dice?The +3 is not a modifier, and you can use the Command Re-roll stratagem to re-roll that dice, as it is a roll to determine the number of attacks generated with a weapon."
+  },
+  {
+    "id": "v1.7-core-60",
+    "title": "[v1.7 Dec 2026 Update] If both players have units with the Scouts ability, do they alternate resolving scout moves?Yes",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf both players have units with the Scouts ability, do they alternate resolving scout moves?Yes, players alternate resolving any pre-battle rules units from their army may have, starting with the player who will take the first turn."
+  },
+  {
+    "id": "v1.7-core-61",
+    "title": "[v1.7 Dec 2026 Update] If I attach a Character model to a unit that is later split, which of the two 'new' units benef",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf I attach a Character model to a unit that is later split, which of the two 'new' units benefits from that Character model's 'while leading'/'this unit' abilities?Only the unit that includes that Character model."
+  },
+  {
+    "id": "v1.7-core-62",
+    "title": "[v1.7 Dec 2026 Update] If I have an ability that reduces damage, does this work against [Devastating Wounds]?Yes.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf I have an ability that reduces damage, does this work against [Devastating Wounds]?Yes."
+  },
+  {
+    "id": "v1.7-core-63",
+    "title": "[v1.7 Dec 2026 Update] If I have a rule that says my unit can move up to 6\" when it makes a pile-in move or consolidat",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf I have a rule that says my unit can move up to 6\" when it makes a pile-in move or consolidation move, does this also mean it changes the maximum distance of those moves to 6\"?Yes"
+  },
+  {
+    "id": "v1.7-core-64",
+    "title": "[v1.7 Dec 2026 Update] If I have given an upgrade enhancement to my CHARACTER leader/support unit that is part of an a",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf I have given an upgrade enhancement to my CHARACTER leader/support unit that is part of an attached unit, if the bearer of the upgrade enhancement is then destroyed (via [Precision] attacks or other means), does the unit still benefit from the upgrade enhancement?No."
+  },
+  {
+    "id": "v1.7-core-65",
+    "title": "[v1.7 Dec 2026 Update] If I place units in strategic reserves during the battle, can this exceed the 50% of my points ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf I place units in strategic reserves during the battle, can this exceed the 50% of my points limit for the battle restriction as mentioned in Placing Units in Strategic Reserves (20.01)?Yes. That restriction is applicable before the battle, in the Declare Battle Formations step."
+  },
+  {
+    "id": "v1.7-core-66",
+    "title": "[v1.7 Dec 2026 Update] If my unit has an ability that says it automatically passes Desperate Escape tests, does that m",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf my unit has an ability that says it automatically passes Desperate Escape tests, does that mean that when it makes a fall-back move using the desperate escape mode, it automatically passes the battle-shock roll?No."
+  },
+  {
+    "id": "v1.7-core-67",
+    "title": "[v1.7 Dec 2026 Update] If my unit has taken control of an objective at the end of my movement phase and that unit has ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?Yes"
+  },
+  {
+    "id": "v1.7-core-68",
+    "title": "[v1.7 Dec 2026 Update] If my unit has the Deadly Demise ability and has an ability that allows it to Fight on Death, h",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf my unit has the Deadly Demise ability and has an ability that allows it to Fight on Death, how do I resolve this?Fight on Death rules are resolved before Deadly Demise abilities, meaning that your unit's Deadly Demise will resolve after your unit has fought/at the end of the phase and the relevant models have been removed from the battlefield."
+  },
+  {
+    "id": "v1.7-core-69",
+    "title": "[v1.7 Dec 2026 Update] If my unit has weapons that are identical in characteristics, but some of those weapons have [P",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf my unit has weapons that are identical in characteristics, but some of those weapons have [PRECISION] and those weapons targeted a unit without the character keyword, do I roll all of those weapons together?Yes, the [PRECISION] ability is not an applicable ability for those attacks as there is no CHARACTER in the target unit for the ability to trigger its rule."
+  },
+  {
+    "id": "v1.7-core-70",
+    "title": "[v1.7 Dec 2026 Update] If the [ANTI] ability on my unit is ANTI-non-Monster/Vehicle does it mean the [ANTI] rule trigg",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIf the [ANTI] ability on my unit is ANTI-non-Monster/Vehicle does it mean the [ANTI] rule triggers when targeting units that do not have the Monster or Vehicle keyword?Yes, ANTI-non-(any keyword) will trigger on any unit that does not have the specified keyword."
+  },
+  {
+    "id": "v1.7-core-71",
+    "title": "[v1.7 Dec 2026 Update] I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nI have a rule that triggers when a mortal wound is allocated to a model, when does this happen?When you select a model in the Select Model step of Mortal Wounds (06.02)."
+  },
+  {
+    "id": "v1.7-core-72",
+    "title": "[v1.7 Dec 2026 Update] I have a unit being attacked with weapons that will modify some of their save rolls to be worse",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nI have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?Yes, because other models in your unit may have Sv's that are better those models you've mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv's of the other models in your unit."
+  },
+  {
+    "id": "v1.7-core-73",
+    "title": "[v1.7 Dec 2026 Update] In the Deploy Armies step, can I set up a model (excluding models with Frame) so that its base ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIn the Deploy Armies step, can I set up a model (excluding models with Frame) so that its base is wholly within my deployment zone but part of the model is overhanging my deployment zone?Yes."
+  },
+  {
+    "id": "v1.7-core-74",
+    "title": "[v1.7 Dec 2026 Update] In what step during the attack sequence do I roll for Feel No Pain?In the Resolve Damage step o",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIn what step during the attack sequence do I roll for Feel No Pain?In the Resolve Damage step of the Inflict Damage step (05.04)."
+  },
+  {
+    "id": "v1.7-core-75",
+    "title": "[v1.7 Dec 2026 Update] Is being within range of a terrain objective the same as being within range of an objective mar",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nIs being within range of a terrain objective the same as being within range of an objective marker?Yes."
+  },
+  {
+    "id": "v1.7-core-76",
+    "title": "[v1.7 Dec 2026 Update] My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would o",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nMy attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6."
+  },
+  {
+    "id": "v1.7-core-77",
+    "title": "[v1.7 Dec 2026 Update] My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this wor",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nMy attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6."
+  },
+  {
+    "id": "v1.7-core-78",
+    "title": "[v1.7 Dec 2026 Update] My rule says that \"this units ranged attacks have +1 A\", do each of my attacks get an extra att",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nMy rule says that \"this units ranged attacks have +1 A\", do each of my attacks get an extra attack dice?No, it increases the A characteristics of the unit's ranged weapons by 1."
+  },
+  {
+    "id": "v1.7-core-79",
+    "title": "[v1.7 Dec 2026 Update] My unit has access to a rule that changes the Damage characteristic of an incoming attack to 0.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nMy unit has access to a rule that changes the Damage characteristic of an incoming attack to 0. When such an attack is allocated to a model in that unit, is the Damage changed before or after save rolls?After."
+  },
+  {
+    "id": "v1.7-core-80",
+    "title": "[v1.7 Dec 2026 Update] Q: Fight On Death (05.04.05) requires models awaiting such an ability to stay on the battlefiel",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nQ: Fight On Death (05.04.05) requires models awaiting such an ability to stay on the battlefield until their unit has attacked (or until the end of the phase). How do these models function while this is the case?A: Models awaiting a Fight On Death ability are still present on the battlefield for all rules purposes. This includes (but is not limited to) the following regarding such models:\nThey can be measured to by friendly/enemy abilities.\n\nThey can be considered visible to friendly/enemy models where relevant.\n\nThey can use their datasheet abilities.\n\nWhile making attacks, the destroyed model is considered to have 1 wound remaining, unless otherwise stated.\n\nThey can be targeted by stratagems.\n\nEnemy units can still be engaged with them (which may restrict the opposing player's consolidation/pile-In moves made as part of an overrun fight)."
+  },
+  {
+    "id": "v1.7-core-81",
+    "title": "[v1.7 Dec 2026 Update] The Munitorium Field Manual shows my unit can attach to different units then are on it's datash",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nThe Munitorium Field Manual shows my unit can attach to different units then are on it's datasheet, which do I use?Use the Munitorium Field Manual."
+  },
+  {
+    "id": "v1.7-core-82",
+    "title": "[v1.7 Dec 2026 Update] Units have all the keywords of all their models, and attached units have all the keywords of al",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nUnits have all the keywords of all their models, and attached units have all the keywords of all of their component units. How are destroyed models taken into account for these purposes?These statements are only true so long as the models possessing those keywords remain part of the unit; destroyed models do not contribute their keywords to their prior unit.\n\nExample: The Aspiring Sorcerer model in a unit of Rubric Marines is destroyed; as none of the remaining models in the unit possess the PSYKER keyword, that unit is no longer a PSYKER unit."
+  },
+  {
+    "id": "v1.7-core-83",
+    "title": "[v1.7 Dec 2026 Update] What does the X\" in Lone Operative X\" mean?The X is a placeholder for a number of inches that t",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhat does the X\" in Lone Operative X\" mean?The X is a placeholder for a number of inches that the ability might appear in a rule with, like Lone Operative 15\" where the X has been replaced with 15\""
+  },
+  {
+    "id": "v1.7-core-84",
+    "title": "[v1.7 Dec 2026 Update] What happens if a Fight on Death ability triggers for a model in a phase in which that model's ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhat happens if a Fight on Death ability triggers for a model in a phase in which that model's unit cannot be selected to fight?That model is removed from the battlefield at the end of the phase. Until then, use the rules as described in Fight on Death (05.04.05)."
+  },
+  {
+    "id": "v1.7-core-85",
+    "title": "[v1.7 Dec 2026 Update] When a model makes a surge move, do I have to move the model the maximum distance? For example,",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a model makes a surge move, do I have to move the model the maximum distance? For example, if I rolled a maximum distance of 6\" and my model's surge target is only 3\" away.No, you have to move the model as close as possible to the surge target (up to the maximum distance permitted for that move). In this example, you can simply move your model 3\" into base contact. (You can move your model further than that 3\", as long as it still ends that move as close as possible to the surge target, i.e. in base contact in this example.)"
+  },
+  {
+    "id": "v1.7-core-86",
+    "title": "[v1.7 Dec 2026 Update] When a model overhangs the edge of the battlefield, how does that affect its visibility?That mo",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a model overhangs the edge of the battlefield, how does that affect its visibility?That model's controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model."
+  },
+  {
+    "id": "v1.7-core-87",
+    "title": "[v1.7 Dec 2026 Update] When a model with a 'fight on death' ability is destroyed, do that model's keywords still apply",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a model with a 'fight on death' ability is destroyed, do that model's keywords still apply to that model's unit until that model is removed from the battlefield?Yes."
+  },
+  {
+    "id": "v1.7-core-88",
+    "title": "[v1.7 Dec 2026 Update] When a move says that a model or unit must move in a way if it is able, can that requirement fo",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a move says that a model or unit must move in a way if it is able, can that requirement force the unit to end their move not in coherency?No, when a model or unit is making a move it must follow requirements while ending that move in coherency"
+  },
+  {
+    "id": "v1.7-core-89",
+    "title": "[v1.7 Dec 2026 Update] When are two FRAME models in base-to-base contact?When a point on one of those models (includin",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen are two FRAME models in base-to-base contact?When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one)."
+  },
+  {
+    "id": "v1.7-core-90",
+    "title": "[v1.7 Dec 2026 Update] When a revived CHARACTER model comes back as a new unit, do that unit's 'while leading' abiliti",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a revived CHARACTER model comes back as a new unit, do that unit's 'while leading' abilities still work?No."
+  },
+  {
+    "id": "v1.7-core-91",
+    "title": "[v1.7 Dec 2026 Update] When a rule instructs you to perform a charge outside of the charge phase, do I resolve step 2 ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a rule instructs you to perform a charge outside of the charge phase, do I resolve step 2 and 3 of the Charge step(11.02)?Yes"
+  },
+  {
+    "id": "v1.7-core-92",
+    "title": "[v1.7 Dec 2026 Update] When a unit with Firing Deck is equipped with another unit's weapons, do abilities that affect ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a unit with Firing Deck is equipped with another unit's weapons, do abilities that affect those weapons while they are equipped by that other unit affect those weapons while they are equipped by the unit with Firing Deck?No.\n\nFor example, if a unit of Flash Gitz with the Supa-snazz Dakka upgrade and an attached Big Mek is embarked within a Trukk, when that Trukk uses Firing Deck to equip the Flash Gitz' Snazzguns, those weapons:\nDo not benefit from the Flash Gitz' Finderz Keeperz ability.\n\nDo not benefit from the Big Mek's More Dakka ability.\n\nDo not benefit from the Supa-snazz Dakka upgrade."
+  },
+  {
+    "id": "v1.7-core-93",
+    "title": "[v1.7 Dec 2026 Update] When a unit with Firing Deck is equipped with another unit's weapons, do abilities that affect ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a unit with Firing Deck is equipped with another unit's weapons, do abilities that affect those weapons while they are equipped by that other unit affect those weapons while they are equipped by the unit with Firing Deck?No.\n\nFor example, if a unit of Flash Gitz with an attached Big Mek with the Targetin' Squigs enhancement is embarked within a Trukk, when that Trukk uses Firing Deck to equip the Flash Gitz' Snazzguns, those weapons:\nDo not benefit from the Flash Gitz' Finderz Keeperz ability.\n\nDo not benefit from the Big Mek's More Dakka ability.\n\nDo not benefit from the Targetin' Squigs enhancement."
+  },
+  {
+    "id": "v1.7-core-94",
+    "title": "[v1.7 Dec 2026 Update] When a unit with Firing Deck is equipped with another unit's weapons, do abilities that affect ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen a unit with Firing Deck is equipped with another unit's weapons, do abilities that affect those weapons while they are equipped by that other unit affect those weapons while they are equipped by the unit with Firing Deck?No.\n\nFor example, if a unit of Flash Gitz with the Supa-snazz Dakka upgrade and an attached Big Mek with the Targetin' Squigs enhancement is embarked within a Trukk, when that Trukk uses Firing Deck to equip the Flash Gitz' Snazzguns, those weapons:\nDo not benefit from the Flash Gitz' Finderz Keeperz ability.\n\nDo not benefit from the Big Mek's More Dakka ability.\n\nDo not benefit from the Targetin' Squigs enhancement.\n\nDo not benefit from the Supa-snazz Dakka upgrade."
+  },
+  {
+    "id": "v1.7-core-95",
+    "title": "[v1.7 Dec 2026 Update] When checking coherency for my unit can my unit be in multiple groups?No, it must be in a singl",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen checking coherency for my unit can my unit be in multiple groups?No, it must be in a single contiguous group as per Units and Models (01.02) and What is Coherency in the core rules."
+  },
+  {
+    "id": "v1.7-core-96",
+    "title": "[v1.7 Dec 2026 Update] When checking line of sight from one model to another, is this drawn between the bases of those",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?Line of sight is drawn from any part of the observing model to any part of the model being observed."
+  },
+  {
+    "id": "v1.7-core-97",
+    "title": "[v1.7 Dec 2026 Update] When declaring the allocation order of groups in my unit I have more than one non-CHARACTER gro",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound."
+  },
+  {
+    "id": "v1.7-core-98",
+    "title": "[v1.7 Dec 2026 Update] When determining control over an objective, can the same model's OC count towards more than one",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen determining control over an objective, can the same model's OC count towards more than one objective that model is within range of?Yes."
+  },
+  {
+    "id": "v1.7-core-99",
+    "title": "[v1.7 Dec 2026 Update] When does a model's or unit's ability in an attached unit apply to all models in that unit?A ru",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen does a model's or unit's ability in an attached unit apply to all models in that unit?A rule that applies to 'this/that unit' or 'models in this/that unit' applies to all models in an attached unit. Rules that just apply to one model in an attached unit (for example, a rule that grants a model Feel No Pain or Lone Operative) only apply to that model, not to all models in the attached unit."
+  },
+  {
+    "id": "v1.7-core-100",
+    "title": "[v1.7 Dec 2026 Update] When do the effects of a FLYING unit taking to the skies apply?When that unit is selected to ma",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen do the effects of a FLYING unit taking to the skies apply?When that unit is selected to make a normal/advance/fall-back/charge move. Note that for an advance/charge move, this means you must declare that a unit will take to the skies before rolling for that advance/charge move."
+  },
+  {
+    "id": "v1.7-core-101",
+    "title": "[v1.7 Dec 2026 Update] When I’m moving a model (excluding INFANTRY/BEASTS/SWARM/MOBILE models) horizontally through a ",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen I’m moving a model (excluding INFANTRY/BEASTS/SWARM/MOBILE models) horizontally through a dense terrain feature, and the path that model takes only goes over parts of that dense terrain feature that are less than 2\" in height, do I have to move that model vertically?No."
+  },
+  {
+    "id": "v1.7-core-102",
+    "title": "[v1.7 Dec 2026 Update] When I select a unit to shoot, if that unit makes no attacks, is it still hidden?Yes.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen I select a unit to shoot, if that unit makes no attacks, is it still hidden?Yes."
+  },
+  {
+    "id": "v1.7-core-103",
+    "title": "[v1.7 Dec 2026 Update] When I select one of Thulia Ghuld’s Icon of War abilities, when do I select the unit that abili",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen I select one of Thulia Ghuld’s Icon of War abilities, when do I select the unit that ability affects?When you have selected the Icon of War ability you want to use."
+  },
+  {
+    "id": "v1.7-core-104",
+    "title": "[v1.7 Dec 2026 Update] When making a normal move, can a model move a distance in inches greater than its M characteris",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen making a normal move, can a model move a distance in inches greater than its M characteristic?No."
+  },
+  {
+    "id": "v1.7-core-105",
+    "title": "[v1.7 Dec 2026 Update] When my Biovores unit uses the Seed Spore Mines ability, does my unit lose hidden?No.",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen my Biovores unit uses the Seed Spore Mines ability, does my unit lose hidden?No."
+  },
+  {
+    "id": "v1.7-core-106",
+    "title": "[v1.7 Dec 2026 Update] When my unit shoots at another unit, how does it work if some models in the target unit are ful",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.\nThis means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover."
+  },
+  {
+    "id": "v1.7-core-107",
+    "title": "[v1.7 Dec 2026 Update] When selecting a target unit can the enemy model that is visible to my model and the enemy mode",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen selecting a target unit can the enemy model that is visible to my model and the enemy model that is in range of my model's weapon be different enemy models in the same unit?Yes"
+  },
+  {
+    "id": "v1.7-core-108",
+    "title": "[v1.7 Dec 2026 Update] When using the Grot Shields stratagem, are hits by [TORRENT] weapons considered 'hit rolls that",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen using the Grot Shields stratagem, are hits by [TORRENT] weapons considered 'hit rolls that result in a hit'?No."
+  },
+  {
+    "id": "v1.7-core-109",
+    "title": "[v1.7 Dec 2026 Update] When using the Windrider Host detachment, does the Ride the Wind detachment rule allow ASURYANI",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhen using the Windrider Host detachment, does the Ride the Wind detachment rule allow ASURYANI MOUNTED or VYPER units from my army to make an ingress move in the first battle round?Yes."
+  },
+  {
+    "id": "v1.7-core-110",
+    "title": "[v1.7 Dec 2026 Update] While making a move type other than a normal/advance move, can my MONSTER/VEHICLE unit move thr",
+    "sectionNum": "v1.7",
+    "level": 3,
+    "text": "[OFFICIAL v1.7 DECEMBER 9, 2026 CORE RULES UPDATE — SUPERSEDES BASE 11E TEXT]\nWhile making a move type other than a normal/advance move, can my MONSTER/VEHICLE unit move through friendly units?Yes."
   }
 ]

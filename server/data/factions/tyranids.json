@@ -17,6 +17,10 @@
     {
       "name": "Shadow in the Warp",
       "description": "If your Army Faction is **TYRANIDS**, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle‑shock test. Each time an enemy unit takes such a Battle‑shock test, if it is within 6\" of one or more **SYNAPSE** units from your army, subtract 1 from that test."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -2128,21 +2132,21 @@
         {
           "name": "Stranglethorn cannon",
           "range": "36\"",
-          "A": "D6+1",
+          "A": "4",
           "BS": "2+",
-          "S": "7",
-          "AP": "-1",
+          "S": "8",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Blast"
+          "keywords": "Blast 2"
         },
         {
           "name": "Heavy venom cannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "2+",
-          "S": "9",
-          "AP": "-2",
-          "D": "3",
+          "S": "12",
+          "AP": "-3",
+          "D": "D3+3",
           "keywords": "Blast"
         }
       ],
@@ -2200,8 +2204,12 @@
           "description": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
         },
         {
-          "name": "Will of the Hive Mind",
-          "description": "Once per battle round, one model from your army with this ability can use it when a friendly **TYRANIDS** unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2250,12 +2258,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D6+1",
+                  "A": "4",
                   "BS": "2+",
-                  "S": "7",
-                  "AP": "-1",
+                  "S": "8",
+                  "AP": "-2",
                   "D": "2",
-                  "keywords": "Blast"
+                  "keywords": "Blast 2"
                 },
                 {
                   "name": "Blast",
@@ -2274,11 +2282,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "2+",
-                  "S": "9",
-                  "AP": "-2",
-                  "D": "3",
+                  "S": "12",
+                  "AP": "-3",
+                  "D": "D3+3",
                   "keywords": "Blast"
                 },
                 {
@@ -2390,22 +2398,22 @@
         {
           "name": "Heavy venom cannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "2+",
-          "S": "9",
-          "AP": "-2",
-          "D": "3",
+          "S": "12",
+          "AP": "-3",
+          "D": "D3+3",
           "keywords": "Blast"
         },
         {
           "name": "Stranglethorn cannon",
           "range": "36\"",
-          "A": "D6+1",
+          "A": "4",
           "BS": "2+",
-          "S": "7",
-          "AP": "-1",
+          "S": "8",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Blast"
+          "keywords": "Blast 2"
         }
       ],
       "meleeWeapons": [
@@ -2452,8 +2460,12 @@
           "description": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
         },
         {
-          "name": "Will of the Hive Mind",
-          "description": "Once per battle round, one model from your army with this ability can use it when a friendly **TYRANIDS** unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2502,11 +2514,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "2+",
-                  "S": "9",
-                  "AP": "-2",
-                  "D": "3",
+                  "S": "12",
+                  "AP": "-3",
+                  "D": "D3+3",
                   "keywords": "Blast"
                 },
                 {
@@ -2514,7 +2526,8 @@
                   "type": "ability",
                   "description": "Each time you gather attack dice for a **[BLAST]** weapon, add one additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down). If this ability takes the form **[BLAST X]**, each time you gather **attack dice** for such a weapon, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down) instead. \n***Example:** If a **[BLAST 2]** weapon with an **A** characteristic of 3 targets a unit containing 12 models, you would gather four additional **attack dice** for that weapon (for a total of seven for that weapon).*"
                 }
-              ]
+              ],
+              "pts": 10
             },
             {
               "id": "ebc6-5d4f-5ec5-b222",
@@ -2526,12 +2539,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D6+1",
+                  "A": "4",
                   "BS": "2+",
-                  "S": "7",
-                  "AP": "-1",
+                  "S": "8",
+                  "AP": "-2",
                   "D": "2",
-                  "keywords": "Blast"
+                  "keywords": "Blast 2"
                 },
                 {
                   "name": "Blast",
@@ -2610,12 +2623,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D6+1",
+                  "A": "4",
                   "BS": "2+",
-                  "S": "7",
-                  "AP": "-1",
+                  "S": "8",
+                  "AP": "-2",
                   "D": "2",
-                  "keywords": "Blast"
+                  "keywords": "Blast 2"
                 },
                 {
                   "name": "Blast",
@@ -2634,11 +2647,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "2+",
-                  "S": "9",
-                  "AP": "-2",
-                  "D": "3",
+                  "S": "12",
+                  "AP": "-3",
+                  "D": "D3+3",
                   "keywords": "Blast"
                 },
                 {
@@ -2646,7 +2659,8 @@
                   "type": "ability",
                   "description": "Each time you gather attack dice for a **[BLAST]** weapon, add one additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down). If this ability takes the form **[BLAST X]**, each time you gather **attack dice** for such a weapon, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down) instead. \n***Example:** If a **[BLAST 2]** weapon with an **A** characteristic of 3 targets a unit containing 12 models, you would gather four additional **attack dice** for that weapon (for a total of seven for that weapon).*"
                 }
-              ]
+              ],
+              "pts": 10
             }
           ]
         }
@@ -2783,6 +2797,10 @@
         {
           "name": "Damaged: 1-5 Wounds Remaining",
           "description": "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2952,8 +2970,8 @@
       ],
       "abilities": [
         {
-          "name": "Hive Commander",
-          "description": "At the start of your Command phase, if this model is on the battlefield, you gain 1CP"
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Malign Presence (Aura)",
@@ -2978,6 +2996,10 @@
         {
           "name": "Synapse",
           "description": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3041,13 +3063,13 @@
       "canLead": [
         "- **^^Genestealers"
       ],
-      "baseCost": 80,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 80
+          "cost": 85
         }
       ],
       "stats": {
@@ -3070,7 +3092,7 @@
           "WS": "2+",
           "S": "6",
           "AP": "-2",
-          "D": "2",
+          "D": "3",
           "keywords": "Devastating Wounds, Twin-linked"
         }
       ],
@@ -3154,13 +3176,13 @@
       "canLead": [
         "- **^^Carnifexes"
       ],
-      "baseCost": 130,
+      "baseCost": 140,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 130
+          "cost": 140
         }
       ],
       "stats": {
@@ -3180,7 +3202,7 @@
           "name": "➤ Old One Eye’s claws and talons - Strike",
           "range": "Melee",
           "A": "6",
-          "WS": "3+",
+          "WS": "2+",
           "S": "14",
           "AP": "-3",
           "D": "D6+1",
@@ -3190,10 +3212,10 @@
           "name": "➤ Old One Eye’s claws and talons - Sweep",
           "range": "Melee",
           "A": "12",
-          "WS": "3+",
+          "WS": "2+",
           "S": "6",
           "AP": "-1",
-          "D": "1",
+          "D": "2",
           "keywords": ""
         }
       ],
@@ -5542,17 +5564,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 55,
+      "baseCost": 85,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 55
+          "cost": 85
         },
         {
           "models": 6,
-          "cost": 110
+          "cost": 140
         }
       ],
       "stats": {
@@ -5591,6 +5613,10 @@
         {
           "name": "Synapse",
           "description": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+        },
+        {
+          "name": "Foul Spores",
+          "description": "While a friendly TYRANIDS unit is within 6\" of this unit, that unit is shrouded: While a unit is shrouded, when an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that unit has shot."
         }
       ],
       "transportCapacity": null,
@@ -5748,7 +5774,7 @@
           "cost": 45
         },
         {
-          "models": 21,
+          "models": 22,
           "cost": 90
         }
       ],
@@ -6572,13 +6598,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 135,
+      "baseCost": 145,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 135
+          "cost": 145
         }
       ],
       "stats": {
@@ -6598,7 +6624,7 @@
           "range": "36\"",
           "A": "D6+3",
           "BS": "3+",
-          "S": "9",
+          "S": "10",
           "AP": "-3",
           "D": "3",
           "keywords": "Blast, Heavy"
@@ -6950,22 +6976,22 @@
         {
           "name": "Heavy venom cannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "4+",
-          "S": "9",
-          "AP": "-2",
-          "D": "3",
+          "S": "12",
+          "AP": "-3",
+          "D": "D3+3",
           "keywords": "Blast"
         },
         {
           "name": "Stranglethorn cannon",
           "range": "36\"",
-          "A": "D6+1",
+          "A": "4",
           "BS": "4+",
-          "S": "7",
-          "AP": "-1",
+          "S": "8",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Blast"
+          "keywords": "Blast 2"
         }
       ],
       "meleeWeapons": [
@@ -6983,7 +7009,7 @@
           "name": "Carnifex scything talons",
           "range": "Melee",
           "A": "6",
-          "WS": "4+",
+          "WS": "3+",
           "S": "9",
           "AP": "-2",
           "D": "3",
@@ -6993,7 +7019,7 @@
           "name": "Carnifex crushing claws",
           "range": "Melee",
           "A": "4",
-          "WS": "4+",
+          "WS": "3+",
           "S": "12",
           "AP": "-3",
           "D": "D6+1",
@@ -7003,7 +7029,7 @@
           "name": "Carnifex extra scything talons",
           "range": "Melee",
           "A": "2",
-          "WS": "4+",
+          "WS": "3+",
           "S": "9",
           "AP": "-2",
           "D": "3",
@@ -7114,7 +7140,7 @@
                   "count": 1,
                   "range": "Melee",
                   "A": "6",
-                  "WS": "4+",
+                  "WS": "3+",
                   "S": "9",
                   "AP": "-2",
                   "D": "3",
@@ -7171,7 +7197,7 @@
                   "count": 1,
                   "range": "Melee",
                   "A": "4",
-                  "WS": "4+",
+                  "WS": "3+",
                   "S": "12",
                   "AP": "-3",
                   "D": "D6+1",
@@ -7202,11 +7228,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "4+",
-                  "S": "9",
-                  "AP": "-2",
-                  "D": "3",
+                  "S": "12",
+                  "AP": "-3",
+                  "D": "D3+3",
                   "keywords": "Blast"
                 },
                 {
@@ -7214,7 +7240,8 @@
                   "type": "ability",
                   "description": "Each time you gather attack dice for a **[BLAST]** weapon, add one additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down). If this ability takes the form **[BLAST X]**, each time you gather **attack dice** for such a weapon, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down) instead. \n***Example:** If a **[BLAST 2]** weapon with an **A** characteristic of 3 targets a unit containing 12 models, you would gather four additional **attack dice** for that weapon (for a total of seven for that weapon).*"
                 }
-              ]
+              ],
+              "pts": 5
             },
             {
               "id": "db68-3a0d-122e-9337",
@@ -7226,12 +7253,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D6+1",
+                  "A": "4",
                   "BS": "4+",
-                  "S": "7",
-                  "AP": "-1",
+                  "S": "8",
+                  "AP": "-2",
                   "D": "2",
-                  "keywords": "Blast"
+                  "keywords": "Blast 2"
                 },
                 {
                   "name": "Blast",
@@ -7251,7 +7278,7 @@
                   "count": 1,
                   "range": "Melee",
                   "A": "2",
-                  "WS": "4+",
+                  "WS": "3+",
                   "S": "9",
                   "AP": "-2",
                   "D": "3",
@@ -7313,7 +7340,7 @@
                   "count": 1,
                   "range": "Melee",
                   "A": "4",
-                  "WS": "4+",
+                  "WS": "3+",
                   "S": "12",
                   "AP": "-3",
                   "D": "D6+1",
@@ -8037,13 +8064,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 185,
+      "baseCost": 175,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 185
+          "cost": 175
         }
       ],
       "stats": {
@@ -8071,22 +8098,22 @@
         {
           "name": "Twin stranglethorn cannon",
           "range": "36\"",
-          "A": "D6+1",
-          "BS": "2+",
-          "S": "7",
-          "AP": "-1",
+          "A": "4",
+          "BS": "4+",
+          "S": "8",
+          "AP": "-2",
           "D": "2",
-          "keywords": "Blast, Twin-linked"
+          "keywords": "Blast 2, Twin-linked"
         },
         {
           "name": "Twin heavy venom cannon",
           "range": "36\"",
-          "A": "D3",
-          "BS": "3+",
-          "S": "9",
-          "AP": "-2",
-          "D": "3",
-          "keywords": "Blast, Twin-linked"
+          "A": "2",
+          "BS": "4+",
+          "S": "12",
+          "AP": "-3",
+          "D": "D3+3",
+          "keywords": "Twin-linked"
         }
       ],
       "meleeWeapons": [
@@ -8141,12 +8168,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D6+1",
-                  "BS": "2+",
-                  "S": "7",
-                  "AP": "-1",
+                  "A": "4",
+                  "BS": "4+",
+                  "S": "8",
+                  "AP": "-2",
                   "D": "2",
-                  "keywords": "Blast, Twin-linked"
+                  "keywords": "Blast 2, Twin-linked"
                 },
                 {
                   "name": "Blast",
@@ -8170,12 +8197,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
-                  "BS": "3+",
-                  "S": "9",
-                  "AP": "-2",
-                  "D": "3",
-                  "keywords": "Blast, Twin-linked"
+                  "A": "2",
+                  "BS": "4+",
+                  "S": "12",
+                  "AP": "-3",
+                  "D": "D3+3",
+                  "keywords": "Twin-linked"
                 },
                 {
                   "name": "Twin-linked",
@@ -9206,17 +9233,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 80,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 80
         },
         {
           "models": 10,
-          "cost": 140
+          "cost": 150
         }
       ],
       "stats": {
@@ -9237,7 +9264,7 @@
           "range": "Melee",
           "A": "4",
           "WS": "2+",
-          "S": "4",
+          "S": "6",
           "AP": "-2",
           "D": "1",
           "keywords": ""
@@ -10059,7 +10086,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 1,
-          "penalty": 20
+          "penalty": 30
         }
       ]
     },
@@ -10208,7 +10235,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 1,
-          "penalty": 20
+          "penalty": 40
         }
       ]
     },
