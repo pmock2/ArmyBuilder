@@ -142,7 +142,7 @@
       "rules": [
         {
           "name": "First Prince of Chaos",
-          "description": "Abilities for this Detachment are linked to the relevant units."
+          "description": "Abilities for this Detachment are linked to the relevant units.\n\n**Penumbral Puppetry (v1.7 Errata):**\nSHADOW LEGION TZEENTCH units only.\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly SHADOW LEGION TZEENTCH units more than 12\" from that enemy unit have Stealth until that unit has shot.\nMelee attacks that target this unit have -1 to hit rolls."
         }
       ]
     },

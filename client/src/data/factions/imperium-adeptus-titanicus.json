@@ -13,6 +13,10 @@
     {
       "name": "Towering Example",
       "description": "When mustering your army, if your Army Faction is **^^Adeptus Titanicus^^**, ignore the Select Detachment Rules step. In the Select Warlord step, select one **^^Adeptus Titanicus^^** model from your army to be your **^^Warlord^^**, even though that model does not have the **^^Character^^** keyword. Your army has the Take and Hold force disposition."
+    },
+    {
+      "name": "Super-Heavy Walker",
+      "description": "Each time a unit with this ability makes a normal, advance or fall-back move:\n- Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n- Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
     }
   ],
   "detachments": [],

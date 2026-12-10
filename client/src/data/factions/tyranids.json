@@ -319,7 +319,7 @@
       "rules": [
         {
           "name": "Hypermorphic Fury",
-          "description": "Add 1 to Charge rolls made for **^^Aberrants^^**, **^^Biophagus^^** and **^^Purestrain Genestealers^^** units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by the models in that unit."
+          "description": "Add 1 to Charge rolls made for Aberrants, Biophagus and Purestrain Genestealers units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, that unit’s melee attacks have [SUSTAINED HITS 1]."
         }
       ]
     },
@@ -677,9 +677,9 @@
     },
     {
       "id": "a871-eedb-51f1-d830",
-      "name": "Null Nodules",
+      "name": "Enhanced Senses (UPGRADE)",
       "pts": 10,
-      "description": "**^^Tyranids Monster^^** only. Once per battle, when a Psychic Attack is allocated to the bearer, it can use this ability. If it does, until the end of the phase, the bearer has the Feel No Pain 5+ ability against Psychic Attacks.",
+      "description": "CARNIFEXES unit only. This unit has +1 BS.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Crusher Stampede",
@@ -735,7 +735,7 @@
       "id": "f96b-73b5-ee83-730c",
       "name": "Enraged Reserves",
       "pts": 20,
-      "description": "**^^Tyranids Monster^^** only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. It can fight after the attacking model's unit has finished making its attacks, and is then removed from play.",
+      "description": "TYRANIDS MONSTER model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model’s unit has finished making its attacks, and is then removed from play.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Crusher Stampede",
@@ -1887,7 +1887,7 @@
       "id": "e065-889f-2f27-5140",
       "name": "Talons of the Sire",
       "pts": 15,
-      "description": "**PATRIARCH** model only. This unit’s attacks can re‑roll **wound rolls** of 1.",
+      "description": "PATRIARCH model only. This unit’s attacks can:\n- Re-roll hit rolls of 1.\n- Re-roll wound rolls of 1.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Purestrain Broodswarm",
