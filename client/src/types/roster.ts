@@ -543,6 +543,83 @@ export function getEffectiveOptionMaxCount(
   return Math.min(effective, availableRoomInSquad);
 }
 
+export function getEffectiveGroupMaxCount(
+  group: WargearGroup,
+  datasheet: Datasheet,
+  currentModelsCount: number
+): number {
+  const minSquadModels = datasheet.minModels || 1;
+  const isSquadLoadout = group.id.endsWith('-squad-options') && group.min >= 1;
+  const defaultLoadoutLen = group.defaultOptionIds?.length || 0;
+  if (isSquadLoadout && group.max >= minSquadModels - 1) {
+    return Math.min(
+      group.max,
+      Math.max(group.min, currentModelsCount - Math.max(0, minSquadModels - defaultLoadoutLen))
+    );
+  }
+  return group.max;
+}
+
+export function clampSelectedOptionsForModelCount(
+  datasheet: Datasheet,
+  selectedOptions: Record<string, string[]> | undefined,
+  nextModelsCount: number
+): { selectedOptions: Record<string, string[]> | undefined; changed: boolean } {
+  if (!datasheet.wargearGroups || !selectedOptions) {
+    return { selectedOptions, changed: false };
+  }
+
+  let optionsChanged = false;
+  const nextOptMap: Record<string, string[]> = { ...selectedOptions };
+
+  for (const group of datasheet.wargearGroups) {
+    const curList = nextOptMap[group.id];
+    if (!curList || curList.length === 0) continue;
+
+    const counts: Record<string, number> = {};
+    for (const optId of curList) {
+      counts[optId] = (counts[optId] || 0) + 1;
+    }
+
+    let groupNeedsClamp = false;
+    for (const opt of group.options) {
+      const effMax = getEffectiveOptionMaxCount(opt, datasheet, nextModelsCount, group);
+      if ((counts[opt.id] || 0) > effMax) {
+        groupNeedsClamp = true;
+        break;
+      }
+    }
+
+    const effectiveGroupMax = getEffectiveGroupMaxCount(group, datasheet, nextModelsCount);
+    if (!group.isExclusive && effectiveGroupMax > 0 && curList.length > effectiveGroupMax) {
+      groupNeedsClamp = true;
+    }
+
+    if (groupNeedsClamp) {
+      optionsChanged = true;
+      const newGroupList: string[] = [];
+      const running: Record<string, number> = {};
+      for (const optId of curList) {
+        const opt = group.options.find((o) => o.id === optId);
+        const effMax = opt ? getEffectiveOptionMaxCount(opt, datasheet, nextModelsCount, group) : 1;
+        if ((running[optId] || 0) < effMax) {
+          running[optId] = (running[optId] || 0) + 1;
+          newGroupList.push(optId);
+        }
+      }
+      if (!group.isExclusive && effectiveGroupMax > 0 && newGroupList.length > effectiveGroupMax) {
+        newGroupList.length = effectiveGroupMax;
+      }
+      nextOptMap[group.id] = newGroupList;
+    }
+  }
+
+  return {
+    selectedOptions: optionsChanged ? nextOptMap : selectedOptions,
+    changed: optionsChanged
+  };
+}
+
 export function getUnitWargearPts(
   unit?: SelectedUnit | null,
   previewSelectedOptions?: Record<string, string[]>,

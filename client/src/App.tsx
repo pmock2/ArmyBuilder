@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount } from './types/roster';
+import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount, getEffectiveGroupMaxCount, clampSelectedOptionsForModelCount } from './types/roster';
 import { FactionDetail, FactionSummary } from './types/faction';
 import factionsIndexData from './data/factions_index.json';
 import { clearShareImportFromUrl, decodeShareCodeToRoster, extractShareCodeFromInput } from './utils/rosterShareCodec';
@@ -218,7 +218,7 @@ export const App: React.FC = () => {
 
   // 1b. Auto-hydrate ALL saved rosters in localStorage when a new GW rules/points data patch ships
   useEffect(() => {
-    const DATA_VERSION = 'v1.7.1-2026-12-10';
+    const DATA_VERSION = 'v1.7.2-2026-12-10';
     const STORAGE_KEY = 'wh40k_11e_data_patch_version';
     try {
       if (localStorage.getItem(STORAGE_KEY) === DATA_VERSION) return;
@@ -384,7 +384,9 @@ export const App: React.FC = () => {
           u.datasheet.minModels !== freshDs.minModels ||
           u.datasheet.maxModels !== freshDs.maxModels ||
           !u.datasheet.baseProfileNames ||
+          JSON.stringify(u.datasheet.baseProfileNames || []) !== JSON.stringify(freshDs.baseProfileNames || []) ||
           !u.datasheet.baseWeaponCounts ||
+          JSON.stringify(u.datasheet.baseWeaponCounts || {}) !== JSON.stringify(freshDs.baseWeaponCounts || {}) ||
           JSON.stringify(u.datasheet.enhancementGroupIds || []) !== JSON.stringify(freshDs.enhancementGroupIds || []) ||
           JSON.stringify(u.datasheet.duplicatePenalties || []) !== JSON.stringify(freshDs.duplicatePenalties || []) ||
           Boolean(u.datasheet.isLegends) !== Boolean(freshDs.isLegends) ||
@@ -436,9 +438,11 @@ export const App: React.FC = () => {
         if (freshDs.wargearGroups && freshDs.wargearGroups.length > 0) {
           const nextSelectedOptions: Record<string, string[]> = { ...(nextUnit.selectedOptions || {}) };
           let optsChanged = !nextUnit.selectedOptions;
+          const modelsForOpts = Math.max(freshDs.minModels || 1, nextUnit.modelsCount || freshDs.minModels || 1);
           for (const g of freshDs.wargearGroups) {
             const validIds = new Set(g.options.map(o => o.id));
             const currentSel = nextSelectedOptions[g.id];
+            const effectiveMax = getEffectiveGroupMaxCount(g, freshDs, modelsForOpts);
             if (currentSel === undefined) {
               nextSelectedOptions[g.id] = g.defaultOptionIds || [];
               optsChanged = true;
@@ -447,6 +451,7 @@ export const App: React.FC = () => {
               const totalCount = filtered.length;
               if (
                 filtered.length !== currentSel.length ||
+                (effectiveMax > 0 && totalCount > effectiveMax && oldWgJson !== newWgJson) ||
                 (g.max > 0 && totalCount > g.max) ||
                 (g.min > 0 && totalCount < g.min)
               ) {
@@ -454,6 +459,11 @@ export const App: React.FC = () => {
                 optsChanged = true;
               }
             }
+          }
+          const clamped = clampSelectedOptionsForModelCount(freshDs, nextSelectedOptions, modelsForOpts);
+          if (clamped.changed && clamped.selectedOptions) {
+            Object.assign(nextSelectedOptions, clamped.selectedOptions);
+            optsChanged = true;
           }
           if (optsChanged) {
             nextUnit = { ...nextUnit, selectedOptions: nextSelectedOptions };
