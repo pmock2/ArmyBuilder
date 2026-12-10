@@ -13,6 +13,10 @@
     {
       "name": "Gate of Infinity",
       "description": "If your Army Faction is **^^Grey Knights^^**, at the end of your opponent’s Fight phase, you can select a number of units from your army that are on the battlefield (excluding units that are within Engagement Range of one or more enemy units), providing every model in those units has this ability. The maximum number of units you can select depends on the battle size, as follows:\n\nIncursion - Up to 2 units\nStrike Force - Up to 3 units\nOnslaught - Up to 4 units\n\n- Place those units in **strategic reserves**.\n- Those units can make an **ingress move** in your next Movement phase (including in your first turn)"
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1354,13 +1358,13 @@
         "Brotherhood Terminator Squad",
         "Paladin Squad"
       ],
-      "baseCost": 70,
+      "baseCost": 60,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 70
+          "cost": 60
         }
       ],
       "stats": {
@@ -1479,13 +1483,13 @@
         "- **^^Brotherhood Terminator Squad",
         "- **^^Paladin Squad"
       ],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 85
         }
       ],
       "stats": {
@@ -2483,6 +2487,10 @@
         {
           "name": "Gate of Infinity",
           "description": "If your Army Faction is **^^Grey Knights^^**, at the end of your opponent’s Fight phase, you can select a number of units from your army that are on the battlefield (excluding units that are within Engagement Range of one or more enemy units), providing every model in those units has this ability. The maximum number of units you can select depends on the battle size, as follows:\n\nIncursion - Up to 2 units\nStrike Force - Up to 3 units\nOnslaught - Up to 4 units\n\n- Place those units in **strategic reserves**.\n- Those units can make an **ingress move** in your next Movement phase (including in your first turn)"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2640,12 +2648,16 @@
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
-          "name": "Warrior Strategist",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Gate of Infinity",
           "description": "If your Army Faction is **^^Grey Knights^^**, at the end of your opponent’s Fight phase, you can select a number of units from your army that are on the battlefield (excluding units that are within Engagement Range of one or more enemy units), providing every model in those units has this ability. The maximum number of units you can select depends on the battle size, as follows:\n\nIncursion - Up to 2 units\nStrike Force - Up to 3 units\nOnslaught - Up to 4 units\n\n- Place those units in **strategic reserves**.\n- Those units can make an **ingress move** in your next Movement phase (including in your first turn)"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2979,8 +2991,12 @@
           "description": "If your Army Faction is **^^Grey Knights^^**, at the end of your opponent’s Fight phase, you can select a number of units from your army that are on the battlefield (excluding units that are within Engagement Range of one or more enemy units), providing every model in those units has this ability. The maximum number of units you can select depends on the battle size, as follows:\n\nIncursion - Up to 2 units\nStrike Force - Up to 3 units\nOnslaught - Up to 4 units\n\n- Place those units in **strategic reserves**.\n- Those units can make an **ingress move** in your next Movement phase (including in your first turn)"
         },
         {
-          "name": "Warrior Strategist",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3364,13 +3380,13 @@
         "Brotherhood Terminator Squad",
         "Paladin Squad"
       ],
-      "baseCost": 130,
+      "baseCost": 120,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 130
+          "cost": 120
         }
       ],
       "stats": {
@@ -3438,6 +3454,10 @@
         {
           "name": "Gate of Infinity",
           "description": "If your Army Faction is **^^Grey Knights^^**, at the end of your opponent’s Fight phase, you can select a number of units from your army that are on the battlefield (excluding units that are within Engagement Range of one or more enemy units), providing every model in those units has this ability. The maximum number of units you can select depends on the battle size, as follows:\n\nIncursion - Up to 2 units\nStrike Force - Up to 3 units\nOnslaught - Up to 4 units\n\n- Place those units in **strategic reserves**.\n- Those units can make an **ingress move** in your next Movement phase (including in your first turn)"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -4242,13 +4262,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 80,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 80
         }
       ],
       "stats": {
@@ -4509,13 +4529,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 70,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 70
+          "cost": 75
         }
       ],
       "stats": {
@@ -6395,13 +6415,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 205,
+      "baseCost": 195,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 205
+          "cost": 195
         }
       ],
       "stats": {
@@ -6767,11 +6787,11 @@
         },
         {
           "models": 8,
-          "cost": 385
+          "cost": 370
         },
         {
           "models": 10,
-          "cost": 490
+          "cost": 460
         }
       ],
       "stats": {

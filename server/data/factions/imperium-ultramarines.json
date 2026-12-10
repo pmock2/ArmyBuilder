@@ -722,7 +722,7 @@
     {
       "id": "342a-2485-9ec0-b0a3",
       "name": "Imperium's Sword",
-      "pts": 20,
+      "pts": 30,
       "description": "Grants Imperium's Sword (Melee A:6 WS:2+ S:7 AP:-3 D:3)",
       "isUpgrade": false,
       "groupId": "9e5d-de4c-c5d1-1d3e",
@@ -1795,7 +1795,7 @@
       "maxModels": 3,
       "costTiers": [
         {
-          "models": 3,
+          "models": 1,
           "cost": 200
         }
       ],
@@ -1944,13 +1944,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 415,
+      "baseCost": 430,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 415
+          "cost": 430
         }
       ],
       "stats": {
@@ -2906,13 +2906,13 @@
         "VANGUARD VETERAN SQUAD",
         "VICTRIX HONOUR GUARD"
       ],
-      "baseCost": 180,
+      "baseCost": 200,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 180
+          "cost": 200
         }
       ],
       "stats": {
@@ -3215,7 +3215,7 @@
       "maxModels": 6,
       "costTiers": [
         {
-          "models": 1,
+          "models": 3,
           "cost": 120
         },
         {
@@ -3593,13 +3593,13 @@
         "STERNGUARD VETERAN SQUAD",
         "VANGUARD VETERAN SQUAD"
       ],
-      "baseCost": 115,
+      "baseCost": 135,
       "minModels": 6,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 6,
-          "cost": 115
+          "cost": 135
         }
       ],
       "stats": {
@@ -3855,7 +3855,8 @@
         "Faction: Ultramarines",
         "Character",
         "Support",
-        "Tacticus"
+        "Tacticus",
+        "Imperium"
       ],
       "keywords": [
         "Epic Hero",
@@ -3863,7 +3864,8 @@
         "Infantry",
         "Character",
         "Support",
-        "Tacticus"
+        "Tacticus",
+        "Imperium"
       ],
       "factionKeywords": [
         "Adeptus Astartes",
@@ -4006,17 +4008,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 95,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 90
+          "cost": 95
         },
         {
           "models": 6,
-          "cost": 180
+          "cost": 190
         }
       ],
       "stats": {
@@ -4062,7 +4064,7 @@
           "S": "5",
           "AP": "-1",
           "D": "1",
-          "keywords": "Close-quarters, Twin-linked"
+          "keywords": "Twin-linked"
         },
         {
           "name": "➤ Flamestorm Gauntlets - Close-quarters",
@@ -4151,7 +4153,7 @@
                   "S": "5",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Close-quarters, Twin-linked"
+                  "keywords": "Twin-linked"
                 },
                 {
                   "name": "Close-quarters",
@@ -4261,7 +4263,7 @@
                   "S": "5",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Close-quarters, Twin-linked"
+                  "keywords": "Twin-linked"
                 },
                 {
                   "name": "Close-quarters",
@@ -4379,13 +4381,13 @@
         "TERMINATOR SQUAD",
         "WOLF GUARD TERMINATORS"
       ],
-      "baseCost": 75,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 95
         }
       ],
       "stats": {
@@ -4616,17 +4618,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 80,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 85
+          "cost": 80
         },
         {
           "models": 10,
-          "cost": 170
+          "cost": 160
         }
       ],
       "stats": {
@@ -5283,17 +5285,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 95,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 90
+          "cost": 95
         },
         {
           "models": 6,
-          "cost": 180
+          "cost": 190
         }
       ],
       "stats": {
@@ -8211,13 +8213,13 @@
         "OUTRIDER SQUAD",
         "RAVENWING BLACK KNIGHTS"
       ],
-      "baseCost": 75,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 85
         }
       ],
       "stats": {
@@ -8240,7 +8242,7 @@
           "S": "5",
           "AP": "-1",
           "D": "1",
-          "keywords": "Rapid Fire 2, Twin-linked"
+          "keywords": "Assault, Rapid Fire 2, Twin-linked"
         },
         {
           "name": "Absolvor bolt pistol",
@@ -8310,7 +8312,13 @@
         "9e5d-de4c-c5d1-1d3e"
       ],
       "canBeLed": false,
-      "canHaveSupport": false
+      "canHaveSupport": false,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "23f1-2df2-7085-cf41",
@@ -9577,7 +9585,8 @@
                   "type": "ability",
                   "description": "In your Shooting phase, each time an attack is made with a **[HEAVY]** weapon, add 1 to the **hit roll** if all of the following apply to the attacking unit: \n- That unit is **unengaged**. \n- That unit was not set up on the battlefield this turn. \n- No model in that unit has moved more than 3\" this turn."
                 }
-              ]
+              ],
+              "pts": 5
             }
           ]
         },
@@ -9642,7 +9651,8 @@
                   "type": "ability",
                   "description": "In your Shooting phase, each time an attack is made with a **[HEAVY]** weapon, add 1 to the **hit roll** if all of the following apply to the attacking unit: \n- That unit is **unengaged**. \n- That unit was not set up on the battlefield this turn. \n- No model in that unit has moved more than 3\" this turn."
                 }
-              ]
+              ],
+              "pts": 5
             }
           ],
           "perModel": true
@@ -9667,7 +9677,13 @@
         "9e5d-de4c-c5d1-1d3e"
       ],
       "canBeLed": true,
-      "canHaveSupport": true
+      "canHaveSupport": true,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "c570-c6ba-c9dc-5a44",
@@ -9698,13 +9714,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 110,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 100
+          "cost": 110
         },
         {
           "models": 6,
@@ -11295,13 +11311,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 70,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 70
+          "cost": 90
         }
       ],
       "stats": {
@@ -11537,7 +11553,8 @@
                   "type": "ability",
                   "description": "This ability always takes the form **[RAPID FIRE X]**. Each time you gather **attack dice** for a **[RAPID FIRE]** weapon, add **X** additional **attack dice** if the target unit was within half range of that weapon in the Select Targets step. \n***Example:** If a **[RAPID FIRE 1]** weapon with an **A** characteristic of 1 targets a unit that is within half range, you would gather one additional **attack dice** for that weapon (for a total of two for that weapon).*"
                 }
-              ]
+              ],
+              "pts": 5
             },
             {
               "id": "b190-a25c-f543-fbee",
@@ -11590,7 +11607,8 @@
                   "type": "ability",
                   "description": "Each time you gather attack dice for a **[BLAST]** weapon, add one additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down). If this ability takes the form **[BLAST X]**, each time you gather **attack dice** for such a weapon, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down) instead. \n***Example:** If a **[BLAST 2]** weapon with an **A** characteristic of 3 targets a unit containing 12 models, you would gather four additional **attack dice** for that weapon (for a total of seven for that weapon).*"
                 }
-              ]
+              ],
+              "pts": 5
             }
           ]
         },
@@ -12062,13 +12080,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 95,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 90
+          "cost": 95
         },
         {
           "models": 10,
@@ -12532,17 +12550,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 80,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 85
+          "cost": 80
         },
         {
           "models": 10,
-          "cost": 170
+          "cost": 150
         }
       ],
       "stats": {
@@ -13183,13 +13201,13 @@
         "Phobos"
       ],
       "canLead": [],
-      "baseCost": 135,
+      "baseCost": 145,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 135
+          "cost": 145
         }
       ],
       "stats": {
@@ -13427,7 +13445,7 @@
         },
         {
           "models": 2,
-          "cost": 140
+          "cost": 130
         }
       ],
       "stats": {
@@ -14053,13 +14071,13 @@
         "Explosives"
       ],
       "canLead": [],
-      "baseCost": 230,
+      "baseCost": 220,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 230
+          "cost": 220
         }
       ],
       "stats": {
@@ -14330,13 +14348,13 @@
         "Explosives"
       ],
       "canLead": [],
-      "baseCost": 245,
+      "baseCost": 260,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 245
+          "cost": 260
         }
       ],
       "stats": {
@@ -14605,13 +14623,13 @@
         "SPECTRUS KILL TEAM",
         "WOLF SCOUTS"
       ],
-      "baseCost": 75,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 85
         }
       ],
       "stats": {
@@ -14747,7 +14765,13 @@
         "9e5d-de4c-c5d1-1d3e"
       ],
       "canBeLed": false,
-      "canHaveSupport": false
+      "canHaveSupport": false,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "f1b9-b2e8-4ccf-d6cb",
@@ -16119,17 +16143,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 90,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 80
+          "cost": 90
         },
         {
           "models": 6,
-          "cost": 160
+          "cost": 180
         }
       ],
       "stats": {
@@ -16171,7 +16195,7 @@
           "name": "Twin bolt rifle",
           "range": "24\"",
           "A": "2",
-          "BS": "2+",
+          "BS": "3+",
           "S": "5",
           "AP": "-1",
           "D": "1",
@@ -16424,7 +16448,7 @@
                   "count": 1,
                   "range": "24\"",
                   "A": "2",
-                  "BS": "2+",
+                  "BS": "3+",
                   "S": "5",
                   "AP": "-1",
                   "D": "1",
@@ -17390,13 +17414,13 @@
         "Frame"
       ],
       "canLead": [],
-      "baseCost": 70,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 70
+          "cost": 75
         }
       ],
       "stats": {
@@ -17859,13 +17883,13 @@
         "Frame"
       ],
       "canLead": [],
-      "baseCost": 260,
+      "baseCost": 270,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 260
+          "cost": 270
         }
       ],
       "stats": {
@@ -19002,13 +19026,13 @@
         "Dreadnought"
       ],
       "canLead": [],
-      "baseCost": 170,
+      "baseCost": 180,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 170
+          "cost": 180
         }
       ],
       "stats": {
@@ -21115,13 +21139,13 @@
         "Frame"
       ],
       "canLead": [],
-      "baseCost": 190,
+      "baseCost": 200,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 190
+          "cost": 200
         }
       ],
       "stats": {
@@ -22034,7 +22058,7 @@
         },
         {
           "models": 10,
-          "cost": 380
+          "cost": 400
         }
       ],
       "stats": {
@@ -22233,7 +22257,8 @@
                   "D": "3",
                   "keywords": ""
                 }
-              ]
+              ],
+              "pts": 5
             },
             {
               "id": "7227-b99b-6f6e-d8ee",
@@ -22418,7 +22443,8 @@
                   "D": "3",
                   "keywords": ""
                 }
-              ]
+              ],
+              "pts": 5
             },
             {
               "id": "24dc-f621-033b-474a",
@@ -22808,7 +22834,7 @@
         },
         {
           "models": 10,
-          "cost": 340
+          "cost": 360
         }
       ],
       "stats": {
@@ -23096,17 +23122,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 110
+          "cost": 100
         },
         {
           "models": 10,
-          "cost": 220
+          "cost": 210
         }
       ],
       "stats": {
@@ -26571,7 +26597,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 2,
-          "penalty": 10
+          "penalty": 15
         }
       ]
     },
@@ -26615,13 +26641,13 @@
         "Speeder"
       ],
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 140
+          "cost": 155
         }
       ],
       "stats": {
@@ -26731,7 +26757,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 2,
-          "penalty": 10
+          "penalty": 15
         }
       ]
     },
@@ -31079,7 +31105,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 1,
-          "penalty": 75
+          "penalty": 100
         }
       ]
     },
@@ -31369,7 +31395,7 @@
       "canHaveSupport": false,
       "duplicatePenalties": [
         {
-          "afterCount": 2,
+          "afterCount": 1,
           "penalty": 100
         }
       ]
@@ -33982,17 +34008,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 95
+          "cost": 90
         },
         {
           "models": 10,
-          "cost": 190
+          "cost": 180
         }
       ],
       "stats": {
@@ -34403,13 +34429,13 @@
         "Character"
       ],
       "canLead": [],
-      "baseCost": 125,
+      "baseCost": 135,
       "minModels": 4,
       "maxModels": 4,
       "costTiers": [
         {
           "models": 4,
-          "cost": 125
+          "cost": 135
         }
       ],
       "stats": {
@@ -34528,7 +34554,7 @@
       "canHaveSupport": true,
       "duplicatePenalties": [
         {
-          "afterCount": 2,
+          "afterCount": 1,
           "penalty": 20
         }
       ]
@@ -42343,13 +42369,13 @@
         "Frame"
       ],
       "canLead": [],
-      "baseCost": 105,
+      "baseCost": 115,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 105
+          "cost": 115
         }
       ],
       "stats": {
@@ -42519,7 +42545,13 @@
         "9e5d-de4c-c5d1-1d3e"
       ],
       "canBeLed": false,
-      "canHaveSupport": false
+      "canHaveSupport": false,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "3bc7-8328-a080-3958",

@@ -13,6 +13,10 @@
     {
       "name": "Dark Pacts",
       "description": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1980,8 +1984,8 @@
           "description": "In your Command phase, select one Warmaster ability. Until the start of your next Command phase, this model has that ability."
         },
         {
-          "name": "Dark Destiny",
-          "description": "Each time this model makes a Dark Pact and does not fail the resulting **leadership roll**, if the result of that roll was 7+, you gain 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Leader",
@@ -1994,6 +1998,10 @@
         {
           "name": "Dark Pacts",
           "description": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2061,13 +2069,13 @@
       "canLead": [
         "RAPTORS"
       ],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 85
         }
       ],
       "stats": {
@@ -2135,6 +2143,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2269,6 +2281,10 @@
         {
           "name": "Feel No Pain 5+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2413,6 +2429,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2624,6 +2644,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2909,13 +2933,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 90
         }
       ],
       "stats": {
@@ -3373,8 +3397,8 @@
           "description": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Khorne",
@@ -3391,6 +3415,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -3754,8 +3782,8 @@
           "description": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Deep Strike",
@@ -3776,6 +3804,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -4730,6 +4762,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -5987,17 +6023,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 85,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 95
+          "cost": 85
         },
         {
           "models": 10,
-          "cost": 180
+          "cost": 165
         }
       ],
       "stats": {
@@ -7955,7 +7991,7 @@
         },
         {
           "models": 10,
-          "cost": 370
+          "cost": 390
         }
       ],
       "stats": {
@@ -8932,7 +8968,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 2,
-          "penalty": 30
+          "penalty": 40
         }
       ]
     },
@@ -8972,13 +9008,13 @@
         "NEMESIS CLAW",
         "RED CORSAIRS RAIDERS"
       ],
-      "baseCost": 75,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 65
         }
       ],
       "stats": {
@@ -9169,13 +9205,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 130,
+      "baseCost": 120,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 130
+          "cost": 120
         },
         {
           "models": 10,
@@ -9420,17 +9456,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 130,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 140
+          "cost": 130
         },
         {
           "models": 10,
-          "cost": 280
+          "cost": 260
         }
       ],
       "stats": {
@@ -11099,13 +11135,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 75,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 80
+          "cost": 75
         },
         {
           "models": 6,
@@ -11910,17 +11946,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 105,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 115
+          "cost": 105
         },
         {
           "models": 10,
-          "cost": 225
+          "cost": 210
         }
       ],
       "stats": {
@@ -12590,13 +12626,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 130,
+      "baseCost": 115,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 130
+          "cost": 115
         },
         {
           "models": 10,
@@ -12829,13 +12865,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 135,
+      "baseCost": 125,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 135
+          "cost": 125
         }
       ],
       "stats": {
@@ -13682,17 +13718,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 150,
       "minModels": 2,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 2,
-          "cost": 160
-        },
-        {
-          "models": 3,
-          "cost": 360
+          "cost": 150
         }
       ],
       "stats": {
@@ -14222,6 +14254,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -15752,13 +15788,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 130,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 140
+          "cost": 130
         }
       ],
       "stats": {
@@ -16163,13 +16199,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 145,
+      "baseCost": 135,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 145
+          "cost": 135
         }
       ],
       "stats": {
@@ -16574,13 +16610,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 180,
+      "baseCost": 170,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 180
+          "cost": 170
         }
       ],
       "stats": {
@@ -17187,7 +17223,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "32fb-57a9-da74-ec85",
@@ -17367,7 +17403,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "414a-4588-16c8-46c9",
@@ -18847,13 +18883,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 65,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 75
         }
       ],
       "stats": {
@@ -31002,13 +31038,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 155
         }
       ],
       "stats": {
@@ -39159,13 +39195,13 @@
       "canLead": [
         "RAPTORS"
       ],
-      "baseCost": 85,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 85
+          "cost": 75
         }
       ],
       "stats": {
@@ -39257,8 +39293,8 @@
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
-          "name": "Lord of Chaos",
-          "description": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Dark Pacts",
@@ -39279,6 +39315,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -41483,13 +41523,13 @@
         "LEGIONARIES",
         "RED CORSAIRS RAIDERS"
       ],
-      "baseCost": 150,
+      "baseCost": 140,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 150
+          "cost": 140
         }
       ],
       "stats": {
@@ -41756,17 +41796,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 120,
+      "baseCost": 110,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 120
+          "cost": 110
         },
         {
           "models": 10,
-          "cost": 220
+          "cost": 200
         }
       ],
       "stats": {
@@ -42202,6 +42242,10 @@
         {
           "name": "Tzeentch",
           "description": "Add 3 to the Attacks characteristic of this model's infernal cannon."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -46730,6 +46774,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,

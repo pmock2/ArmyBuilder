@@ -13,6 +13,10 @@
     {
       "name": "Power from Pain",
       "description": "All **^^Drukhari^^** units have a Pain ability, tagged with the word 'Pain'. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is **^^Drukhari^^**, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).\n\n**GAINING PAIN TOKENS**\n\nIf your Army Faction is **^^Drukhari^^**, you gain Pain tokens as follows:\n■ 1 Pain token at the start of your Command phase.\n■ 1 Pain token each time an enemy unit is destroyed.\n■ 1 Pain token each time an enemy unit fails a Battle-shock test.\n\nEach time you gain a Pain token, keep it to one side – this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.\n\n**EMPOWERED THROUGH PAIN**\n\nEach Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -156,7 +160,7 @@
       "rules": [
         {
           "name": "Exacting Cruelty",
-          "description": "Friendly **WYCH CULT** units' melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**.\n\nThis **detachment** has the **WYCH CULT** tag and cannot be taken with another **WYCH CULT detachment**."
+          "description": "Friendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE]. If a friendly WYCH CULT unit made a charge move this turn, that unit's melee attacks have +1 S."
         }
       ]
     },
@@ -178,7 +182,7 @@
       "rules": [
         {
           "name": "Contracted Harvest",
-          "description": "Friendly **BLADES FOR HIRE/KABAL** units’ ranged attacks have **[SUSTAINED HITS 1: non-MONSTER/VEHICLE]**.\n\nThis **detachment** has the **KABAL** tag and cannot be taken with another **KABAL detachment**."
+          "description": "Friendly BLADES FOR HIRE/KABAL units' ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE]. If a friendly BLADES FOR HIRE/KABAL unit made a charge move this turn, that unit's melee attacks have +1 S."
         }
       ]
     },
@@ -200,7 +204,7 @@
       "rules": [
         {
           "name": "Darkest Artifice",
-          "description": "Attacks that target friendly **CRONOS/TALOS** units with a **S** greater than that unit’s **T** have ‑1 to **wound rolls**.\n\n\nThis **detachment** has the **COVENS** tag and cannot be taken with another **COVENS detachment**."
+          "description": "Friendly CRONOS/TALOS units have +2 T. If a friendly HAEMONCULUS COVENS unit made a charge move this turn, that unit's melee attacks have +1 S."
         }
       ]
     }
@@ -1098,8 +1102,8 @@
           "description": "Once per battle, at the start of any phase, you can select one friendly ^^**Drukhari**^^ unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked."
         },
         {
-          "name": "Devious Mastermind",
-          "description": "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Hatred Eternal (Pain)",
@@ -1116,6 +1120,10 @@
         {
           "name": "Soul Trap",
           "description": "Add 1 to the Attacks and Strength characteristics of the bearer's melee weapons. The first time the bearer makes a melee attack that destroys an enemy model, after all the bearer's attacks have been resolved, until the end of the battle, add an additional 1 to the Attacks and Strength characteristics of the bearer's melee weapons."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1913,13 +1921,13 @@
       "canLead": [
         "Incubi"
       ],
-      "baseCost": 85,
+      "baseCost": 80,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 85
+          "cost": 80
         }
       ],
       "stats": {
@@ -2967,13 +2975,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 100,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 110
+          "cost": 100
         }
       ],
       "stats": {
@@ -3691,17 +3699,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 75,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 80
+          "cost": 75
         },
         {
           "models": 10,
-          "cost": 160
+          "cost": 150
         }
       ],
       "stats": {
@@ -4206,13 +4214,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 170,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 170
+          "cost": 155
         }
       ],
       "stats": {
@@ -6531,13 +6539,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 245,
+      "baseCost": 225,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 245
+          "cost": 225
         }
       ],
       "stats": {
@@ -12411,6 +12419,10 @@
         {
           "name": "Feel No Pain 5+",
           "description": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -12466,13 +12478,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 110,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 115
+          "cost": 110
         }
       ],
       "stats": {
@@ -13388,13 +13400,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 70,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 70
         }
       ],
       "stats": {

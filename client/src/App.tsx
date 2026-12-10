@@ -216,6 +216,118 @@ export const App: React.FC = () => {
     initTheme();
   }, [activeRoster?.id, activeRoster?.themeId, activeRoster?.customTheme]);
 
+  // 1b. Auto-hydrate ALL saved rosters in localStorage when a new GW rules/points data patch ships
+  useEffect(() => {
+    const DATA_VERSION = 'v1.7-2026-12-09';
+    const STORAGE_KEY = 'wh40k_11e_data_patch_version';
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === DATA_VERSION) return;
+    } catch {
+      // ignore storage errors
+    }
+
+    let cancelled = false;
+    (async () => {
+      const saved = loadAllRosters();
+      if (saved.length === 0) {
+        try { localStorage.setItem(STORAGE_KEY, DATA_VERSION); } catch {}
+        return;
+      }
+
+      const uniqueFactions = Array.from(new Set(saved.map(r => r.factionId).filter(Boolean)));
+      const factionMap = new Map<string, FactionDetail>();
+      await Promise.all(
+        uniqueFactions.map(async (fId) => {
+          try {
+            const res = await fetch(`${import.meta.env.BASE_URL}data/factions/${fId}.json`, { cache: 'no-cache' });
+            if (res.ok) {
+              factionMap.set(fId, await res.json());
+              return;
+            }
+          } catch {}
+          try {
+            const apiRes = await fetch(`/api/factions/${fId}`, { cache: 'no-cache' });
+            if (apiRes.ok) factionMap.set(fId, await apiRes.json());
+          } catch {}
+        })
+      );
+
+      if (cancelled) return;
+      let anyUpdated = false;
+      for (const r of saved) {
+        const data = factionMap.get(r.factionId);
+        if (!data || !data.units) continue;
+        let rosterChanged = false;
+
+        const nextDets = (r.detachments || []).map(det => {
+          const freshDet = (data.detachments || []).find(
+            fd => fd.id === det.id || normalizeDetachmentName(fd.name) === normalizeDetachmentName(det.name)
+          );
+          if (!freshDet) return det;
+          if (JSON.stringify(det.rules || []) !== JSON.stringify(freshDet.rules || []) || det.dpCost !== freshDet.dpCost) {
+            rosterChanged = true;
+            return freshDet;
+          }
+          return det;
+        });
+
+        const specialUnits = getSpecialUnitsForFaction({
+          factionId: r.factionId,
+          factionName: r.factionName,
+          subFactionName: r.subFactionName,
+          superFaction: r.superFaction
+        });
+        const allKnown = [...data.units, ...specialUnits];
+
+        const nextUnits = (r.units || []).map(u => {
+          const freshDs = allKnown.find(du => du.id === u.datasheetId || du.name === u.name);
+          if (!freshDs) return u;
+          let nu = u;
+          const costChanged =
+            JSON.stringify(u.datasheet.costTiers || []) !== JSON.stringify(freshDs.costTiers || []) ||
+            u.datasheet.baseCost !== freshDs.baseCost;
+          if (
+            costChanged ||
+            JSON.stringify(u.datasheet.stats || {}) !== JSON.stringify(freshDs.stats || {}) ||
+            JSON.stringify(u.datasheet.rangedWeapons || []) !== JSON.stringify(freshDs.rangedWeapons || []) ||
+            JSON.stringify(u.datasheet.meleeWeapons || []) !== JSON.stringify(freshDs.meleeWeapons || []) ||
+            JSON.stringify(u.datasheet.abilities || []) !== JSON.stringify(freshDs.abilities || []) ||
+            JSON.stringify(u.datasheet.wargearGroups || []) !== JSON.stringify(freshDs.wargearGroups || []) ||
+            JSON.stringify(u.datasheet.duplicatePenalties || []) !== JSON.stringify(freshDs.duplicatePenalties || []) ||
+            JSON.stringify(u.datasheet.keywords || []) !== JSON.stringify(freshDs.keywords || [])
+          ) {
+            const nextModels = Math.min(Math.max(u.modelsCount || 1, freshDs.minModels || 1), freshDs.maxModels || freshDs.minModels || 1);
+            const nextCost = costChanged ? getUnitBaseCostForModelCount(freshDs, nextModels) : u.cost;
+            nu = { ...nu, modelsCount: nextModels, cost: nextCost, isLeader: freshDs.isLeader, isSupport: freshDs.isSupport, datasheet: freshDs };
+            rosterChanged = true;
+          }
+          if (nu.enhancement && data.enhancements) {
+            const freshEnh = data.enhancements.find(e => e.id === nu.enhancement?.id || e.name === nu.enhancement?.name);
+            if (freshEnh && JSON.stringify(nu.enhancement) !== JSON.stringify(freshEnh)) {
+              nu = { ...nu, enhancement: freshEnh };
+              rosterChanged = true;
+            }
+          }
+          return nu;
+        });
+
+        if (rosterChanged) {
+          saveRoster({ ...r, detachments: nextDets, units: nextUnits });
+          anyUpdated = true;
+        }
+      }
+
+      try { localStorage.setItem(STORAGE_KEY, DATA_VERSION); } catch {}
+      if (anyUpdated && !cancelled) {
+        const refreshed = loadAllRosters();
+        setRosters(refreshed);
+        setActiveRoster(prev => (prev ? refreshed.find(x => x.id === prev.id) || prev : null));
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, []);
+
   // 2. Fetch Faction Data when Active Roster Changes
   useEffect(() => {
     if (!activeRoster) {
@@ -262,6 +374,10 @@ export const App: React.FC = () => {
         const costTiersChanged = JSON.stringify(u.datasheet.costTiers || []) !== JSON.stringify(freshDs.costTiers || []);
         if (
           oldWgJson !== newWgJson ||
+          JSON.stringify(u.datasheet.stats || {}) !== JSON.stringify(freshDs.stats || {}) ||
+          JSON.stringify(u.datasheet.rangedWeapons || []) !== JSON.stringify(freshDs.rangedWeapons || []) ||
+          JSON.stringify(u.datasheet.meleeWeapons || []) !== JSON.stringify(freshDs.meleeWeapons || []) ||
+          JSON.stringify(u.datasheet.keywords || []) !== JSON.stringify(freshDs.keywords || []) ||
           JSON.stringify(u.datasheet.abilities || []) !== JSON.stringify(freshDs.abilities || []) ||
           JSON.stringify(u.datasheet.extraStats || []) !== JSON.stringify(freshDs.extraStats || []) ||
           JSON.stringify(u.datasheet.categories || []) !== JSON.stringify(freshDs.categories || []) ||

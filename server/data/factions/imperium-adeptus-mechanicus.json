@@ -13,6 +13,10 @@
     {
       "name": "Doctrina Imperatives",
       "description": "At the start of the battle round, you can select one of the Doctrina Imperatives below. Until the end of the battle round, that Doctrina Imperative is active for your army, and all units from your army that have the Doctrina Imperatives ability gain the relevant abilities shown below.\n\nPROTECTOR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [HEAVY] ability.\n■ Improve the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n■ Each time a melee attack targets this unit, if this unit has the ^^**Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, subtract 1 from the Hit roll.\n\nCONQUEROR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [ASSAULT] ability.\n■ Improve the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n■ Each time a model in this unit makes an attack, if this unit has the **^^Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, improve the Armour Penetration characteristic of that attack by 1."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -572,7 +576,7 @@
     {
       "id": "a886-5b5b-d3b2-cf38",
       "name": "Necromechanic",
-      "pts": 20,
+      "pts": 40,
       "description": "Once per battle round, when a saving throw made for a friendly **^^Legio Cybernetica^^** or **^^Adeptus Mechanicus Vehicle^^** model within 12\" of the bearer is failed, the bearer can use this Enhancement. If they do, change the Damage characteristic of that attack to 0.",
       "isUpgrade": false,
       "groupId": "65bb-2001-cac8-2761",
@@ -1582,13 +1586,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 220,
+      "baseCost": 245,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 220
+          "cost": 245
         }
       ],
       "stats": {
@@ -1666,6 +1670,10 @@
         {
           "name": "Doctrina Imperatives",
           "description": "At the start of the battle round, you can select one of the Doctrina Imperatives below. Until the end of the battle round, that Doctrina Imperative is active for your army, and all units from your army that have the Doctrina Imperatives ability gain the relevant abilities shown below.\n\nPROTECTOR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [HEAVY] ability.\n■ Improve the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n■ Each time a melee attack targets this unit, if this unit has the ^^**Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, subtract 1 from the Hit roll.\n\nCONQUEROR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [ASSAULT] ability.\n■ Improve the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n■ Each time a model in this unit makes an attack, if this unit has the **^^Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, improve the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1730,17 +1738,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 60,
+      "baseCost": 50,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 60
+          "cost": 50
         },
         {
           "models": 10,
-          "cost": 120
+          "cost": 100
         }
       ],
       "stats": {
@@ -1839,17 +1847,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 65,
+      "baseCost": 55,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 65
+          "cost": 55
         },
         {
           "models": 10,
-          "cost": 130
+          "cost": 110
         }
       ],
       "stats": {
@@ -2057,21 +2065,21 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 80,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 1,
-          "cost": 80
+          "cost": 85
         },
         {
           "models": 2,
-          "cost": 160
+          "cost": 170
         },
         {
           "models": 3,
-          "cost": 250
+          "cost": 265
         }
       ],
       "stats": {
@@ -2193,7 +2201,7 @@
         },
         {
           "models": 4,
-          "cost": 300
+          "cost": 320
         }
       ],
       "stats": {
@@ -2527,17 +2535,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 130,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 140
+          "cost": 130
         },
         {
           "models": 6,
-          "cost": 290
+          "cost": 260
         }
       ],
       "stats": {
@@ -3231,13 +3239,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 150,
+      "baseCost": 160,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 150
+          "cost": 160
         }
       ],
       "stats": {
@@ -5019,13 +5027,13 @@
         "SKITARII RANGERS",
         "SKITARII VANGUARD"
       ],
-      "baseCost": 35,
+      "baseCost": 30,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 35
+          "cost": 30
         }
       ],
       "stats": {
@@ -5546,13 +5554,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 80,
       "minModels": 10,
       "maxModels": 13,
       "costTiers": [
         {
           "models": 10,
-          "cost": 85
+          "cost": 80
         }
       ],
       "stats": {
@@ -5960,13 +5968,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 170,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 160
+          "cost": 170
         }
       ],
       "stats": {
@@ -6416,6 +6424,10 @@
         {
           "name": "Doctrina Imperatives",
           "description": "At the start of the battle round, you can select one of the Doctrina Imperatives below. Until the end of the battle round, that Doctrina Imperative is active for your army, and all units from your army that have the Doctrina Imperatives ability gain the relevant abilities shown below.\n\nPROTECTOR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [HEAVY] ability.\n■ Improve the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n■ Each time a melee attack targets this unit, if this unit has the ^^**Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, subtract 1 from the Hit roll.\n\nCONQUEROR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [ASSAULT] ability.\n■ Improve the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n■ Each time a model in this unit makes an attack, if this unit has the **^^Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, improve the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -6742,13 +6754,13 @@
         "SKITARII RANGERS",
         "SKITARII VANGUARD"
       ],
-      "baseCost": 55,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 55
+          "cost": 65
         }
       ],
       "stats": {
@@ -6961,6 +6973,10 @@
         {
           "name": "Doctrina Imperatives",
           "description": "At the start of the battle round, you can select one of the Doctrina Imperatives below. Until the end of the battle round, that Doctrina Imperative is active for your army, and all units from your army that have the Doctrina Imperatives ability gain the relevant abilities shown below.\n\nPROTECTOR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [HEAVY] ability.\n■ Improve the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n■ Each time a melee attack targets this unit, if this unit has the ^^**Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, subtract 1 from the Hit roll.\n\nCONQUEROR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [ASSAULT] ability.\n■ Improve the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n■ Each time a model in this unit makes an attack, if this unit has the **^^Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, improve the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -8313,21 +8329,21 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 55,
+      "baseCost": 50,
       "minModels": 1,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 1,
-          "cost": 55
+          "cost": 50
         },
         {
           "models": 2,
-          "cost": 95
+          "cost": 90
         },
         {
           "models": 3,
-          "cost": 140
+          "cost": 130
         }
       ],
       "stats": {
@@ -13342,13 +13358,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 180,
+      "baseCost": 205,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 180
+          "cost": 205
         }
       ],
       "stats": {
@@ -13430,6 +13446,10 @@
         {
           "name": "Doctrina Imperatives",
           "description": "At the start of the battle round, you can select one of the Doctrina Imperatives below. Until the end of the battle round, that Doctrina Imperative is active for your army, and all units from your army that have the Doctrina Imperatives ability gain the relevant abilities shown below.\n\nPROTECTOR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [HEAVY] ability.\n■ Improve the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n■ Each time a melee attack targets this unit, if this unit has the ^^**Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, subtract 1 from the Hit roll.\n\nCONQUEROR IMPERATIVE\n■ Ranged weapons equipped by models in this unit have the [ASSAULT] ability.\n■ Improve the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n■ Each time a model in this unit makes an attack, if this unit has the **^^Battleline**^^ keyword and/or it is within 6\" of one or more friendly **^^Adeptus Mechanicus Battleline**^^ units, improve the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -13493,13 +13513,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {

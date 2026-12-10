@@ -13,6 +13,10 @@
     {
       "name": "Thrill Seekers",
       "description": "If your Army Faction is **^^Emperor's Children^^**, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n- It cannot target a unit it was within Engagement Range of at the start of the turn\n- It cannot target a unit that was the target of another unit's charge or attack this phase."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1150,6 +1154,10 @@
         {
           "name": "Lone Operative",
           "description": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1213,13 +1221,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 340,
+      "baseCost": 315,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 340
+          "cost": 315
         }
       ],
       "stats": {
@@ -1309,6 +1317,10 @@
         {
           "name": "Deadly Demise D6",
           "description": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -1511,6 +1523,10 @@
         {
           "name": "Thrill Seekers",
           "description": "If your Army Faction is **^^Emperor's Children^^**, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n- It cannot target a unit it was within Engagement Range of at the start of the turn\n- It cannot target a unit that was the target of another unit's charge or attack this phase."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2210,6 +2226,10 @@
         {
           "name": "Thrill Seekers",
           "description": "If your Army Faction is **^^Emperor's Children^^**, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n- It cannot target a unit it was within Engagement Range of at the start of the turn\n- It cannot target a unit that was the target of another unit's charge or attack this phase."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2276,13 +2296,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 205,
+      "baseCost": 190,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 205
+          "cost": 190
         }
       ],
       "stats": {
@@ -2350,6 +2370,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -2906,13 +2930,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 95
+          "cost": 90
         },
         {
           "models": 10,
@@ -3371,10 +3395,6 @@
         {
           "models": 5,
           "cost": 155
-        },
-        {
-          "models": 6,
-          "cost": 360
         }
       ],
       "stats": {
@@ -4623,13 +4643,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 150,
       "minModels": 6,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 6,
-          "cost": 160
+          "cost": 150
         }
       ],
       "stats": {
@@ -4918,13 +4938,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 155
         }
       ],
       "stats": {
@@ -5284,13 +5304,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 70,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 70
+          "cost": 75
         }
       ],
       "stats": {
@@ -5960,13 +5980,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {
@@ -6110,7 +6130,7 @@
         },
         {
           "models": 6,
-          "cost": 190
+          "cost": 180
         }
       ],
       "stats": {
@@ -11533,7 +11553,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "cda7-6790-d821-acb0",
@@ -11713,7 +11733,7 @@
                   "keywords": ""
                 }
               ],
-              "pts": 15
+              "pts": 10
             },
             {
               "id": "d778-784f-c1e1-d2b3",
@@ -36560,13 +36580,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {
@@ -37422,7 +37442,7 @@
         },
         {
           "models": 6,
-          "cost": 190
+          "cost": 180
         }
       ],
       "stats": {
@@ -37484,13 +37504,7 @@
       "enhancementGroupIds": [],
       "isAllied": true,
       "canBeLed": false,
-      "canHaveSupport": false,
-      "duplicatePenalties": [
-        {
-          "afterCount": 2,
-          "penalty": 25
-        }
-      ]
+      "canHaveSupport": false
     },
     {
       "id": "5f23-4d6-f2f9-5973",

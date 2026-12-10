@@ -651,7 +651,7 @@
     {
       "id": "7d3c-eecc-1311-4e7e",
       "name": "Kaptin's Hat",
-      "pts": 25,
+      "pts": 35,
       "description": "**BIG MEK/WARBOSS INFANTRY** model only. When both players have deployed their armies, you can redeploy up to three friendly **ORKS INFANTRY** units. When doing so, you can set those units up in **strategic reserves**, regardless of how many units are already in **strategic reserves**.",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
@@ -1024,7 +1024,7 @@
     {
       "id": "49a8-06a7-c692-fc7b",
       "name": "Targetin' Gizmos",
-      "pts": 25,
+      "pts": 35,
       "description": "**WAGON** unit only. While a **BIG MEK** model is embarked within this unit:\n- This unit's ranged attacks have **[IGNORES COVER]**.\n- If this unit is **riled up**, this unit's ranged attacks have **[SUSTAINED HITS 1]**.",
       "isUpgrade": true,
       "groupId": "ebea-74c4-f3db-183d",
@@ -4141,13 +4141,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 325,
+      "baseCost": 305,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 325
+          "cost": 305
         }
       ],
       "stats": {
@@ -4336,7 +4336,7 @@
         },
         {
           "models": 20,
-          "cost": 80
+          "cost": 90
         }
       ],
       "stats": {
@@ -4766,13 +4766,13 @@
         "Wagon"
       ],
       "canLead": [],
-      "baseCost": 175,
+      "baseCost": 185,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 185
         }
       ],
       "stats": {
@@ -4955,7 +4955,7 @@
         },
         {
           "models": 6,
-          "cost": 275
+          "cost": 285
         }
       ],
       "stats": {
@@ -5084,13 +5084,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 125,
+      "baseCost": 115,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 125
+          "cost": 115
         }
       ],
       "stats": {
@@ -6350,13 +6350,13 @@
         "- **NOBZ",
         "- **TANKBUSTAS"
       ],
-      "baseCost": 55,
+      "baseCost": 65,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 55
+          "cost": 65
         }
       ],
       "stats": {
@@ -6601,13 +6601,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 345,
+      "baseCost": 325,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 345
+          "cost": 325
         }
       ],
       "stats": {
@@ -6919,13 +6919,13 @@
         "- **BOYZ",
         "- **NOBZ"
       ],
-      "baseCost": 30,
+      "baseCost": 25,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 30
+          "cost": 25
         }
       ],
       "stats": {
@@ -7024,17 +7024,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 110,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 115
+          "cost": 110
         },
         {
           "models": 10,
-          "cost": 230
+          "cost": 220
         }
       ],
       "stats": {
@@ -7256,7 +7256,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 2,
-          "penalty": 30
+          "penalty": 20
         }
       ]
     },
@@ -7642,17 +7642,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 130,
+      "baseCost": 120,
       "minModels": 4,
       "maxModels": 8,
       "costTiers": [
         {
           "models": 4,
-          "cost": 130
+          "cost": 120
         },
         {
           "models": 8,
-          "cost": 260
+          "cost": 240
         }
       ],
       "stats": {
@@ -8004,17 +8004,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 70,
+      "baseCost": 65,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 70
+          "cost": 65
         },
         {
           "models": 10,
-          "cost": 140
+          "cost": 130
         }
       ],
       "stats": {
@@ -8196,13 +8196,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 170,
       "minModels": 6,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 6,
-          "cost": 160
+          "cost": 170
         }
       ],
       "stats": {
@@ -8560,13 +8560,13 @@
         "Speed Freeks"
       ],
       "canLead": [],
-      "baseCost": 60,
+      "baseCost": 70,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 60
+          "cost": 70
         }
       ],
       "stats": {
@@ -12888,13 +12888,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 120,
+      "baseCost": 110,
       "minModels": 6,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 6,
-          "cost": 120
+          "cost": 110
         }
       ],
       "stats": {
@@ -13179,13 +13179,13 @@
         "Wagon"
       ],
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 170,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 160
+          "cost": 170
         }
       ],
       "stats": {
@@ -18367,13 +18367,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 165,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 160
+          "cost": 165
         }
       ],
       "stats": {
@@ -18466,7 +18466,7 @@
       "duplicatePenalties": [
         {
           "afterCount": 2,
-          "penalty": 20
+          "penalty": 25
         }
       ]
     },
@@ -18615,13 +18615,13 @@
       "canLead": [
         "- **MEGANOBZ"
       ],
-      "baseCost": 165,
+      "baseCost": 175,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 165
+          "cost": 175
         }
       ],
       "stats": {

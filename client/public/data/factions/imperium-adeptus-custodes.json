@@ -821,7 +821,7 @@
     {
       "id": "87a9-178a-7c7b-830a",
       "name": "Superior Creation",
-      "pts": 30,
+      "pts": 35,
       "description": "(Once per battle, per army)\nAt the end of a phase in which this model is **destroyed**, roll one D6:\n- On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed, unengaged** with 3 wounds remaining.",
       "isUpgrade": false,
       "groupId": "a43b-fe98-3d93-435d",
@@ -1337,13 +1337,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 240,
+      "baseCost": 230,
       "minModels": 3,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 3,
-          "cost": 240
+          "cost": 230
         }
       ],
       "stats": {
@@ -1798,13 +1798,13 @@
         "CUSTODIAN WARDENS",
         "SAGITTARUM CUSTODIANS"
       ],
-      "baseCost": 175,
+      "baseCost": 165,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 175
+          "cost": 165
         }
       ],
       "stats": {
@@ -1945,17 +1945,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 200,
+      "baseCost": 190,
       "minModels": 2,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 2,
-          "cost": 200
+          "cost": 190
         },
         {
           "models": 3,
-          "cost": 295
+          "cost": 285
         }
       ],
       "stats": {
@@ -2176,7 +2176,7 @@
       "canHaveSupport": false,
       "duplicatePenalties": [
         {
-          "afterCount": 1,
+          "afterCount": 2,
           "penalty": 30
         }
       ]
@@ -2992,13 +2992,13 @@
         "ALLARUS CUSTODIANS",
         "AQUILON CUSTODIANS"
       ],
-      "baseCost": 185,
+      "baseCost": 175,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 185
+          "cost": 175
         }
       ],
       "stats": {
@@ -3481,13 +3481,13 @@
         "SAGITTARUM CUSTODIANS SODALITY",
         "SENTINEL GUARD SODALITY"
       ],
-      "baseCost": 265,
+      "baseCost": 280,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 265
+          "cost": 280
         }
       ],
       "stats": {
@@ -4357,7 +4357,7 @@
       "canHaveSupport": false,
       "duplicatePenalties": [
         {
-          "afterCount": 1,
+          "afterCount": 2,
           "penalty": 20
         }
       ]
@@ -4857,13 +4857,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 260,
+      "baseCost": 250,
       "minModels": 2,
       "maxModels": 2,
       "costTiers": [
         {
           "models": 2,
-          "cost": 260
+          "cost": 250
         }
       ],
       "stats": {
@@ -5082,8 +5082,8 @@
       "canHaveSupport": false,
       "duplicatePenalties": [
         {
-          "afterCount": 1,
-          "penalty": 20
+          "afterCount": 2,
+          "penalty": 30
         }
       ]
     },
@@ -5120,13 +5120,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 255,
+      "baseCost": 230,
       "minModels": 3,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 3,
-          "cost": 255
+          "cost": 230
         }
       ],
       "stats": {
@@ -5265,13 +5265,13 @@
         "Emissaries"
       ],
       "canLead": [],
-      "baseCost": 220,
+      "baseCost": 230,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 220
+          "cost": 230
         }
       ],
       "stats": {
@@ -5661,13 +5661,13 @@
         "Emissaries"
       ],
       "canLead": [],
-      "baseCost": 135,
+      "baseCost": 125,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 135
+          "cost": 125
         }
       ],
       "stats": {
@@ -5819,7 +5819,13 @@
         "a43b-fe98-3d93-435d"
       ],
       "canBeLed": false,
-      "canHaveSupport": false
+      "canHaveSupport": false,
+      "duplicatePenalties": [
+        {
+          "afterCount": 2,
+          "penalty": 10
+        }
+      ]
     },
     {
       "id": "3ee2-62a9-af84-1a90",
@@ -6094,13 +6100,13 @@
         "Emissaries"
       ],
       "canLead": [],
-      "baseCost": 280,
+      "baseCost": 290,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 280
+          "cost": 290
         }
       ],
       "stats": {
@@ -6481,7 +6487,7 @@
       "canHaveSupport": false,
       "duplicatePenalties": [
         {
-          "afterCount": 1,
+          "afterCount": 2,
           "penalty": 30
         }
       ]
@@ -6532,13 +6538,13 @@
         "Emissaries"
       ],
       "canLead": [],
-      "baseCost": 225,
+      "baseCost": 210,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 225
+          "cost": 210
         }
       ],
       "stats": {
@@ -9085,13 +9091,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 240,
+      "baseCost": 230,
       "minModels": 3,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 3,
-          "cost": 240
+          "cost": 230
         }
       ],
       "stats": {
@@ -9248,13 +9254,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 285,
+      "baseCost": 270,
       "minModels": 3,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 3,
-          "cost": 285
+          "cost": 270
         }
       ],
       "stats": {
@@ -9367,13 +9373,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 275,
+      "baseCost": 260,
       "minModels": 3,
       "maxModels": 3,
       "costTiers": [
         {
           "models": 3,
-          "cost": 275
+          "cost": 260
         }
       ],
       "stats": {
@@ -9572,10 +9578,6 @@
         {
           "models": 3,
           "cost": 270
-        },
-        {
-          "models": 4,
-          "cost": 300
         }
       ],
       "stats": {

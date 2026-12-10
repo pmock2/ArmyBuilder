@@ -188,5 +188,11 @@ fs.writeFileSync(path.join(outDir, 'factions_index.json'), indexJsonStr, 'utf8')
 fs.writeFileSync(path.join(clientPublicDataDir, 'factions_index.json'), indexJsonStr, 'utf8');
 fs.writeFileSync(path.join(clientSrcDataDir, 'factions_index.json'), indexJsonStr, 'utf8');
 
+const { applyAllPatches } = require('./apply_patches');
+const patchRes = applyAllPatches();
+if (patchRes.patchFiles > 0) {
+  console.log(`Applied ${patchRes.patchFiles} patch file(s) across ${patchRes.filesUpdated} faction file(s) (${patchRes.changes.length} change(s)).`);
+}
+
 const elapsedMs = Date.now() - startTime;
 console.log(`Successfully indexed ${factionsIndex.length} factions into ${outDir} in ${(elapsedMs / 1000).toFixed(2)}s`);

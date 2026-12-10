@@ -922,7 +922,9 @@ function estimateWeaponEv(
 
   const activePool = tgt.pools.find((p) => p.modelsLeft > 0)?.spec || tgt.unit.subPools[0];
   let armor = activePool.sv + w.ap;
-  if (!isMelee && cover && !w.ignoresCover && w.ap > 0) armor -= 1;
+  // v1.7 Core Rules: Ignores Cover no longer bypasses Benefit of Cover granted by Stealth
+  const effectiveCover = !isMelee && w.ap > 0 && ((cover && !w.ignoresCover) || tgt.unit.stealth);
+  if (effectiveCover) armor -= 1;
   const effInv = !isMelee && tgt.screened4Plus ? Math.min(4, activePool.inv) : activePool.inv;
   const canUseInv = !(isMelee && activePool.invRangedOnly);
   const svNeed = canUseInv ? Math.min(armor, effInv) : armor;
@@ -1145,7 +1147,8 @@ function executeWeaponAttack(
     if (!isLiveAlive(tgt)) break;
     const active = tgt.pools.find((p) => p.modelsLeft > 0)!.spec;
     let armor = active.sv + w.ap;
-    if (!isMelee && cover && !w.ignoresCover && w.ap > 0) armor -= 1;
+    const effectiveCover = !isMelee && w.ap > 0 && ((cover && !w.ignoresCover) || tgt.unit.stealth);
+    if (effectiveCover) armor -= 1;
     let effInv = active.inv;
     if (!isMelee && tgt.screened4Plus) effInv = Math.min(effInv, 4);
     const canUseInv = !(isMelee && active.invRangedOnly);

@@ -13,6 +13,10 @@
     {
       "name": "Cult Ambush",
       "description": "If your Army Faction is **GENESTEALER CULTS**, you start the battle with a number of Resurgence points, depending on the battle size, as shown below.\n\n- Incursion: 6 Resurgence points\n- Strike Force: 10 Resurgence points\n- Onslaught: 14 Resurgence points\n\nEach time a unit from your army is destroyed, if every model (excluding\n**CHARACTER** models) in that unit has this ability you can spend the relevant number of Resurgence points shown below based on that unit's Starting Strength (not including attached **CHARACTER** models).\n\n**---Aberrants---**\n5 models = 4 Resurgence Points\n10 models = 8 Resurgence Points\n\n**---Acolyte Hybrids with Autopistols, Acolyte Hybrids with Hand Flamers, Hybrid Metamorphs---**\n5 models = 2 Resurgence Points\n10 models = 4 Resurgence Points\n\n**---Atalan Jackals---**\n5 models = 2 Resurgence Points\n10 models = 6 Resurgence Points\n\n**---Neophyte Hybrids---**\n10 models = 3 Resurgence Points\n20 models = 6 Resurgence Points\n\n**---Purestrain Genestealers---**\n5 models = 2 Resurgence Points\n10 models = 6 Resurgence Points\n\nIf you do:\n- Add a new unit to your army identical to your destroyed unit (excluding **CHARACTER** models), in Cult Ambush, at its Starting Strength, with all of its wounds remaining and any **[ONE SHOT]** weapons those models are equipped with considered as not having been shot.\n- Place one Cult Ambush marker (see below) anywhere on the battlefield that is more than 8\" horizontally away from all enemy units (if this is not possible, no marker is placed).\n\n**UNITS IN CULT AMBUSH**\nCult Ambush is a type of Strategic Reserves. Units in Cult Ambush cannot be targeted with the Rapid Ingress Stratagem, but can be set up on the battlefield using a Cult Ambush marker as described below, or by following the rules for Strategic Reserves in a subsequent turn. Units in Cult Ambush are not automically destroyed at the end of the third battle round.\n\n**CULT AMBUSH MARKERS**\nUse a circular 32mm diameter marker for Cult Ambush markers. If an enemy model (excluding **AIRCRAFT**) ends any kind of move within 8\" of a Cult Ambush marker you placed, that Cult Ambush marker is removed from the battlefield. At the end of your opponent’s next Movement phase, for each of your Cult Ambush markers still on the battlefield, you can select one unit from your army that is in Cult Ambush to make an **ingress move**. For that **ingress move**, set that unit up with at least one model in that unit in base contact with that Cult Ambush marker and all other models placed wholly within 3\" of that Cult Ambush marker (that Cult Ambush marker is then removed from the battlefield). Units in Cult Ambush can make an **ingress move** in the first battle round using this rule."
+    },
+    {
+      "name": "Strategic Commander",
+      "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -2088,17 +2092,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 140,
+      "baseCost": 150,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 140
+          "cost": 150
         },
         {
           "models": 10,
-          "cost": 280
+          "cost": 300
         }
       ],
       "stats": {
@@ -2130,12 +2134,12 @@
         {
           "name": "Aberrant weapons",
           "range": "Melee",
-          "A": "3",
+          "A": "4",
           "WS": "3+",
           "S": "7",
           "AP": "-2",
           "D": "2",
-          "keywords": ""
+          "keywords": "Lance"
         }
       ],
       "abilities": [
@@ -2214,13 +2218,13 @@
       "canLead": [
         "- **ABERRANTS"
       ],
-      "baseCost": 85,
+      "baseCost": 95,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 85
+          "cost": 95
         }
       ],
       "stats": {
@@ -2243,8 +2247,8 @@
           "WS": "3+",
           "S": "12",
           "AP": "-2",
-          "D": "D6+1",
-          "keywords": ""
+          "D": "D3+3",
+          "keywords": "Lance"
         }
       ],
       "abilities": [
@@ -2761,10 +2765,6 @@
         {
           "models": 5,
           "cost": 85
-        },
-        {
-          "models": 9,
-          "cost": 160
         },
         {
           "models": 10,
@@ -3549,7 +3549,7 @@
       "abilities": [
         {
           "name": "Grinding Line-breaker",
-          "description": "Each time an enemy unit (excluding MONSTER and VEHICLES) that is within Engagement Range of this model Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests."
+          "description": "(Once per phase, per unit): You can target this unit with the Crushing Impact stratagem, regardless of any other uses of that stratagem this phase. If you do: That use is -1 CP. That use does not prevent any uses of that stratagem on other units this phase."
         },
         {
           "name": "Deadly Demise D3",
@@ -5497,8 +5497,8 @@
       ],
       "abilities": [
         {
-          "name": "Battlefield Analysis",
-          "description": "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+          "name": "Tactical Leader",
+          "description": "(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Cult Infiltration",
@@ -5573,13 +5573,13 @@
       "canLead": [
         "- PURESTRAIN GENESTEALERS"
       ],
-      "baseCost": 80,
+      "baseCost": 85,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 80
+          "cost": 85
         }
       ],
       "stats": {
@@ -5602,7 +5602,7 @@
           "WS": "2+",
           "S": "6",
           "AP": "-2",
-          "D": "2",
+          "D": "3",
           "keywords": "Devastating Wounds, Twin-linked"
         }
       ],
@@ -5634,6 +5634,10 @@
         {
           "name": "Infiltrators",
           "description": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -5692,13 +5696,13 @@
         "- **^^Hybrid Metamorphs",
         "- **^^Neophyte Hybrids"
       ],
-      "baseCost": 60,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 60
+          "cost": 75
         }
       ],
       "stats": {
@@ -5749,7 +5753,7 @@
       "abilities": [
         {
           "name": "Cult Demagogue",
-          "description": "While this model is leading a unit, each time a model in that unit makes an attack, you can add 1 to the Hit roll."
+          "description": "While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll."
         },
         {
           "name": "Decoys and Misdirection",
@@ -5762,6 +5766,10 @@
         {
           "name": "Deep Strike",
           "description": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        },
+        {
+          "name": "Strategic Commander",
+          "description": "Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -5818,17 +5826,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 80,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 80
         },
         {
           "models": 10,
-          "cost": 140
+          "cost": 150
         }
       ],
       "stats": {
@@ -5849,7 +5857,7 @@
           "range": "Melee",
           "A": "4",
           "WS": "2+",
-          "S": "4",
+          "S": "6",
           "AP": "-2",
           "D": "1",
           "keywords": ""
@@ -34561,7 +34569,7 @@
         "Great Devourer",
         "Faction: Genestealer Cults",
         "Benefictus",
-        "Leader"
+        "Support"
       ],
       "keywords": [
         "Character",
@@ -34569,7 +34577,7 @@
         "Psyker",
         "Great Devourer",
         "Benefictus",
-        "Leader"
+        "Support"
       ],
       "factionKeywords": [
         "Genestealer Cults"
@@ -34766,12 +34774,12 @@
         {
           "name": "Heavy mining tool",
           "range": "Melee",
-          "A": "2",
+          "A": "3",
           "WS": "3+",
           "S": "5",
           "AP": "-2",
           "D": "3",
-          "keywords": "Anti-Vehicle 4+"
+          "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
         },
         {
           "name": "Leader's Bio-weapons",
@@ -34781,7 +34789,7 @@
           "S": "5",
           "AP": "-2",
           "D": "1",
-          "keywords": ""
+          "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
         }
       ],
       "abilities": [
@@ -34887,12 +34895,12 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "2",
+                  "A": "3",
                   "WS": "3+",
                   "S": "5",
                   "AP": "-2",
                   "D": "3",
-                  "keywords": "Anti-Vehicle 4+"
+                  "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
                 },
                 {
                   "name": "Anti",
@@ -34928,7 +34936,7 @@
                   "S": "5",
                   "AP": "-2",
                   "D": "1",
-                  "keywords": ""
+                  "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
                 }
               ]
             },
