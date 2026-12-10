@@ -267,11 +267,34 @@ function applyAllPatches() {
   let filesUpdated = 0;
   const allChanges = [];
 
+  // Collect canonical armyRule descriptions from all patches so unit-embedded copies stay in sync globally
+  const globalArmyRuleDescriptions = new Map();
+  for (const { data: patchDoc } of patches) {
+    for (const rule of patchDoc.armyRules || []) {
+      if (rule.description !== undefined && norm(rule.name) !== 'strategic commander') {
+        globalArmyRuleDescriptions.set(norm(rule.name), rule.description);
+      }
+    }
+  }
+
   for (const fFile of factionFiles) {
     const raw = fs.readFileSync(path.join(primaryDir, fFile), 'utf8');
     const factionJson = JSON.parse(raw);
     const fMeta = factionJson.faction || { id: fFile.replace(/\.json$/, ''), name: fFile };
     let factionModified = false;
+
+    // Sync updated army rules into unit-embedded abilities across all factions (including allied units)
+    if (globalArmyRuleDescriptions.size > 0) {
+      for (const u of factionJson.units || []) {
+        for (const ab of u.abilities || []) {
+          const canonical = globalArmyRuleDescriptions.get(norm(ab.name));
+          if (canonical !== undefined && ab.description !== canonical) {
+            ab.description = canonical;
+            factionModified = true;
+          }
+        }
+      }
+    }
 
     for (const { data: patchDoc } of patches) {
       for (const rule of patchDoc.armyRules || []) {

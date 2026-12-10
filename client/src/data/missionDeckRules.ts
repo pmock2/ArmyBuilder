@@ -115,10 +115,10 @@ export const PRIMARY_MISSION_SPECS: Record<string, PrimaryMissionRuleSpec> = {
   },
   'determined-acquisition': {
     id: 'determined-acquisition',
-    shortSummary: 'Any round: 2VP per flipped non-home obj. R2+: 3VP per obj (+3VP if in enemy territory).',
+    shortSummary: 'Any round: +2VP if you control 1+ newly flipped non-home obj. R2+: 3VP per non-home obj (+3VP if in enemy territory).',
     controls: [
-      { id: 'flipped', label: 'Non-home objectives flipped this turn', shortRule: '2VP each (End of turn)', timing: 'any', whenLabel: 'End of Turn', type: 'counter', vp: 2, maxCount: 5 },
-      { id: 'obj_held', label: 'Objectives controlled', shortRule: '3VP each (R2+ Cmd / R5 End)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 6 },
+      { id: 'flipped', label: 'Control 1+ non-home objective flipped this turn', shortRule: 'End of turn (Any round — v1.7)', timing: 'any', whenLabel: 'End of Turn', type: 'toggle', vp: 2 },
+      { id: 'obj_held', label: 'Non-home objectives controlled', shortRule: '3VP each (R2+ Cmd / R5 End — v1.7)', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 5 },
       { id: 'enemy_terr', label: 'Of those, in opponent’s territory', shortRule: '+3VP cumulative each', timing: 'r2_plus', whenLabel: 'Command / R5 End', type: 'counter', vp: 3, maxCount: 4, dependsOn: 'obj_held' }
     ]
   },

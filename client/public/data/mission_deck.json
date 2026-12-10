@@ -239,7 +239,7 @@
       "playerDisposition": "TakeAndHold",
       "opponentDisposition": "Disruption",
       "fluff": "The resistance arrayed against you is formidable indeed, yet your orders are clear; take and hold the ground ahead, heedless of the cost.",
-      "fullText": "The resistance arrayed against you is formidable indeed, yet your orders are clear; take and hold the ground ahead, heedless of the cost.\nANY BATTLE ROUND\nWHEN: End of your turn.\nFor each objective you control that you did not control at the start of the turn (excluding your home objective ). 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control. 3VP\n+ For each of those objectives that is within your opponent’s territory. +3VP CUMULATIVE\n\nOpponent",
+      "fullText": "The resistance arrayed against you is formidable indeed, yet your orders are clear; take and hold the ground ahead, heedless of the cost.\nANY BATTLE ROUND\nWHEN: End of your turn.\nYou control one or more objectives that you did not control at the start of the turn (excluding your home objective). 2VP\n\nSECOND BATTLE ROUND ONWARDS\nWHEN: End of your Command phase (or the end of your turn in the fifth battle round).\nFor each objective you control (excluding your home objective). 3VP\n+ For each of those objectives that is within your opponent’s territory. +3VP CUMULATIVE\n\nOpponent",
       "hasObjectiveAction": false
     },
     {

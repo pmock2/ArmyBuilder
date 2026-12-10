@@ -218,7 +218,7 @@ export const App: React.FC = () => {
 
   // 1b. Auto-hydrate ALL saved rosters in localStorage when a new GW rules/points data patch ships
   useEffect(() => {
-    const DATA_VERSION = 'v1.7.1-2026-12-10';
+    const DATA_VERSION = 'v1.7.2-2026-12-10';
     const STORAGE_KEY = 'wh40k_11e_data_patch_version';
     try {
       if (localStorage.getItem(STORAGE_KEY) === DATA_VERSION) return;
