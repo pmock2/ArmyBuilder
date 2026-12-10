@@ -879,21 +879,38 @@ export function computeUnitEquippedData(
       (unit.isEpicHero || unit.isCharacter) &&
       Boolean(unit.extraStats && unit.extraStats.length > 0);
 
+    const normalizeWeaponCountKey = (key: string): string =>
+      key.replace(/\u00e2\u017e\u00a4/g, '➤').toLowerCase();
+
+    const getBaseWeaponCount = (fallback: number): number => {
+      const counts = unit.baseWeaponCounts;
+      if (!counts) return fallback;
+      if (typedKey && counts[typedKey] !== undefined) return counts[typedKey];
+      if (counts[weaponName] !== undefined) return counts[weaponName];
+      const normTyped = typedKey ? normalizeWeaponCountKey(typedKey) : null;
+      const normName = normalizeWeaponCountKey(weaponName);
+      if (normTyped) {
+        for (const [k, v] of Object.entries(counts)) {
+          if (normalizeWeaponCountKey(k) === normTyped) return v;
+        }
+      }
+      for (const [k, v] of Object.entries(counts)) {
+        if (normalizeWeaponCountKey(k) === normName) return v;
+      }
+      return fallback;
+    };
+
     if (currentModels <= 1 || isHeterogeneousCharacterUnit) {
       // Single model unit (e.g. Character, Vehicle) or heterogeneous multi-model Character/Hero unit
       // (e.g. Canis Rex + Sir Hekhtur, The Silent King + Menhirs, Fabius Bile + Surgeon Acolyte)
-      const baseCount = (typedKey && unit.baseWeaponCounts?.[typedKey] !== undefined)
-        ? unit.baseWeaponCounts[typedKey]
-        : (unit.baseWeaponCounts?.[weaponName] || 1);
+      const baseCount = getBaseWeaponCount(1);
       totalCount = optSum > 0 ? optSum : baseCount;
     } else {
       // Multi-model squad (e.g. 5 Intercessors, 3 Eradicators, 10 Boyz, 5 Terminators)
       if (isBaseWeapon && ((typedKey && squadLoadoutWeaponKeys.has(typedKey)) || squadLoadoutWeaponKeys.has(weaponName))) {
         // Explicit squad loadout group defines each non-leader model's carried weapons
         // (e.g. Terminator w/ Power Fist carries Storm bolter, Terminator w/ Heavy Weapon does not).
-        const mandatoryBaseCount = (typedKey && unit.baseWeaponCounts?.[typedKey] !== undefined)
-          ? unit.baseWeaponCounts[typedKey]
-          : (unit.baseWeaponCounts?.[weaponName] || 0);
+        const mandatoryBaseCount = getBaseWeaponCount(0);
         let exclusiveReplacements = 0;
         for (const group of wargearGroups) {
           if (getGroupRequiredCount(group) === 0) continue;
