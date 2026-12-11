@@ -26,6 +26,7 @@ interface UnitSectionProps {
   unitLimit: number;
   onOpenBrowser: (roleKey: string) => void;
   onStepPlayRemaining?: (unit: SelectedUnit, delta: number) => void;
+  onSetPlayRemaining?: (unit: SelectedUnit, nextValue: number) => void;
   onPatchUnitPlayState?: (unitId: string, patch: Partial<UnitPlayState>) => void;
   onOpenDatasheet?: (unit: SelectedUnit) => void;
   onUpdateUnit: (updated: SelectedUnit) => void;
@@ -49,6 +50,7 @@ export const UnitSection: React.FC<UnitSectionProps> = ({
   armyRuleType = null,
   onOpenBrowser,
   onStepPlayRemaining,
+  onSetPlayRemaining,
   onPatchUnitPlayState,
   onOpenDatasheet,
   onUpdateUnit,
@@ -133,6 +135,7 @@ export const UnitSection: React.FC<UnitSectionProps> = ({
               playState={playState}
               armyRuleType={armyRuleType}
               onStepPlayRemaining={onStepPlayRemaining}
+              onSetPlayRemaining={onSetPlayRemaining}
               onPatchUnitPlayState={onPatchUnitPlayState}
               onOpenDatasheet={onOpenDatasheet}
               onUpdateUnit={onUpdateUnit}

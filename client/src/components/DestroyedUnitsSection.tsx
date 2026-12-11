@@ -13,6 +13,7 @@ interface DestroyedUnitsSectionProps {
   factionName?: string | null;
   playState: RosterPlayState;
   onStepPlayRemaining: (unit: SelectedUnit, delta: number) => void;
+  onSetPlayRemaining?: (unit: SelectedUnit, nextValue: number) => void;
   onOpenDatasheet: (unit: SelectedUnit) => void;
   onUpdateUnit: (updated: SelectedUnit) => void;
   onDuplicateUnit: (unit: SelectedUnit) => void;
@@ -29,6 +30,7 @@ export const DestroyedUnitsSection: React.FC<DestroyedUnitsSectionProps> = ({
   factionName = null,
   playState,
   onStepPlayRemaining,
+  onSetPlayRemaining,
   onOpenDatasheet,
   onUpdateUnit,
   onDuplicateUnit,
@@ -78,6 +80,7 @@ export const DestroyedUnitsSection: React.FC<DestroyedUnitsSectionProps> = ({
             isDestroyedCard
             playState={playState}
             onStepPlayRemaining={onStepPlayRemaining}
+            onSetPlayRemaining={onSetPlayRemaining}
             onOpenDatasheet={onOpenDatasheet}
             onUpdateUnit={onUpdateUnit}
             onDuplicateUnit={onDuplicateUnit}

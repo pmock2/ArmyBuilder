@@ -8,6 +8,7 @@ interface PlayTrackerRowProps {
   roleBadge?: 'Bodyguard' | 'Leader' | 'Support' | 'Retinue';
   subLabel?: string;
   onStep: (delta: number) => void;
+  onMarkDestroyed?: () => void;
   compact?: boolean;
 }
 
@@ -24,10 +25,21 @@ export const PlayTrackerRow: React.FC<PlayTrackerRowProps> = ({
   roleBadge,
   subLabel,
   onStep,
+  onMarkDestroyed,
   compact = false
 }) => {
   const { isSingleModel, current, max, isDestroyed, isDamaged, isBelowHalf } = status;
   const pct = max > 0 ? Math.round((current / max) * 100) : 0;
+
+  const handleMarkDestroyed = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isDestroyed) return;
+    if (onMarkDestroyed) {
+      onMarkDestroyed();
+    } else {
+      onStep(-current);
+    }
+  };
 
   let barColorClass = 'bg-emerald-400';
   let valueColorClass = 'text-theme-text';
@@ -104,44 +116,58 @@ export const PlayTrackerRow: React.FC<PlayTrackerRowProps> = ({
           )}
         </div>
 
-        {/* Right: - / value / + stepper */}
-        <div className="inline-flex items-center gap-1 rounded-lg bg-theme-surface border border-theme-border p-0.5 shrink-0 shadow-sm">
+        {/* Right: - / value / + stepper + Mark Destroyed */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="inline-flex items-center gap-1 rounded-lg bg-theme-surface border border-theme-border p-0.5 shadow-sm">
+            <button
+              type="button"
+              disabled={current <= 0}
+              onClick={(e) => {
+                e.stopPropagation();
+                onStep(-1);
+              }}
+              className="w-8 h-8 rounded-md flex items-center justify-center text-theme-text-secondary hover:text-theme-text hover:bg-theme-elevated disabled:opacity-25 disabled:pointer-events-none transition-colors active:scale-95"
+              title={isSingleModel ? `Remove 1 wound from ${label}` : `Remove 1 model from ${label}`}
+              aria-label={isSingleModel ? `Decrease ${label} wounds` : `Decrease ${label} models`}
+            >
+              <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+
+            <span
+              className={`font-mono text-xs sm:text-sm font-bold px-1.5 min-w-[54px] text-center whitespace-nowrap ${valueColorClass}`}
+            >
+              {current}
+              <span className="text-theme-text-muted font-normal">/{max}</span>
+              {isSingleModel ? (
+                <span className="text-[10px] text-theme-text-secondary ml-0.5">W</span>
+              ) : null}
+            </span>
+
+            <button
+              type="button"
+              disabled={current >= max}
+              onClick={(e) => {
+                e.stopPropagation();
+                onStep(1);
+              }}
+              className="w-8 h-8 rounded-md flex items-center justify-center text-theme-text-secondary hover:text-theme-text hover:bg-theme-elevated disabled:opacity-25 disabled:pointer-events-none transition-colors active:scale-95"
+              title={isSingleModel ? `Restore 1 wound to ${label}` : `Add 1 model back to ${label}`}
+              aria-label={isSingleModel ? `Increase ${label} wounds` : `Increase ${label} models`}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+          </div>
+
           <button
             type="button"
-            disabled={current <= 0}
-            onClick={(e) => {
-              e.stopPropagation();
-              onStep(-1);
-            }}
-            className="w-8 h-8 rounded-md flex items-center justify-center text-theme-text-secondary hover:text-theme-text hover:bg-theme-elevated disabled:opacity-25 disabled:pointer-events-none transition-colors active:scale-95"
-            title={isSingleModel ? `Remove 1 wound from ${label}` : `Remove 1 model from ${label}`}
-            aria-label={isSingleModel ? `Decrease ${label} wounds` : `Decrease ${label} models`}
+            disabled={isDestroyed}
+            onClick={handleMarkDestroyed}
+            className="h-8 px-2 sm:px-2.5 rounded-lg border border-red-700/60 bg-red-950/50 text-red-300 hover:bg-red-900/60 hover:text-red-100 hover:border-red-500/70 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center gap-1 text-[11px] font-bold transition-colors active:scale-95 shadow-sm"
+            title={isDestroyed ? `${label} is destroyed` : `Mark ${label} destroyed`}
+            aria-label={`Mark ${label} destroyed`}
           >
-            <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
-
-          <span
-            className={`font-mono text-xs sm:text-sm font-bold px-1.5 min-w-[54px] text-center whitespace-nowrap ${valueColorClass}`}
-          >
-            {current}
-            <span className="text-theme-text-muted font-normal">/{max}</span>
-            {isSingleModel ? (
-              <span className="text-[10px] text-theme-text-secondary ml-0.5">W</span>
-            ) : null}
-          </span>
-
-          <button
-            type="button"
-            disabled={current >= max}
-            onClick={(e) => {
-              e.stopPropagation();
-              onStep(1);
-            }}
-            className="w-8 h-8 rounded-md flex items-center justify-center text-theme-text-secondary hover:text-theme-text hover:bg-theme-elevated disabled:opacity-25 disabled:pointer-events-none transition-colors active:scale-95"
-            title={isSingleModel ? `Restore 1 wound to ${label}` : `Add 1 model back to ${label}`}
-            aria-label={isSingleModel ? `Increase ${label} wounds` : `Increase ${label} models`}
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <Skull className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span className="hidden sm:inline">Destroy</span>
           </button>
         </div>
       </div>
