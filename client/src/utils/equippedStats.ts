@@ -5,7 +5,8 @@ import {
   StatModifier,
   WargearOption,
   WeaponProfile,
-  Ability
+  Ability,
+  isRetinueUnit
 } from '../types/roster';
 
 export interface SourcedStatModifier {
@@ -97,6 +98,65 @@ function formatWeaponKeywordLabel(raw: string): string {
   return `${formattedMain}: ${suffixPart}`;
 }
 
+const KNOWN_SCOPED_WEAPON_KEYWORDS: Record<string, { label: string; targets: ('ranged' | 'melee')[] }> = {
+  melta: { label: 'Melta', targets: ['ranged'] },
+  torrent: { label: 'Torrent', targets: ['ranged'] },
+  'rapid fire': { label: 'Rapid Fire', targets: ['ranged'] },
+  blast: { label: 'Blast', targets: ['ranged'] },
+  heavy: { label: 'Heavy', targets: ['ranged'] },
+  pistol: { label: 'Pistol', targets: ['ranged'] },
+  'indirect fire': { label: 'Indirect Fire', targets: ['ranged'] },
+  psychic: { label: 'Psychic', targets: ['ranged', 'melee'] },
+  hazardous: { label: 'Hazardous', targets: ['ranged', 'melee'] }
+};
+
+const NON_WEAPON_ABILITY_BRACKET_BLACKLIST = new Set([
+  'deep strike',
+  'fights first',
+  'infiltrators',
+  'stealth',
+  'lone operative',
+  'feel no pain',
+  'deadly demise',
+  'scouts',
+  'leader',
+  'support'
+]);
+
+function resolveUnitWeaponTargets(
+  scopeRaw: string
+): { targets: ('ranged' | 'melee')[]; requiredWeaponKeyword?: string } | null {
+  const scope = scopeRaw.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!scope) return { targets: ['ranged', 'melee'] };
+  if (scope === 'ranged') return { targets: ['ranged'] };
+  if (scope === 'melee') return { targets: ['melee'] };
+  const known = KNOWN_SCOPED_WEAPON_KEYWORDS[scope];
+  if (known) {
+    return { targets: known.targets, requiredWeaponKeyword: known.label };
+  }
+  return null;
+}
+
+const CONDITIONAL_CLAUSE_RE =
+  /\b(?:if\b|when\b|while\b|once\s+per|in\s+your\b|in\s+the\b|at\s+the\s+start|at\s+the\s+end|until\s+the\s+end|until\s+the\s+start|select\s+one|you\s+can\b|unless\b|that\s+target|targeting\b|that\s+targets\b|remained\s+stationary|remains\s+stationary|within\s+\d|within\s+range|against\b|excluding\b|made\s+a\s+charge|charge\s+move|normal\s+move|advance\s+move|fall-?back\s+move|empowered|battle-?shocked|below\s+half|below\s+starting|advances\b|advanced\b|charged\b|fell\s+back\b|disembarks\b|is\s+destroyed\b|selected\s+to\b|for\s+each\s+other\b|for\s+every\s+\d|bodyguard\s+models|servitor\s+models|wraith\s+construct|daemonhost\s+models|other\s+character\s+models|instead\b)\b/i;
+
+const UNIT_REF_RE =
+  /\b(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\b/i;
+
+const UNIT_MENTION_RE =
+  /\b(?:this\s+unit|that\s+unit|the\s+bearer's\s+unit|this\s+model's\s+unit|that\s+model's\s+unit|models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit)\b/i;
+
+const UNCONDITIONAL_EACH_TIME_ATTACK_RE =
+  /^each\s+time\s+a\s+model\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\s+makes\s+(?:an|a\s+(?:ranged|melee))\s+attack,\s+that\s+attack\s+has\b/i;
+
+function isClauseConditional(clause: string): boolean {
+  if (CONDITIONAL_CLAUSE_RE.test(clause)) return true;
+  if (/\beach\s+time\b/i.test(clause) && !UNCONDITIONAL_EACH_TIME_ATTACK_RE.test(clause)) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Extracts unconditional unit-wide StatModifiers from a datasheet or wargear ability
  * (such as Tactical Precision granting [LETHAL HITS: non-MONSTER/VEHICLE] to the unit's attacks).
@@ -110,141 +170,291 @@ export function extractStatModifiersFromAbility(
     .replace(/[\*\^]/g, '')
     .replace(/[\u2011\u2013\u2014]/g, '-')
     .replace(/[’‘]/g, "'");
-  const normalized = raw.replace(/\s+/g, ' ').trim();
 
-  const leadingMatch = normalized.match(
-    /^while\s+(?:(?:this\s+(?:model|unit)|the\s+bearer)\s+is\s+)?leading\s+a(?:\s+bodyguard)?\s+unit,?\s*(.+)$/i
+  const leadingRawMatch = raw.trim().match(
+    /^while\s+(?:(?:this\s+(?:model|unit)|the\s+bearer)\s+is\s+)?leading\s+a(?:\s+bodyguard)?\s+unit[:,]?\s*([\s\S]+)$/i
   );
-  const requiresLeading = Boolean(leadingMatch);
-  const body = (leadingMatch ? leadingMatch[1] : normalized).trim();
+  const requiresLeading = Boolean(leadingRawMatch);
+  const bodyRaw = (leadingRawMatch ? leadingRawMatch[1] : raw).trim();
 
-  // Reject conditional, phase-limited, activated, or target-restricted abilities
-  if (
-    /\b(?:if\b|when\b|while\b|once\s+per|in\s+your\b|in\s+the\b|at\s+the\s+start|at\s+the\s+end|each\s+time\b|until\s+the\s+end|select\s+one|you\s+can\b|unless\b|that\s+target|targeting\b|remained\s+stationary|within\s+\d|against\b|excluding\b|made\s+a\s+charge|charge\s+move|normal\s+move|advance\s+move|fall-?back\s+move|empowered|battle-?shocked|below\s+half|below\s+starting)\b/i.test(
-      body
-    )
-  ) {
-    return null;
-  }
+  // Split into bullet/line clauses while preserving any header ending with ':'
+  const rawLines = bodyRaw
+    .split(/[\n\r▪■•]+/)
+    .map((l) => l.replace(/^\s*[-–—]\s*/, '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
 
-  // Must apply to the unit / models in the unit (not solely a single model)
-  const mentionsUnit =
-    /\b(?:this\s+unit|that\s+unit|the\s+bearer's\s+unit|models\s+in\s+(?:this|that|the\s+bearer's)\s+unit)\b/i.test(
-      body
-    );
-  if (!mentionsUnit) {
-    return null;
+  const clauses: string[] = [];
+  let activeHeader: string | null = null;
+  let activeHeaderConditional = false;
+
+  for (const line of rawLines) {
+    if (line.endsWith(':')) {
+      activeHeader = line.slice(0, -1).trim();
+      activeHeaderConditional = isClauseConditional(activeHeader);
+      continue;
+    }
+
+    // Break line into sentences, and split trailing "and you can ..." / "and each time ..." clauses
+    const sentences = line
+      .split(/(?<=[.!])\s+/)
+      .flatMap((s) =>
+        s.split(
+          /\s+and\s+(?=you\s+can\b|each\s+time\b|add\s+\d+\s+to\s+the\s+(?:hit|wound)\s+roll\b|it\s+does\s+not\b)/i
+        )
+      )
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const isSubBullet = rawLines.length > 1 && activeHeader !== null;
+    if (isSubBullet && activeHeaderConditional) {
+      continue;
+    }
+
+    for (const s of sentences) {
+      if (activeHeader && !UNIT_MENTION_RE.test(s) && !isClauseConditional(s)) {
+        clauses.push(`${activeHeader} ${s}`.trim());
+      } else {
+        clauses.push(s);
+      }
+    }
+
+    if (!rawLines.some((rl) => rl.endsWith(':'))) {
+      activeHeader = null;
+      activeHeaderConditional = false;
+    }
   }
 
   const mods: StatModifier[] = [];
-
-  // 1. Weapon keyword grants (e.g. "This unit's attacks have [LETHAL HITS: non-MONSTER/VEHICLE].")
-  const attacksMatch = body.match(
-    /\b(?:this|that|the\s+bearer's)\s+unit's\s+(ranged\s+|melee\s+)?attacks\s+have\s+(.+)$/i
-  );
-  const weaponsMatch = body.match(
-    /\b(ranged\s+|melee\s+)?weapons\s+equipped\s+by\s+models\s+in\s+(?:this|that|the\s+bearer's)\s+unit\s+have\s+(?:the\s+)?(.+)$/i
-  );
-
-  const kwScopeMatch = attacksMatch || weaponsMatch;
-  if (kwScopeMatch) {
-    const scopeWord = (kwScopeMatch[1] || '').trim().toLowerCase();
-    const targets: ('ranged' | 'melee')[] =
-      scopeWord === 'ranged'
-        ? ['ranged']
-        : scopeWord === 'melee'
-        ? ['melee']
-        : ['ranged', 'melee'];
-    const tail = kwScopeMatch[2];
-
-    const bracketMatches = Array.from(tail.matchAll(/\[([^\]]+)\]/g));
-    const keywordsToAdd: string[] = [];
-
-    if (bracketMatches.length > 0) {
-      for (const bm of bracketMatches) {
-        const formatted = formatWeaponKeywordLabel(bm[1]);
-        if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
-          keywordsToAdd.push(formatted);
-        }
-      }
-    } else {
-      for (const pattern of KNOWN_UNBRACKETED_WEAPON_KEYWORDS) {
-        const m = tail.match(pattern);
-        if (m) {
-          for (const rawKw of m) {
-            const formatted = formatWeaponKeywordLabel(rawKw);
-            if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
-              keywordsToAdd.push(formatted);
-            }
-          }
-        }
-      }
+  const pushMod = (mod: StatModifier) => {
+    const duplicate = mods.some(
+      (m) =>
+        m.target === mod.target &&
+        m.stat === mod.stat &&
+        m.type === mod.type &&
+        String(m.value).toLowerCase() === String(mod.value).toLowerCase() &&
+        (m.requiredWeaponKeyword || '') === (mod.requiredWeaponKeyword || '')
+    );
+    if (!duplicate) {
+      mods.push(mod);
     }
+  };
 
-    for (const kw of keywordsToAdd) {
-      for (const t of targets) {
-        mods.push({
-          target: t,
-          stat: 'keywords',
-          type: 'append',
-          value: kw
-        });
-      }
-    }
-  }
+  for (const clause of clauses) {
+    if (isClauseConditional(clause)) continue;
+    if (!UNIT_MENTION_RE.test(clause)) continue;
 
-  // 2. Unconditional OC bonus
-  const plusOcMatch = body.match(
-    /(?:this|that)\s+unit\s+has\s+\+(\d+)\s+OC\b|add\s+(\d+)\s+to\s+the\s+objective\s+control\s+characteristic\s+of\s+models\s+in\s+(?:this|that|the\s+bearer's)\s+unit/i
-  );
-  if (plusOcMatch) {
-    const val = Number(plusOcMatch[1] || plusOcMatch[2]);
-    if (val > 0) {
-      mods.push({
-        target: 'unit',
-        stat: 'OC',
-        type: 'increment',
-        value: val
-      });
-    }
-  }
+    // 1. Weapon keyword grants
+    const attacksMatch = clause.match(
+      /\b(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit's\s+(ranged\s+|melee\s+)?attacks\s+have(?:\s+the)?\s+(.+)$/i
+    );
+    const weaponsMatch = clause.match(
+      /\b(ranged\s+|melee\s+)?weapons\s+equipped\s+by\s+(?:models\s+(?:in\s+)?)?(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\s+have\s+(?:the\s+)?(.+)$/i
+    );
+    const modelsHaveKwMatch = clause.match(
+      /\bmodels\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\s+have\s+(?:the\s+)?(\[.+\].*)$/i
+    );
+    const eachTimeAttackMatch = clause.match(
+      /\beach\s+time\s+a\s+model\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\s+makes\s+(?:an|a\s+(ranged|melee))\s+attack,\s+that\s+attack\s+has\s+(?:the\s+)?(.+)$/i
+    );
 
-  // 3. Unconditional AP improvement
-  const apMatch = body.match(
-    /improve\s+the\s+(?:armour\s+penetration|AP)\s+characteristic\s+of\s+(ranged\s+|melee\s+)?weapons\s+equipped\s+by\s+models\s+in\s+(?:this|that|the\s+bearer's)\s+unit\s+by\s+(\d+)/i
-  );
-  if (apMatch) {
-    const scopeWord = (apMatch[1] || '').trim().toLowerCase();
-    const val = Number(apMatch[2]);
-    if (val > 0) {
+    const kwMatches = [attacksMatch, weaponsMatch, modelsHaveKwMatch, eachTimeAttackMatch].filter(
+      (m): m is RegExpMatchArray => Boolean(m)
+    );
+
+    for (const kwScopeMatch of kwMatches) {
+      const hasExplicitScopeGroup = kwScopeMatch !== modelsHaveKwMatch;
+      const scopeWord = hasExplicitScopeGroup
+        ? (kwScopeMatch[1] || '').trim().toLowerCase()
+        : '';
       const targets: ('ranged' | 'melee')[] =
         scopeWord === 'ranged'
           ? ['ranged']
           : scopeWord === 'melee'
           ? ['melee']
           : ['ranged', 'melee'];
-      for (const t of targets) {
-        mods.push({
-          target: t,
-          stat: 'AP',
-          type: 'decrement',
-          value: val
-        });
+      const tail = hasExplicitScopeGroup ? kwScopeMatch[2] : kwScopeMatch[1];
+
+      const bracketMatches = Array.from(tail.matchAll(/\[([^\]]+)\]/g));
+      const keywordsToAdd: string[] = [];
+
+      if (bracketMatches.length > 0) {
+        for (const bm of bracketMatches) {
+          const formatted = formatWeaponKeywordLabel(bm[1]);
+          if (
+            formatted &&
+            !NON_WEAPON_ABILITY_BRACKET_BLACKLIST.has(formatted.toLowerCase()) &&
+            !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())
+          ) {
+            keywordsToAdd.push(formatted);
+          }
+        }
+      } else {
+        for (const pattern of KNOWN_UNBRACKETED_WEAPON_KEYWORDS) {
+          const m = tail.match(pattern);
+          if (m) {
+            for (const rawKw of m) {
+              const formatted = formatWeaponKeywordLabel(rawKw);
+              if (formatted && !keywordsToAdd.some((k) => k.toLowerCase() === formatted.toLowerCase())) {
+                keywordsToAdd.push(formatted);
+              }
+            }
+          }
+        }
+      }
+
+      for (const kw of keywordsToAdd) {
+        for (const t of targets) {
+          pushMod({
+            target: t,
+            stat: 'keywords',
+            type: 'append',
+            value: kw
+          });
+        }
       }
     }
-  }
 
-  // 4. Unconditional Invulnerable save
-  const inSvMatch = body.match(
-    /\b(?:this\s+unit|that\s+unit|models\s+in\s+(?:this|that|the\s+bearer's)\s+unit)\s+(?:has|have)\s+a\s+(\d\+)\s+(?:invulnerable\s+save|InvSv)\b/i
-  );
-  if (inSvMatch) {
-    mods.push({
-      target: 'unit',
-      stat: 'InSv',
-      type: 'set',
-      value: inSvMatch[1]
-    });
+    // 2. Unconditional Unit Characteristic increments (M, T, W, OC, Ld)
+    const shortPlusStatMatches = Array.from(
+      clause.matchAll(/\b(?:this|that|the\s+bearer's|this\s+model's)\s+unit\s+has\s+\+(\d+)"?\s*(M|T|W|OC)\b/gi)
+    );
+    for (const m of shortPlusStatMatches) {
+      const val = Number(m[1]);
+      const stat = m[2].toUpperCase() as 'M' | 'T' | 'W' | 'OC';
+      if (val > 0) {
+        pushMod({ target: 'unit', stat, type: 'increment', value: val });
+      }
+    }
+
+    const addToUnitCharRe =
+      /(?:add\s+(\d+)"?\s+to|improve)\s+the\s+((?:(?:move|toughness|wounds|leadership|objective\s+control)\b(?:\s*(?:,|and)\s*)?)+)\s+characteristics?\s+of\s+models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit(?:\s+by\s+(\d+)"?)?/gi;
+    for (const m of Array.from(clause.matchAll(addToUnitCharRe))) {
+      const val = Number(m[1] || m[3]);
+      if (!(val > 0)) continue;
+      const statsText = m[2].toLowerCase();
+      if (/\bmove\b/.test(statsText)) pushMod({ target: 'unit', stat: 'M', type: 'increment', value: val });
+      if (/\btoughness\b/.test(statsText)) pushMod({ target: 'unit', stat: 'T', type: 'increment', value: val });
+      if (/\bwounds\b/.test(statsText)) pushMod({ target: 'unit', stat: 'W', type: 'increment', value: val });
+      if (/\bobjective\s+control\b/.test(statsText)) pushMod({ target: 'unit', stat: 'OC', type: 'increment', value: val });
+      if (/\bleadership\b/.test(statsText)) pushMod({ target: 'unit', stat: 'Ld', type: 'decrement', value: val });
+    }
+
+    // 3. Unconditional Unit Move set (e.g. "models in that unit have a Move characteristic of 12"" / "change the Move characteristic of models in that unit to 14"")
+    const moveSetMatch = clause.match(
+      /(?:(?:(?:this|that)\s+unit|models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit)\s+(?:has|have)\s+a\s+Move\s+characteristic\s+of\s+(\d+)"?|change\s+the\s+Move\s+characteristic\s+of\s+models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\s+to\s+(\d+)"?)/i
+    );
+    if (moveSetMatch) {
+      const moveVal = moveSetMatch[1] || moveSetMatch[2];
+      pushMod({
+        target: 'unit',
+        stat: 'M',
+        type: 'set',
+        value: `${moveVal}"`
+      });
+    }
+
+    // 4. Unconditional Save characteristic set (e.g. "models in that unit have a Save characteristic of 2+")
+    const svSetMatch = clause.match(
+      /\b(?:this\s+unit|that\s+unit|models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit)\s+(?:has|have)\s+(?:a\s+)?(?:Save\s+characteristic\s+of\s+(\d\+)|(\d\+)\s+(?:Save|Sv)\b)/i
+    );
+    if (svSetMatch) {
+      pushMod({
+        target: 'unit',
+        stat: 'Sv',
+        type: 'set',
+        value: svSetMatch[1] || svSetMatch[2]
+      });
+    }
+
+    // 5. Unconditional Invulnerable save set
+    const inSvMatch = clause.match(
+      /\b(?:this\s+unit|that\s+unit|models\s+in\s+(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit)\s+(?:has|have)\s+(?:.*?\band\s+)?a\s+(\d\+)\s+(?:invulnerable\s+save|InvSv)\b/i
+    );
+    if (inSvMatch) {
+      pushMod({
+        target: 'unit',
+        stat: 'InSv',
+        type: 'set',
+        value: inSvMatch[1]
+      });
+    }
+
+    // 6. Unconditional Weapon Characteristic modifications (Range, Attacks, Strength, AP, Damage, BS, WS)
+    const weaponStatRe =
+      /(?:add\s+(\d+)"?\s+to|improve)\s+the\s+((?:(?:range|attacks|strength|armour\s+penetration|AP|damage|ballistic\s+skill|BS|weapon\s+skill|WS)\b(?:\s*(?:,|and)\s*)?)+)\s+characteristics?\s+of\s+([a-z\s-]*?)weapons\s+equipped\s+by\s+(?:models\s+(?:in\s+)?)?(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit(?:\s+by\s+(\d+)"?)?/gi;
+    for (const m of Array.from(clause.matchAll(weaponStatRe))) {
+      const val = Number(m[1] || m[4]);
+      if (!(val > 0)) continue;
+      const resolvedScope = resolveUnitWeaponTargets(m[3] || '');
+      if (!resolvedScope) continue;
+
+      const statsText = m[2].toLowerCase();
+      const statsToPush: { stat: StatModifier['stat']; type: 'increment' | 'decrement' }[] = [];
+      if (/\brange\b/.test(statsText)) statsToPush.push({ stat: 'range', type: 'increment' });
+      if (/\battacks\b/.test(statsText)) statsToPush.push({ stat: 'A', type: 'increment' });
+      if (/\bstrength\b/.test(statsText)) statsToPush.push({ stat: 'S', type: 'increment' });
+      if (/\b(?:armour\s+penetration|ap)\b/.test(statsText)) statsToPush.push({ stat: 'AP', type: 'decrement' });
+      if (/\bdamage\b/.test(statsText)) statsToPush.push({ stat: 'D', type: 'increment' });
+      if (/\b(?:ballistic\s+skill|bs)\b/.test(statsText)) statsToPush.push({ stat: 'BS', type: 'decrement' });
+      if (/\b(?:weapon\s+skill|ws)\b/.test(statsText)) statsToPush.push({ stat: 'WS', type: 'decrement' });
+
+      for (const st of statsToPush) {
+        for (const t of resolvedScope.targets) {
+          if (st.stat === 'range' && t !== 'ranged') continue;
+          if (st.stat === 'BS' && t !== 'ranged') continue;
+          if (st.stat === 'WS' && t !== 'melee') continue;
+          pushMod({
+            target: t,
+            stat: st.stat,
+            type: st.type,
+            value: val,
+            ...(resolvedScope.requiredWeaponKeyword
+              ? { requiredWeaponKeyword: resolvedScope.requiredWeaponKeyword }
+              : {})
+          });
+        }
+      }
+    }
+
+    const shortWeaponPlusMatch = clause.match(
+      /\b(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit's\s+(ranged\s+|melee\s+)?(?:attacks|weapons)\s+have\s+\+(\d+)"?\s*(A|S|AP|D|R)\b/i
+    );
+    if (shortWeaponPlusMatch) {
+      const scopeWord = (shortWeaponPlusMatch[1] || '').trim().toLowerCase();
+      const val = Number(shortWeaponPlusMatch[2]);
+      const statCode = shortWeaponPlusMatch[3].toUpperCase();
+      if (val > 0) {
+        const targets: ('ranged' | 'melee')[] =
+          scopeWord === 'ranged'
+            ? ['ranged']
+            : scopeWord === 'melee'
+            ? ['melee']
+            : ['ranged', 'melee'];
+        const mapped: { stat: StatModifier['stat']; type: 'increment' | 'decrement' } | null =
+          statCode === 'A'
+            ? { stat: 'A', type: 'increment' }
+            : statCode === 'S'
+            ? { stat: 'S', type: 'increment' }
+            : statCode === 'AP'
+            ? { stat: 'AP', type: 'decrement' }
+            : statCode === 'D'
+            ? { stat: 'D', type: 'increment' }
+            : statCode === 'R'
+            ? { stat: 'range', type: 'increment' }
+            : null;
+        if (mapped) {
+          for (const t of targets) {
+            if (mapped.stat === 'range' && t !== 'ranged') continue;
+            pushMod({
+              target: t,
+              stat: mapped.stat,
+              type: mapped.type,
+              value: val
+            });
+          }
+        }
+      }
+    }
   }
 
   return mods.length > 0 ? { mods, requiresLeading } : null;
@@ -338,26 +548,36 @@ export function doesStatModifierApplyToLedUnit(enh: Enhancement, sm: StatModifie
         desc
       );
     }
+    if (sm.stat === 'M') {
+      if (
+        /(?:bearer['’]?s\s+move\s+characteristic|(?:the\s+bearer|this\s+model)\s+has\s+\+\d+"?\s*M\b)/i.test(desc) &&
+        !/move\s+characteristic\s+of\s+models\s+in|this\s+unit\s+has\s+\+\d+"?\s*M\b/i.test(desc)
+      ) {
+        return false;
+      }
+    }
     if (sm.stat === 'T') {
       if (
-        /bearer['’]?s\s+toughness\s+characteristic/i.test(desc) &&
-        !/toughness\s+characteristic\s+of\s+models\s+in/i.test(desc)
+        /(?:bearer['’]?s\s+toughness\s+characteristic|(?:the\s+bearer|this\s+model)\s+has\s+\+\d+\s*T\b)/i.test(desc) &&
+        !/toughness\s+characteristic\s+of\s+models\s+in|this\s+unit\s+has\s+\+\d+\s*T\b/i.test(desc)
       ) {
         return false;
       }
     }
     if (sm.stat === 'OC') {
       if (
-        /bearer['’]?s\s+objective\s+control\s+characteristic/i.test(desc) &&
-        !/objective\s+control\s+characteristic\s+of\s+models\s+in/i.test(desc)
+        /(?:bearer['’]?s\s+objective\s+control\s+characteristic|(?:the\s+bearer|this\s+model)\s+has\s+\+\d+\s*OC\b)/i.test(desc) &&
+        !/objective\s+control\s+characteristic\s+of\s+models\s+in|this\s+unit\s+has\s+\+\d+\s*OC\b/i.test(desc)
       ) {
         return false;
       }
     }
     if (sm.stat === 'Sv' || sm.stat === 'InSv') {
       if (
-        /the\s+bearer\s+has\s+a\s+\d\+\s+(?:invulnerable\s+)?save/i.test(desc) &&
-        !/(?:models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit|this\s+unit)\s+(?:has|have)\s+a\s+\d\+/i.test(
+        /(?:the\s+bearer|this\s+model)\s+has\s+(?:a\s+\d\+\s+(?:invulnerable\s+)?save|\d\+\s+(?:Sv|InSv|InvSv)|a\s+Save\s+characteristic\s+of\s+\d\+)/i.test(
+          desc
+        ) &&
+        !/(?:models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit|this\s+unit)\s+(?:has|have)\s+(?:a\s+\d\+|a\s+Save\s+characteristic\s+of\s+\d\+)/i.test(
           desc
         )
       ) {
@@ -369,7 +589,7 @@ export function doesStatModifierApplyToLedUnit(enh: Enhancement, sm: StatModifie
 
   if (sm.target === 'ranged' || sm.target === 'melee') {
     const mentionsUnitWeapons =
-      /weapons\s+equipped\s+by\s+(?:the\s+)?models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit|this\s+unit['’]?s\s+(?:ranged\s+|melee\s+)?(?:weapons|attacks)|models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit\s+have\s+the\s+\[/i.test(
+      /weapons\s+equipped\s+by\s+(?:the\s+)?(?:models\s+(?:in\s+)?)?(?:that|this|the\s+bearer['’]?s)\s+unit|this\s+unit['’]?s\s+(?:ranged\s+|melee\s+)?(?:weapons|attacks)|models\s+in\s+(?:that|this|the\s+bearer['’]?s)\s+unit\s+have\s+the\s+\[/i.test(
         desc
       );
     const mentionsBearerWeaponsOnly =
@@ -403,7 +623,7 @@ export function applyStatDelta(rawVal: string, delta: number): string {
   }
 
   // Number with optional suffix like 6", 3+, -1, 4
-  const numMatch = trimmed.match(/^(-?\d+)("|\\+|\+)?$/);
+  const numMatch = trimmed.match(/^(-?\d+)("|\+)?$/);
   if (numMatch) {
     const nextNum = Number(numMatch[1]) + delta;
     const suffix = numMatch[2] || '';
@@ -439,24 +659,25 @@ export function computeModifiedStat(
           continue;
         }
       }
-      current = String(mod.value);
-      if (!sources.includes(source)) sources.push(source);
+      const nextVal = String(mod.value);
+      if (nextVal !== current) {
+        current = nextVal;
+        if (!sources.includes(source)) sources.push(source);
+      }
     } else if (mod.type === 'increment' || mod.type === 'decrement') {
       const numVal = Number(mod.value || 0);
       if (!isNaN(numVal) && numVal !== 0) {
         const delta = mod.type === 'increment' ? numVal : -numVal;
-        current = applyStatDelta(current, delta);
-        if (!sources.includes(source)) sources.push(source);
+        const nextVal = applyStatDelta(current, delta);
+        if (nextVal !== current) {
+          current = nextVal;
+          if (!sources.includes(source)) sources.push(source);
+        }
       }
     }
   }
 
-  const isModified =
-    sources.length > 0 &&
-    (current !== (baseVal || '') ||
-      activeMods.some(
-        (m) => m.mod.target === target && m.mod.stat === statName && m.mod.type === 'set'
-      ));
+  const isModified = sources.length > 0 && current !== (baseVal || '');
   return {
     value: current,
     baseValue: baseVal || '',
@@ -725,13 +946,23 @@ export function computeUnitEquippedData(
     };
 
     const resolveRoleLabel = (u: SelectedUnit): string => {
+      if (isRetinueUnit(u)) return 'Retinue';
       if (u.isSupport && !u.isLeader) return 'Support';
       if (u.isLeader) return 'Leader';
       return 'Leader';
     };
 
-    if (selectedUnit.attachedToBodyguardId) {
-      const bg = allUnitsInRoster.find((u) => u.instanceId === selectedUnit.attachedToBodyguardId);
+    const resolvedBodyguardId =
+      selectedUnit.attachedToBodyguardId ||
+      allUnitsInRoster.find(
+        (u) =>
+          u.attachedLeaderId === selectedUnit.instanceId ||
+          u.attachedSupportId === selectedUnit.instanceId ||
+          u.attachedRetinueId === selectedUnit.instanceId
+      )?.instanceId;
+
+    if (resolvedBodyguardId) {
+      const bg = allUnitsInRoster.find((u) => u.instanceId === resolvedBodyguardId);
       if (bg && !destroyedUnitIds?.has(bg.instanceId)) {
         pushCompanion(bg, 'Bodyguard');
         if (bg.attachedLeaderId) {
@@ -769,11 +1000,12 @@ export function computeUnitEquippedData(
 
   const isAttachedToUnit = Boolean(
     selectedUnit &&
-      (selectedUnit.attachedToBodyguardId ||
-        selectedUnit.attachedLeaderId ||
-        selectedUnit.attachedSupportId ||
-        selectedUnit.attachedRetinueId ||
-        attachedCompanionUnits.length > 0)
+      (attachedCompanionUnits.length > 0 ||
+        (allUnitsInRoster.length === 0 &&
+          (selectedUnit.attachedToBodyguardId ||
+            selectedUnit.attachedLeaderId ||
+            selectedUnit.attachedSupportId ||
+            selectedUnit.attachedRetinueId)))
   );
 
   // 2. Include unit-affecting enhancements from attached companion units
@@ -792,9 +1024,31 @@ export function computeUnitEquippedData(
 
     const sourceLabel = `${roleLabel} (${comp.name}) • ${compEnh.name}`;
 
-    if (compEnh.statModifiers) {
+    if (compEnh.statModifiers && compEnh.statModifiers.length > 0) {
       for (const sm of compEnh.statModifiers) {
         if (doesStatModifierApplyToLedUnit(compEnh, sm)) {
+          activeStatModifiers.push({
+            mod: sm,
+            source: sourceLabel,
+            sourceType: 'enhancement'
+          });
+        }
+      }
+    } else {
+      const enhAbilities =
+        compEnh.profiles && compEnh.profiles.length > 0
+          ? compEnh.profiles.filter((p) => p.type === 'ability' && p.description)
+          : compEnh.description
+          ? [{ name: compEnh.name, description: compEnh.description }]
+          : [];
+      for (const ea of enhAbilities) {
+        const extracted = extractStatModifiersFromAbility({
+          name: ea.name,
+          description: ea.description || ''
+        });
+        if (!extracted) continue;
+        if (extracted.requiresLeading && roleLabel === 'Bodyguard') continue;
+        for (const sm of extracted.mods) {
           activeStatModifiers.push({
             mod: sm,
             source: sourceLabel,
@@ -1294,7 +1548,15 @@ export function computeUnitEquippedData(
     baseKeywords: w.keywords,
     addedKeywords: dedupeAddedKeywords(
       activeStatModifiers
-        .filter((m) => m.mod.target === 'ranged' && m.mod.stat === 'keywords' && m.mod.type === 'append')
+        .filter((m) => {
+          if (m.mod.target !== 'ranged' || m.mod.stat !== 'keywords' || m.mod.type !== 'append') {
+            return false;
+          }
+          if (m.mod.requiredWeaponKeyword) {
+            return (w.keywords || '').toLowerCase().includes(m.mod.requiredWeaponKeyword.toLowerCase());
+          }
+          return true;
+        })
         .map((m) => ({ kw: String(m.mod.value), source: m.source }))
     ),
     weaponSource: weaponSourceMap[w.name]
@@ -1312,7 +1574,15 @@ export function computeUnitEquippedData(
     baseKeywords: w.keywords,
     addedKeywords: dedupeAddedKeywords(
       activeStatModifiers
-        .filter((m) => m.mod.target === 'melee' && m.mod.stat === 'keywords' && m.mod.type === 'append')
+        .filter((m) => {
+          if (m.mod.target !== 'melee' || m.mod.stat !== 'keywords' || m.mod.type !== 'append') {
+            return false;
+          }
+          if (m.mod.requiredWeaponKeyword) {
+            return (w.keywords || '').toLowerCase().includes(m.mod.requiredWeaponKeyword.toLowerCase());
+          }
+          return true;
+        })
         .map((m) => ({ kw: String(m.mod.value), source: m.source }))
     ),
     weaponSource: weaponSourceMap[w.name]
