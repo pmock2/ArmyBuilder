@@ -13,6 +13,7 @@ import {
   Firestore
 } from 'firebase/firestore';
 import { SavedGame } from '../types/playNow';
+import { ArmyRoster } from '../types/roster';
 import { computeGameTotals, swapGamePerspective } from './playNowStorage';
 
 const FIREBASE_PROJECT_ID = 'armybuilder-pmock2';
@@ -114,12 +115,12 @@ function fromHostPerspective(
     liveSync: { roomCode, role },
     player: {
       ...oriented.player,
-      rosterId: localBase?.player.rosterId ?? oriented.player.rosterId,
+      rosterId: localBase ? localBase.player.rosterId : oriented.player.rosterId,
       rosterSnapshot: localBase?.player.rosterSnapshot ?? null
     },
     opponent: {
       ...oriented.opponent,
-      rosterId: localBase?.opponent.rosterId ?? oriented.opponent.rosterId,
+      rosterId: localBase ? localBase.opponent.rosterId : oriented.opponent.rosterId,
       rosterSnapshot: localBase?.opponent.rosterSnapshot ?? null
     }
   };
@@ -248,7 +249,8 @@ export async function peekLiveGameRoom(rawCode: string): Promise<LiveRoomPreview
  */
 export async function joinLiveGameRoom(
   rawCode: string,
-  chosenTeam?: 'host' | 'guest'
+  chosenTeam?: 'host' | 'guest',
+  selectedRoster?: ArmyRoster | null
 ): Promise<SavedGame> {
   const roomCode = normalizeRoomCode(rawCode);
   if (roomCode.length !== 6) {
@@ -293,9 +295,61 @@ export async function joinLiveGameRoom(
     patch['guestConnectedAt'] = nowIso;
   }
 
+  const selectedFaction = selectedRoster
+    ? selectedRoster.subFactionName || selectedRoster.factionName
+    : '';
+
+  if (selectedRoster && !data.game.isDoubles) {
+    const cloudSide = role === 'guest' ? 'opponent' : 'player';
+    patch[`game.${cloudSide}.rosterName`] = selectedRoster.name;
+    patch[`game.${cloudSide}.factionName`] = selectedFaction;
+  }
+
   await updateDoc(ref, patch);
 
-  return fromHostPerspective(data.game, role, null, roomCode);
+  const joined = fromHostPerspective(data.game, role, null, roomCode);
+
+  if (selectedRoster) {
+    return {
+      ...joined,
+      player: {
+        ...joined.player,
+        rosterId: selectedRoster.id,
+        rosterSnapshot: selectedRoster,
+        ...(!joined.isDoubles
+          ? {
+              rosterName: selectedRoster.name,
+              factionName: selectedFaction
+            }
+          : {})
+      },
+      opponent: isOriginalHost
+        ? joined.opponent
+        : {
+            ...joined.opponent,
+            rosterId: null,
+            rosterSnapshot: null
+          }
+    };
+  }
+
+  if (!isOriginalHost) {
+    return {
+      ...joined,
+      player: {
+        ...joined.player,
+        rosterId: null,
+        rosterSnapshot: null
+      },
+      opponent: {
+        ...joined.opponent,
+        rosterId: null,
+        rosterSnapshot: null
+      }
+    };
+  }
+
+  return joined;
 }
 
 /**
