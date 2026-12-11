@@ -137,8 +137,43 @@ function resolveUnitWeaponTargets(
   return null;
 }
 
+const ARMY_RULE_NAMES = new Set([
+  'for the greater good',
+  'combat doctrines',
+  'oath of moment',
+  'reanimation protocols',
+  'waaagh!',
+  'synapse',
+  'shadow in the warp',
+  'dark pacts',
+  'acts of faith',
+  'blessings of khorne',
+  "nurgle's gift",
+  "nurgle's gift (aura)",
+  'cult ambush',
+  'power from pain',
+  'strands of fate',
+  'battle focus',
+  "martial ka'tah",
+  'cabal of sorcerers',
+  'voice of command',
+  'prioritised efficiency',
+  'harbingers of dread',
+  'super-heavy walker',
+  'code chivalric',
+  'thrill seekers',
+  'gate of infinity',
+  'teleport assault',
+  'doctrina imperatives',
+  'assigned agents',
+  'the shadow of chaos'
+]);
+
 const CONDITIONAL_CLAUSE_RE =
-  /\b(?:if\b|when\b|while\b|once\s+per|in\s+your\b|in\s+the\b|at\s+the\s+start|at\s+the\s+end|until\s+the\s+end|until\s+the\s+start|select\s+one|you\s+can\b|unless\b|that\s+target|targeting\b|that\s+targets\b|remained\s+stationary|remains\s+stationary|within\s+\d|within\s+range|against\b|excluding\b|made\s+a\s+charge|charge\s+move|normal\s+move|advance\s+move|fall-?back\s+move|empowered|battle-?shocked|below\s+half|below\s+starting|advances\b|advanced\b|charged\b|fell\s+back\b|disembarks\b|is\s+destroyed\b|selected\s+to\b|for\s+each\s+other\b|for\s+every\s+\d|bodyguard\s+models|servitor\s+models|wraith\s+construct|daemonhost\s+models|other\s+character\s+models|instead\b)\b/i;
+  /\b(?:if\b|when\b|while\b|once\s+per|in\s+your\b|in\s+the\b|in\s+(?:a|any|that|this)\s+turn\b|in\s+(?:a|any)\s+phase\b|was\s+set\s+up\b|set\s+up\s+on\b|at\s+the\s+start|at\s+the\s+end|until\s+the\s+end|until\s+the\s+start|select\s+(?:up\s+to\s+)?(?:one|two|three)\b|choose\s+(?:up\s+to\s+)?(?:one|two|three)\b|listed\s+below\b|shown\s+below\b|one\s+of\s+the\s+following\b|active\s+for\b|you\s+can\b|unless\b|that\s+target|targeting\b|that\s+targets\b|remained\s+stationary|remains\s+stationary|within\s+\d|within\s+range|against\b|excluding\b|made\s+a\s+charge|charge\s+move|normal\s+move|advance\s+move|fall-?back\s+move|empowered|battle-?shocked|below\s+half|below\s+starting|advances\b|advanced\b|charged\b|fell\s+back\b|disembarks\b|is\s+destroyed\b|selected\s+to\b|for\s+each\s+other\b|for\s+every\s+\d|bodyguard\s+models|servitor\s+models|wraith\s+construct|daemonhost\s+models|other\s+character\s+models|instead\b)\b/i;
+
+const SECTION_SELECTION_INTRO_RE =
+  /\b(?:listed\s+below|shown\s+below|abilities\s+below|imperatives\s+below|doctrines?\s+below|select\s+(?:up\s+to\s+)?(?:one|two|three|a)\b|choose\s+(?:up\s+to\s+)?(?:one|two|three|a)\b|one\s+of\s+the\s+following)\b/i;
 
 const UNIT_REF_RE =
   /\b(?:this|that|the\s+bearer's|this\s+model's|that\s+model's)\s+unit\b/i;
@@ -165,8 +200,10 @@ export function extractStatModifiersFromAbility(
   ability?: Ability | null
 ): ExtractedAbilityModifiers | null {
   if (!ability?.description) return null;
+  if (ARMY_RULE_NAMES.has((ability.name || '').trim().toLowerCase())) return null;
 
   const raw = ability.description
+    .replace(/<\/?[^>]+>/g, '')
     .replace(/[\*\^]/g, '')
     .replace(/[\u2011\u2013\u2014]/g, '-')
     .replace(/[’‘]/g, "'");
@@ -186,11 +223,25 @@ export function extractStatModifiersFromAbility(
   const clauses: string[] = [];
   let activeHeader: string | null = null;
   let activeHeaderConditional = false;
+  let activeSectionConditional = false;
 
   for (const line of rawLines) {
+    if (activeSectionConditional) {
+      continue;
+    }
+
     if (line.endsWith(':')) {
       activeHeader = line.slice(0, -1).trim();
       activeHeaderConditional = isClauseConditional(activeHeader);
+      continue;
+    }
+
+    if (isClauseConditional(line) && SECTION_SELECTION_INTRO_RE.test(line)) {
+      activeSectionConditional = true;
+      continue;
+    }
+
+    if (/^or\s*:/i.test(line)) {
       continue;
     }
 
@@ -1337,6 +1388,7 @@ export function computeUnitEquippedData(
   for (const ab of equippedAbilitiesRaw) {
     const srcInfo = abilitySourceMap[ab.name];
     if (srcInfo?.type === 'enhancement') continue;
+    if (ARMY_RULE_NAMES.has(ab.name.toLowerCase()) && !srcInfo) continue;
     if (inheritedEnhancementAbilityNames.has(ab.name.toLowerCase())) continue;
     if (wargearAbilitiesWithExplicitMods.has(ab.name.toLowerCase())) continue;
 
@@ -1587,36 +1639,6 @@ export function computeUnitEquippedData(
     ),
     weaponSource: weaponSourceMap[w.name]
   }));
-
-  const ARMY_RULE_NAMES = new Set([
-    'for the greater good',
-    'combat doctrines',
-    'oath of moment',
-    'reanimation protocols',
-    'waaagh!',
-    'synapse',
-    'shadow in the warp',
-    'dark pacts',
-    'acts of faith',
-    'blessings of khorne',
-    "nurgle's gift",
-    'cult ambush',
-    'power from pain',
-    'strands of fate',
-    'battle focus',
-    "martial ka'tah",
-    'cabal of sorcerers',
-    'voice of command',
-    'prioritised efficiency',
-    'harbingers of dread',
-    'super-heavy walker',
-    'code chivalric',
-    'thrill seekers',
-    'gate of infinity',
-    'teleport assault',
-    'doctrina imperatives',
-    'assigned agents'
-  ]);
 
   equippedAbilitiesRaw.sort((a, b) => {
     const aIsArmy = ARMY_RULE_NAMES.has(a.name.toLowerCase()) && !abilitySourceMap[a.name];
