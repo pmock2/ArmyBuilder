@@ -237,6 +237,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
         <PlayNowMissionBoard
           game={boardGame}
           deck={deck}
+          rosters={rosters}
           onUpdateGame={handleUpdateBoardGame}
           onFinishBattle={handleFinishBoardGame}
           onAbandonOrExit={() => setPhase('hub')}
@@ -281,6 +282,7 @@ export const PlayNowView: React.FC<PlayNowViewProps> = ({
   return (
     <PlayNowHistory
       deck={deck}
+      rosters={rosters}
       activeGame={activeGame}
       savedGames={savedGames}
       onStartNewGame={handleStartNewGame}
