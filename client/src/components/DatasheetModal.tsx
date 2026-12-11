@@ -54,6 +54,7 @@ interface DatasheetModalProps {
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   onStepPlayRemaining?: (unit: SelectedUnit, delta: number) => void;
+  onSetPlayRemaining?: (unit: SelectedUnit, nextValue: number) => void;
   onUpdateUnit?: (updated: SelectedUnit) => void;
   onSetWarlord?: (instanceId: string) => void;
   isOpen: boolean;
@@ -72,6 +73,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   isPlayMode = false,
   playState = {},
   onStepPlayRemaining,
+  onSetPlayRemaining,
   onUpdateUnit,
   onSetWarlord,
   isOpen,
@@ -206,13 +208,44 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
 
   if (!isOpen || !unit) return null;
 
-  const detachmentStrats = getDetachmentStratagems(selectedDetachments).flatMap((g) => g.stratagems);
+  const detachmentGroups = getDetachmentStratagems(selectedDetachments);
   const cannotBeTargetedByStratagems = unit.abilities?.some(
     (a) => a.name.trim().toLowerCase() === 'autonomous payload'
   );
-  const eligibleStratagems: Stratagem[] = cannotBeTargetedByStratagems
+  const eligibleStratagemGroups: {
+    key: string;
+    sourceLabel: string;
+    isCore: boolean;
+    stratagems: Stratagem[];
+  }[] = cannotBeTargetedByStratagems
     ? []
-    : [...detachmentStrats, ...CORE_STRATAGEMS].filter((s) => eligibleStratIds.has(s.id));
+    : [
+        ...detachmentGroups
+          .map((g, idx) => ({
+            key: `det-${selectedDetachments[idx]?.id || idx}-${g.detachmentName}`,
+            sourceLabel: g.detachmentName,
+            isCore: false,
+            stratagems: g.stratagems.filter((s) => eligibleStratIds.has(s.id))
+          }))
+          .filter((g) => g.stratagems.length > 0),
+        ...(() => {
+          const coreStrats = CORE_STRATAGEMS.filter((s) => eligibleStratIds.has(s.id));
+          return coreStrats.length > 0
+            ? [
+                {
+                  key: 'core',
+                  sourceLabel: 'Core Stratagems',
+                  isCore: true,
+                  stratagems: coreStrats
+                }
+              ]
+            : [];
+        })()
+      ];
+  const eligibleStratagemsCount = eligibleStratagemGroups.reduce(
+    (sum, g) => sum + g.stratagems.length,
+    0
+  );
 
   const currentModelsCount = Math.max(unit.minModels || 1, selectedUnit?.modelsCount || unit.minModels || 1);
   const wargearPts = getUnitWargearPts(selectedUnit, previewSelectedOptions, unit);
@@ -877,6 +910,11 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                       }
                       status={memberStatus}
                       onStep={(delta) => onStepPlayRemaining(dm.selectedUnit!, delta)}
+                      onMarkDestroyed={() =>
+                        onSetPlayRemaining
+                          ? onSetPlayRemaining(dm.selectedUnit!, 0)
+                          : onStepPlayRemaining(dm.selectedUnit!, -memberStatus.current)
+                      }
                     />
                   );
                 })}
@@ -1931,7 +1969,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
           </div>
 
           {/* 7. Eligible Stratagems (Wahapedia 11e) */}
-          {eligibleStratagems.length > 0 && (
+          {eligibleStratagemsCount > 0 && (
             <div className="border-t border-slate-800 pt-4">
               <button
                 type="button"
@@ -1940,7 +1978,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
               >
                 <h3 className="font-warhammer text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2 group-hover:text-sky-300 transition-colors">
                   <Zap className="w-4 h-4 text-amber-400" />
-                  <span>Eligible Stratagems ({eligibleStratagems.length})</span>
+                  <span>Eligible Stratagems ({eligibleStratagemsCount})</span>
                 </h3>
                 {isStratagemsOpen ? (
                   <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -1950,58 +1988,85 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
               </button>
 
               {isStratagemsOpen && (
-                <div className="mt-3 space-y-2">
-                  {eligibleStratagems.map((strat) => {
-                    const isExpanded = expandedStratId === strat.id;
-                    const turnPill =
-                      strat.turn === 'your'
-                        ? 'bg-sky-950/80 text-sky-300 border-sky-700/60'
-                        : strat.turn === 'opponent'
-                          ? 'bg-rose-950/80 text-rose-300 border-rose-700/60'
-                          : 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
-                    const turnLabel =
-                      strat.turn === 'your'
-                        ? 'Your Turn'
-                        : strat.turn === 'opponent'
-                          ? "Opponent's Turn"
-                          : 'Either Turn';
-
-                    return (
-                      <div
-                        key={strat.id}
-                        onClick={() => setExpandedStratId(isExpanded ? null : strat.id)}
-                        className="rounded-xl p-3 bg-slate-850/90 border border-slate-750 hover:border-slate-650 cursor-pointer transition-all"
-                      >
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-amber-500/40">
-                              {strat.cp}CP
+                <div className="mt-3 space-y-4">
+                  {eligibleStratagemGroups.map((group) => (
+                    <div key={group.key} className="space-y-2">
+                      <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <h4
+                            className={`font-warhammer text-[11px] sm:text-xs font-bold uppercase tracking-wider truncate ${
+                              group.isCore ? 'text-amber-300' : 'text-sky-400'
+                            }`}
+                          >
+                            {group.sourceLabel}
+                          </h4>
+                          {!group.isCore && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-950/70 text-sky-300 border border-sky-700/50 shrink-0">
+                              Detachment
                             </span>
-                            <span className="font-warhammer text-xs sm:text-sm font-bold text-slate-100">
-                              {strat.name}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${turnPill}`}>
-                              {turnLabel}
-                            </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">
-                              {strat.phase}
-                            </span>
-                          </div>
+                          )}
                         </div>
-
-                        {isExpanded && (
-                          <div className="mt-2.5 pt-2.5 border-t border-slate-800">
-                            <FormattedText
-                              text={strat.description}
-                              className="text-slate-300 text-xs font-sans"
-                            />
-                          </div>
-                        )}
+                        <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                          {group.stratagems.length}
+                        </span>
                       </div>
-                    );
-                  })}
+
+                      <div className="space-y-2">
+                        {group.stratagems.map((strat) => {
+                          const cardKey = `${group.key}:${strat.id}`;
+                          const isExpanded = expandedStratId === cardKey;
+                          const turnPill =
+                            strat.turn === 'your'
+                              ? 'bg-sky-950/80 text-sky-300 border-sky-700/60'
+                              : strat.turn === 'opponent'
+                                ? 'bg-rose-950/80 text-rose-300 border-rose-700/60'
+                                : 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
+                          const turnLabel =
+                            strat.turn === 'your'
+                              ? 'Your Turn'
+                              : strat.turn === 'opponent'
+                                ? "Opponent's Turn"
+                                : 'Either Turn';
+
+                          return (
+                            <div
+                              key={cardKey}
+                              onClick={() => setExpandedStratId(isExpanded ? null : cardKey)}
+                              className="rounded-xl p-3 bg-slate-850/90 border border-slate-750 hover:border-slate-650 cursor-pointer transition-all"
+                            >
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-amber-500/40">
+                                    {strat.cp}CP
+                                  </span>
+                                  <span className="font-warhammer text-xs sm:text-sm font-bold text-slate-100">
+                                    {strat.name}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${turnPill}`}>
+                                    {turnLabel}
+                                  </span>
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">
+                                    {strat.phase}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {isExpanded && (
+                                <div className="mt-2.5 pt-2.5 border-t border-slate-800">
+                                  <FormattedText
+                                    text={strat.description}
+                                    className="text-slate-300 text-xs font-sans"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
