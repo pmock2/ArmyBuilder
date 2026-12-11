@@ -37,6 +37,7 @@ import {
   saveArmyRulePlayState,
   hasArmyRulePlayStateChanges,
   clearRosterPlayState,
+  setUnitPlayRemaining,
   stepUnitPlayRemaining,
   patchUnitPlayState,
   resetAllKaTahInPlayState,
@@ -940,6 +941,15 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleSetPlayRemaining = (unit: SelectedUnit, nextValue: number) => {
+    if (!activeRoster) return;
+    setPlayState((prev) => {
+      const next = setUnitPlayRemaining(unit, nextValue, prev, activeRoster.units);
+      saveRosterPlayState(activeRoster.id, next);
+      return next;
+    });
+  };
+
   const handleResetPlayState = () => {
     if (!activeRoster) return;
     clearRosterPlayState(activeRoster.id);
@@ -1537,6 +1547,7 @@ export const App: React.FC = () => {
                   unitLimit={cat.limit}
                   onOpenBrowser={handleOpenBrowser}
                   onStepPlayRemaining={handleStepPlayRemaining}
+                  onSetPlayRemaining={handleSetPlayRemaining}
                   onPatchUnitPlayState={handlePatchUnitPlayState}
                   onOpenDatasheet={(u) => setActiveDatasheetUnitId(u.instanceId)}
                   onUpdateUnit={handleUpdateUnit}
@@ -1556,6 +1567,7 @@ export const App: React.FC = () => {
                   factionName={activeRoster.factionName}
                   playState={playState}
                   onStepPlayRemaining={handleStepPlayRemaining}
+                  onSetPlayRemaining={handleSetPlayRemaining}
                   onOpenDatasheet={(u) => setActiveDatasheetUnitId(u.instanceId)}
                   onUpdateUnit={handleUpdateUnit}
                   onDuplicateUnit={handleDuplicateUnit}
@@ -1583,6 +1595,7 @@ export const App: React.FC = () => {
           isPlayMode={isPlayMode}
           playState={playState}
           onStepPlayRemaining={handleStepPlayRemaining}
+          onSetPlayRemaining={handleSetPlayRemaining}
           onUpdateUnit={handleUpdateUnit}
           onSetWarlord={handleSetWarlord}
           isOpen={Boolean(activeDatasheetUnit)}

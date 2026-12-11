@@ -54,6 +54,7 @@ interface DatasheetModalProps {
   isPlayMode?: boolean;
   playState?: RosterPlayState;
   onStepPlayRemaining?: (unit: SelectedUnit, delta: number) => void;
+  onSetPlayRemaining?: (unit: SelectedUnit, nextValue: number) => void;
   onUpdateUnit?: (updated: SelectedUnit) => void;
   onSetWarlord?: (instanceId: string) => void;
   isOpen: boolean;
@@ -72,6 +73,7 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   isPlayMode = false,
   playState = {},
   onStepPlayRemaining,
+  onSetPlayRemaining,
   onUpdateUnit,
   onSetWarlord,
   isOpen,
@@ -908,6 +910,11 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                       }
                       status={memberStatus}
                       onStep={(delta) => onStepPlayRemaining(dm.selectedUnit!, delta)}
+                      onMarkDestroyed={() =>
+                        onSetPlayRemaining
+                          ? onSetPlayRemaining(dm.selectedUnit!, 0)
+                          : onStepPlayRemaining(dm.selectedUnit!, -memberStatus.current)
+                      }
                     />
                   );
                 })}

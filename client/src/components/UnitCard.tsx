@@ -39,6 +39,7 @@ interface UnitCardProps {
   isDestroyedCard?: boolean;
   armyRuleType?: TrackableArmyRuleType | null;
   onStepPlayRemaining?: (unit: SelectedUnit, delta: number) => void;
+  onSetPlayRemaining?: (unit: SelectedUnit, nextValue: number) => void;
   onPatchUnitPlayState?: (unitId: string, patch: Partial<UnitPlayState>) => void;
   onOpenDatasheet?: (unit: SelectedUnit) => void;
   onUpdateUnit: (updated: SelectedUnit) => void;
@@ -60,6 +61,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({
   isDestroyedCard = false,
   armyRuleType = null,
   onStepPlayRemaining,
+  onSetPlayRemaining,
   onPatchUnitPlayState,
   onOpenDatasheet,
   onUpdateUnit,
@@ -551,6 +553,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({
           isPlayMode={isPlayMode}
           playState={playState}
           onStepPlayRemaining={onStepPlayRemaining}
+          onSetPlayRemaining={onSetPlayRemaining}
           onUpdateUnit={onUpdateUnit}
           onSetWarlord={onSetWarlord}
           isOpen={isDatasheetOpen}
