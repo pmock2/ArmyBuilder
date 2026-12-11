@@ -1114,5 +1114,26 @@ export interface ArmyRoster {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  lastViewedAt?: string;
+}
+
+export function getRosterLastViewedMs(
+  roster: Pick<ArmyRoster, 'lastViewedAt' | 'updatedAt' | 'createdAt'>
+): number {
+  const candidates = [roster.lastViewedAt, roster.updatedAt, roster.createdAt];
+  for (const value of candidates) {
+    if (!value) continue;
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return 0;
+}
+
+export function sortRostersByMostRecent(rosters: ArmyRoster[]): ArmyRoster[] {
+  return [...rosters].sort((a, b) => {
+    const diff = getRosterLastViewedMs(b) - getRosterLastViewedMs(a);
+    if (diff !== 0) return diff;
+    return a.name.localeCompare(b.name);
+  });
 }
 
