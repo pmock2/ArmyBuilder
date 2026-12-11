@@ -76,7 +76,11 @@ function buildRosterSummaryForAi(
   lines.push(`Battle Size: ${roster.battleSize} | Points: ${validation.totalPoints}/${validation.pointsLimit} | Detachment Points: ${validation.totalDP}/${validation.dpLimit}`);
 
   if (factionData?.armyRules && factionData.armyRules.length > 0) {
-    lines.push(`Army Ability: ${factionData.armyRules.map((r) => r.name).join(', ')}`);
+    lines.push(
+      `Army Rules: ${factionData.armyRules
+        .map((r) => `${r.name}: ${r.description.replace(/\s+/g, ' ').slice(0, 650)}`)
+        .join(' | ')}`
+    );
   }
 
   if (roster.detachments.length > 0) {
@@ -147,25 +151,26 @@ export async function evaluateRosterWithAi(
   const rosterSummary = buildRosterSummaryForAi(roster, validation, factionData);
   const metaSummary = await getMetaFactionSummary(roster.factionId);
 
-  // Pull brief 11e rules reminder if cached/available (e.g. Force Dispositions / 11e differences)
-  let keywordsHint = '';
+  let hasKeywordsCompendium = false;
   try {
     const kws = await loadKeywordsCompendium();
-    if (kws.length > 0) {
-      keywordsHint = `Note: This roster is built for Warhammer 40,000 11th Edition (uses Detachment Points instead of CP, Force Dispositions, multiple Detachments when within DP limit).`;
-    }
+    hasKeywordsCompendium = kws.length > 0;
   } catch {
     // Non-fatal
   }
+
+  const keywordsHint = `Note: This roster is built for Warhammer 40,000 11th Edition (Detachment Points, Force Dispositions, multiple Detachments within DP limit; Hidden rule for INFANTRY/BEASTS/SWARM in terrain with 15" detection / 12" Gone to Ground; Obscuring terrain for deploying Vehicles/Monsters out of LoS; Benefit of Cover worsens BS by 1; Stealth grants Benefit of Cover).${
+    hasKeywordsCompendium ? ' Core 11e keyword interactions apply.' : ''
+  }`;
 
   const systemInstruction = `You are a veteran Warhammer 40,000 11th Edition competitive coach and list-building analyst.
 Evaluate the user's current army list with concise, high-signal, easy-to-scan Markdown formatting.
 
 Areas you CAN cover (ONLY include the ones genuinely warranted by THIS specific list — skip any section that isn't needed):
 - **Overall Verdict** (1 short 1–2 sentence summary of competitiveness/gameplan)
-- **Strengths & Weaknesses** (anti-tank vs anti-infantry, durability, scoring, screening, mobility)
+- **Strengths & Weaknesses** (anti-tank vs anti-infantry, durability, scoring, screening, mobility, Hidden/terrain play)
 - **Competitiveness** (casual vs tuned vs GT-ready pacing and meta fit)
-- **Synergies** (detachment interactions, Leader/Support pairings, Force Disposition, enhancement/weapon combos)
+- **Synergies** (Army Rule & detachment interactions, Leader/Support pairings, Force Disposition, enhancement/weapon combos)
 - **Potential Issues** (unattached Leaders/Characters without bodyguards, illegalities, wasted points, matchup traps)
 - **Suggestions** (concrete trims, swaps, attachments, or wargear tweaks)
 
