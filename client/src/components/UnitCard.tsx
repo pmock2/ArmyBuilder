@@ -105,12 +105,16 @@ export const UnitCard: React.FC<UnitCardProps> = ({
       : getUnitTotalPts(unit, allUnitsInRoster);
 
   const leaderUnitEnhancement =
-    attachedLeader?.enhancement && doesEnhancementAffectLedUnit(attachedLeader.enhancement)
+    attachedLeader?.enhancement &&
+    doesEnhancementAffectLedUnit(attachedLeader.enhancement) &&
+    !(isPlayMode && isUnitDestroyedInPlay(attachedLeader, playState, allUnitsInRoster))
       ? { enhancement: attachedLeader.enhancement, leaderName: attachedLeader.name }
       : null;
 
   const supportUnitEnhancement =
-    attachedSupport?.enhancement && doesEnhancementAffectLedUnit(attachedSupport.enhancement)
+    attachedSupport?.enhancement &&
+    doesEnhancementAffectLedUnit(attachedSupport.enhancement) &&
+    !(isPlayMode && isUnitDestroyedInPlay(attachedSupport, playState, allUnitsInRoster))
       ? { enhancement: attachedSupport.enhancement, leaderName: attachedSupport.name }
       : null;
 

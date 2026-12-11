@@ -1685,7 +1685,15 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                           const apStat = computeModifiedStat(w.AP, 'AP', mods, weaponType, w.keywords);
                           const dStat = computeModifiedStat(w.D, 'D', mods, weaponType, w.keywords);
                           const addedKws = mods
-                            .filter((m) => m.mod.target === weaponType && m.mod.stat === 'keywords' && m.mod.type === 'append')
+                            .filter((m) => {
+                              if (m.mod.target !== weaponType || m.mod.stat !== 'keywords' || m.mod.type !== 'append') {
+                                return false;
+                              }
+                              if (m.mod.requiredWeaponKeyword) {
+                                return (w.keywords || '').toLowerCase().includes(m.mod.requiredWeaponKeyword.toLowerCase());
+                              }
+                              return true;
+                            })
                             .map((m) => ({ kw: String(m.mod.value), source: m.source }));
                           const weaponSource = dm.equipped.weaponSourceMap[w.name];
 
