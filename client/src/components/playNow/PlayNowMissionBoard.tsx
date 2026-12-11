@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Info,
   Dices,
@@ -17,6 +17,7 @@ import {
   Radio,
   Clock
 } from 'lucide-react';
+import { ArmyRoster } from '../../types/roster';
 import {
   MissionDeckData,
   PlayerSide,
@@ -35,11 +36,13 @@ import { useBackNavigation } from '../../utils/backNavigation';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { PlayNowLinkModal } from './PlayNowLiveModal';
+import { PlayNowRosterPickerModal } from './PlayNowRosterPickerModal';
 import { PlayNowSelect } from './PlayNowSelect';
 
 interface PlayNowMissionBoardProps {
   game: SavedGame;
   deck: MissionDeckData;
+  rosters?: ArmyRoster[];
   onUpdateGame: (next: SavedGame) => void;
   onFinishBattle: (finalGame: SavedGame) => void;
   onAbandonOrExit: () => void;
@@ -65,6 +68,7 @@ function getFutureUnlockLabel(timing: PrimaryScoringControl['timing'], currentRo
 export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   game,
   deck,
+  rosters = [],
   onUpdateGame,
   onFinishBattle,
   onAbandonOrExit,
@@ -80,11 +84,40 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string; fluff?: string } | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [rosterPickerOpen, setRosterPickerOpen] = useState(false);
   const [earlyFinishConfirmOpen, setEarlyFinishConfirmOpen] = useState(false);
   const [photoPromptRound, setPhotoPromptRound] = useState<number | null>(null);
   const [pendingActionAfterPhoto, setPendingActionAfterPhoto] = useState<'next-round' | 'finish' | null>(null);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  const linkedRoster = useMemo(
+    () => (game.player.rosterId ? rosters.find((r) => r.id === game.player.rosterId) || null : null),
+    [rosters, game.player.rosterId]
+  );
+
+  const handleSelectMyRoster = (rosterId: string, openAfterSelect = false) => {
+    const picked = rosters.find((r) => r.id === rosterId);
+    if (!picked) return;
+    const nextGame: SavedGame = {
+      ...game,
+      player: {
+        ...game.player,
+        rosterId: picked.id,
+        rosterSnapshot: picked,
+        ...(!game.isDoubles
+          ? {
+              rosterName: picked.name,
+              factionName: picked.subFactionName || picked.factionName
+            }
+          : {})
+      }
+    };
+    onUpdateGame(nextGame);
+    if (openAfterSelect && onOpenMyArmyPlayMode) {
+      onOpenMyArmyPlayMode(picked.id);
+    }
+  };
 
   const round = game.currentRound;
 
@@ -994,16 +1027,22 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                 <span className="hidden sm:inline">{game.liveSync ? game.liveSync.roomCode : 'Link'}</span>
               </button>
             )}
-            {game.player.rosterId && onOpenMyArmyPlayMode && (
+            {onOpenMyArmyPlayMode && (linkedRoster || rosters.length > 0) && (
               <button
                 type="button"
-                onClick={() => onOpenMyArmyPlayMode(game.player.rosterId!)}
+                onClick={() => {
+                  if (linkedRoster) {
+                    onOpenMyArmyPlayMode(linkedRoster.id);
+                  } else {
+                    setRosterPickerOpen(true);
+                  }
+                }}
                 className="btn-theme-primary px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 shrink-0"
-                title="Open your army list in Play Mode"
+                title={linkedRoster ? 'Open your army list in Play Mode' : 'Select your army list to view in Play Mode'}
               >
                 <Shield className="w-3.5 h-3.5" />
                 <span className="sm:hidden">Army</span>
-                <span className="hidden sm:inline">My Army</span>
+                <span className="hidden sm:inline">{linkedRoster ? 'My Army' : 'Select Army'}</span>
               </button>
             )}
             <button
@@ -1182,12 +1221,26 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           isOpen={linkModalOpen}
           onClose={() => setLinkModalOpen(false)}
           game={game}
+          rosters={rosters}
           syncStatus={liveSyncStatus}
           opponentConnected={liveOpponentConnected}
           connectedCount={liveConnectedCount}
           maxPlayers={liveMaxPlayers}
           onRoomCreated={onRoomCreated}
           onUnlinkRoom={onUnlinkRoom}
+          onSelectMyRoster={(id) => handleSelectMyRoster(id, false)}
+        />
+      )}
+
+      {rosters.length > 0 && (
+        <PlayNowRosterPickerModal
+          isOpen={rosterPickerOpen}
+          onClose={() => setRosterPickerOpen(false)}
+          rosters={rosters}
+          selectedRosterId={linkedRoster?.id || ''}
+          onSelectRoster={(id) => handleSelectMyRoster(id, true)}
+          title="Select Your Army List"
+          accent="sky"
         />
       )}
 

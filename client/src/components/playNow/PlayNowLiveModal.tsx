@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { X, Radio, Copy, Check, QrCode, Loader2, Unlink, Camera, Wifi, WifiOff } from 'lucide-react';
+import { X, Radio, Copy, Check, QrCode, Loader2, Unlink, Camera, Wifi, WifiOff, Shield, ChevronDown } from 'lucide-react';
+import { ArmyRoster } from '../../types/roster';
 import { SavedGame } from '../../types/playNow';
 import {
   createLiveGameRoom,
@@ -11,34 +12,45 @@ import {
 } from '../../utils/playNowLiveSync';
 import { generateQRCode, qrToSvgDataUrl } from '../../utils/qrCode';
 import { detectQRFromVideoFrame } from '../../utils/qrScanner';
+import { PlayNowRosterPickerModal } from './PlayNowRosterPickerModal';
 
 interface PlayNowLinkModalProps {
   isOpen: boolean;
   onClose: () => void;
   game: SavedGame;
+  rosters?: ArmyRoster[];
   syncStatus: 'connecting' | 'connected' | 'offline';
   opponentConnected: boolean;
   connectedCount?: number;
   maxPlayers?: number;
   onRoomCreated: (roomCode: string) => void;
   onUnlinkRoom: () => void;
+  onSelectMyRoster?: (rosterId: string) => void;
 }
 
 export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
   isOpen,
   onClose,
   game,
+  rosters = [],
   syncStatus,
   opponentConnected,
   connectedCount = 1,
   maxPlayers,
   onRoomCreated,
-  onUnlinkRoom
+  onUnlinkRoom,
+  onSelectMyRoster
 }) => {
   const effectiveMaxPlayers = maxPlayers || (game.isDoubles ? 4 : 2);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [rosterPickerOpen, setRosterPickerOpen] = useState(false);
+
+  const linkedRoster = useMemo(
+    () => (game.player.rosterId ? rosters.find((r) => r.id === game.player.rosterId) || null : null),
+    [rosters, game.player.rosterId]
+  );
 
   const roomCode = game.liveSync?.roomCode || '';
   const qrDataUrl = useMemo(() => {
@@ -193,6 +205,30 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
                 </div>
               )}
 
+              {/* Linked Army Selector */}
+              {rosters.length > 0 && onSelectMyRoster && (
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-theme-bg border border-theme-border-subtle">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Shield className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-theme-text-muted">
+                        Your Army List
+                      </div>
+                      <div className="text-xs font-bold text-theme-text truncate">
+                        {linkedRoster ? linkedRoster.name : 'None selected'}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRosterPickerOpen(true)}
+                    className="btn-theme-secondary px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0"
+                  >
+                    {linkedRoster ? 'Switch' : 'Select'}
+                  </button>
+                </div>
+              )}
+
               {/* Disconnect */}
               <div className="pt-2 border-t border-theme-border-subtle flex items-center justify-between gap-2">
                 <button
@@ -218,29 +254,69 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
           )}
         </div>
       </div>
+
+      {rosters.length > 0 && onSelectMyRoster && (
+        <PlayNowRosterPickerModal
+          isOpen={rosterPickerOpen}
+          onClose={() => setRosterPickerOpen(false)}
+          rosters={rosters}
+          selectedRosterId={linkedRoster?.id || ''}
+          onSelectRoster={onSelectMyRoster}
+          title="Select Your Army List"
+          accent="sky"
+        />
+      )}
     </div>
   );
 };
 
+function findSuggestedRosterId(
+  rosters: ArmyRoster[],
+  preview: LiveRoomPreview,
+  team: 'host' | 'guest'
+): string {
+  if (rosters.length === 0) return '';
+  if (rosters.length === 1) return rosters[0].id;
+  const targetFaction = (team === 'host' ? preview.team1Faction : preview.team2Faction || '').toLowerCase();
+  if (!targetFaction) return '';
+  const matches = rosters.filter((r) => {
+    const sub = (r.subFactionName || '').toLowerCase();
+    const main = (r.factionName || '').toLowerCase();
+    return (sub && targetFaction.includes(sub)) || (main && targetFaction.includes(main));
+  });
+  return matches.length === 1 ? matches[0].id : '';
+}
+
 interface PlayNowJoinLiveModalProps {
   isOpen: boolean;
   onClose: () => void;
+  rosters: ArmyRoster[];
   onJoinedGame: (game: SavedGame) => void;
 }
 
 export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
   isOpen,
   onClose,
+  rosters,
   onJoinedGame
 }) => {
   const [codeInput, setCodeInput] = useState('');
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
   const [scanning, setScanning] = useState(false);
-  const [doublesPreview, setDoublesPreview] = useState<LiveRoomPreview | null>(null);
+  const [roomPreview, setRoomPreview] = useState<LiveRoomPreview | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<'host' | 'guest'>('guest');
+  const [selectedRosterId, setSelectedRosterId] = useState('');
+  const [manualRosterPick, setManualRosterPick] = useState(false);
+  const [rosterPickerOpen, setRosterPickerOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  const selectedRoster = useMemo(
+    () => rosters.find((r) => r.id === selectedRosterId) || null,
+    [rosters, selectedRosterId]
+  );
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -255,12 +331,16 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
       stopCamera();
       setError('');
       setCodeInput('');
-      setDoublesPreview(null);
+      setRoomPreview(null);
+      setSelectedTeam('guest');
+      setSelectedRosterId('');
+      setManualRosterPick(false);
+      setRosterPickerOpen(false);
     }
     return () => stopCamera();
   }, [isOpen]);
 
-  const performJoin = async (rawCode: string, chosenTeam?: 'host' | 'guest') => {
+  const lookupRoom = async (rawCode: string) => {
     const clean = normalizeRoomCode(rawCode);
     if (clean.length !== 6) {
       setError('Enter a 6-character room code.');
@@ -270,15 +350,27 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
     setJoining(true);
     setError('');
     try {
-      if (!chosenTeam) {
-        const preview = await peekLiveGameRoom(clean);
-        if (preview.isDoubles) {
-          setDoublesPreview(preview);
-          setJoining(false);
-          return;
-        }
+      const preview = await peekLiveGameRoom(clean);
+      const defaultTeam = preview.existingTeam || 'guest';
+      setRoomPreview(preview);
+      setSelectedTeam(defaultTeam);
+      if (!manualRosterPick) {
+        setSelectedRosterId(findSuggestedRosterId(rosters, preview, defaultTeam));
       }
-      const joined = await joinLiveGameRoom(clean, chosenTeam);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not find live room.');
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  const confirmJoin = async () => {
+    if (!roomPreview) return;
+    setJoining(true);
+    setError('');
+    try {
+      const chosenTeam = roomPreview.isDoubles ? selectedTeam : roomPreview.existingTeam || 'guest';
+      const joined = await joinLiveGameRoom(roomPreview.roomCode, chosenTeam, selectedRoster);
       onJoinedGame(joined);
       onClose();
     } catch (err) {
@@ -314,7 +406,7 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
             const code = normalizeRoomCode(raw);
             if (code.length === 6) {
               setCodeInput(code);
-              performJoin(code);
+              lookupRoom(code);
               return;
             }
           }
@@ -362,51 +454,155 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
         </div>
 
         <div className="p-4 space-y-3">
-          {doublesPreview ? (
+          {roomPreview ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-mono font-bold text-emerald-300">
-                  Doubles Room • {doublesPreview.roomCode}
+                  {roomPreview.isDoubles ? 'Doubles Room' : 'Live Room'} • {roomPreview.roomCode}
                 </span>
                 <span className="font-mono text-theme-text-muted">
-                  {doublesPreview.connectedCount}/{doublesPreview.maxPlayers} connected
+                  {roomPreview.connectedCount}/{roomPreview.maxPlayers} connected
                 </span>
               </div>
-              <p className="text-xs text-theme-text-secondary">
-                Choose which team you&apos;re playing on so the scoreboard matches your perspective:
-              </p>
-              <div className="space-y-2">
+
+              {roomPreview.isDoubles ? (
+                <>
+                  <p className="text-xs text-theme-text-secondary">
+                    Choose which team you&apos;re playing on so the scoreboard matches your perspective:
+                  </p>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={joining}
+                      onClick={() => {
+                        setSelectedTeam('host');
+                        if (!manualRosterPick) {
+                          setSelectedRosterId(findSuggestedRosterId(rosters, roomPreview, 'host'));
+                        }
+                      }}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 disabled:opacity-50 ${
+                        selectedTeam === 'host'
+                          ? 'border-sky-400 bg-sky-950/55'
+                          : 'border-sky-500/40 bg-sky-950/25 hover:bg-sky-950/45'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-sky-200 truncate">{roomPreview.team1Name}</div>
+                        <div className="text-[11px] text-theme-text-muted truncate">{roomPreview.team1Faction}</div>
+                      </div>
+                      {selectedTeam === 'host' && <Check className="w-4 h-4 text-sky-300 shrink-0" />}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={joining}
+                      onClick={() => {
+                        setSelectedTeam('guest');
+                        if (!manualRosterPick) {
+                          setSelectedRosterId(findSuggestedRosterId(rosters, roomPreview, 'guest'));
+                        }
+                      }}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 disabled:opacity-50 ${
+                        selectedTeam === 'guest'
+                          ? 'border-rose-400 bg-rose-950/55'
+                          : 'border-rose-500/40 bg-rose-950/25 hover:bg-rose-950/45'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-rose-200 truncate">{roomPreview.team2Name}</div>
+                        <div className="text-[11px] text-theme-text-muted truncate">{roomPreview.team2Faction}</div>
+                      </div>
+                      {selectedTeam === 'guest' && <Check className="w-4 h-4 text-rose-300 shrink-0" />}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-xl border border-theme-border-subtle bg-theme-bg/80 px-3 py-2.5 space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-sky-300 truncate">{roomPreview.team1Name}</span>
+                    <span className="text-[11px] text-theme-text-muted truncate">{roomPreview.team1Faction}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-rose-300 truncate">{roomPreview.team2Name} (You)</span>
+                    <span className="text-[11px] text-theme-text-muted truncate">{roomPreview.team2Faction}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Army List Selector */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-theme-text-muted flex items-center gap-1">
+                    <Shield className="w-3 h-3 text-sky-400" />
+                    <span>Your Army List</span>
+                  </label>
+                  {selectedRoster && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRosterId('');
+                        setManualRosterPick(true);
+                      }}
+                      className="text-[11px] text-theme-text-muted hover:text-theme-text"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
-                  disabled={joining}
-                  onClick={() => performJoin(doublesPreview.roomCode, 'host')}
-                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-sky-500/50 bg-sky-950/35 hover:bg-sky-950/55 transition-colors disabled:opacity-50"
+                  disabled={rosters.length === 0 || joining}
+                  onClick={() => setRosterPickerOpen(true)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-theme-bg border border-theme-border hover:border-sky-400/70 text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-50"
                 >
-                  <div className="text-xs font-bold text-sky-200">{doublesPreview.team1Name}</div>
-                  <div className="text-[11px] text-theme-text-muted truncate">{doublesPreview.team1Faction}</div>
-                </button>
-                <button
-                  type="button"
-                  disabled={joining}
-                  onClick={() => performJoin(doublesPreview.roomCode, 'guest')}
-                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-rose-500/50 bg-rose-950/35 hover:bg-rose-950/55 transition-colors disabled:opacity-50"
-                >
-                  <div className="text-xs font-bold text-rose-200">{doublesPreview.team2Name}</div>
-                  <div className="text-[11px] text-theme-text-muted truncate">{doublesPreview.team2Faction}</div>
+                  {selectedRoster ? (
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-bold text-theme-text truncate">
+                        {selectedRoster.name}
+                      </div>
+                      <div className="text-[11px] text-theme-text-muted truncate">
+                        {selectedRoster.subFactionName || selectedRoster.factionName}
+                        {selectedRoster.detachments?.[0]?.name ? ` • ${selectedRoster.detachments[0].name}` : ''}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-theme-text-muted">
+                      {rosters.length === 0
+                        ? 'No saved army lists on this device'
+                        : 'Select your army list (optional)...'}
+                    </span>
+                  )}
+                  <ChevronDown className="w-4 h-4 text-theme-text-muted shrink-0" />
                 </button>
               </div>
+
               {error && (
                 <p className="text-xs text-red-400 bg-red-950/40 border border-red-500/40 rounded-lg px-3 py-2">
                   {error}
                 </p>
               )}
-              <button
-                type="button"
-                onClick={() => setDoublesPreview(null)}
-                className="btn-theme-secondary w-full py-2 rounded-xl text-xs font-semibold"
-              >
-                Back
-              </button>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={joining}
+                  onClick={() => {
+                    setRoomPreview(null);
+                    setError('');
+                  }}
+                  className="btn-theme-secondary px-3.5 py-2 rounded-xl text-xs font-semibold"
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  disabled={joining}
+                  onClick={confirmJoin}
+                  className="btn-theme-primary flex-1 px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                >
+                  {joining && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{joining ? 'Joining...' : 'Join Battle'}</span>
+                </button>
+              </div>
             </div>
           ) : scanning ? (
             <div className="space-y-2">
@@ -436,7 +632,7 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
                     if (error) setError('');
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && codeInput.length === 6) performJoin(codeInput);
+                    if (e.key === 'Enter' && codeInput.length === 6) lookupRoom(codeInput);
                   }}
                   maxLength={6}
                   placeholder="ABC123"
@@ -456,13 +652,13 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
             </>
           )}
 
-          {error && (
+          {error && !roomPreview && (
             <p className="text-xs text-red-400 bg-red-950/40 border border-red-500/40 rounded-lg px-3 py-2">
               {error}
             </p>
           )}
 
-          {!scanning && !doublesPreview && (
+          {!scanning && !roomPreview && (
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
@@ -473,17 +669,32 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => performJoin(codeInput)}
+                onClick={() => lookupRoom(codeInput)}
                 disabled={joining || codeInput.length !== 6}
                 className="btn-theme-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
               >
                 {joining && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{joining ? 'Joining...' : 'Join Game'}</span>
+                <span>{joining ? 'Checking...' : 'Next'}</span>
               </button>
             </div>
           )}
         </div>
       </div>
+
+      {rosters.length > 0 && (
+        <PlayNowRosterPickerModal
+          isOpen={rosterPickerOpen}
+          onClose={() => setRosterPickerOpen(false)}
+          rosters={rosters}
+          selectedRosterId={selectedRosterId}
+          onSelectRoster={(id) => {
+            setSelectedRosterId(id);
+            setManualRosterPick(true);
+          }}
+          title="Select Your Army List"
+          accent="sky"
+        />
+      )}
     </div>
   );
 };

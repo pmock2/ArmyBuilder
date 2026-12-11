@@ -15,6 +15,7 @@ import {
   TrendingUp,
   History
 } from 'lucide-react';
+import { ArmyRoster } from '../../types/roster';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
 import { computeGameTotals, formatDurationLabel, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
 import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
@@ -24,6 +25,7 @@ import { useBackNavigation } from '../../utils/backNavigation';
 
 interface PlayNowHistoryProps {
   deck: MissionDeckData;
+  rosters: ArmyRoster[];
   activeGame: SavedGame | null;
   savedGames: SavedGame[];
   onStartNewGame: () => void;
@@ -52,6 +54,7 @@ function formatGameDate(iso?: string): string {
 
 export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
   deck,
+  rosters,
   activeGame,
   savedGames,
   onStartNewGame,
@@ -443,6 +446,7 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
       <PlayNowJoinLiveModal
         isOpen={joinLiveOpen}
         onClose={() => setJoinLiveOpen(false)}
+        rosters={rosters}
         onJoinedGame={onJoinLiveGame}
       />
     </div>
