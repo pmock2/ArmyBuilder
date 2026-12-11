@@ -137,7 +137,8 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
             rosterB,
             baseReport,
             factionA,
-            factionB
+            factionB,
+            activeSettings
           );
           if (runId !== runCounterRef.current) return;
 
@@ -359,13 +360,14 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                   setSettings(next);
                   if (report) executeSimulation(false, next);
                 }}
+                title="Models 11e Hidden (12&quot; Gone to Ground / 15&quot; detection), Out-of-LoS deployment for Vehicles/Monsters, and Benefit of Cover (-1 BS)"
                 className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                   settings.coverMode === 'standard'
                     ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                     : 'text-theme-text-secondary hover:text-theme-text'
                 }`}
               >
-                11e Ruins Cover
+                11e Terrain &amp; Hidden
               </button>
               <button
                 type="button"
@@ -730,7 +732,9 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                   Turn-by-Turn Battle Attrition (Rounds 1–4)
                 </h3>
                 <p className="text-[11px] text-theme-text-secondary">
-                  Tracks movement across {settings.startingGap}&quot;, Turn 1 ranged trading, and Turn 2+ Melta &amp; Melee collisions
+                  {settings.coverMode === 'standard'
+                    ? `Assumes Vehicles/Monsters deploy out of LoS, eligible Infantry/Beasts/Swarms deploy Hidden (12" Gone to Ground / 15" detect), and Benefit of Cover (-1 BS) across ${settings.startingGap}"`
+                    : `Open board line-of-sight across ${settings.startingGap}" — Turn 1 shooting, Turn 2+ Melta & Melee collisions`}
                 </p>
               </div>
 
