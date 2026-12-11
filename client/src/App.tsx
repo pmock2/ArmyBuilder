@@ -4,7 +4,7 @@ import { FactionDetail, FactionSummary } from './types/faction';
 import factionsIndexData from './data/factions_index.json';
 import { clearShareImportFromUrl, decodeShareCodeToRoster, extractShareCodeFromInput } from './utils/rosterShareCodec';
 import { getSpecialUnitsForFaction } from './data/specialUnits';
-import { loadAllRosters, saveRoster, deleteRoster, duplicateRoster, loadActiveRosterId, saveActiveRosterId, loadPlayMode, savePlayMode } from './utils/storage';
+import { loadAllRosters, saveRoster, markRosterViewed, deleteRoster, duplicateRoster, loadActiveRosterId, saveActiveRosterId, loadPlayMode, savePlayMode } from './utils/storage';
 import { validateClientRoster, BATTLE_SIZE_CONFIGS } from './utils/validator';
 import { LandingPage } from './components/LandingPage';
 import CreateArmyModal from './components/CreateArmyModal';
@@ -128,6 +128,8 @@ export const App: React.FC = () => {
     saveActiveRosterId(activeRoster?.id || null);
     setActiveDatasheetUnitId(null);
     if (activeRoster?.id) {
+      markRosterViewed(activeRoster.id);
+      setRosters(loadAllRosters());
       setPlayState(loadRosterPlayState(activeRoster.id));
       setArmyRuleState(loadArmyRulePlayState(activeRoster.id));
     } else {
@@ -176,9 +178,9 @@ export const App: React.FC = () => {
         setIsAiEvaluatorOpen(false);
         setIsFeedbackOpen(false);
 
-        const updated = saveRoster(roster);
+        const updated = saveRoster(roster, { markViewed: true });
         setRosters(updated);
-        setActiveRoster(roster);
+        setActiveRoster(updated.find((r) => r.id === roster.id) || roster);
         setUrlImportWarnings(warnings);
       } catch (err: any) {
         if (cancelled || attemptId !== activeAttempt) return;
@@ -313,7 +315,7 @@ export const App: React.FC = () => {
         });
 
         if (rosterChanged) {
-          saveRoster({ ...r, detachments: nextDets, units: nextUnits });
+          saveRoster({ ...r, detachments: nextDets, units: nextUnits }, { preserveTimestamps: true });
           anyUpdated = true;
         }
       }
@@ -480,7 +482,7 @@ export const App: React.FC = () => {
           units: hydratedUnits
         };
         setActiveRoster(updatedRoster);
-        setRosters(saveRoster(updatedRoster));
+        setRosters(saveRoster(updatedRoster, { preserveTimestamps: true }));
       }
     };
 
@@ -537,9 +539,9 @@ export const App: React.FC = () => {
   };
 
   const handleCreateNewRoster = (newRoster: ArmyRoster) => {
-    const updated = saveRoster(newRoster);
+    const updated = saveRoster(newRoster, { markViewed: true });
     setRosters(updated);
-    setActiveRoster(newRoster);
+    setActiveRoster(updated.find((r) => r.id === newRoster.id) || newRoster);
     setIsCreateModalOpen(false);
   };
 
@@ -559,9 +561,9 @@ export const App: React.FC = () => {
   };
 
   const handleImportRoster = (imported: ArmyRoster) => {
-    const updated = saveRoster(imported);
+    const updated = saveRoster(imported, { markViewed: true });
     setRosters(updated);
-    setActiveRoster(imported);
+    setActiveRoster(updated.find((r) => r.id === imported.id) || imported);
   };
 
   const handleUpdateBattleSize = (size: BattleSize) => {
@@ -1054,9 +1056,10 @@ export const App: React.FC = () => {
   };
 
   const handleOpenArmyFromPlayNow = (rosterId: string) => {
+    const viewed = markRosterViewed(rosterId);
     const all = loadAllRosters();
     setRosters(all);
-    const found = all.find((r) => r.id === rosterId);
+    const found = viewed || all.find((r) => r.id === rosterId);
     if (!found) return;
     setReturnToPlayNow(true);
     setDoublesAnchorId(found.doublesEnabled && found.partnerRosterId ? found.id : null);
@@ -1177,10 +1180,14 @@ export const App: React.FC = () => {
           rosters={rosters}
           onCreateNew={() => setIsCreateModalOpen(true)}
           onSelectRoster={(r) => {
+            const viewed = markRosterViewed(r.id);
+            if (viewed) {
+              setRosters(loadAllRosters());
+            }
             setReturnToPlayNow(false);
             setLandingInitialNav('armies');
             setAutoResumePlayNow(false);
-            setActiveRoster(r);
+            setActiveRoster(viewed || r);
           }}
           onDuplicateRoster={handleDuplicateRoster}
           onDeleteRoster={handleDeleteRoster}

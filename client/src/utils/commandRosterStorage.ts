@@ -1,9 +1,10 @@
 import factionsIndexData from '../data/factions_index.json';
 import { FactionSummary } from '../types/faction';
-import { ArmyRoster } from '../types/roster';
+import { ArmyRoster, getRosterLastViewedMs, sortRostersByMostRecent } from '../types/roster';
 import { AppTheme } from './themeStorage';
 
 export const FACTION_GROUP_PREFS_STORAGE_KEY = 'wh40k_11e_command_roster_faction_prefs';
+export const FACTION_PREFS_UPDATED_EVENT = 'wh40k-faction-prefs-updated';
 
 export interface FactionGroupPrefs {
   order: string[];
@@ -72,6 +73,24 @@ export function saveFactionGroupPrefs(prefs: FactionGroupPrefs): void {
   }
 }
 
+export function bumpFactionGroupToTop(roster: ArmyRoster): void {
+  const { key } = getFactionGroupInfo(roster);
+  if (!key) return;
+  const prefs = loadFactionGroupPrefs();
+  if (prefs.order.length === 0) {
+    return;
+  }
+  if (prefs.order[0] === key) return;
+  const nextOrder = [key, ...prefs.order.filter((k) => k !== key)];
+  saveFactionGroupPrefs({
+    ...prefs,
+    order: nextOrder
+  });
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(FACTION_PREFS_UPDATED_EVENT));
+  }
+}
+
 export function groupRostersByFaction(rosters: ArmyRoster[], order: string[]): FactionGroup[] {
   const map = new Map<string, FactionGroup>();
 
@@ -85,6 +104,11 @@ export function groupRostersByFaction(rosters: ArmyRoster[], order: string[]): F
     }
   }
 
+  const groups = Array.from(map.values()).map((group) => ({
+    ...group,
+    rosters: sortRostersByMostRecent(group.rosters)
+  }));
+
   const orderIndex = new Map<string, number>();
   order.forEach((key, idx) => {
     if (!orderIndex.has(key)) {
@@ -92,7 +116,12 @@ export function groupRostersByFaction(rosters: ArmyRoster[], order: string[]): F
     }
   });
 
-  const groups = Array.from(map.values());
+  const groupLastViewedMs = new Map<string, number>();
+  groups.forEach((g) => {
+    const latest = g.rosters.length > 0 ? getRosterLastViewedMs(g.rosters[0]) : 0;
+    groupLastViewedMs.set(g.key, latest);
+  });
+
   const firstSeenIndex = new Map<string, number>();
   groups.forEach((g, idx) => firstSeenIndex.set(g.key, idx));
 
@@ -102,6 +131,8 @@ export function groupRostersByFaction(rosters: ArmyRoster[], order: string[]): F
     if (idxA !== undefined && idxB !== undefined) return idxA - idxB;
     if (idxA !== undefined) return -1;
     if (idxB !== undefined) return 1;
+    const recentDiff = (groupLastViewedMs.get(b.key) ?? 0) - (groupLastViewedMs.get(a.key) ?? 0);
+    if (recentDiff !== 0) return recentDiff;
     return (firstSeenIndex.get(a.key) ?? 0) - (firstSeenIndex.get(b.key) ?? 0);
   });
 

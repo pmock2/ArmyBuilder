@@ -26,7 +26,7 @@ import {
   isVibrationSupported,
   triggerHaptic
 } from '../utils/haptics';
-import { ArmyRoster } from '../types/roster';
+import { ArmyRoster, sortRostersByMostRecent } from '../types/roster';
 import {
   AppTheme,
   DEFAULT_THEMES,
@@ -825,7 +825,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <p className="text-xs text-theme-text-muted">No saved army lists.</p>
             ) : (
               <div className="space-y-2">
-                {rosters.map((r) => (
+                {sortRostersByMostRecent(rosters).map((r) => (
                   <div
                     key={r.id}
                     className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-theme-card border border-theme-border-subtle"

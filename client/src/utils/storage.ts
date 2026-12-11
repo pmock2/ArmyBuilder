@@ -1,4 +1,5 @@
-import { ArmyRoster } from '../types/roster';
+import { ArmyRoster, getRosterLastViewedMs, sortRostersByMostRecent } from '../types/roster';
+import { bumpFactionGroupToTop } from './commandRosterStorage';
 import { clearRosterPlayState } from './playTracking';
 import { getExportableCustomTheme, sanitizeAppTheme } from './themeStorage';
 
@@ -50,19 +51,36 @@ export function loadAllRosters(): ArmyRoster[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return sortRostersByMostRecent(parsed);
   } catch (err) {
     console.error('Failed to load rosters from localStorage:', err);
     return [];
   }
 }
 
-export function saveRoster(roster: ArmyRoster): ArmyRoster[] {
+export interface SaveRosterOptions {
+  preserveTimestamps?: boolean;
+  markViewed?: boolean;
+}
+
+export function saveRoster(roster: ArmyRoster, options: SaveRosterOptions = {}): ArmyRoster[] {
   const current = loadAllRosters();
   const idx = current.findIndex(r => r.id === roster.id);
+  const now = new Date().toISOString();
+  const existing = idx >= 0 ? current[idx] : undefined;
+
   const updatedRoster: ArmyRoster = {
     ...roster,
-    updatedAt: new Date().toISOString()
+    updatedAt: options.preserveTimestamps
+      ? roster.updatedAt || existing?.updatedAt || now
+      : now,
+    lastViewedAt: options.markViewed
+      ? now
+      : options.preserveTimestamps
+      ? roster.lastViewedAt ?? existing?.lastViewedAt
+      : now
   };
 
   if (idx >= 0) {
@@ -71,16 +89,46 @@ export function saveRoster(roster: ArmyRoster): ArmyRoster[] {
     current.unshift(updatedRoster);
   }
 
+  const sorted = sortRostersByMostRecent(current);
+
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
   } catch (err) {
     console.error('Failed to save roster to localStorage:', err);
   }
-  return current;
+
+  if (options.markViewed) {
+    bumpFactionGroupToTop(updatedRoster);
+  }
+
+  return sorted;
+}
+
+export function markRosterViewed(rosterId: string): ArmyRoster | null {
+  const current = loadAllRosters();
+  const idx = current.findIndex(r => r.id === rosterId);
+  if (idx < 0) return null;
+
+  const now = new Date().toISOString();
+  const updatedRoster: ArmyRoster = {
+    ...current[idx],
+    lastViewedAt: now
+  };
+  current[idx] = updatedRoster;
+
+  const sorted = sortRostersByMostRecent(current);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
+  } catch (err) {
+    console.error('Failed to mark roster as viewed in localStorage:', err);
+  }
+
+  bumpFactionGroupToTop(updatedRoster);
+  return updatedRoster;
 }
 
 export function deleteRoster(rosterId: string): ArmyRoster[] {
-  const current = loadAllRosters().filter(r => r.id !== rosterId);
+  const current = sortRostersByMostRecent(loadAllRosters().filter(r => r.id !== rosterId));
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
     if (loadActiveRosterId() === rosterId) {
@@ -98,15 +146,19 @@ export function duplicateRoster(rosterId: string): ArmyRoster | null {
   const original = current.find(r => r.id === rosterId);
   if (!original) return null;
 
+  const now = new Date().toISOString();
+  const origMs = getRosterLastViewedMs(original);
+  const copyViewedIso = origMs > 0 ? new Date(origMs + 1).toISOString() : now;
   const copy: ArmyRoster = {
     ...original,
     id: `roster-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
     name: `${original.name} (Copy)`,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    createdAt: now,
+    updatedAt: now,
+    lastViewedAt: copyViewedIso
   };
 
-  saveRoster(copy);
+  saveRoster(copy, { preserveTimestamps: true });
   return copy;
 }
 
@@ -203,7 +255,8 @@ export function parseRosterJSON(fileContent: string): ArmyRoster {
     ...(sanitizedCustomTheme ? { customTheme: sanitizedCustomTheme } : { customTheme: undefined }),
     units: remappedUnits,
     createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : now,
-    updatedAt: now
+    updatedAt: now,
+    lastViewedAt: now
   } as ArmyRoster;
 }
 

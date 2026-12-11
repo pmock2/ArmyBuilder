@@ -38,6 +38,7 @@ import { useBackNavigation } from '../utils/backNavigation';
 import { AppTheme, getActiveTheme, getAllThemes } from '../utils/themeStorage';
 import {
   FactionGroupPrefs,
+  FACTION_PREFS_UPDATED_EVENT,
   loadFactionGroupPrefs,
   saveFactionGroupPrefs,
   groupRostersByFaction,
@@ -103,9 +104,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       setFactionPrefs(loadFactionGroupPrefs());
     };
     window.addEventListener('wh40k-theme-updated', syncThemeAndPrefs);
+    window.addEventListener(FACTION_PREFS_UPDATED_EVENT, syncThemeAndPrefs);
     window.addEventListener('storage', syncThemeAndPrefs);
     return () => {
       window.removeEventListener('wh40k-theme-updated', syncThemeAndPrefs);
+      window.removeEventListener(FACTION_PREFS_UPDATED_EVENT, syncThemeAndPrefs);
       window.removeEventListener('storage', syncThemeAndPrefs);
     };
   }, []);
