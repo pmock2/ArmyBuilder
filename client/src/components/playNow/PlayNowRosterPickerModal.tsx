@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Check, Shield, Swords } from 'lucide-react';
-import { ArmyRoster } from '../../types/roster';
+import { ArmyRoster, getRosterLastViewedMs, sortRostersByMostRecent } from '../../types/roster';
 import { useBackNavigation } from '../../utils/backNavigation';
 
 interface PlayNowRosterPickerModalProps {
@@ -41,7 +41,7 @@ export const PlayNowRosterPickerModal: React.FC<PlayNowRosterPickerModalProps> =
     }
   }, [isOpen]);
 
-  // All faction/chapter groups sorted A-Z with counts
+  // All faction/chapter groups sorted by most recently viewed list (with A-Z tie-breaker)
   const groups = useMemo(() => {
     const map = new Map<string, ArmyRoster[]>();
     for (const r of rosters) {
@@ -51,11 +51,19 @@ export const PlayNowRosterPickerModal: React.FC<PlayNowRosterPickerModalProps> =
       map.set(label, arr);
     }
     return Array.from(map.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([label, list]) => ({
-        label,
-        rosters: [...list].sort((a, b) => a.name.localeCompare(b.name))
-      }));
+      .map(([label, list]) => {
+        const sortedRosters = sortRostersByMostRecent(list);
+        return {
+          label,
+          rosters: sortedRosters,
+          mostRecentMs: sortedRosters.length > 0 ? getRosterLastViewedMs(sortedRosters[0]) : 0
+        };
+      })
+      .sort((a, b) => {
+        const diff = b.mostRecentMs - a.mostRecentMs;
+        if (diff !== 0) return diff;
+        return a.label.localeCompare(b.label);
+      });
   }, [rosters]);
 
   const filteredGroups = useMemo(() => {
