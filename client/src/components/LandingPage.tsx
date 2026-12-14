@@ -228,13 +228,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   useBackNavigation(isPromoteModalOpen, () => setIsPromoteModalOpen(false));
 
   const handleLogoClick = () => {
-    if (!isStagingBuild) return;
     const now = Date.now();
     const recent = logoClickTimestampsRef.current.filter((t) => now - t < 1800);
     recent.push(now);
     if (recent.length >= 3) {
       logoClickTimestampsRef.current = [];
-      setIsPromoteModalOpen(true);
+      if (isStagingBuild) {
+        setIsPromoteModalOpen(true);
+      } else {
+        const basePath = window.location.pathname
+          .replace(/\/index\.html$/i, '/')
+          .replace(/\/+$/, '');
+        window.location.href = `${window.location.origin}${basePath}/staging/`;
+      }
     } else {
       logoClickTimestampsRef.current = recent;
     }
