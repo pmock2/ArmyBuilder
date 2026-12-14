@@ -207,6 +207,9 @@ export const App: React.FC = () => {
         setRosters(updated);
         setActiveRoster(updated.find((r) => r.id === roster.id) || roster);
         setUrlImportWarnings(warnings);
+        if (isBackroomsTriggerName(roster.name)) {
+          setIsBackroomsActive(true);
+        }
       } catch (err: any) {
         if (cancelled || attemptId !== activeAttempt) return;
         setUrlImportError(err?.message || 'Unable to open the linked army list.');
@@ -592,6 +595,9 @@ export const App: React.FC = () => {
     const updated = saveRoster(imported, { markViewed: true });
     setRosters(updated);
     setActiveRoster(updated.find((r) => r.id === imported.id) || imported);
+    if (isBackroomsTriggerName(imported.name)) {
+      setIsBackroomsActive(true);
+    }
   };
 
   const handleUpdateBattleSize = (size: BattleSize) => {

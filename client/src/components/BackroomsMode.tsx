@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Compass, LogOut, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Compass, Headphones, LogOut, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import {
   BackroomsMaze,
   generateBackroomsMaze,
+  getOptimalGoalDirection,
   gridToWorld,
   resolveCircleMazeCollision,
   sampleCloseness
 } from '../utils/backroomsMaze';
 import { BackroomsAudioEngine } from '../utils/backroomsAudio';
+import { BackroomsWallMemory, collectBackroomsMemories } from '../utils/backroomsMemories';
 
 interface BackroomsModeProps {
   onCollect: () => void;
@@ -18,7 +20,7 @@ interface BackroomsModeProps {
 interface TexturePack {
   wallClean: THREE.CanvasTexture;
   wallDecay: THREE.CanvasTexture;
-  wallScrawl: THREE.CanvasTexture;
+  wallMemories: THREE.CanvasTexture[];
   wallBump: THREE.CanvasTexture;
   carpet: THREE.CanvasTexture;
   carpetBump: THREE.CanvasTexture;
@@ -26,7 +28,52 @@ interface TexturePack {
   dispose: () => void;
 }
 
-function createBackroomsTextures(maxAnisotropy: number): TexturePack {
+function drawHandwrittenLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  fontSize: number,
+  color: string,
+  dripColor?: string
+) {
+  ctx.font = `700 ${fontSize}px "Segoe Print", "Bradley Hand", "Comic Sans MS", "Courier New", cursive`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  // Measure total width with jitter
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => ctx.measureText(ch).width * 0.96);
+  const totalW = widths.reduce((a, b) => a + b, 0);
+  let cursorX = centerX - totalW / 2;
+
+  chars.forEach((ch, idx) => {
+    const jitterY = (Math.random() - 0.5) * 6;
+    const tilt = (Math.random() - 0.5) * 0.14;
+    ctx.save();
+    ctx.translate(cursorX + widths[idx] / 2, y + jitterY);
+    ctx.rotate(tilt);
+
+    // Faint double-stroke smudge so it looks frantically hand-scrawled
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.86;
+    ctx.fillText(ch, -widths[idx] / 2, 0);
+    ctx.globalAlpha = 0.35;
+    ctx.fillText(ch, -widths[idx] / 2 + 1.4, 1.2);
+
+    // Occasional ink/grime drip down from letters
+    if (dripColor && ch.trim() && Math.random() < 0.28) {
+      const dripLen = 14 + Math.random() * 44;
+      ctx.fillStyle = dripColor;
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(0, fontSize * 0.25, 1.8, dripLen);
+    }
+    ctx.restore();
+    cursorX += widths[idx];
+  });
+}
+
+function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallMemory[]): TexturePack {
   const makeCanvas = (w = 512, h = 512) => {
     const c = document.createElement('canvas');
     c.width = w;
@@ -45,25 +92,29 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
   };
 
   // Helper to paint classic Level 0 mono-yellow vertical arrow/damask wallpaper
-  const paintWallpaper = (ctx: CanvasRenderingContext2D, decayLevel: number, addScrawl: boolean) => {
+  const paintWallpaper = (
+    ctx: CanvasRenderingContext2D,
+    decayLevel: number,
+    memory?: BackroomsWallMemory
+  ) => {
     const W = 512;
     const H = 512;
 
     // Base sickly yellow-ochre (darkens with decay)
-    const baseColor = decayLevel === 0 ? '#c8b672' : '#77673c';
+    const baseColor = decayLevel === 0 ? '#c8b672' : '#857444';
     ctx.fillStyle = baseColor;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle vertical wallpaper stripe bands
     for (let x = 0; x < W; x += 32) {
       ctx.fillStyle = x % 64 === 0
-        ? (decayLevel === 0 ? 'rgba(145, 126, 62, 0.22)' : 'rgba(42, 34, 16, 0.34)')
+        ? (decayLevel === 0 ? 'rgba(145, 126, 62, 0.22)' : 'rgba(42, 34, 16, 0.32)')
         : (decayLevel === 0 ? 'rgba(235, 222, 160, 0.14)' : 'rgba(130, 114, 68, 0.12)');
       ctx.fillRect(x, 0, 16, H);
     }
 
     // Classic Backrooms chevron / vertical dotted-arrow pattern
-    ctx.strokeStyle = decayLevel === 0 ? 'rgba(116, 98, 46, 0.32)' : 'rgba(34, 26, 12, 0.45)';
+    ctx.strokeStyle = decayLevel === 0 ? 'rgba(116, 98, 46, 0.32)' : 'rgba(34, 26, 12, 0.42)';
     ctx.lineWidth = 2;
     for (let x = 16; x < W; x += 64) {
       for (let y = 16; y < H - 48; y += 48) {
@@ -95,7 +146,7 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
 
     // Ceiling grime gradient at top
     const topGrad = ctx.createLinearGradient(0, 0, 0, 95);
-    topGrad.addColorStop(0, decayLevel === 0 ? 'rgba(38, 30, 14, 0.42)' : 'rgba(12, 9, 6, 0.85)');
+    topGrad.addColorStop(0, decayLevel === 0 ? 'rgba(38, 30, 14, 0.42)' : 'rgba(12, 9, 6, 0.82)');
     topGrad.addColorStop(1, 'rgba(38, 30, 14, 0)');
     ctx.fillStyle = topGrad;
     ctx.fillRect(0, 0, W, 95);
@@ -103,53 +154,82 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
     // Damp floor stain wicking up from baseboard
     const botGrad = ctx.createLinearGradient(0, H - 150, 0, H - 36);
     botGrad.addColorStop(0, 'rgba(34, 24, 10, 0)');
-    botGrad.addColorStop(1, decayLevel === 0 ? 'rgba(46, 34, 14, 0.52)' : 'rgba(14, 10, 6, 0.92)');
+    botGrad.addColorStop(1, decayLevel === 0 ? 'rgba(46, 34, 14, 0.52)' : 'rgba(14, 10, 6, 0.88)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 150, W, 114);
 
     // Mold blotches & water drips on decaying walls
     if (decayLevel > 0) {
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 20; i++) {
         const bx = Math.random() * W;
         const by = Math.random() * (H - 40);
-        const br = 18 + Math.random() * 62;
+        const br = 18 + Math.random() * 58;
         const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
-        g.addColorStop(0, 'rgba(12, 9, 7, 0.65)');
-        g.addColorStop(0.6, 'rgba(28, 22, 12, 0.3)');
+        g.addColorStop(0, 'rgba(12, 9, 7, 0.58)');
+        g.addColorStop(0.6, 'rgba(28, 22, 12, 0.26)');
         g.addColorStop(1, 'rgba(28, 22, 12, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(bx, by, br, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Dark ceiling drips
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 14; i++) {
         const dx = Math.random() * W;
-        const len = 60 + Math.random() * 220;
-        ctx.fillStyle = 'rgba(14, 10, 7, 0.42)';
+        const len = 55 + Math.random() * 210;
+        ctx.fillStyle = 'rgba(14, 10, 7, 0.38)';
         ctx.fillRect(dx, 0, 2 + Math.random() * 3, len);
       }
     }
 
-    // Eerie scratched wall text on select deep walls
-    if (addScrawl) {
+    // Eerie personalized handwritten memory scrawled across the wall
+    if (memory) {
       ctx.save();
-      ctx.translate(W * 0.5, H * 0.47);
-      ctx.rotate(-0.06);
-      ctx.font = 'bold 34px "Courier New", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(18, 8, 6, 0.78)';
-      ctx.fillText("IT'S DARK IN HERE", 0, 0);
-      ctx.font = 'bold 20px "Courier New", monospace';
-      ctx.fillStyle = 'rgba(24, 10, 8, 0.55)';
-      ctx.fillText("it's dark in here", 14, 34);
-      // Scratch marks
-      ctx.strokeStyle = 'rgba(15, 7, 5, 0.6)';
+      const baseTilt = (Math.random() - 0.5) * 0.12;
+      ctx.translate(W * 0.5, H * 0.46);
+      ctx.rotate(baseTilt);
+      ctx.translate(-W * 0.5, -H * 0.46);
+
+      const inkColor =
+        memory.style === 'blood'
+          ? 'rgba(54, 10, 8, 0.88)'
+          : memory.style === 'scratch'
+          ? 'rgba(18, 13, 8, 0.82)'
+          : 'rgba(16, 14, 11, 0.86)';
+      const dripColor =
+        memory.style === 'blood' ? 'rgba(48, 8, 6, 0.72)' : 'rgba(18, 14, 9, 0.45)';
+
+      // Subtle smudged halo behind handwriting so it reads clearly even in dim lighting
+      const smudge = ctx.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.46, 210);
+      smudge.addColorStop(0, 'rgba(205, 188, 128, 0.22)');
+      smudge.addColorStop(1, 'rgba(205, 188, 128, 0)');
+      ctx.fillStyle = smudge;
+      ctx.fillRect(20, 120, W - 40, 260);
+
+      const startY = memory.lines.length > 1 ? H * 0.40 : H * 0.46;
+      memory.lines.forEach((line, idx) => {
+        const size = line.length > 18 ? 27 : line.length > 13 ? 32 : 36;
+        drawHandwrittenLine(ctx, line, W * 0.5, startY + idx * 54, size, inkColor, dripColor);
+      });
+
+      if (memory.subtext) {
+        drawHandwrittenLine(
+          ctx,
+          memory.subtext,
+          W * 0.5 + 12,
+          startY + memory.lines.length * 54 + 10,
+          20,
+          inkColor
+        );
+      }
+
+      // Frantic claw/tally scratches near the corner of the writing
+      ctx.strokeStyle = inkColor;
+      ctx.globalAlpha = 0.45;
       ctx.lineWidth = 2;
       for (let s = 0; s < 5; s++) {
         ctx.beginPath();
-        ctx.moveTo(-120 + s * 10, -45);
-        ctx.lineTo(-105 + s * 10, 52);
+        ctx.moveTo(64 + s * 11, 145 + (s % 2) * 8);
+        ctx.lineTo(58 + s * 11, 192 + (s % 2) * 6);
         ctx.stroke();
       }
       ctx.restore();
@@ -165,13 +245,17 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
   };
 
   const cWallClean = makeCanvas();
-  paintWallpaper(cWallClean.getContext('2d')!, 0, false);
+  paintWallpaper(cWallClean.getContext('2d')!, 0);
 
   const cWallDecay = makeCanvas();
-  paintWallpaper(cWallDecay.getContext('2d')!, 1, false);
+  paintWallpaper(cWallDecay.getContext('2d')!, 1);
 
-  const cWallScrawl = makeCanvas();
-  paintWallpaper(cWallScrawl.getContext('2d')!, 1, true);
+  const wallMemories = memories.map((mem, idx) => {
+    const c = makeCanvas();
+    // Mix clean & slightly decayed wallpaper so early-corridor memories blend naturally too
+    paintWallpaper(c.getContext('2d')!, idx % 2 === 0 ? 0 : 1, mem);
+    return prep(c, 1, 1, true);
+  });
 
   // Wall bump map
   const cWallBump = makeCanvas();
@@ -261,7 +345,6 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
 
   const wallClean = prep(cWallClean, 1, 1, true);
   const wallDecay = prep(cWallDecay, 1, 1, true);
-  const wallScrawl = prep(cWallScrawl, 1, 1, true);
   const wallBump = prep(cWallBump, 1, 1, false);
   const carpet = prep(cCarpet, 1, 1, true);
   const carpetBump = prep(cCarpetBump, 1, 1, false);
@@ -270,7 +353,7 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
   return {
     wallClean,
     wallDecay,
-    wallScrawl,
+    wallMemories,
     wallBump,
     carpet,
     carpetBump,
@@ -278,7 +361,7 @@ function createBackroomsTextures(maxAnisotropy: number): TexturePack {
     dispose: () => {
       wallClean.dispose();
       wallDecay.dispose();
-      wallScrawl.dispose();
+      wallMemories.forEach((t) => t.dispose());
       wallBump.dispose();
       carpet.dispose();
       carpetBump.dispose();
@@ -328,6 +411,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
   const [gyroActive, setGyroActive] = useState(false);
   const [gyroStatus, setGyroStatus] = useState<'pending' | 'active' | 'fallback'>('pending');
   const [closenessUi, setClosenessUi] = useState(0);
+  const [onRightPathUi, setOnRightPathUi] = useState(true);
   const [nearRelic, setNearRelic] = useState(false);
   const [collecting, setCollecting] = useState(false);
   const [showHint, setShowHint] = useState(true);
@@ -407,15 +491,19 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     const fog = new THREE.FogExp2(fogColor.getHex(), 0.048);
     scene.fog = fog;
 
+    const initAspect = container.clientWidth / Math.max(1, container.clientHeight);
+    const computeFov = (aspect: number) => (aspect < 1 ? 94 : 86);
+
     const camera = new THREE.PerspectiveCamera(
-      72,
-      container.clientWidth / Math.max(1, container.clientHeight),
+      computeFov(initAspect),
+      initAspect,
       0.1,
       55
     );
     camera.rotation.order = 'YXZ';
 
-    const textures = createBackroomsTextures(renderer.capabilities.getMaxAnisotropy());
+    const wallMemories = collectBackroomsMemories(8);
+    const textures = createBackroomsTextures(renderer.capabilities.getMaxAnisotropy(), wallMemories);
     const floorTileCountX = maze.width;
     const floorTileCountZ = maze.height;
     textures.carpet.repeat.set(floorTileCountX * 1.5, floorTileCountZ * 1.5);
@@ -460,10 +548,13 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     ceilMesh.position.set(worldW / 2, wh, worldH / 2);
     scene.add(ceilMesh);
 
-    // Maze Walls — bucketed into Clean, Decaying, and Scrawled instanced meshes for crisp 60fps
+    // Maze Walls — bucketed into Clean, Decaying, and Personalized Memory Scrawl instanced meshes
     const cleanWalls: Array<{ x: number; y: number }> = [];
     const decayWalls: Array<{ x: number; y: number }> = [];
-    const scrawlWalls: Array<{ x: number; y: number }> = [];
+    const memoryWallBuckets: Array<Array<{ x: number; y: number }>> = Array.from(
+      { length: Math.max(1, textures.wallMemories.length) },
+      () => []
+    );
 
     for (let y = 0; y < maze.height; y++) {
       for (let x = 0; x < maze.width; x++) {
@@ -476,8 +567,9 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           (y < maze.height - 1 && maze.grid[y + 1][x] === 0);
         if (!hasAdjFloor) continue;
 
-        if (maze.scrawledWalls.has(`${x},${y}`)) {
-          scrawlWalls.push({ x, y });
+        const memVariant = maze.scrawledWalls.get(`${x},${y}`);
+        if (memVariant !== undefined) {
+          memoryWallBuckets[memVariant % memoryWallBuckets.length].push({ x, y });
           continue;
         }
         // Determine closeness from nearest adjacent floor cell
@@ -524,7 +616,9 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     const wallGroups = [
       buildWallInstances(cleanWalls, textures.wallClean, 0.85),
       buildWallInstances(decayWalls, textures.wallDecay, 0.92),
-      buildWallInstances(scrawlWalls, textures.wallScrawl, 0.94)
+      ...memoryWallBuckets.map((cells, idx) =>
+        buildWallInstances(cells, textures.wallMemories[idx % textures.wallMemories.length], 0.9)
+      )
     ].filter(Boolean) as Array<{ mesh: THREE.InstancedMesh; mat: THREE.MeshStandardMaterial }>;
 
     // Overhead Fluorescent Light Panels
@@ -802,12 +896,14 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     canvasEl.addEventListener('pointerup', onPointerUpOrCancel);
     canvasEl.addEventListener('pointercancel', onPointerUpOrCancel);
 
-    // Resize handling
+    // Resize handling (updates dynamic FOV for portrait vs landscape)
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth;
       const h = Math.max(1, container.clientHeight);
-      camera.aspect = w / h;
+      const nextAspect = w / h;
+      camera.aspect = nextAspect;
+      camera.fov = computeFov(nextAspect);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -830,6 +926,9 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     let animId = 0;
     let prevTime = performance.now();
     let uiSyncAccum = 0;
+    let smoothedRightWay = 1;
+    let lastCellDist = maze.maxDist;
+    let wrongTurnPenalty = 0;
 
     const animate = (now: number) => {
       animId = window.requestAnimationFrame(animate);
@@ -1051,24 +1150,51 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
         }
       }
 
-      // 8. Check Goal proximity for Relic collection
+      // 8. Hot/Cold Path Check: eerie sounds swell when heading the right way, cut to silence on wrong turns
+      const optimal = getOptimalGoalDirection(maze, playerPos.x, playerPos.z);
+      if (optimal.cellDist > lastCellDist) {
+        // Player just stepped deeper into a wrong branch / away from the goal -> immediate silence!
+        wrongTurnPenalty = 1.0;
+      } else if (optimal.cellDist < lastCellDist) {
+        // Player made real progress along the shortest path -> reward immediately
+        wrongTurnPenalty = 0;
+      }
+      lastCellDist = optimal.cellDist;
+      wrongTurnPenalty = Math.max(0, wrongTurnPenalty - dt * 0.45);
+
+      const lookX = -Math.sin(currentYaw);
+      const lookZ = -Math.cos(currentYaw);
+      const facingDot = lookX * optimal.dx + lookZ * optimal.dz; // +1 facing optimal path, -1 facing opposite
+      let targetRightWay = 0;
+      if (facingDot > 0.22) {
+        targetRightWay = Math.min(1, (facingDot - 0.15) / 0.72);
+      }
+      if (wrongTurnPenalty > 0.3 && facingDot < 0.55) {
+        targetRightWay = 0;
+      }
+      // Drop fast on wrong turns (abrupt eerie silence), rise smoothly when back on track
+      const rightWayLerp = targetRightWay < smoothedRightWay ? dt * 6.5 : dt * 3.2;
+      smoothedRightWay += (targetRightWay - smoothedRightWay) * Math.min(1, rightWayLerp);
+
+      // 9. Check Goal proximity for Relic collection
       if (startedRef.current && !collectingRef.current) {
         const distToGoal = Math.hypot(playerPos.x - goalPos.x, playerPos.z - goalPos.z);
         if (distToGoal < 1.75) {
           triggerCollect();
         } else {
           uiSyncAccum += dt;
-          if (uiSyncAccum >= 0.12) {
+          if (uiSyncAccum >= 0.14) {
             uiSyncAccum = 0;
             setClosenessUi(c);
+            setOnRightPathUi(smoothedRightWay > 0.35);
             setNearRelic(distToGoal < 3.8);
           }
         }
       }
 
-      // 9. Update Procedural Audio
+      // 10. Update Procedural Audio (Hot/Cold directional eerie cues)
       if (audioRef.current && startedRef.current && !mutedRef.current && !collectingRef.current) {
-        audioRef.current.update(c, globalFlickerAvg, dt);
+        audioRef.current.update(c, globalFlickerAvg, smoothedRightWay, dt);
       }
 
       renderer.render(scene, camera);
@@ -1269,12 +1395,14 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
                 <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 <span>REC {formatTimer(elapsedSec)}</span>
               </div>
-              <div className="text-[10px] text-amber-200/50">
+              <div className="text-[10px] text-amber-200/55">
                 {closenessUi > 0.78
                   ? "IT'S RIGHT HERE"
+                  : !onRightPathUi
+                  ? '...DEAD SILENCE...'
                   : closenessUi > 0.45
-                  ? "IT'S GETTING DARK"
-                  : 'LEVEL 0 // UNMAPPED'}
+                  ? 'WHISPERS GROWING LOUDER'
+                  : 'FOLLOW THE SOUND'}
               </div>
             </div>
           </div>
@@ -1323,15 +1451,24 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
             <h1 className="font-mono text-2xl sm:text-3xl font-bold tracking-wider text-amber-100 mb-3">
               It&apos;s Dark in Here
             </h1>
-            <p className="text-xs sm:text-sm text-amber-100/70 leading-relaxed mb-6">
+            <p className="text-xs sm:text-sm text-amber-100/70 leading-relaxed mb-4">
               The hum of damp fluorescent lights stretches into a maze that shouldn&apos;t exist.
               Find what is waiting in the dark at the end of the corridors.
             </p>
 
-            <div className="text-left font-mono text-[11px] text-amber-200/70 bg-black/45 border border-amber-400/15 rounded-lg p-3 mb-6 space-y-1.5">
+            {/* Headphones / Volume Up Callout */}
+            <div className="flex items-center gap-2.5 text-left rounded-lg bg-amber-500/15 border border-amber-400/45 px-3 py-2.5 mb-4">
+              <Headphones className="w-5 h-5 text-amber-300 flex-shrink-0 animate-pulse" />
+              <div className="font-mono text-[11px] leading-snug text-amber-100/90">
+                <strong className="text-amber-200 uppercase tracking-wider">Turn your volume up or use headphones.</strong>{' '}
+                Listen closely — eerie sounds guide you the right way. If it goes silent, you made a wrong turn.
+              </div>
+            </div>
+
+            <div className="text-left font-mono text-[11px] text-amber-200/70 bg-black/45 border border-amber-400/15 rounded-lg p-3 mb-5 space-y-1.5">
               <div>• <strong className="text-amber-200">Walk:</strong> Touch &amp; hold anywhere on screen (or <span className="text-amber-300">W / ↑</span>)</div>
               <div>• <strong className="text-amber-200">Turn:</strong> Move your phone with the gyroscope (or drag / <span className="text-amber-300">A D</span>)</div>
-              <div>• <strong className="text-amber-200">Goal:</strong> Follow the deepening dark and collect the relic</div>
+              <div>• <strong className="text-amber-200">Goal:</strong> Follow the whispers into the dark and collect the relic</div>
             </div>
 
             <div className="flex flex-col gap-2.5">

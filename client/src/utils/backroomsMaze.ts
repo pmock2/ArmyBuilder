@@ -21,8 +21,8 @@ export interface BackroomsMaze {
   lightCells: Array<{ x: number; y: number; closeness: number; phase: number; dead: boolean }>;
   /** Deep corridor spots for eerie shadow-watcher silhouettes */
   watcherSpots: Array<{ x: number; y: number; lookX: number; lookY: number }>;
-  /** Select deep wall faces where creepy scratched text can appear */
-  scrawledWalls: Set<string>;
+  /** Select visible corridor walls carrying handwritten memories (key: "x,y" -> variant index) */
+  scrawledWalls: Map<string, number>;
 }
 
 const DIRS: Array<[number, number]> = [
@@ -201,13 +201,12 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
   }
   const watcherSpots = shuffle(watcherCandidates).slice(0, 3);
 
-  // 8. Select a few deep walls to carry eerie scratched messages
-  const scrawledWalls = new Set<string>();
+  // 8. Select visible corridor walls throughout the maze to carry handwritten memories & clues
+  const scrawlCandidates: Array<{ x: number; y: number; closeness: number }> = [];
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
       if (grid[y][x] !== 1) continue;
-      // Check minimum distance to goal of adjacent floor cells
-      let maxAdjCloseness = 0;
+      let maxAdjCloseness = -1;
       for (const [dx, dy] of DIRS) {
         const nx = x + dx;
         const ny = y + dy;
@@ -216,11 +215,16 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
           if (c > maxAdjCloseness) maxAdjCloseness = c;
         }
       }
-      if (maxAdjCloseness > 0.48 && Math.random() < 0.24) {
-        scrawledWalls.add(`${x},${y}`);
+      if (maxAdjCloseness >= 0.08) {
+        scrawlCandidates.push({ x, y, closeness: maxAdjCloseness });
       }
     }
   }
+  const scrawledWalls = new Map<string, number>();
+  const pickedScrawls = shuffle(scrawlCandidates).slice(0, 18);
+  pickedScrawls.forEach((cell, idx) => {
+    scrawledWalls.set(`${cell.x},${cell.y}`, idx % 8);
+  });
 
   return {
     width: W,
@@ -325,4 +329,50 @@ export function sampleCloseness(maze: BackroomsMaze, worldX: number, worldZ: num
   const euclidCells = Math.hypot(worldX - goalPos.x, worldZ - goalPos.z) / cs;
   const effectiveDist = d <= 2 ? Math.min(d, euclidCells) : d;
   return Math.max(0, Math.min(1, 1 - effectiveDist / maze.maxDist));
+}
+
+/**
+ * Returns the unit horizontal direction vector (dx, dz) pointing along the optimal
+ * BFS shortest path from the player's current world position toward the Goal.
+ */
+export function getOptimalGoalDirection(
+  maze: BackroomsMaze,
+  worldX: number,
+  worldZ: number
+): { dx: number; dz: number; cellDist: number } {
+  const cs = maze.cellSize;
+  const gx = Math.max(0, Math.min(maze.width - 1, Math.floor(worldX / cs)));
+  const gy = Math.max(0, Math.min(maze.height - 1, Math.floor(worldZ / cs)));
+  const curDist = maze.distToGoal[gy][gx];
+
+  const goalWorld = gridToWorld(maze.goal.x, maze.goal.y, cs);
+  if (curDist <= 1) {
+    const dx = goalWorld.x - worldX;
+    const dz = goalWorld.z - worldZ;
+    const len = Math.hypot(dx, dz) || 1;
+    return { dx: dx / len, dz: dz / len, cellDist: Math.max(0, curDist) };
+  }
+
+  let bestNx = gx;
+  let bestNy = gy;
+  let bestDist = curDist >= 0 ? curDist : Infinity;
+
+  for (const [ox, oy] of DIRS) {
+    const nx = gx + ox;
+    const ny = gy + oy;
+    if (nx >= 0 && nx < maze.width && ny >= 0 && ny < maze.height) {
+      const nd = maze.distToGoal[ny][nx];
+      if (nd >= 0 && nd < bestDist) {
+        bestDist = nd;
+        bestNx = nx;
+        bestNy = ny;
+      }
+    }
+  }
+
+  const target = gridToWorld(bestNx, bestNy, cs);
+  const dx = target.x - worldX;
+  const dz = target.z - worldZ;
+  const len = Math.hypot(dx, dz) || 1;
+  return { dx: dx / len, dz: dz / len, cellDist: curDist >= 0 ? curDist : maze.maxDist };
 }
