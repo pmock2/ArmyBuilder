@@ -106,3 +106,12 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--theme-text-muted));
 }
+
+@keyframes fadeInBlack {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
