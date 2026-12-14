@@ -1,28 +1,29 @@
 /**
  * Procedural WebAudio API soundscape for Backrooms Mode.
  *
- * Features "Hot / Cold" directional horror audio:
- * - Subtle Level 0 fluorescent ballast hum (constant background)
- * - Eerie Guiding Bus (spectral detuned choir pad, breathy formant whispers,
- *   deepening dread drone, and periodic eerie echoing chimes / knocks / sighs)
- *   that comes alive when the player is heading the RIGHT way toward the relic,
- *   and abruptly cuts to dead silence when the player makes a WRONG turn!
+ * - Pure Level 0 fluorescent ceiling hum (NO wind/static noise!)
+ * - Crisp, tactile damp-carpet footsteps (layered heel thump + soft carpet scuff)
+ * - Eerie "Hot / Cold" guiding cues (hollow distant knocks, detuned music-box/bell tones,
+ *   ominous low room-resonance & slow heartbeat) that play ONLY when heading the right way
+ *   and abruptly drop to cold silence when you make a wrong turn.
  */
 export class BackroomsAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private humGain: GainNode | null = null;
 
-  // Guiding ("right way") eerie audio bus
+  // Guiding ("right way") eerie audio bus (no wind/noise!)
   private guidingGain: GainNode | null = null;
   private droneGain: GainNode | null = null;
   private droneOsc: OscillatorNode | null = null;
   private choirGain: GainNode | null = null;
-  private whisperGain: GainNode | null = null;
-  private whisperFilter: BiquadFilterNode | null = null;
+
+  // Pre-baked short noise buffer used strictly for crisp carpet footstep scuff transients
+  private scuffBuffer: AudioBuffer | null = null;
+  private stepParity = 0;
 
   private heartbeatTimer = 0;
-  private eerieCueTimer = 1.4;
+  private eerieCueTimer = 1.2;
   private disposed = false;
 
   public start(): void {
@@ -36,24 +37,34 @@ export class BackroomsAudioEngine {
 
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.001, ctx.currentTime);
-      master.gain.exponentialRampToValueAtTime(0.62, ctx.currentTime + 1.0);
+      master.gain.exponentialRampToValueAtTime(0.72, ctx.currentTime + 0.9);
       master.connect(ctx.destination);
       this.masterGain = master;
 
-      // 1. Classic Backrooms 60Hz + 120Hz + 180Hz fluorescent ballast hum (quiet baseline)
+      // Pre-generate a tiny 70ms noise burst buffer strictly for footstep carpet scuffs
+      const scuffLen = Math.floor(ctx.sampleRate * 0.075);
+      const scuffBuf = ctx.createBuffer(1, scuffLen, ctx.sampleRate);
+      const sData = scuffBuf.getChannelData(0);
+      for (let i = 0; i < scuffLen; i++) {
+        const env = Math.sin((i / scuffLen) * Math.PI);
+        sData[i] = (Math.random() * 2 - 1) * env;
+      }
+      this.scuffBuffer = scuffBuf;
+
+      // 1. Authentic Level 0 fluorescent ceiling ballast hum (60Hz + 120Hz + 180Hz)
       const humGain = ctx.createGain();
-      humGain.gain.value = 0.085;
+      humGain.gain.value = 0.14;
       const humFilter = ctx.createBiquadFilter();
       humFilter.type = 'lowpass';
-      humFilter.frequency.value = 390;
+      humFilter.frequency.value = 360;
       humGain.connect(humFilter);
       humFilter.connect(master);
       this.humGain = humGain;
 
       const humFreqs: Array<[number, OscillatorType, number]> = [
-        [60, 'sawtooth', 0.42],
-        [120, 'triangle', 0.34],
-        [180, 'sine', 0.16]
+        [60, 'sawtooth', 0.4],
+        [120, 'triangle', 0.36],
+        [180, 'sine', 0.15]
       ];
       for (const [freq, type, level] of humFreqs) {
         const osc = ctx.createOscillator();
@@ -66,24 +77,24 @@ export class BackroomsAudioEngine {
         osc.start();
       }
 
-      // 2. Guiding Eerie Bus — cuts to silence on wrong turns, swells on the right path!
+      // 2. Guiding Eerie Bus — active ONLY when heading the right way; abruptly silent on wrong turns
       const guidingGain = ctx.createGain();
       guidingGain.gain.value = 0.001;
       guidingGain.connect(master);
       this.guidingGain = guidingGain;
 
-      // 2a. Deep ominous sub-bass dread drone
+      // 2a. Deep ominous low room resonance (no hiss/wind — pure low tonal dread)
       const droneGain = ctx.createGain();
-      droneGain.gain.value = 0.06;
+      droneGain.gain.value = 0.05;
       const droneOsc = ctx.createOscillator();
-      droneOsc.type = 'sawtooth';
-      droneOsc.frequency.value = 44;
+      droneOsc.type = 'sine';
+      droneOsc.frequency.value = 46;
       const droneSub = ctx.createOscillator();
-      droneSub.type = 'sine';
-      droneSub.frequency.value = 37;
+      droneSub.type = 'triangle';
+      droneSub.frequency.value = 38.5;
       const droneFilter = ctx.createBiquadFilter();
       droneFilter.type = 'lowpass';
-      droneFilter.frequency.value = 125;
+      droneFilter.frequency.value = 105;
 
       droneOsc.connect(droneFilter);
       droneSub.connect(droneFilter);
@@ -94,60 +105,28 @@ export class BackroomsAudioEngine {
       this.droneGain = droneGain;
       this.droneOsc = droneOsc;
 
-      // 2b. Haunting spectral minor-interval choir pad (hollow eerie singing in the dark)
+      // 2b. Subtle haunting hollow tone cluster (eerie minor resonance)
       const choirGain = ctx.createGain();
-      choirGain.gain.value = 0.05;
+      choirGain.gain.value = 0.04;
       const choirFilter = ctx.createBiquadFilter();
-      choirFilter.type = 'bandpass';
-      choirFilter.frequency.value = 480;
-      choirFilter.Q.value = 2.6;
+      choirFilter.type = 'lowpass';
+      choirFilter.frequency.value = 440;
       choirFilter.connect(choirGain);
       choirGain.connect(guidingGain);
       this.choirGain = choirGain;
 
-      const choirNotes = [196.0, 233.08, 293.66, 311.13]; // G3, Bb3, D4, Eb4 (eerie minor/b6 cluster)
+      const choirNotes = [196.0, 233.08, 311.13]; // G3, Bb3, Eb4
       for (const freq of choirNotes) {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
-        o.type = 'triangle';
+        o.type = 'sine';
         o.frequency.value = freq;
-        o.detune.value = (Math.random() - 0.5) * 18;
-        g.gain.value = 0.16;
+        o.detune.value = (Math.random() - 0.5) * 14;
+        g.gain.value = 0.14;
         o.connect(g);
         g.connect(choirFilter);
         o.start();
       }
-
-      // 2c. Breathy whispering formant static (sweeps like faint distant voices)
-      const bufLen = ctx.sampleRate * 3;
-      const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < bufLen; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.950 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2 + white * 0.02) * 0.55;
-      }
-      const noiseSrc = ctx.createBufferSource();
-      noiseSrc.buffer = noiseBuf;
-      noiseSrc.loop = true;
-
-      const whisperFilter = ctx.createBiquadFilter();
-      whisperFilter.type = 'bandpass';
-      whisperFilter.frequency.value = 820;
-      whisperFilter.Q.value = 5.5;
-
-      const whisperGain = ctx.createGain();
-      whisperGain.gain.value = 0.06;
-
-      noiseSrc.connect(whisperFilter);
-      whisperFilter.connect(whisperGain);
-      whisperGain.connect(guidingGain);
-      noiseSrc.start();
-      this.whisperGain = whisperGain;
-      this.whisperFilter = whisperFilter;
 
       if (ctx.state === 'suspended') {
         ctx.resume().catch(() => {});
@@ -158,113 +137,92 @@ export class BackroomsAudioEngine {
   }
 
   public update(closeness: number, flickerFactor: number, rightWayFactor: number, dt: number): void {
-    if (
-      !this.ctx ||
-      !this.humGain ||
-      !this.guidingGain ||
-      !this.droneGain ||
-      !this.choirGain ||
-      !this.whisperGain ||
-      !this.whisperFilter ||
-      !this.droneOsc
-    ) {
+    if (!this.ctx || !this.humGain || !this.guidingGain || !this.droneGain || !this.choirGain || !this.droneOsc) {
       return;
     }
 
     const now = this.ctx.currentTime;
     const onRightPath = Math.max(0, Math.min(1, rightWayFactor));
 
-    // Fluorescent hum dims deeper in the maze AND quiets slightly on wrong turns so the emptiness feels colder
-    const humBase = 0.095 * (1 - closeness * 0.62) * (0.45 + 0.55 * flickerFactor);
-    const humTarget = Math.max(0.012, humBase * (0.55 + 0.45 * onRightPath));
-    this.humGain.gain.setTargetAtTime(humTarget, now, 0.1);
+    // Fluorescent ceiling hum is strong & steady in the bright 90s start, dims & sputters in the dark
+    const humTarget = Math.max(0.015, 0.155 * (1 - closeness * 0.72) * (0.45 + 0.55 * flickerFactor));
+    this.humGain.gain.setTargetAtTime(humTarget, now, 0.08);
 
-    // Master Guiding Bus: swells strongly when heading right, drops abruptly to dead silence on wrong turns!
-    const guideTarget = onRightPath > 0.28 ? Math.pow(onRightPath, 1.15) : 0.0001;
-    const guideTimeConst = onRightPath > 0.28 ? 0.28 : 0.14; // fast eerie cut-out when turning wrong!
+    // Guiding Eerie Bus: swells when going the right way, drops abruptly to dead silence on wrong turns!
+    const guideTarget = onRightPath > 0.3 ? Math.pow(onRightPath, 1.1) : 0.0001;
+    const guideTimeConst = onRightPath > 0.3 ? 0.25 : 0.12;
     this.guidingGain.gain.setTargetAtTime(guideTarget, now, guideTimeConst);
 
-    // Dread drone deepens as you get closer to the relic
-    const droneTarget = 0.08 + Math.pow(closeness, 1.35) * 0.3;
+    // Low dread resonance swells as you get deeper
+    const droneTarget = 0.055 + Math.pow(closeness, 1.3) * 0.26;
     this.droneGain.gain.setTargetAtTime(droneTarget, now, 0.2);
-    this.droneOsc.frequency.setTargetAtTime(44 - closeness * 12, now, 0.3);
+    this.droneOsc.frequency.setTargetAtTime(46 - closeness * 12, now, 0.3);
 
-    // Spectral choir pulses softly & grows eerier closer to the end
-    const choirPulse = 0.72 + 0.28 * Math.sin(now * 0.85);
-    const choirTarget = (0.065 + closeness * 0.14) * choirPulse;
-    this.choirGain.gain.setTargetAtTime(choirTarget, now, 0.22);
+    // Subtle hollow minor chord pulses gently
+    const pulse = 0.68 + 0.32 * Math.sin(now * 0.75);
+    this.choirGain.gain.setTargetAtTime((0.045 + closeness * 0.11) * pulse, now, 0.22);
 
-    // Whispering static rises and sweeps across voice-like formant bands
-    const whisperTarget = 0.075 + Math.pow(closeness, 1.1) * 0.18;
-    this.whisperGain.gain.setTargetAtTime(whisperTarget, now, 0.2);
-    const sweep = 620 + Math.sin(now * 0.65) * 320 + Math.sin(now * 1.9) * 140 + closeness * 300;
-    this.whisperFilter.frequency.setTargetAtTime(sweep, now, 0.16);
-
-    // Periodic eerie directional cues (distant chime, hollow metal knock, breathy sigh) ONLY when going the right way!
+    // Periodic eerie directional cues (distant hollow knocks, eerie music-box bell, creaking wood/metal)
     if (onRightPath > 0.42) {
       this.eerieCueTimer -= dt;
       if (this.eerieCueTimer <= 0) {
-        this.eerieCueTimer = Math.max(1.65, 3.4 - closeness * 1.45) + Math.random() * 1.2;
+        this.eerieCueTimer = Math.max(1.75, 3.5 - closeness * 1.4) + Math.random() * 1.1;
         this.playEerieGuideCue(closeness, onRightPath);
       }
     } else {
-      // Reset quickly so turning back onto the right path rewards you promptly with an eerie sound
-      this.eerieCueTimer = Math.min(this.eerieCueTimer, 0.55);
+      this.eerieCueTimer = Math.min(this.eerieCueTimer, 0.45);
     }
 
-    // Heartbeat thumps when deep in the maze AND heading toward the relic
-    if (closeness > 0.45 && onRightPath > 0.35) {
-      const interval = Math.max(0.58, 1.3 - (closeness - 0.45) * 1.25);
+    // Slow, tense heartbeat when close to the goal AND heading the right way
+    if (closeness > 0.48 && onRightPath > 0.35) {
+      const interval = Math.max(0.56, 1.28 - (closeness - 0.48) * 1.3);
       this.heartbeatTimer += dt;
       if (this.heartbeatTimer >= interval) {
         this.heartbeatTimer = 0;
-        this.playHeartbeat((0.08 + (closeness - 0.45) * 0.42) * onRightPath);
+        this.playHeartbeat((0.09 + (closeness - 0.48) * 0.42) * onRightPath);
       }
     }
   }
 
-  /**
-   * Plays one of 3 randomized eerie directional cues (distant hollow chime, metallic pipe knock,
-   * or creepy descending whisper tone) routed through guidingGain so wrong turns silence it too.
-   */
   private playEerieGuideCue(closeness: number, strength: number): void {
     if (!this.ctx || !this.guidingGain) return;
     const now = this.ctx.currentTime;
     const roll = Math.random();
     const vol = (0.14 + closeness * 0.18) * strength;
 
-    if (roll < 0.38) {
-      // Distant haunted bell / metallic chime (slightly detuned)
-      const freqs = [587.33, 622.25, 466.16, 415.3];
+    if (roll < 0.42) {
+      // Detuned haunted music-box / distant hollow bell
+      const freqs = [523.25, 622.25, 466.16, 415.3, 392.0];
       const base = freqs[Math.floor(Math.random() * freqs.length)];
-      for (const mult of [1, 2.012]) {
+      for (const mult of [1, 2.015]) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(base * mult, now);
-        osc.frequency.exponentialRampToValueAtTime(base * mult * 0.985, now + 1.9);
+        osc.frequency.exponentialRampToValueAtTime(base * mult * 0.988, now + 2.0);
         g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(mult === 1 ? vol : vol * 0.32, now + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+        g.gain.linearRampToValueAtTime(mult === 1 ? vol : vol * 0.28, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 2.15);
         osc.connect(g);
         g.connect(this.guidingGain);
         osc.start(now);
-        osc.stop(now + 2.15);
+        osc.stop(now + 2.2);
       }
-    } else if (roll < 0.72) {
-      // Distant hollow double-knock down the hallway
-      for (const offset of [0, 0.24]) {
+    } else if (roll < 0.76) {
+      // Distant hollow triple/double knock down an empty corridor
+      const offsets = Math.random() > 0.45 ? [0, 0.26] : [0, 0.24, 0.52];
+      for (const offset of offsets) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         const f = this.ctx.createBiquadFilter();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(165 + Math.random() * 40, now + offset);
-        osc.frequency.exponentialRampToValueAtTime(62, now + offset + 0.14);
+        osc.frequency.setValueAtTime(175 + Math.random() * 35, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(58, now + offset + 0.14);
         f.type = 'bandpass';
-        f.frequency.value = 320;
-        f.Q.value = 4;
+        f.frequency.value = 340;
+        f.Q.value = 4.2;
         g.gain.setValueAtTime(0.001, now + offset);
-        g.gain.linearRampToValueAtTime(vol * 1.35, now + offset + 0.012);
+        g.gain.linearRampToValueAtTime(vol * 1.35, now + offset + 0.01);
         g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.28);
         osc.connect(f);
         f.connect(g);
@@ -273,48 +231,77 @@ export class BackroomsAudioEngine {
         osc.stop(now + offset + 0.3);
       }
     } else {
-      // Eerie ghostly sigh / pitch-bending groan
+      // Slow eerie structural creak / distant groaning door
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       const f = this.ctx.createBiquadFilter();
       osc.type = 'sawtooth';
-      const startF = 290 + Math.random() * 80;
+      const startF = 185 + Math.random() * 55;
       osc.frequency.setValueAtTime(startF, now);
-      osc.frequency.exponentialRampToValueAtTime(startF * 0.72, now + 1.5);
+      osc.frequency.exponentialRampToValueAtTime(startF * 0.68, now + 1.35);
       f.type = 'bandpass';
-      f.frequency.setValueAtTime(750, now);
-      f.frequency.exponentialRampToValueAtTime(340, now + 1.5);
-      f.Q.value = 6;
+      f.frequency.setValueAtTime(520, now);
+      f.frequency.exponentialRampToValueAtTime(240, now + 1.35);
+      f.Q.value = 7;
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(vol * 0.85, now + 0.4);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+      g.gain.linearRampToValueAtTime(vol * 0.72, now + 0.32);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
       osc.connect(f);
       f.connect(g);
       g.connect(this.guidingGain);
       osc.start(now);
-      osc.stop(now + 1.65);
+      osc.stop(now + 1.5);
     }
   }
 
+  /**
+   * Realistic, clearly audible damp-carpet footstep:
+   * Layered low heel thump + crisp short bandpass carpet scuff with left/right pitch variation.
+   */
   public playFootstep(closeness: number): void {
     if (!this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
+    this.stepParity = 1 - this.stepParity;
+    const sideShift = this.stepParity === 0 ? 1.0 : 0.91;
 
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'sine';
-    const startFreq = 95 + Math.random() * 25 - closeness * 18;
-    osc.frequency.setValueAtTime(startFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(36, now + 0.09);
+    // 1. Punchy muffled heel thump on carpeted concrete floor
+    const thump = this.ctx.createOscillator();
+    const thumpGain = this.ctx.createGain();
+    thump.type = 'triangle';
+    const startFreq = (128 + Math.random() * 18) * sideShift - closeness * 16;
+    thump.frequency.setValueAtTime(Math.max(60, startFreq), now);
+    thump.frequency.exponentialRampToValueAtTime(34, now + 0.11);
 
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.15, now + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    thumpGain.gain.setValueAtTime(0.001, now);
+    thumpGain.gain.linearRampToValueAtTime(0.36, now + 0.01);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
 
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.12);
+    thump.connect(thumpGain);
+    thumpGain.connect(this.masterGain);
+    thump.start(now);
+    thump.stop(now + 0.15);
+
+    // 2. Crisp short carpet shoe scuff transient (makes steps unmistakably audible on phone speakers!)
+    if (this.scuffBuffer) {
+      const scuff = this.ctx.createBufferSource();
+      scuff.buffer = this.scuffBuffer;
+
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = (980 + Math.random() * 260) * sideShift;
+      bp.Q.value = 1.6;
+
+      const scuffGain = this.ctx.createGain();
+      scuffGain.gain.setValueAtTime(0.001, now);
+      scuffGain.gain.linearRampToValueAtTime(0.24, now + 0.012);
+      scuffGain.gain.exponentialRampToValueAtTime(0.001, now + 0.072);
+
+      scuff.connect(bp);
+      bp.connect(scuffGain);
+      scuffGain.connect(this.masterGain);
+      scuff.start(now);
+      scuff.stop(now + 0.075);
+    }
   }
 
   public playWatcherSting(): void {
@@ -327,18 +314,18 @@ export class BackroomsAudioEngine {
     osc.type = 'sawtooth';
     osc2.type = 'triangle';
     osc.frequency.setValueAtTime(215, now);
-    osc.frequency.exponentialRampToValueAtTime(78, now + 0.65);
-    osc2.frequency.setValueAtTime(227, now);
-    osc2.frequency.exponentialRampToValueAtTime(73, now + 0.65);
+    osc.frequency.exponentialRampToValueAtTime(72, now + 0.65);
+    osc2.frequency.setValueAtTime(228, now);
+    osc2.frequency.exponentialRampToValueAtTime(68, now + 0.65);
 
     const f = this.ctx.createBiquadFilter();
     f.type = 'bandpass';
-    f.frequency.value = 540;
+    f.frequency.value = 500;
     f.Q.value = 3;
 
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.24, now + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    g.gain.linearRampToValueAtTime(0.26, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
 
     osc.connect(f);
     osc2.connect(f);
@@ -346,8 +333,8 @@ export class BackroomsAudioEngine {
     g.connect(this.masterGain);
     osc.start(now);
     osc2.start(now);
-    osc.stop(now + 0.78);
-    osc2.stop(now + 0.78);
+    osc.stop(now + 0.8);
+    osc2.stop(now + 0.8);
   }
 
   public playCollectSequence(): void {

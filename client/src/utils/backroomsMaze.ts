@@ -3,6 +3,15 @@ export interface GridPoint {
   y: number;
 }
 
+export interface PropPlacement {
+  x: number;
+  y: number;
+  /** Facing angle in radians (facing toward the open room) */
+  rotY: number;
+  kind: 'desk' | 'papers' | 'speaker';
+  closeness: number;
+}
+
 export interface BackroomsMaze {
   width: number;
   height: number;
@@ -21,8 +30,12 @@ export interface BackroomsMaze {
   lightCells: Array<{ x: number; y: number; closeness: number; phase: number; dead: boolean }>;
   /** Deep corridor spots for eerie shadow-watcher silhouettes */
   watcherSpots: Array<{ x: number; y: number; lookX: number; lookY: number }>;
-  /** Select visible corridor walls carrying handwritten memories (key: "x,y" -> variant index) */
-  scrawledWalls: Map<string, number>;
+  /** Rare walls carrying subtle handwritten notes ("x,y" -> { kind, index }) */
+  scrawledWalls: Map<string, { kind: 'deadend' | 'corridor'; index: number }>;
+  /** Select clean walls that have 90s beige wall electrical outlets */
+  outletWalls: Set<string>;
+  /** Abandoned 90s office props (desks, scattered papers/books, wall speakers) */
+  props: PropPlacement[];
 }
 
 const DIRS: Array<[number, number]> = [
@@ -65,11 +78,10 @@ function bfsDistances(grid: number[][], origin: GridPoint): number[][] {
 }
 
 export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
-  // Ensure odd dimensions for proper maze corridors & walls
   const W = width % 2 === 0 ? width + 1 : width;
   const H = height % 2 === 0 ? height + 1 : height;
   const cellSize = 4.0;
-  const wallHeight = 3.4;
+  const wallHeight = 3.25;
 
   const grid: number[][] = Array.from({ length: H }, () => Array(W).fill(1));
   const start: GridPoint = { x: 1, y: 1 };
@@ -109,12 +121,11 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
     }
   }
 
-  // 3. Carve 2 subtle liminal Backrooms loops/openings (only where it won't trivialize start->goal)
+  // 3. Carve 2 subtle liminal openings so it feels authentically Backrooms-like (preserving dead ends!)
   const candidateWalls: Array<{ x: number; y: number }> = [];
   for (let y = 2; y < H - 2; y++) {
     for (let x = 2; x < W - 2; x++) {
       if (grid[y][x] !== 1) continue;
-      // Avoid carving right next to start or goal
       if (Math.abs(x - start.x) + Math.abs(y - start.y) <= 2) continue;
       if (Math.abs(x - goal.x) + Math.abs(y - goal.y) <= 2) continue;
 
@@ -122,15 +133,14 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
       const vertOpen = grid[y - 1][x] === 0 && grid[y + 1][x] === 0 && grid[y][x - 1] === 1 && grid[y][x + 1] === 1;
       if (horizOpen) {
         const diff = Math.abs(distFromStart[y][x - 1] - distFromStart[y][x + 1]);
-        if (diff >= 2 && diff <= 6) candidateWalls.push({ x, y });
+        if (diff >= 2 && diff <= 5) candidateWalls.push({ x, y });
       } else if (vertOpen) {
         const diff = Math.abs(distFromStart[y - 1][x] - distFromStart[y + 1][x]);
-        if (diff >= 2 && diff <= 6) candidateWalls.push({ x, y });
+        if (diff >= 2 && diff <= 5) candidateWalls.push({ x, y });
       }
     }
   }
-  const toOpen = shuffle(candidateWalls).slice(0, 3);
-  for (const w of toOpen) {
+  for (const w of shuffle(candidateWalls).slice(0, 2)) {
     grid[w.y][w.x] = 0;
   }
 
@@ -138,20 +148,14 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
   const distToGoal = bfsDistances(grid, goal);
   const maxDist = Math.max(1, distToGoal[start.y][start.x]);
 
-  // 5. Compute initial camera yaw facing directly down the open hallway from Start
-  // In Three.js, camera looks toward -Z when yaw = 0; rotating +yaw turns left (-X), -yaw turns right (+X)
+  // 5. Initial camera yaw facing directly down the open hallway from Start
   let startYaw = 0;
-  if (grid[start.y][start.x + 1] === 0) {
-    startYaw = -Math.PI / 2; // East (+X)
-  } else if (grid[start.y + 1][start.x] === 0) {
-    startYaw = Math.PI; // South (+Z)
-  } else if (grid[start.y - 1][start.x] === 0) {
-    startYaw = 0; // North (-Z)
-  } else if (grid[start.y][start.x - 1] === 0) {
-    startYaw = Math.PI / 2; // West (-X)
-  }
+  if (grid[start.y][start.x + 1] === 0) startYaw = -Math.PI / 2;
+  else if (grid[start.y + 1][start.x] === 0) startYaw = Math.PI;
+  else if (grid[start.y - 1][start.x] === 0) startYaw = 0;
+  else if (grid[start.y][start.x - 1] === 0) startYaw = Math.PI / 2;
 
-  // 6. Place overhead fluorescent fixtures on walkable cells
+  // 6. Overhead fluorescent fixtures (dense & bright near start, dying out in the dark half)
   const lightCells: BackroomsMaze['lightCells'] = [];
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
@@ -160,10 +164,8 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
       const closeness = d >= 0 ? Math.max(0, Math.min(1, 1 - d / maxDist)) : 0;
       const isStart = x === start.x && y === start.y;
       const isGoal = x === goal.x && y === goal.y;
-      // Place fixtures in a realistic spaced office-ceiling rhythm
-      if (isStart || isGoal || ((x + y) % 2 === 0)) {
-        // Deeper cells have higher chance of burned-out / dead fixtures
-        const dead = !isStart && !isGoal && closeness > 0.55 && Math.random() < (closeness - 0.45) * 0.8;
+      if (isStart || isGoal || (x + y) % 2 === 0 || (closeness < 0.25 && (x % 2 === 1 && y % 2 === 1))) {
+        const dead = !isStart && !isGoal && closeness > 0.48 && Math.random() < (closeness - 0.38) * 0.9;
         lightCells.push({
           x,
           y,
@@ -175,7 +177,120 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
     }
   }
 
-  // 7. Choose 2-3 eerie corridor watcher spots in deeper passages
+  // 7. Find true DEAD-END cells (walkable cells with exactly 1 walkable neighbor, excluding start & goal)
+  const deadEndWalls: Array<{ wx: number; wy: number; cellX: number; cellY: number; closeness: number }> = [];
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (grid[y][x] !== 0) continue;
+      if ((x === start.x && y === start.y) || (x === goal.x && y === goal.y)) continue;
+      const openDirs = DIRS.filter(([dx, dy]) => grid[y + dy][x + dx] === 0);
+      if (openDirs.length === 1) {
+        // The wall directly opposite the single entrance is the dead-end back wall!
+        const [edx, edy] = openDirs[0];
+        const wx = x - edx;
+        const wy = y - edy;
+        if (wx >= 0 && wx < W && wy >= 0 && wy < H && grid[wy][wx] === 1) {
+          const d = distToGoal[y][x];
+          deadEndWalls.push({
+            wx,
+            wy,
+            cellX: x,
+            cellY: y,
+            closeness: d >= 0 ? 1 - d / maxDist : 0.5
+          });
+        }
+      }
+    }
+  }
+
+  // 8. Place RARE, subtle handwritten messages: up to 3 on true dead-end walls + ONLY 2-3 along deeper corridors
+  const scrawledWalls = new Map<string, { kind: 'deadend' | 'corridor'; index: number }>();
+  shuffle(deadEndWalls).slice(0, 3).forEach((de, idx) => {
+    scrawledWalls.set(`${de.wx},${de.wy}`, { kind: 'deadend', index: idx });
+  });
+
+  const corridorScrawlCandidates: Array<{ x: number; y: number }> = [];
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (grid[y][x] !== 1) continue;
+      if (scrawledWalls.has(`${x},${y}`)) continue;
+      let maxAdjC = -1;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx >= 0 && nx < W && ny >= 0 && ny < H && distToGoal[ny][nx] >= 0) {
+          const c = 1 - distToGoal[ny][nx] / maxDist;
+          if (c > maxAdjC) maxAdjC = c;
+        }
+      }
+      if (maxAdjC >= 0.22 && maxAdjC <= 0.85) {
+        corridorScrawlCandidates.push({ x, y });
+      }
+    }
+  }
+  shuffle(corridorScrawlCandidates).slice(0, 3).forEach((w, idx) => {
+    scrawledWalls.set(`${w.x},${w.y}`, { kind: 'corridor', index: idx });
+  });
+
+  // 9. Select clean bright-area walls to display 90s beige wall electrical outlets (like Screenshot 1!)
+  const outletWalls = new Set<string>();
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (grid[y][x] !== 1 || scrawledWalls.has(`${x},${y}`)) continue;
+      let minAdjC = 2;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx >= 0 && nx < W && ny >= 0 && ny < H && distToGoal[ny][nx] >= 0) {
+          const c = 1 - distToGoal[ny][nx] / maxDist;
+          if (c < minAdjC) minAdjC = c;
+        }
+      }
+      if (minAdjC < 0.45 && Math.random() < 0.28) {
+        outletWalls.add(`${x},${y}`);
+      }
+    }
+  }
+
+  // 10. Place eerie abandoned office props (desks, scattered papers/books, wall speakers) in mid-to-deep rooms
+  const props: PropPlacement[] = [];
+  const usedPropCells = new Set<string>([`${start.x},${start.y}`, `${goal.x},${goal.y}`]);
+
+  // Desks pushed neatly against the back wall of deeper alcoves / corners (never blocking hallways!)
+  for (const de of shuffle(deadEndWalls)) {
+    if (props.filter((p) => p.kind === 'desk').length >= 3) break;
+    if (usedPropCells.has(`${de.cellX},${de.cellY}`)) continue;
+    const dx = de.cellX - de.wx;
+    const dy = de.cellY - de.wy;
+    const rotY = Math.atan2(dx, dy);
+    props.push({ x: de.cellX, y: de.cellY, rotY, kind: 'desk', closeness: de.closeness });
+    usedPropCells.add(`${de.cellX},${de.cellY}`);
+  }
+
+  // Scattered papers/books & wall intercom speakers in deeper corridors (closeness >= 0.38)
+  const deepCells: Array<{ x: number; y: number; closeness: number; wallRotY: number }> = [];
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (grid[y][x] !== 0 || usedPropCells.has(`${x},${y}`)) continue;
+      const d = distToGoal[y][x];
+      const closeness = d >= 0 ? 1 - d / maxDist : 0;
+      if (closeness < 0.35) continue;
+      const adjWall = DIRS.find(([dx, dy]) => grid[y + dy][x + dx] === 1);
+      if (adjWall) {
+        const rotY = Math.atan2(-adjWall[0], -adjWall[1]);
+        deepCells.push({ x, y, closeness, wallRotY: rotY });
+      }
+    }
+  }
+  const shuffledDeep = shuffle(deepCells);
+  shuffledDeep.slice(0, 6).forEach((cell) => {
+    props.push({ x: cell.x, y: cell.y, rotY: Math.random() * Math.PI * 2, kind: 'papers', closeness: cell.closeness });
+  });
+  shuffledDeep.slice(6, 11).forEach((cell) => {
+    props.push({ x: cell.x, y: cell.y, rotY: cell.wallRotY, kind: 'speaker', closeness: cell.closeness });
+  });
+
+  // 11. Choose 2-3 eerie corridor watcher spots in deeper passages
   const watcherCandidates: Array<{ x: number; y: number; lookX: number; lookY: number }> = [];
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
@@ -183,9 +298,8 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
       if ((x === start.x && y === start.y) || (x === goal.x && y === goal.y)) continue;
       const d = distToGoal[y][x];
       const closeness = d >= 0 ? 1 - d / maxDist : 0;
-      if (closeness < 0.35 || closeness > 0.88) continue;
+      if (closeness < 0.38 || closeness > 0.9) continue;
 
-      // Prefer alcoves / straight corridor ends with a clear sightline of 2+ tiles
       for (const [dx, dy] of DIRS) {
         if (
           x + dx * 2 >= 0 && x + dx * 2 < W &&
@@ -201,31 +315,6 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
   }
   const watcherSpots = shuffle(watcherCandidates).slice(0, 3);
 
-  // 8. Select visible corridor walls throughout the maze to carry handwritten memories & clues
-  const scrawlCandidates: Array<{ x: number; y: number; closeness: number }> = [];
-  for (let y = 1; y < H - 1; y++) {
-    for (let x = 1; x < W - 1; x++) {
-      if (grid[y][x] !== 1) continue;
-      let maxAdjCloseness = -1;
-      for (const [dx, dy] of DIRS) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (nx >= 0 && nx < W && ny >= 0 && ny < H && distToGoal[ny][nx] >= 0) {
-          const c = 1 - distToGoal[ny][nx] / maxDist;
-          if (c > maxAdjCloseness) maxAdjCloseness = c;
-        }
-      }
-      if (maxAdjCloseness >= 0.08) {
-        scrawlCandidates.push({ x, y, closeness: maxAdjCloseness });
-      }
-    }
-  }
-  const scrawledWalls = new Map<string, number>();
-  const pickedScrawls = shuffle(scrawlCandidates).slice(0, 18);
-  pickedScrawls.forEach((cell, idx) => {
-    scrawledWalls.set(`${cell.x},${cell.y}`, idx % 8);
-  });
-
   return {
     width: W,
     height: H,
@@ -239,7 +328,9 @@ export function generateBackroomsMaze(width = 11, height = 11): BackroomsMaze {
     maxDist,
     lightCells,
     watcherSpots,
-    scrawledWalls
+    scrawledWalls,
+    outletWalls,
+    props
   };
 }
 
@@ -250,10 +341,6 @@ export function gridToWorld(gx: number, gy: number, cellSize: number): { x: numb
   };
 }
 
-/**
- * Smooth circle-vs-grid collision resolution so the player slides cleanly along walls
- * without snagging on corners or clipping through geometry.
- */
 export function resolveCircleMazeCollision(
   maze: BackroomsMaze,
   x: number,
@@ -292,7 +379,6 @@ export function resolveCircleMazeCollision(
           px += (dx / dist) * overlap;
           pz += (dz / dist) * overlap;
         } else {
-          // Rare fallback if center is exactly on wall edge
           px += radius * 0.5;
         }
       }
@@ -302,9 +388,6 @@ export function resolveCircleMazeCollision(
   return { x: px, z: pz };
 }
 
-/**
- * Computes smoothly interpolated closeness (0 = start, 1 = goal) for any world (x, z).
- */
 export function sampleCloseness(maze: BackroomsMaze, worldX: number, worldZ: number): number {
   const cs = maze.cellSize;
   const gx = Math.max(0, Math.min(maze.width - 1, Math.floor(worldX / cs)));
@@ -312,7 +395,6 @@ export function sampleCloseness(maze: BackroomsMaze, worldX: number, worldZ: num
 
   let d = maze.distToGoal[gy][gx];
   if (d < 0) {
-    // Fallback to nearest walkable neighbor
     for (const [dx, dy] of DIRS) {
       const nx = gx + dx;
       const ny = gy + dy;
@@ -324,17 +406,12 @@ export function sampleCloseness(maze: BackroomsMaze, worldX: number, worldZ: num
   }
   if (d < 0) return 0;
 
-  // Blend cell BFS distance with exact Euclidean proximity inside the final stretch
   const goalPos = gridToWorld(maze.goal.x, maze.goal.y, cs);
   const euclidCells = Math.hypot(worldX - goalPos.x, worldZ - goalPos.z) / cs;
   const effectiveDist = d <= 2 ? Math.min(d, euclidCells) : d;
   return Math.max(0, Math.min(1, 1 - effectiveDist / maze.maxDist));
 }
 
-/**
- * Returns the unit horizontal direction vector (dx, dz) pointing along the optimal
- * BFS shortest path from the player's current world position toward the Goal.
- */
 export function getOptimalGoalDirection(
   maze: BackroomsMaze,
   worldX: number,

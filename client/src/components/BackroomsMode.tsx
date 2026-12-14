@@ -18,9 +18,11 @@ interface BackroomsModeProps {
 }
 
 interface TexturePack {
-  wallClean: THREE.CanvasTexture;
-  wallDecay: THREE.CanvasTexture;
-  wallMemories: THREE.CanvasTexture[];
+  wallPastel: THREE.CanvasTexture;
+  wallPastelOutlet: THREE.CanvasTexture;
+  wallDark: THREE.CanvasTexture;
+  deadEndWalls: THREE.CanvasTexture[];
+  corridorWalls: THREE.CanvasTexture[];
   wallBump: THREE.CanvasTexture;
   carpet: THREE.CanvasTexture;
   carpetBump: THREE.CanvasTexture;
@@ -28,52 +30,82 @@ interface TexturePack {
   dispose: () => void;
 }
 
-function drawHandwrittenLine(
+/**
+ * Draws small, shaky, faint handwriting directly into the wallpaper so it feels discovered
+ * up close (especially at dead ends) rather than plastered like a billboard.
+ */
+function drawSubtleHandwriting(
   ctx: CanvasRenderingContext2D,
-  text: string,
-  centerX: number,
-  y: number,
-  fontSize: number,
-  color: string,
-  dripColor?: string
+  memory: BackroomsWallMemory
 ) {
-  ctx.font = `700 ${fontSize}px "Segoe Print", "Bradley Hand", "Comic Sans MS", "Courier New", cursive`;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
+  const W = 512;
+  const H = 512;
 
-  // Measure total width with jitter
-  const chars = Array.from(text);
-  const widths = chars.map((ch) => ctx.measureText(ch).width * 0.96);
-  const totalW = widths.reduce((a, b) => a + b, 0);
-  let cursorX = centerX - totalW / 2;
+  ctx.save();
+  const offsetX = W * (0.48 + (Math.random() - 0.5) * 0.08);
+  const offsetY = H * (0.45 + (Math.random() - 0.5) * 0.07);
+  const tilt = (Math.random() - 0.5) * 0.09;
+  ctx.translate(offsetX, offsetY);
+  ctx.rotate(tilt);
 
-  chars.forEach((ch, idx) => {
-    const jitterY = (Math.random() - 0.5) * 6;
-    const tilt = (Math.random() - 0.5) * 0.14;
-    ctx.save();
-    ctx.translate(cursorX + widths[idx] / 2, y + jitterY);
-    ctx.rotate(tilt);
+  const inkColor =
+    memory.style === 'stain'
+      ? 'rgba(56, 16, 10, 0.72)'
+      : memory.style === 'charcoal'
+      ? 'rgba(24, 20, 14, 0.72)'
+      : 'rgba(42, 38, 28, 0.68)';
 
-    // Faint double-stroke smudge so it looks frantically hand-scrawled
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.86;
-    ctx.fillText(ch, -widths[idx] / 2, 0);
-    ctx.globalAlpha = 0.35;
-    ctx.fillText(ch, -widths[idx] / 2 + 1.4, 1.2);
+  const lineSpacing = 30;
+  const startY = -((memory.lines.length - 1) * lineSpacing) / 2;
 
-    // Occasional ink/grime drip down from letters
-    if (dripColor && ch.trim() && Math.random() < 0.28) {
-      const dripLen = 14 + Math.random() * 44;
-      ctx.fillStyle = dripColor;
-      ctx.globalAlpha = 0.45;
-      ctx.fillRect(0, fontSize * 0.25, 1.8, dripLen);
-    }
-    ctx.restore();
-    cursorX += widths[idx];
+  memory.lines.forEach((line, lineIdx) => {
+    const fontSize = line.length > 22 ? 17 : 20;
+    ctx.font = `600 ${fontSize}px "Segoe Print", "Bradley Hand", "Courier New", cursive`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    const chars = Array.from(line);
+    const widths = chars.map((ch) => ctx.measureText(ch).width * 0.94);
+    const totalW = widths.reduce((a, b) => a + b, 0);
+    let cursorX = -totalW / 2;
+    const baseY = startY + lineIdx * lineSpacing;
+
+    chars.forEach((ch, idx) => {
+      const jy = (Math.random() - 0.5) * 3.2;
+      const jt = (Math.random() - 0.5) * 0.12;
+      ctx.save();
+      ctx.translate(cursorX + widths[idx] / 2, baseY + jy);
+      ctx.rotate(jt);
+      ctx.fillStyle = inkColor;
+      ctx.globalAlpha = 0.78;
+      ctx.fillText(ch, -widths[idx] / 2, 0);
+      // Faint nervous double-trace
+      ctx.globalAlpha = 0.25;
+      ctx.fillText(ch, -widths[idx] / 2 + 0.9, 0.8);
+      ctx.restore();
+      cursorX += widths[idx];
+    });
   });
+
+  // Subtle thin underline or tiny tally marks
+  if (Math.random() < 0.5) {
+    ctx.strokeStyle = inkColor;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-65, startY + memory.lines.length * lineSpacing - 4);
+    ctx.quadraticCurveTo(0, startY + memory.lines.length * lineSpacing + 2, 62, startY + memory.lines.length * lineSpacing - 6);
+    ctx.stroke();
+  }
+
+  ctx.restore();
 }
 
-function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallMemory[]): TexturePack {
+function createBackroomsTextures(
+  maxAnisotropy: number,
+  deadEndMessages: BackroomsWallMemory[],
+  corridorMessages: BackroomsWallMemory[]
+): TexturePack {
   const makeCanvas = (w = 512, h = 512) => {
     const c = document.createElement('canvas');
     c.width = w;
@@ -91,169 +123,171 @@ function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallM
     return t;
   };
 
-  // Helper to paint classic Level 0 mono-yellow vertical arrow/damask wallpaper
+  /**
+   * Paints authentic 90s pastel cream-yellow Level 0 wallpaper (matching Screenshot 1)
+   * OR dark murky stained abandoned-office walls (matching Screenshot 2).
+   */
   const paintWallpaper = (
     ctx: CanvasRenderingContext2D,
-    decayLevel: number,
-    memory?: BackroomsWallMemory
+    mode: 'pastel' | 'dark',
+    opts?: { outlet?: boolean; memory?: BackroomsWallMemory }
   ) => {
     const W = 512;
     const H = 512;
 
-    // Base sickly yellow-ochre (darkens with decay)
-    const baseColor = decayLevel === 0 ? '#c8b672' : '#857444';
-    ctx.fillStyle = baseColor;
-    ctx.fillRect(0, 0, W, H);
+    if (mode === 'pastel') {
+      // Bright, uncanny 90s VHS pastel cream-yellow (Screenshot 1)
+      ctx.fillStyle = '#e0d8a2';
+      ctx.fillRect(0, 0, W, H);
 
-    // Subtle vertical wallpaper stripe bands
-    for (let x = 0; x < W; x += 32) {
-      ctx.fillStyle = x % 64 === 0
-        ? (decayLevel === 0 ? 'rgba(145, 126, 62, 0.22)' : 'rgba(42, 34, 16, 0.32)')
-        : (decayLevel === 0 ? 'rgba(235, 222, 160, 0.14)' : 'rgba(130, 114, 68, 0.12)');
-      ctx.fillRect(x, 0, 16, H);
-    }
-
-    // Classic Backrooms chevron / vertical dotted-arrow pattern
-    ctx.strokeStyle = decayLevel === 0 ? 'rgba(116, 98, 46, 0.32)' : 'rgba(34, 26, 12, 0.42)';
-    ctx.lineWidth = 2;
-    for (let x = 16; x < W; x += 64) {
-      for (let y = 16; y < H - 48; y += 48) {
-        ctx.beginPath();
-        ctx.moveTo(x - 9, y + 10);
-        ctx.lineTo(x, y - 4);
-        ctx.lineTo(x + 9, y + 10);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(x, y - 4);
-        ctx.lineTo(x, y + 22);
-        ctx.stroke();
+      // Fine vertical alternating wallpaper bands
+      for (let x = 0; x < W; x += 24) {
+        ctx.fillStyle = x % 48 === 0 ? 'rgba(182, 174, 118, 0.24)' : 'rgba(244, 240, 200, 0.18)';
+        ctx.fillRect(x, 0, 12, H);
       }
-    }
 
-    // Paper grain noise
-    for (let i = 0; i < 4200; i++) {
-      const nx = Math.random() * W;
-      const ny = Math.random() * H;
-      const alpha = 0.04 + Math.random() * 0.06;
-      ctx.fillStyle = Math.random() > 0.5 ? `rgba(40,32,12,${alpha})` : `rgba(255,245,205,${alpha * 0.7})`;
-      ctx.fillRect(nx, ny, 2, 2);
-    }
+      // Delicate fine vertical chevron/arrow damask motif (high frequency like Screenshot 1)
+      ctx.strokeStyle = 'rgba(148, 144, 96, 0.44)';
+      ctx.lineWidth = 1.4;
+      for (let x = 12; x < W; x += 32) {
+        for (let y = 10; y < H - 30; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x - 6, y + 8);
+          ctx.lineTo(x, y - 3);
+          ctx.lineTo(x + 6, y + 8);
+          ctx.stroke();
 
-    // Wallpaper vertical seam
-    ctx.fillStyle = 'rgba(45, 35, 16, 0.26)';
-    ctx.fillRect(255, 0, 2, H);
+          ctx.beginPath();
+          ctx.moveTo(x, y - 3);
+          ctx.lineTo(x, y + 16);
+          ctx.stroke();
+        }
+        // Subtle dotted accent between columns
+        ctx.fillStyle = 'rgba(146, 140, 92, 0.36)';
+        for (let y = 24; y < H - 30; y += 32) {
+          ctx.fillRect(x + 15, y, 2, 2);
+        }
+      }
 
-    // Ceiling grime gradient at top
-    const topGrad = ctx.createLinearGradient(0, 0, 0, 95);
-    topGrad.addColorStop(0, decayLevel === 0 ? 'rgba(38, 30, 14, 0.42)' : 'rgba(12, 9, 6, 0.82)');
-    topGrad.addColorStop(1, 'rgba(38, 30, 14, 0)');
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, W, 95);
+      // Fine 90s film/wallpaper micro-grain
+      for (let i = 0; i < 3200; i++) {
+        const nx = Math.random() * W;
+        const ny = Math.random() * H;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(110,100,62,0.05)' : 'rgba(255,252,226,0.06)';
+        ctx.fillRect(nx, ny, 2, 2);
+      }
 
-    // Damp floor stain wicking up from baseboard
-    const botGrad = ctx.createLinearGradient(0, H - 150, 0, H - 36);
-    botGrad.addColorStop(0, 'rgba(34, 24, 10, 0)');
-    botGrad.addColorStop(1, decayLevel === 0 ? 'rgba(46, 34, 14, 0.52)' : 'rgba(14, 10, 6, 0.88)');
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, H - 150, W, 114);
+      // Faint wallpaper panel seam
+      ctx.fillStyle = 'rgba(128, 120, 74, 0.22)';
+      ctx.fillRect(256, 0, 1.5, H);
 
-    // Mold blotches & water drips on decaying walls
-    if (decayLevel > 0) {
-      for (let i = 0; i < 20; i++) {
+      // Gentle ambient occlusion at ceiling & carpet line
+      const topG = ctx.createLinearGradient(0, 0, 0, 56);
+      topG.addColorStop(0, 'rgba(92, 86, 52, 0.24)');
+      topG.addColorStop(1, 'rgba(92, 86, 52, 0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(0, 0, W, 56);
+
+      // Clean thin cream-tan 90s baseboard molding (Screenshot 1)
+      ctx.fillStyle = '#bfb37e';
+      ctx.fillRect(0, H - 22, W, 22);
+      ctx.fillStyle = '#cfc593';
+      ctx.fillRect(0, H - 22, W, 3);
+      ctx.fillStyle = 'rgba(84, 74, 42, 0.32)';
+      ctx.fillRect(0, H - 24, W, 2);
+
+      // Optional 90s beige dual wall electrical outlet near floor (iconic detail from Screenshot 1!)
+      if (opts?.outlet) {
+        const ox = 188;
+        const oy = H - 86;
+        ctx.fillStyle = 'rgba(65, 58, 34, 0.28)';
+        ctx.fillRect(ox + 2, oy + 2, 26, 38);
+        ctx.fillStyle = '#c8be8a';
+        ctx.fillRect(ox, oy, 26, 38);
+        ctx.strokeStyle = '#9c9264';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ox, oy, 26, 38);
+        // Two socket slots
+        ctx.fillStyle = '#524b30';
+        ctx.fillRect(ox + 7, oy + 7, 3, 7);
+        ctx.fillRect(ox + 15, oy + 7, 3, 7);
+        ctx.fillRect(ox + 11, oy + 15, 3, 3);
+        ctx.fillRect(ox + 7, oy + 22, 3, 7);
+        ctx.fillRect(ox + 15, oy + 22, 3, 7);
+        ctx.fillRect(ox + 11, oy + 30, 3, 3);
+      }
+    } else {
+      // Deep creepy murky sepia-olive abandoned office wall (matching Screenshot 2)
+      ctx.fillStyle = '#6f623c';
+      ctx.fillRect(0, 0, W, H);
+
+      // Faded peeling pattern barely visible beneath grime
+      ctx.strokeStyle = 'rgba(38, 32, 16, 0.28)';
+      ctx.lineWidth = 1.3;
+      for (let x = 12; x < W; x += 32) {
+        for (let y = 10; y < H - 30; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x - 6, y + 8);
+          ctx.lineTo(x, y - 3);
+          ctx.lineTo(x + 6, y + 8);
+          ctx.stroke();
+        }
+      }
+
+      // Heavy grime, water stains, and dark mold smudges along floor & ceiling
+      const topG = ctx.createLinearGradient(0, 0, 0, 120);
+      topG.addColorStop(0, 'rgba(10, 9, 5, 0.88)');
+      topG.addColorStop(1, 'rgba(10, 9, 5, 0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(0, 0, W, 120);
+
+      const botG = ctx.createLinearGradient(0, H - 170, 0, H - 22);
+      botG.addColorStop(0, 'rgba(14, 11, 6, 0)');
+      botG.addColorStop(1, 'rgba(10, 8, 4, 0.92)');
+      ctx.fillStyle = botG;
+      ctx.fillRect(0, H - 170, W, 148);
+
+      for (let i = 0; i < 22; i++) {
         const bx = Math.random() * W;
-        const by = Math.random() * (H - 40);
-        const br = 18 + Math.random() * 58;
+        const by = Math.random() * (H - 30);
+        const br = 22 + Math.random() * 68;
         const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
-        g.addColorStop(0, 'rgba(12, 9, 7, 0.58)');
-        g.addColorStop(0.6, 'rgba(28, 22, 12, 0.26)');
-        g.addColorStop(1, 'rgba(28, 22, 12, 0)');
+        g.addColorStop(0, 'rgba(12, 10, 6, 0.62)');
+        g.addColorStop(1, 'rgba(12, 10, 6, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(bx, by, br, 0, Math.PI * 2);
         ctx.fill();
       }
-      for (let i = 0; i < 14; i++) {
-        const dx = Math.random() * W;
-        const len = 55 + Math.random() * 210;
-        ctx.fillStyle = 'rgba(14, 10, 7, 0.38)';
-        ctx.fillRect(dx, 0, 2 + Math.random() * 3, len);
-      }
+
+      // Dark damp baseboard
+      ctx.fillStyle = '#241e12';
+      ctx.fillRect(0, H - 24, W, 24);
     }
 
-    // Eerie personalized handwritten memory scrawled across the wall
-    if (memory) {
-      ctx.save();
-      const baseTilt = (Math.random() - 0.5) * 0.12;
-      ctx.translate(W * 0.5, H * 0.46);
-      ctx.rotate(baseTilt);
-      ctx.translate(-W * 0.5, -H * 0.46);
-
-      const inkColor =
-        memory.style === 'blood'
-          ? 'rgba(54, 10, 8, 0.88)'
-          : memory.style === 'scratch'
-          ? 'rgba(18, 13, 8, 0.82)'
-          : 'rgba(16, 14, 11, 0.86)';
-      const dripColor =
-        memory.style === 'blood' ? 'rgba(48, 8, 6, 0.72)' : 'rgba(18, 14, 9, 0.45)';
-
-      // Subtle smudged halo behind handwriting so it reads clearly even in dim lighting
-      const smudge = ctx.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.46, 210);
-      smudge.addColorStop(0, 'rgba(205, 188, 128, 0.22)');
-      smudge.addColorStop(1, 'rgba(205, 188, 128, 0)');
-      ctx.fillStyle = smudge;
-      ctx.fillRect(20, 120, W - 40, 260);
-
-      const startY = memory.lines.length > 1 ? H * 0.40 : H * 0.46;
-      memory.lines.forEach((line, idx) => {
-        const size = line.length > 18 ? 27 : line.length > 13 ? 32 : 36;
-        drawHandwrittenLine(ctx, line, W * 0.5, startY + idx * 54, size, inkColor, dripColor);
-      });
-
-      if (memory.subtext) {
-        drawHandwrittenLine(
-          ctx,
-          memory.subtext,
-          W * 0.5 + 12,
-          startY + memory.lines.length * 54 + 10,
-          20,
-          inkColor
-        );
-      }
-
-      // Frantic claw/tally scratches near the corner of the writing
-      ctx.strokeStyle = inkColor;
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = 2;
-      for (let s = 0; s < 5; s++) {
-        ctx.beginPath();
-        ctx.moveTo(64 + s * 11, 145 + (s % 2) * 8);
-        ctx.lineTo(58 + s * 11, 192 + (s % 2) * 6);
-        ctx.stroke();
-      }
-      ctx.restore();
+    if (opts?.memory) {
+      drawSubtleHandwriting(ctx, opts.memory);
     }
-
-    // Wooden baseboard trim at bottom
-    ctx.fillStyle = decayLevel === 0 ? '#5c492c' : '#261d12';
-    ctx.fillRect(0, H - 36, W, 36);
-    ctx.fillStyle = decayLevel === 0 ? '#786039' : '#382a1a';
-    ctx.fillRect(0, H - 36, W, 5);
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(0, H - 40, W, 4);
   };
 
-  const cWallClean = makeCanvas();
-  paintWallpaper(cWallClean.getContext('2d')!, 0);
+  const cPastel = makeCanvas();
+  paintWallpaper(cPastel.getContext('2d')!, 'pastel');
 
-  const cWallDecay = makeCanvas();
-  paintWallpaper(cWallDecay.getContext('2d')!, 1);
+  const cPastelOutlet = makeCanvas();
+  paintWallpaper(cPastelOutlet.getContext('2d')!, 'pastel', { outlet: true });
 
-  const wallMemories = memories.map((mem, idx) => {
+  const cDark = makeCanvas();
+  paintWallpaper(cDark.getContext('2d')!, 'dark');
+
+  const deadEndWalls = deadEndMessages.map((mem, idx) => {
     const c = makeCanvas();
-    // Mix clean & slightly decayed wallpaper so early-corridor memories blend naturally too
-    paintWallpaper(c.getContext('2d')!, idx % 2 === 0 ? 0 : 1, mem);
+    paintWallpaper(c.getContext('2d')!, idx === 0 ? 'pastel' : 'dark', { memory: mem });
+    return prep(c, 1, 1, true);
+  });
+
+  const corridorWalls = corridorMessages.map((mem, idx) => {
+    const c = makeCanvas();
+    paintWallpaper(c.getContext('2d')!, idx === 0 ? 'pastel' : 'dark', { memory: mem });
     return prep(c, 1, 1, true);
   });
 
@@ -262,40 +296,40 @@ function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallM
   const wbCtx = cWallBump.getContext('2d')!;
   wbCtx.fillStyle = '#808080';
   wbCtx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 6500; i++) {
-    const v = 100 + Math.floor(Math.random() * 55);
+  for (let i = 0; i < 5500; i++) {
+    const v = 108 + Math.floor(Math.random() * 44);
     wbCtx.fillStyle = `rgb(${v},${v},${v})`;
-    wbCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 3);
+    wbCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
   }
-  wbCtx.fillStyle = '#303030';
-  wbCtx.fillRect(255, 0, 2, 512);
-  wbCtx.fillStyle = '#d0d0d0';
-  wbCtx.fillRect(0, 476, 512, 36);
+  wbCtx.fillStyle = '#505050';
+  wbCtx.fillRect(256, 0, 2, 512);
+  wbCtx.fillStyle = '#c8c8c8';
+  wbCtx.fillRect(0, 490, 512, 22);
 
-  // Damp office carpet texture
+  // Warm camel-tan plush office carpet (matching Screenshot 1)
   const cCarpet = makeCanvas();
   const cpCtx = cCarpet.getContext('2d')!;
-  cpCtx.fillStyle = '#8b794a';
+  cpCtx.fillStyle = '#a99361';
   cpCtx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 16000; i++) {
+  for (let i = 0; i < 18000; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
     const r = Math.random();
-    cpCtx.fillStyle = r < 0.35
-      ? 'rgba(56, 46, 22, 0.35)'
-      : r < 0.7
-      ? 'rgba(166, 146, 90, 0.25)'
-      : 'rgba(110, 94, 52, 0.3)';
+    cpCtx.fillStyle = r < 0.34
+      ? 'rgba(112, 92, 52, 0.28)'
+      : r < 0.72
+      ? 'rgba(202, 182, 130, 0.24)'
+      : 'rgba(148, 126, 78, 0.24)';
     cpCtx.fillRect(x, y, 2, 2);
   }
-  // Damp stains on carpet
-  for (let i = 0; i < 14; i++) {
+  // Soft subtle damp variation
+  for (let i = 0; i < 9; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
-    const rad = 28 + Math.random() * 75;
+    const rad = 36 + Math.random() * 82;
     const g = cpCtx.createRadialGradient(x, y, 4, x, y, rad);
-    g.addColorStop(0, 'rgba(38, 30, 14, 0.42)');
-    g.addColorStop(1, 'rgba(38, 30, 14, 0)');
+    g.addColorStop(0, 'rgba(92, 76, 42, 0.22)');
+    g.addColorStop(1, 'rgba(92, 76, 42, 0)');
     cpCtx.fillStyle = g;
     cpCtx.beginPath();
     cpCtx.arc(x, y, rad, 0, Math.PI * 2);
@@ -307,35 +341,24 @@ function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallM
   cbCtx.fillStyle = '#808080';
   cbCtx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 14000; i++) {
-    const v = 70 + Math.floor(Math.random() * 115);
+    const v = 82 + Math.floor(Math.random() * 94);
     cbCtx.fillStyle = `rgb(${v},${v},${v})`;
     cbCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
   }
 
-  // Acoustic drop-ceiling tile texture
+  // Light cream acoustic drop-ceiling tiles with recessed grid lines (matching both screenshots)
   const cCeil = makeCanvas();
   const ceCtx = cCeil.getContext('2d')!;
-  ceCtx.fillStyle = '#a89f7f';
+  ceCtx.fillStyle = '#d3cb9e';
   ceCtx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 9000; i++) {
-    const v = Math.random() > 0.6 ? 'rgba(42, 38, 26, 0.25)' : 'rgba(220, 214, 185, 0.16)';
-    ceCtx.fillStyle = v;
+  for (let i = 0; i < 8000; i++) {
+    ceCtx.fillStyle = Math.random() > 0.55 ? 'rgba(92, 86, 62, 0.18)' : 'rgba(242, 238, 210, 0.18)';
     ceCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
   }
-  // Water stain ring on one tile
-  const wr = ceCtx.createRadialGradient(145, 360, 14, 145, 360, 72);
-  wr.addColorStop(0, 'rgba(92, 74, 42, 0.22)');
-  wr.addColorStop(0.75, 'rgba(72, 56, 30, 0.42)');
-  wr.addColorStop(1, 'rgba(72, 56, 30, 0)');
-  ceCtx.fillStyle = wr;
-  ceCtx.beginPath();
-  ceCtx.arc(145, 360, 72, 0, Math.PI * 2);
-  ceCtx.fill();
-
-  // Metal T-bar acoustic tile grid (2x2 tiles per cell)
-  ceCtx.strokeStyle = '#5e5846';
-  ceCtx.lineWidth = 8;
-  ceCtx.strokeRect(4, 4, 504, 504);
+  // Subtle recessed dark acoustic tile grid (2x2 tiles per cell)
+  ceCtx.strokeStyle = '#7d7758';
+  ceCtx.lineWidth = 7;
+  ceCtx.strokeRect(3.5, 3.5, 505, 505);
   ceCtx.beginPath();
   ceCtx.moveTo(256, 0);
   ceCtx.lineTo(256, 512);
@@ -343,25 +366,30 @@ function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallM
   ceCtx.lineTo(512, 256);
   ceCtx.stroke();
 
-  const wallClean = prep(cWallClean, 1, 1, true);
-  const wallDecay = prep(cWallDecay, 1, 1, true);
+  const wallPastel = prep(cPastel, 1, 1, true);
+  const wallPastelOutlet = prep(cPastelOutlet, 1, 1, true);
+  const wallDark = prep(cDark, 1, 1, true);
   const wallBump = prep(cWallBump, 1, 1, false);
   const carpet = prep(cCarpet, 1, 1, true);
   const carpetBump = prep(cCarpetBump, 1, 1, false);
   const ceiling = prep(cCeil, 1, 1, true);
 
   return {
-    wallClean,
-    wallDecay,
-    wallMemories,
+    wallPastel,
+    wallPastelOutlet,
+    wallDark,
+    deadEndWalls,
+    corridorWalls,
     wallBump,
     carpet,
     carpetBump,
     ceiling,
     dispose: () => {
-      wallClean.dispose();
-      wallDecay.dispose();
-      wallMemories.forEach((t) => t.dispose());
+      wallPastel.dispose();
+      wallPastelOutlet.dispose();
+      wallDark.dispose();
+      deadEndWalls.forEach((t) => t.dispose());
+      corridorWalls.forEach((t) => t.dispose());
       wallBump.dispose();
       carpet.dispose();
       carpetBump.dispose();
@@ -370,14 +398,10 @@ function createBackroomsTextures(maxAnisotropy: number, memories: BackroomsWallM
   };
 }
 
-/**
- * Extracts yaw & pitch from DeviceOrientationEvent (alpha, beta, gamma) using quaternion math
- * so portrait/landscape phone orientation works smoothly without gimbal flips.
- */
 const _zee = new THREE.Vector3(0, 0, 1);
 const _euler = new THREE.Euler();
 const _q0 = new THREE.Quaternion();
-const _q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -PI/2 around X
+const _q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
 const _outQuat = new THREE.Quaternion();
 const _outEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
@@ -423,7 +447,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
   const collectingRef = useRef(false);
   const mutedRef = useRef(false);
 
-  // Shared live refs for controls
   const walkingTouchRef = useRef(false);
   const keysRef = useRef<Set<string>>(new Set());
   const dragYawOffsetRef = useRef(0);
@@ -442,7 +465,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     mutedRef.current = muted;
   }, [muted]);
 
-  // Fade out control hint after player begins exploring
   useEffect(() => {
     if (!started) return;
     const t = window.setTimeout(() => setShowHint(false), 7000);
@@ -453,7 +475,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
   }, [started]);
 
-  // Prevent page scroll/bounce while inside the 3D Backrooms
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     const prevTouch = document.body.style.touchAction;
@@ -465,7 +486,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
   }, []);
 
-  // Main Three.js scene + game loop
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
@@ -474,7 +494,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     const cs = maze.cellSize;
     const wh = maze.wallHeight;
 
-    // Renderer
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance'
@@ -482,13 +501,13 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const fogColor = new THREE.Color('#9a8f63');
+    const fogColor = new THREE.Color('#cfc797');
     scene.background = fogColor.clone();
-    const fog = new THREE.FogExp2(fogColor.getHex(), 0.048);
+    const fog = new THREE.FogExp2(fogColor.getHex(), 0.022);
     scene.fog = fog;
 
     const initAspect = container.clientWidth / Math.max(1, container.clientHeight);
@@ -498,38 +517,40 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       computeFov(initAspect),
       initAspect,
       0.1,
-      55
+      58
     );
     camera.rotation.order = 'YXZ';
 
-    const wallMemories = collectBackroomsMemories(8);
-    const textures = createBackroomsTextures(renderer.capabilities.getMaxAnisotropy(), wallMemories);
-    const floorTileCountX = maze.width;
-    const floorTileCountZ = maze.height;
-    textures.carpet.repeat.set(floorTileCountX * 1.5, floorTileCountZ * 1.5);
-    textures.carpetBump.repeat.set(floorTileCountX * 1.5, floorTileCountZ * 1.5);
-    textures.ceiling.repeat.set(floorTileCountX, floorTileCountZ);
+    const { deadEndMessages, corridorMessages } = collectBackroomsMemories();
+    const textures = createBackroomsTextures(
+      renderer.capabilities.getMaxAnisotropy(),
+      deadEndMessages,
+      corridorMessages
+    );
 
-    // Ambient + Hemisphere lighting (dynamically dimmed as closeness increases)
-    const hemiLight = new THREE.HemisphereLight('#fff2c2', '#4d4126', 0.72);
+    textures.carpet.repeat.set(maze.width * 1.5, maze.height * 1.5);
+    textures.carpetBump.repeat.set(maze.width * 1.5, maze.height * 1.5);
+    textures.ceiling.repeat.set(maze.width, maze.height);
+
+    // Bright flat 90s pastel office lighting at start — decays smoothly into deep gloom
+    const hemiLight = new THREE.HemisphereLight('#fffdf0', '#968656', 1.42);
     scene.add(hemiLight);
 
-    // Handheld dim flashlight attached to camera (emerges as overhead lights fail deeper in the maze)
-    const flashlight = new THREE.SpotLight('#ffe7b0', 0.35, 22, Math.PI / 4.2, 0.72, 1.55);
+    // Dim handheld flashlight that kicks in only as overhead lights die out in the dark half
+    const flashlight = new THREE.SpotLight('#ffecc2', 0.05, 22, Math.PI / 4.0, 0.78, 1.65);
     flashlight.position.set(0, 0, 0);
-    flashlight.target.position.set(0, -0.15, -4);
+    flashlight.target.position.set(0, -0.14, -4);
     camera.add(flashlight);
     camera.add(flashlight.target);
     scene.add(camera);
 
-    // Floor & Ceiling planes
     const worldW = maze.width * cs;
     const worldH = maze.height * cs;
 
     const floorMat = new THREE.MeshStandardMaterial({
       map: textures.carpet,
       bumpMap: textures.carpetBump,
-      bumpScale: 0.04,
+      bumpScale: 0.032,
       roughness: 0.94,
       metalness: 0.0
     });
@@ -540,7 +561,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
 
     const ceilMat = new THREE.MeshStandardMaterial({
       map: textures.ceiling,
-      roughness: 0.92,
+      roughness: 0.9,
       metalness: 0.02
     });
     const ceilMesh = new THREE.Mesh(new THREE.PlaneGeometry(worldW, worldH), ceilMat);
@@ -548,18 +569,22 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     ceilMesh.position.set(worldW / 2, wh, worldH / 2);
     scene.add(ceilMesh);
 
-    // Maze Walls — bucketed into Clean, Decaying, and Personalized Memory Scrawl instanced meshes
-    const cleanWalls: Array<{ x: number; y: number }> = [];
-    const decayWalls: Array<{ x: number; y: number }> = [];
-    const memoryWallBuckets: Array<Array<{ x: number; y: number }>> = Array.from(
-      { length: Math.max(1, textures.wallMemories.length) },
+    // Bucket walls into Pastel, Pastel+Outlet, Dark Abandoned, and Rare Dead-End / Corridor Notes
+    const pastelWalls: Array<{ x: number; y: number }> = [];
+    const outletWalls: Array<{ x: number; y: number }> = [];
+    const darkWalls: Array<{ x: number; y: number }> = [];
+    const deadEndBuckets: Array<Array<{ x: number; y: number }>> = Array.from(
+      { length: Math.max(1, textures.deadEndWalls.length) },
+      () => []
+    );
+    const corridorBuckets: Array<Array<{ x: number; y: number }>> = Array.from(
+      { length: Math.max(1, textures.corridorWalls.length) },
       () => []
     );
 
     for (let y = 0; y < maze.height; y++) {
       for (let x = 0; x < maze.width; x++) {
         if (maze.grid[y][x] !== 1) continue;
-        // Skip completely buried interior walls with no adjacent floor
         const hasAdjFloor =
           (x > 0 && maze.grid[y][x - 1] === 0) ||
           (x < maze.width - 1 && maze.grid[y][x + 1] === 0) ||
@@ -567,12 +592,22 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           (y < maze.height - 1 && maze.grid[y + 1][x] === 0);
         if (!hasAdjFloor) continue;
 
-        const memVariant = maze.scrawledWalls.get(`${x},${y}`);
-        if (memVariant !== undefined) {
-          memoryWallBuckets[memVariant % memoryWallBuckets.length].push({ x, y });
+        const key = `${x},${y}`;
+        const scrawl = maze.scrawledWalls.get(key);
+        if (scrawl) {
+          if (scrawl.kind === 'deadend') {
+            deadEndBuckets[scrawl.index % deadEndBuckets.length].push({ x, y });
+          } else {
+            corridorBuckets[scrawl.index % corridorBuckets.length].push({ x, y });
+          }
           continue;
         }
-        // Determine closeness from nearest adjacent floor cell
+
+        if (maze.outletWalls.has(key)) {
+          outletWalls.push({ x, y });
+          continue;
+        }
+
         let maxC = 0;
         for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
           const nx = x + dx;
@@ -582,8 +617,8 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
             if (c > maxC) maxC = c;
           }
         }
-        if (maxC >= 0.45) decayWalls.push({ x, y });
-        else cleanWalls.push({ x, y });
+        if (maxC >= 0.5) darkWalls.push({ x, y });
+        else pastelWalls.push({ x, y });
       }
     }
 
@@ -595,7 +630,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       const mat = new THREE.MeshStandardMaterial({
         map,
         bumpMap: textures.wallBump,
-        bumpScale: 0.03,
+        bumpScale: 0.025,
         roughness,
         metalness: 0.02
       });
@@ -614,17 +649,106 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
 
     const wallGroups = [
-      buildWallInstances(cleanWalls, textures.wallClean, 0.85),
-      buildWallInstances(decayWalls, textures.wallDecay, 0.92),
-      ...memoryWallBuckets.map((cells, idx) =>
-        buildWallInstances(cells, textures.wallMemories[idx % textures.wallMemories.length], 0.9)
+      buildWallInstances(pastelWalls, textures.wallPastel, 0.84),
+      buildWallInstances(outletWalls, textures.wallPastelOutlet, 0.84),
+      buildWallInstances(darkWalls, textures.wallDark, 0.93),
+      ...deadEndBuckets.map((cells, i) =>
+        buildWallInstances(cells, textures.deadEndWalls[i % textures.deadEndWalls.length], 0.9)
+      ),
+      ...corridorBuckets.map((cells, i) =>
+        buildWallInstances(cells, textures.corridorWalls[i % textures.corridorWalls.length], 0.9)
       )
     ].filter(Boolean) as Array<{ mesh: THREE.InstancedMesh; mat: THREE.MeshStandardMaterial }>;
 
-    // Overhead Fluorescent Light Panels
-    const panelGeo = new THREE.BoxGeometry(1.5, 0.06, 0.72);
-    const frameGeo = new THREE.BoxGeometry(1.62, 0.04, 0.84);
-    const frameMat = new THREE.MeshStandardMaterial({ color: '#3b372c', roughness: 0.7 });
+    // === ABANDONED 90s OFFICE PROPS (Screenshot 2 vibe: old desks, scattered books/papers, wall speakers) ===
+    const propDisposables: Array<{ dispose: () => void }> = [];
+    const deskWoodMat = new THREE.MeshStandardMaterial({ color: '#463d2c', roughness: 0.9 });
+    const deskDarkMat = new THREE.MeshStandardMaterial({ color: '#241f16', roughness: 0.92 });
+    const paperMat1 = new THREE.MeshStandardMaterial({ color: '#cfc5a1', roughness: 0.95 });
+    const paperMat2 = new THREE.MeshStandardMaterial({ color: '#8f7e58', roughness: 0.95 });
+    const speakerFrameMat = new THREE.MeshStandardMaterial({ color: '#cdc8b6', roughness: 0.78 });
+    const speakerGrillMat = new THREE.MeshStandardMaterial({ color: '#78725f', roughness: 0.9 });
+    propDisposables.push(deskWoodMat, deskDarkMat, paperMat1, paperMat2, speakerFrameMat, speakerGrillMat);
+
+    for (const prop of maze.props) {
+      const pos = gridToWorld(prop.x, prop.y, cs);
+      if (prop.kind === 'desk') {
+        const g = new THREE.Group();
+        // Push desk back near the alcove wall so it never blocks turning around
+        g.position.set(pos.x - Math.sin(prop.rotY) * 1.15, 0, pos.z - Math.cos(prop.rotY) * 1.15);
+        g.rotation.y = prop.rotY + (Math.random() - 0.5) * 0.14;
+
+        const topGeo = new THREE.BoxGeometry(1.45, 0.08, 0.72);
+        const top = new THREE.Mesh(topGeo, deskWoodMat);
+        top.position.y = 0.78;
+        g.add(top);
+
+        const bodyGeo = new THREE.BoxGeometry(0.56, 0.74, 0.66);
+        const drawers = new THREE.Mesh(bodyGeo, deskDarkMat);
+        drawers.position.set(-0.4, 0.37, 0);
+        g.add(drawers);
+
+        // Slightly ajar lower drawer (straight out of Screenshot 2!)
+        const ajarGeo = new THREE.BoxGeometry(0.5, 0.2, 0.34);
+        const ajar = new THREE.Mesh(ajarGeo, deskWoodMat);
+        ajar.position.set(-0.4, 0.22, 0.26);
+        g.add(ajar);
+
+        const legGeo = new THREE.BoxGeometry(0.08, 0.74, 0.64);
+        const leg = new THREE.Mesh(legGeo, deskDarkMat);
+        leg.position.set(0.64, 0.37, 0);
+        g.add(leg);
+
+        propDisposables.push(topGeo, bodyGeo, ajarGeo, legGeo);
+        scene.add(g);
+      } else if (prop.kind === 'papers') {
+        const g = new THREE.Group();
+        g.position.set(pos.x, 0.015, pos.z);
+        const count = 5 + Math.floor(Math.random() * 5);
+        for (let i = 0; i < count; i++) {
+          const isBook = i % 3 === 0;
+          const pGeo = new THREE.BoxGeometry(
+            isBook ? 0.28 : 0.22,
+            isBook ? 0.035 : 0.008,
+            isBook ? 0.36 : 0.29
+          );
+          const mesh = new THREE.Mesh(pGeo, isBook ? paperMat2 : paperMat1);
+          mesh.position.set((Math.random() - 0.5) * 2.2, isBook ? 0.018 : 0.004, (Math.random() - 0.5) * 2.2);
+          mesh.rotation.y = Math.random() * Math.PI * 2;
+          g.add(mesh);
+          propDisposables.push(pGeo);
+        }
+        scene.add(g);
+      } else if (prop.kind === 'speaker') {
+        // Crooked 90s square wall intercom speaker (like Screenshot 2!)
+        const g = new THREE.Group();
+        const wallDist = cs / 2 - 0.04;
+        g.position.set(
+          pos.x - Math.sin(prop.rotY) * wallDist,
+          2.08,
+          pos.z - Math.cos(prop.rotY) * wallDist
+        );
+        g.rotation.y = prop.rotY;
+        g.rotation.z = (Math.random() - 0.5) * 0.06;
+
+        const boxGeo = new THREE.BoxGeometry(0.36, 0.36, 0.06);
+        const box = new THREE.Mesh(boxGeo, speakerFrameMat);
+        g.add(box);
+
+        const grillGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.07, 16);
+        const grill = new THREE.Mesh(grillGeo, speakerGrillMat);
+        grill.rotation.x = Math.PI / 2;
+        g.add(grill);
+
+        propDisposables.push(boxGeo, grillGeo);
+        scene.add(g);
+      }
+    }
+
+    // Overhead Fluorescent Light Panels (crisp white bright tubes at start -> sickly dim / dead in the dark)
+    const panelGeo = new THREE.BoxGeometry(1.55, 0.05, 0.62);
+    const frameGeo = new THREE.BoxGeometry(1.66, 0.035, 0.72);
+    const frameMat = new THREE.MeshStandardMaterial({ color: '#6b654d', roughness: 0.72 });
 
     interface LightFixture {
       worldX: number;
@@ -641,17 +765,17 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
 
     maze.lightCells.forEach((lc, idx) => {
       const pos = gridToWorld(lc.x, lc.y, cs);
-      dummy.position.set(pos.x, wh - 0.02, pos.z);
+      dummy.position.set(pos.x, wh - 0.018, pos.z);
       dummy.rotation.set(0, (lc.x + lc.y) % 2 === 0 ? 0 : Math.PI / 2, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       frameInstances.setMatrixAt(idx, dummy.matrix);
 
       const panelMat = new THREE.MeshBasicMaterial({
-        color: lc.dead ? '#171612' : '#fff8dc'
+        color: lc.dead ? '#14130f' : '#ffffff'
       });
       const panelMesh = new THREE.Mesh(panelGeo, panelMat);
-      panelMesh.position.set(pos.x, wh - 0.035, pos.z);
+      panelMesh.position.set(pos.x, wh - 0.032, pos.z);
       panelMesh.rotation.y = (lc.x + lc.y) % 2 === 0 ? 0 : Math.PI / 2;
       scene.add(panelMesh);
 
@@ -668,18 +792,18 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     frameInstances.instanceMatrix.needsUpdate = true;
     scene.add(frameInstances);
 
-    // Pooled PointLights dynamically attached to the 6 nearest overhead fixtures for buttery mobile FPS
+    // Pooled PointLights dynamically attached to the 6 nearest overhead fixtures
     const LIGHT_POOL_SIZE = 6;
     const lightPool: THREE.PointLight[] = [];
     for (let i = 0; i < LIGHT_POOL_SIZE; i++) {
-      const pl = new THREE.PointLight('#fff3c4', 0, 12.5, 1.75);
-      pl.position.set(0, wh - 0.25, 0);
+      const pl = new THREE.PointLight('#fffef2', 0, 15, 1.5);
+      pl.position.set(0, wh - 0.24, 0);
       scene.add(pl);
       lightPool.push(pl);
     }
 
-    // Floating dust / ash motes throughout the maze
-    const dustCount = 420;
+    // Subtle floating dust motes (emerge mostly in the darker half)
+    const dustCount = 340;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
       dustPositions[i * 3] = Math.random() * worldW;
@@ -689,16 +813,16 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
     const dustMat = new THREE.PointsMaterial({
-      color: '#e5d8a8',
-      size: 0.045,
+      color: '#d9cea2',
+      size: 0.04,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.12,
       depthWrite: false
     });
     const dustPoints = new THREE.Points(dustGeo, dustMat);
     scene.add(dustPoints);
 
-    // Eerie Shadow Watchers lurking in deeper side corridors (slip away when spotted or approached)
+    // Eerie Shadow Watchers lurking in darker corridors
     interface WatcherEntity {
       group: THREE.Group;
       worldX: number;
@@ -708,8 +832,8 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       gone: boolean;
     }
     const watchers: WatcherEntity[] = [];
-    const watcherBodyMat = new THREE.MeshBasicMaterial({ color: '#030203', transparent: true, opacity: 0.95 });
-    const watcherEyeMat = new THREE.MeshBasicMaterial({ color: '#f5e7c4', transparent: true, opacity: 0.9 });
+    const watcherBodyMat = new THREE.MeshBasicMaterial({ color: '#030203', transparent: true, opacity: 0.96 });
+    const watcherEyeMat = new THREE.MeshBasicMaterial({ color: '#f5ead0', transparent: true, opacity: 0.9 });
 
     for (const spot of maze.watcherSpots) {
       const wp = gridToWorld(spot.x, spot.y, cs);
@@ -718,22 +842,20 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       group.position.set(wp.x, 0, wp.z);
       group.lookAt(lp.x, 0, lp.z);
 
-      // Tall spindly silhouette
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 2.35, 8), watcherBodyMat.clone());
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.22, 2.35, 8), watcherBodyMat.clone());
       torso.position.y = 1.18;
       group.add(torso);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), watcherBodyMat.clone());
-      head.scale.set(0.85, 1.25, 0.85);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), watcherBodyMat.clone());
+      head.scale.set(0.84, 1.28, 0.84);
       head.position.y = 2.48;
       group.add(head);
 
-      // Two faint pale pinpoint eyes
-      const eyeGeo = new THREE.SphereGeometry(0.022, 6, 6);
+      const eyeGeo = new THREE.SphereGeometry(0.02, 6, 6);
       const leftEye = new THREE.Mesh(eyeGeo, watcherEyeMat.clone());
-      leftEye.position.set(-0.06, 2.51, 0.14);
+      leftEye.position.set(-0.055, 2.51, 0.135);
       const rightEye = new THREE.Mesh(eyeGeo, watcherEyeMat.clone());
-      rightEye.position.set(0.06, 2.51, 0.14);
+      rightEye.position.set(0.055, 2.51, 0.135);
       group.add(leftEye, rightEye);
 
       scene.add(group);
@@ -750,54 +872,52 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     // === GOAL COLLECTIBLE: THE VOID RELIC ===
     const goalPos = gridToWorld(maze.goal.x, maze.goal.y, cs);
     const relicGroup = new THREE.Group();
-    relicGroup.position.set(goalPos.x, 1.55, goalPos.z);
+    relicGroup.position.set(goalPos.x, 1.52, goalPos.z);
 
     const relicCoreMat = new THREE.MeshStandardMaterial({
-      color: '#16090c',
+      color: '#12080a',
       emissive: '#ff421c',
-      emissiveIntensity: 1.55,
+      emissiveIntensity: 1.65,
       roughness: 0.18,
-      metalness: 0.85
+      metalness: 0.88
     });
-    const relicCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), relicCoreMat);
+    const relicCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), relicCoreMat);
     relicGroup.add(relicCore);
 
     const ringMat1 = new THREE.MeshBasicMaterial({ color: '#ffb84d', wireframe: true, transparent: true, opacity: 0.82 });
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.022, 8, 28), ringMat1);
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.02, 8, 28), ringMat1);
     relicGroup.add(ring1);
 
-    const ringMat2 = new THREE.MeshBasicMaterial({ color: '#ff3b24', wireframe: true, transparent: true, opacity: 0.65 });
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.018, 8, 32), ringMat2);
+    const ringMat2 = new THREE.MeshBasicMaterial({ color: '#ff3b24', wireframe: true, transparent: true, opacity: 0.62 });
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.016, 8, 32), ringMat2);
     relicGroup.add(ring2);
 
-    // Subtle volumetric-style floor-to-ceiling beacon beam around the relic
     const beamMat = new THREE.MeshBasicMaterial({
       color: '#ff4b26',
       transparent: true,
-      opacity: 0.11,
+      opacity: 0.1,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.95, wh, 16, 1, true), beamMat);
-    beamMesh.position.y = wh / 2 - 1.55;
+    const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.9, wh, 16, 1, true), beamMat);
+    beamMesh.position.y = wh / 2 - 1.52;
     relicGroup.add(beamMesh);
 
-    // Relic orbiting ember particles
     const emberCount = 48;
     const emberPos = new Float32Array(emberCount * 3);
     for (let i = 0; i < emberCount; i++) {
       const a = (i / emberCount) * Math.PI * 2;
       const r = 0.45 + Math.random() * 0.7;
       emberPos[i * 3] = Math.cos(a) * r;
-      emberPos[i * 3 + 1] = (Math.random() - 0.5) * 1.8;
+      emberPos[i * 3 + 1] = (Math.random() - 0.5) * 1.75;
       emberPos[i * 3 + 2] = Math.sin(a) * r;
     }
     const emberGeo = new THREE.BufferGeometry();
     emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
     const emberMat = new THREE.PointsMaterial({
       color: '#ff944d',
-      size: 0.075,
+      size: 0.07,
       transparent: true,
       opacity: 0.85,
       blending: THREE.AdditiveBlending,
@@ -812,12 +932,13 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
 
     // Player state
     const startPos = gridToWorld(maze.start.x, maze.start.y, cs);
-    const playerPos = new THREE.Vector3(startPos.x, 1.62, startPos.z);
+    const playerPos = new THREE.Vector3(startPos.x, 1.6, startPos.z);
     let currentYaw = maze.startYaw;
     let currentPitch = 0;
     let currentSpeed = 0;
     let bobPhase = 0;
     let lastFootstepHalf = 0;
+    let wasWalking = false;
     let smoothedCloseness = 0;
     let collectElapsed = 0;
 
@@ -838,7 +959,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
     collectTriggerRef.current = triggerCollect;
 
-    // Keyboard & Pointer Controls (touch-and-hold walks; drag turns; WASD/Arrows work on desktop)
     const onKeyDown = (e: KeyboardEvent) => {
       keysRef.current.add(e.code);
       if (e.code === 'KeyE' || e.code === 'Space') {
@@ -866,7 +986,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       try {
         canvasEl.setPointerCapture(e.pointerId);
       } catch {
-        // ignore capture errors
+        // ignore
       }
     };
     const onPointerMove = (e: PointerEvent) => {
@@ -875,7 +995,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       const dy = e.clientY - lastPointerY;
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
-      // Allow subtle drag-to-turn on desktop or if user drags deliberately on touch
       const sensitivity = e.pointerType === 'mouse' ? 0.0045 : 0.0028;
       dragYawOffsetRef.current -= dx * sensitivity;
       dragPitchOffsetRef.current = THREE.MathUtils.clamp(
@@ -896,7 +1015,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     canvasEl.addEventListener('pointerup', onPointerUpOrCancel);
     canvasEl.addEventListener('pointercancel', onPointerUpOrCancel);
 
-    // Resize handling (updates dynamic FOV for portrait vs landscape)
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -909,16 +1027,16 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
     window.addEventListener('resize', onResize);
 
-    // Color interpolation scratch objects for progressive darkness & horror
-    const colorBrightFog = new THREE.Color('#9e9266');
-    const colorMidFog = new THREE.Color('#302819');
-    const colorDeepFog = new THREE.Color('#040204');
+    // Art-directed color ramps: Bright 90s Pastel (Screenshot 1) -> Murky Abandoned Dark (Screenshot 2) -> Abyss
+    const colorPastelFog = new THREE.Color('#cfc797');
+    const colorSepiaFog = new THREE.Color('#272213');
+    const colorVoidFog = new THREE.Color('#040302');
     const colorTmp = new THREE.Color();
 
-    const colorBrightLight = new THREE.Color('#fff4c8');
-    const colorSicklyLight = new THREE.Color('#d8b25a');
-    const colorDreadLight = new THREE.Color('#a32a18');
-    const colorDeadPanel = new THREE.Color('#13110d');
+    const colorBrightTube = new THREE.Color('#ffffff');
+    const colorMurkyTube = new THREE.Color('#b5a15a');
+    const colorDyingTube = new THREE.Color('#6b3b1e');
+    const colorDeadPanel = new THREE.Color('#14130f');
     const colorPanelTmp = new THREE.Color();
     const forwardVec = new THREE.Vector3();
     const toWatcherVec = new THREE.Vector3();
@@ -937,7 +1055,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       const t = now * 0.001;
 
       if (startedRef.current && !collectingRef.current) {
-        // 1. Update camera orientation from Gyroscope + Drag/Keyboard offsets
         if (keysRef.current.has('ArrowLeft') || keysRef.current.has('KeyA')) {
           dragYawOffsetRef.current += 2.0 * dt;
         }
@@ -953,7 +1070,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           }
           const deltaGyroYaw = gyroRawYawRef.current - gyroBaseYawRef.current;
           const targetYaw = maze.startYaw + deltaGyroYaw + dragYawOffsetRef.current;
-          // Smooth shortest-angle interpolation to eliminate micro-jitter
           const angleDiff = Math.atan2(Math.sin(targetYaw - currentYaw), Math.cos(targetYaw - currentYaw));
           currentYaw += angleDiff * Math.min(1, dt * 14);
 
@@ -966,7 +1082,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           currentPitch += (dragPitchOffsetRef.current - currentPitch) * Math.min(1, dt * 12);
         }
 
-        // 2. Movement (touch-and-hold walks forward; W/Up forward, S/Down backward)
         let moveDir = 0;
         if (walkingTouchRef.current || keysRef.current.has('KeyW') || keysRef.current.has('ArrowUp')) {
           moveDir += 1;
@@ -975,10 +1090,18 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           moveDir -= 0.7;
         }
 
-        // Slightly heavier, tense pace near the end
-        const maxSpeed = 3.55 - smoothedCloseness * 0.45;
+        const maxSpeed = 3.5 - smoothedCloseness * 0.5;
         const targetSpeed = moveDir * maxSpeed;
         currentSpeed += (targetSpeed - currentSpeed) * Math.min(1, dt * 9);
+
+        const isWalkingNow = Math.abs(currentSpeed) > 0.25;
+        if (isWalkingNow && !wasWalking) {
+          // Immediate tactile footstep when you begin walking
+          if (audioRef.current && !mutedRef.current) {
+            audioRef.current.playFootstep(smoothedCloseness);
+          }
+        }
+        wasWalking = isWalkingNow;
 
         if (Math.abs(currentSpeed) > 0.02) {
           const moveX = -Math.sin(currentYaw) * currentSpeed * dt;
@@ -987,7 +1110,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           playerPos.x = resolved.x;
           playerPos.z = resolved.z;
 
-          bobPhase += Math.abs(currentSpeed) * dt * 2.55;
+          bobPhase += Math.abs(currentSpeed) * dt * 2.45;
           const stepHalf = Math.floor(bobPhase / Math.PI);
           if (stepHalf !== lastFootstepHalf) {
             lastFootstepHalf = stepHalf;
@@ -997,7 +1120,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           }
         }
       } else if (collectingRef.current) {
-        // Dramatic relic collection pull-in & blackout
         collectElapsed += dt;
         const pull = Math.min(1, collectElapsed / 1.4);
         relicGroup.position.lerp(
@@ -1011,38 +1133,38 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
         relicLight.intensity = Math.max(0, 6 * (1 - pull * 1.1));
         hemiLight.intensity = Math.max(0, hemiLight.intensity * (1 - dt * 4));
         flashlight.intensity = Math.max(0, flashlight.intensity * (1 - dt * 5));
-        renderer.toneMappingExposure = Math.max(0.05, 1.05 * (1 - pull));
+        renderer.toneMappingExposure = Math.max(0.05, 1.15 * (1 - pull));
       }
 
-      const bobY = Math.sin(bobPhase) * 0.055 * Math.min(1, Math.abs(currentSpeed) / 2.5);
-      camera.position.set(playerPos.x, 1.62 + bobY, playerPos.z);
+      const bobY = Math.sin(bobPhase) * 0.052 * Math.min(1, Math.abs(currentSpeed) / 2.5);
+      camera.position.set(playerPos.x, 1.6 + bobY, playerPos.z);
       camera.rotation.set(currentPitch, currentYaw, 0, 'YXZ');
 
-      // 3. Sample closeness to Goal (0 = start, 1 = goal) & smoothly escalate dread
+      // 3. Smooth progression: Bright 90s Pastel (c=0..0.3) -> Creepy Murky Office (c=0.55) -> Deep Black Dread (c=1)
       const rawCloseness = sampleCloseness(maze, playerPos.x, playerPos.z);
-      smoothedCloseness += (rawCloseness - smoothedCloseness) * Math.min(1, dt * 2.5);
+      smoothedCloseness += (rawCloseness - smoothedCloseness) * Math.min(1, dt * 2.4);
       const c = smoothedCloseness;
 
-      // Progressive fog color & density
-      if (c < 0.5) {
-        colorTmp.copy(colorBrightFog).lerp(colorMidFog, c * 2);
+      // Delay darkening slightly so the starting area stays unmistakably bright 90s pastel!
+      const darkT = THREE.MathUtils.clamp((c - 0.12) / 0.88, 0, 1);
+      if (darkT < 0.55) {
+        colorTmp.copy(colorPastelFog).lerp(colorSepiaFog, darkT / 0.55);
       } else {
-        colorTmp.copy(colorMidFog).lerp(colorDeepFog, (c - 0.5) * 2);
+        colorTmp.copy(colorSepiaFog).lerp(colorVoidFog, (darkT - 0.55) / 0.45);
       }
       fog.color.copy(colorTmp);
       (scene.background as THREE.Color).copy(colorTmp);
-      fog.density = 0.044 + Math.pow(c, 1.35) * 0.145;
+      fog.density = 0.02 + Math.pow(darkT, 1.45) * 0.165;
 
-      // Ambient light dies off dramatically near the goal
       if (!collectingRef.current) {
-        hemiLight.intensity = Math.max(0.045, 0.72 * Math.pow(1 - c, 1.7));
-        // Flashlight fades in as overhead lights die, with subtle nervous sputter when very deep
-        const flashFlicker = c > 0.72 && Math.sin(t * 27) * Math.sin(t * 11.3) > 0.86 ? 0.35 : 1.0;
-        flashlight.intensity = (0.28 + c * 2.35) * flashFlicker;
-        flashlight.color.copy(colorBrightLight).lerp(colorSicklyLight, c * 0.7);
+        // High flat ambient in the pastel start, collapsing into heavy shadow in the deep half
+        hemiLight.intensity = Math.max(0.035, 1.42 * Math.pow(1 - darkT, 2.0));
+        const flashFlicker = darkT > 0.72 && Math.sin(t * 27) * Math.sin(t * 11.3) > 0.86 ? 0.3 : 1.0;
+        flashlight.intensity = (darkT > 0.22 ? Math.pow((darkT - 0.22) / 0.78, 1.1) * 2.5 : 0.04) * flashFlicker;
+        renderer.toneMappingExposure = 1.16 - darkT * 0.24;
       }
 
-      // 4. Update fluorescent ceiling fixtures (flicker worsens with closeness) & bind 6 nearest PointLights
+      // 4. Update fluorescent ceiling fixtures & bind 6 nearest PointLights
       let globalFlickerAvg = 1;
       for (const fx of fixtures) {
         if (fx.dead) {
@@ -1050,25 +1172,24 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           fx.mat.color.copy(colorDeadPanel);
           continue;
         }
-        // Higher closeness = faster, harsher electrical dropout & crimson-amber tint
-        const flickerChance = 0.1 + fx.closeness * 0.85;
-        const wave = Math.sin(t * (3.5 + fx.closeness * 14) + fx.phase) * Math.sin(t * 19.3 + fx.phase * 2.1);
-        let level = 1.0 - fx.closeness * 0.65;
-        if (wave > 1.0 - flickerChance * 0.55) {
-          level *= 0.18 + Math.random() * 0.35;
+        const fxDark = THREE.MathUtils.clamp((fx.closeness - 0.15) / 0.85, 0, 1);
+        const flickerChance = fxDark * 0.9;
+        const wave = Math.sin(t * (3.2 + fxDark * 15) + fx.phase) * Math.sin(t * 19.3 + fx.phase * 2.1);
+        let level = 1.0 - fxDark * 0.76;
+        if (fxDark > 0.15 && wave > 1.0 - flickerChance * 0.55) {
+          level *= 0.12 + Math.random() * 0.3;
         }
         if (collectingRef.current) level *= Math.max(0, 1 - collectElapsed * 3);
         fx.intensity = Math.max(0, level);
 
-        if (fx.closeness < 0.55) {
-          colorPanelTmp.copy(colorBrightLight).lerp(colorSicklyLight, fx.closeness / 0.55);
+        if (fxDark < 0.55) {
+          colorPanelTmp.copy(colorBrightTube).lerp(colorMurkyTube, fxDark / 0.55);
         } else {
-          colorPanelTmp.copy(colorSicklyLight).lerp(colorDreadLight, (fx.closeness - 0.55) / 0.45);
+          colorPanelTmp.copy(colorMurkyTube).lerp(colorDyingTube, (fxDark - 0.55) / 0.45);
         }
-        fx.mat.color.copy(colorDeadPanel).lerp(colorPanelTmp, Math.min(1, fx.intensity * 1.15));
+        fx.mat.color.copy(colorDeadPanel).lerp(colorPanelTmp, Math.min(1, fx.intensity * 1.25));
       }
 
-      // Sort fixtures by squared distance to player and assign the 6 nearest active ones to lightPool
       const scored = fixtures
         .map((fx) => ({
           fx,
@@ -1086,20 +1207,21 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           continue;
         }
         const fx = entry.fx;
-        pl.position.set(fx.worldX, wh - 0.28, fx.worldZ);
-        pl.intensity = fx.intensity * (2.6 - fx.closeness * 1.45);
-        pl.distance = 12.5 - fx.closeness * 3.5;
-        if (fx.closeness < 0.55) {
-          pl.color.copy(colorBrightLight).lerp(colorSicklyLight, fx.closeness / 0.55);
+        const fxDark = THREE.MathUtils.clamp((fx.closeness - 0.15) / 0.85, 0, 1);
+        pl.position.set(fx.worldX, wh - 0.24, fx.worldZ);
+        pl.intensity = fx.intensity * (4.4 - fxDark * 3.1);
+        pl.distance = 15.5 - fxDark * 5.5;
+        if (fxDark < 0.55) {
+          pl.color.copy(colorBrightTube).lerp(colorMurkyTube, fxDark / 0.55);
         } else {
-          pl.color.copy(colorSicklyLight).lerp(colorDreadLight, (fx.closeness - 0.55) / 0.45);
+          pl.color.copy(colorMurkyTube).lerp(colorDyingTube, (fxDark - 0.55) / 0.45);
         }
         activeSum += fx.intensity;
         activeCount++;
       }
       globalFlickerAvg = activeCount > 0 ? activeSum / activeCount : 0.2;
 
-      // 5. Animate Void Relic at Goal
+      // 5. Animate Void Relic
       relicCore.rotation.y = t * 1.15;
       relicCore.rotation.x = Math.sin(t * 0.8) * 0.35;
       ring1.rotation.x = t * 0.9;
@@ -1108,16 +1230,16 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       ring2.rotation.z = t * 0.55;
       emberPoints.rotation.y = t * 0.45;
       if (!collectingRef.current) {
-        relicGroup.position.y = 1.55 + Math.sin(t * 2.1) * 0.14;
+        relicGroup.position.y = 1.52 + Math.sin(t * 2.1) * 0.14;
         relicLight.intensity = 4.2 + Math.sin(t * 4.2) * 1.2;
         beamMat.opacity = 0.09 + Math.sin(t * 3.1) * 0.035;
       }
 
-      // 6. Animate floating dust motes gently
+      // 6. Floating dust motes (barely visible in bright pastel start, haunting in dark areas)
       dustPoints.position.y = Math.sin(t * 0.45) * 0.14;
-      dustMat.opacity = 0.25 + c * 0.42;
+      dustMat.opacity = 0.06 + darkT * 0.48;
 
-      // 7. Shadow Watchers — slip away eerily when spotted or approached
+      // 7. Shadow Watchers
       camera.getWorldDirection(forwardVec);
       for (const w of watchers) {
         if (w.gone) continue;
@@ -1140,7 +1262,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
           w.group.scale.setScalar(Math.max(0.01, 1 - w.vanishProgress * 0.35));
           w.group.traverse((obj) => {
             if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshBasicMaterial) {
-              obj.material.opacity = Math.max(0, 0.95 * (1 - w.vanishProgress));
+              obj.material.opacity = Math.max(0, 0.96 * (1 - w.vanishProgress));
             }
           });
           if (w.vanishProgress >= 1) {
@@ -1150,13 +1272,11 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
         }
       }
 
-      // 8. Hot/Cold Path Check: eerie sounds swell when heading the right way, cut to silence on wrong turns
+      // 8. Hot/Cold Path Check: eerie sounds play ONLY on the right path, cut silent on wrong turns
       const optimal = getOptimalGoalDirection(maze, playerPos.x, playerPos.z);
       if (optimal.cellDist > lastCellDist) {
-        // Player just stepped deeper into a wrong branch / away from the goal -> immediate silence!
         wrongTurnPenalty = 1.0;
       } else if (optimal.cellDist < lastCellDist) {
-        // Player made real progress along the shortest path -> reward immediately
         wrongTurnPenalty = 0;
       }
       lastCellDist = optimal.cellDist;
@@ -1164,7 +1284,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
 
       const lookX = -Math.sin(currentYaw);
       const lookZ = -Math.cos(currentYaw);
-      const facingDot = lookX * optimal.dx + lookZ * optimal.dz; // +1 facing optimal path, -1 facing opposite
+      const facingDot = lookX * optimal.dx + lookZ * optimal.dz;
       let targetRightWay = 0;
       if (facingDot > 0.22) {
         targetRightWay = Math.min(1, (facingDot - 0.15) / 0.72);
@@ -1172,18 +1292,17 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       if (wrongTurnPenalty > 0.3 && facingDot < 0.55) {
         targetRightWay = 0;
       }
-      // Drop fast on wrong turns (abrupt eerie silence), rise smoothly when back on track
       const rightWayLerp = targetRightWay < smoothedRightWay ? dt * 6.5 : dt * 3.2;
       smoothedRightWay += (targetRightWay - smoothedRightWay) * Math.min(1, rightWayLerp);
 
-      // 9. Check Goal proximity for Relic collection
+      // 9. Goal proximity check
       if (startedRef.current && !collectingRef.current) {
         const distToGoal = Math.hypot(playerPos.x - goalPos.x, playerPos.z - goalPos.z);
         if (distToGoal < 1.75) {
           triggerCollect();
         } else {
           uiSyncAccum += dt;
-          if (uiSyncAccum >= 0.14) {
+          if (uiSyncAccum >= 0.12) {
             uiSyncAccum = 0;
             setClosenessUi(c);
             setOnRightPathUi(smoothedRightWay > 0.35);
@@ -1192,7 +1311,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
         }
       }
 
-      // 10. Update Procedural Audio (Hot/Cold directional eerie cues)
+      // 10. Update Procedural Audio
       if (audioRef.current && startedRef.current && !mutedRef.current && !collectingRef.current) {
         audioRef.current.update(c, globalFlickerAvg, smoothedRightWay, dt);
       }
@@ -1228,6 +1347,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       beamMat.dispose();
       wallGroups.forEach((g) => g.mat.dispose());
       fixtures.forEach((f) => f.mat.dispose());
+      propDisposables.forEach((d) => d.dispose());
       textures.dispose();
       renderer.dispose();
       if (canvasEl.parentElement === container) {
@@ -1236,7 +1356,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
   }, [onCollect]);
 
-  // Attach DeviceOrientation listener once started
   useEffect(() => {
     if (!started) return;
 
@@ -1269,7 +1388,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     };
   }, [started, gyroActive]);
 
-  // Clean up audio on unmount
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -1280,7 +1398,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
   }, []);
 
   const handleEnterBackrooms = async () => {
-    // Request iOS 13+ gyroscope permission inside the user tap gesture
     try {
       const DOE = DeviceOrientationEvent as unknown as {
         requestPermission?: () => Promise<'granted' | 'denied'>;
@@ -1295,7 +1412,6 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       setGyroStatus('fallback');
     }
 
-    // Initialize WebAudio inside the user gesture
     if (!audioRef.current) {
       audioRef.current = new BackroomsAudioEngine();
     }
@@ -1326,8 +1442,12 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
     return `00:${m}:${s}`;
   };
 
-  // Dynamic vignette darkness & subtle horror pulse as player nears the goal
-  const vignetteStrength = 0.42 + closenessUi * 0.54;
+  // Claustrophobic Tunnel Vision (NOT camera zoom!):
+  // Starts wide & airy in the bright 90s pastel room, then closes in tightly around the edges near the goal
+  const tunnelT = Math.max(0, Math.min(1, (closenessUi - 0.15) / 0.85));
+  const innerClearPct = Math.round(64 - Math.pow(tunnelT, 1.15) * 49); // 64% -> 15%
+  const midFadePct = Math.round(92 - Math.pow(tunnelT, 1.1) * 54);     // 92% -> 38%
+  const outerAlpha = (0.24 + Math.pow(tunnelT, 0.85) * 0.74).toFixed(2); // 0.24 -> 0.98
 
   return (
     <div
@@ -1337,17 +1457,19 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
       {/* 3D WebGL Canvas */}
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
-      {/* Progressive Darkness Vignette & Subtle Scanline/Grain */}
+      {/* Progressive Tunnel-Vision Darkness Mask (narrows peripheral vision without zooming camera) */}
       <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 transition-[background] duration-300"
         style={{
-          background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) ${Math.max(12, 48 - closenessUi * 34)}%, rgba(0,0,0,${vignetteStrength.toFixed(2)}) 100%)`
+          background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) ${innerClearPct}%, rgba(4,3,2,${(Number(outerAlpha) * 0.72).toFixed(2)}) ${midFadePct}%, rgba(2,2,1,${outerAlpha}) 100%)`
         }}
       />
+
+      {/* Subtle 90s VHS Scanline Texture */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.2) 0px, rgba(0,0,0,0.6) 1px, transparent 2px, transparent 4px)'
+          backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0px, rgba(0,0,0,0.65) 1px, transparent 2px, transparent 4px)'
         }}
       />
 
@@ -1390,7 +1512,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
               )}
             </div>
 
-            <div className="text-right font-mono text-[11px] tracking-widest text-amber-100/65 bg-black/45 px-2.5 py-1 rounded border border-amber-200/15 backdrop-blur-sm">
+            <div className="text-right font-mono text-[11px] tracking-widest text-amber-100/70 bg-black/45 px-2.5 py-1 rounded border border-amber-200/15 backdrop-blur-sm">
               <div className="flex items-center justify-end gap-1.5">
                 <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 <span>REC {formatTimer(elapsedSec)}</span>
@@ -1399,10 +1521,10 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
                 {closenessUi > 0.78
                   ? "IT'S RIGHT HERE"
                   : !onRightPathUi
-                  ? '...DEAD SILENCE...'
+                  ? '...QUIET...'
                   : closenessUi > 0.45
-                  ? 'WHISPERS GROWING LOUDER'
-                  : 'FOLLOW THE SOUND'}
+                  ? 'GETTING CLOSER'
+                  : 'LEVEL 0'}
               </div>
             </div>
           </div>
@@ -1412,7 +1534,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
             <div
               className="w-1.5 h-1.5 rounded-full transition-colors duration-500"
               style={{
-                backgroundColor: nearRelic ? 'rgba(255, 130, 70, 0.9)' : 'rgba(255, 244, 210, 0.32)'
+                backgroundColor: nearRelic ? 'rgba(255, 130, 70, 0.9)' : 'rgba(255, 244, 210, 0.3)'
               }}
             />
           </div>
@@ -1430,7 +1552,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
             </div>
           )}
 
-          {/* Subtle Control Hint (auto-fades) */}
+          {/* Subtle Control Hint */}
           {showHint && (
             <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm text-center px-4 py-2 rounded-lg bg-black/65 border border-amber-200/20 text-amber-100/80 font-mono text-xs backdrop-blur-sm">
               {gyroStatus === 'active'
@@ -1441,7 +1563,7 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
         </>
       )}
 
-      {/* Entry Screen (unlocks iOS Gyroscope + WebAudio on tap) */}
+      {/* Entry Screen */}
       {!started && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center p-6 bg-black/80 backdrop-blur-sm text-center">
           <div className="max-w-md w-full rounded-xl border border-amber-500/30 bg-[#12100a]/95 p-6 shadow-[0_0_60px_rgba(180,150,70,0.18)]">
@@ -1452,8 +1574,8 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
               It&apos;s Dark in Here
             </h1>
             <p className="text-xs sm:text-sm text-amber-100/70 leading-relaxed mb-4">
-              The hum of damp fluorescent lights stretches into a maze that shouldn&apos;t exist.
-              Find what is waiting in the dark at the end of the corridors.
+              The hum of fluorescent ceiling lights stretches into rooms that shouldn&apos;t exist.
+              Find what is waiting in the dark at the end of the halls.
             </p>
 
             {/* Headphones / Volume Up Callout */}
@@ -1461,14 +1583,14 @@ const BackroomsMode: React.FC<BackroomsModeProps> = ({ onCollect, onExit }) => {
               <Headphones className="w-5 h-5 text-amber-300 flex-shrink-0 animate-pulse" />
               <div className="font-mono text-[11px] leading-snug text-amber-100/90">
                 <strong className="text-amber-200 uppercase tracking-wider">Turn your volume up or use headphones.</strong>{' '}
-                Listen closely — eerie sounds guide you the right way. If it goes silent, you made a wrong turn.
+                Listen closely — eerie sounds guide you the right way. If it goes quiet, you made a wrong turn.
               </div>
             </div>
 
             <div className="text-left font-mono text-[11px] text-amber-200/70 bg-black/45 border border-amber-400/15 rounded-lg p-3 mb-5 space-y-1.5">
               <div>• <strong className="text-amber-200">Walk:</strong> Touch &amp; hold anywhere on screen (or <span className="text-amber-300">W / ↑</span>)</div>
               <div>• <strong className="text-amber-200">Turn:</strong> Move your phone with the gyroscope (or drag / <span className="text-amber-300">A D</span>)</div>
-              <div>• <strong className="text-amber-200">Goal:</strong> Follow the whispers into the dark and collect the relic</div>
+              <div>• <strong className="text-amber-200">Goal:</strong> Follow the eerie sounds into the dark and collect the relic</div>
             </div>
 
             <div className="flex flex-col gap-2.5">

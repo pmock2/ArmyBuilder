@@ -4,11 +4,12 @@ import { isBackroomsTriggerName } from './backroomsCorruption';
 
 export interface BackroomsWallMemory {
   lines: string[];
-  subtext?: string;
-  style: 'charcoal' | 'blood' | 'scratch';
+  /** Dead-end messages are placed specifically on dead-end terminal walls */
+  isDeadEnd?: boolean;
+  style: 'pencil' | 'charcoal' | 'stain';
 }
 
-function truncateLine(text: string, maxLen = 22): string {
+function cleanShort(text: string, maxLen = 20): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
   if (cleaned.length <= maxLen) return cleaned;
   return `${cleaned.slice(0, maxLen - 1).trim()}…`;
@@ -24,175 +25,148 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /**
- * Harvests real memories from the user's app storage (saved army lists, Warlords,
- * recent Play Now games, wins/losses, opponent names, factions, unfinished games)
- * to scrawl hauntingly on the damp yellow Backrooms walls.
+ * Crafts subtle, unsettling, oblique wall notes derived from the app's local memory
+ * (without clumsily announcing them). Separates dead-end messages from rare corridor whispers.
  */
-export function collectBackroomsMemories(maxCount = 8): BackroomsWallMemory[] {
-  const personal: BackroomsWallMemory[] = [];
+export function collectBackroomsMemories(): {
+  deadEndMessages: BackroomsWallMemory[];
+  corridorMessages: BackroomsWallMemory[];
+} {
+  const deadEndPersonal: BackroomsWallMemory[] = [];
+  const corridorPersonal: BackroomsWallMemory[] = [];
 
   try {
-    // 1. Saved Army Rosters & Warlords
     const rosters = loadAllRosters().filter((r) => r.name && !isBackroomsTriggerName(r.name));
+    const savedGames = loadAllSavedGames();
+    const activeGame = loadActivePlayNowGame();
+
+    // Subtle references to saved lists & warlords
     if (rosters.length > 0) {
-      const pickedRosters = shuffle(rosters).slice(0, 3);
-      pickedRosters.forEach((r, idx) => {
-        const name = truncateLine(r.name.toUpperCase(), 20);
-        if (idx === 0) {
-          personal.push({
-            lines: ['WHERE IS', `"${name}"?`],
-            subtext: `${r.factionName || 'lost in the dark'}`,
-            style: 'charcoal'
-          });
-        } else if (idx === 1) {
-          personal.push({
-            lines: [`"${name}"`, "CAN'T SAVE YOU"],
-            subtext: "it's dark in here",
-            style: 'scratch'
-          });
-        } else {
-          personal.push({
-            lines: ['DO YOU REMEMBER', `"${name}"?`],
+      const picked = shuffle(rosters).slice(0, 2);
+      const first = picked[0];
+      if (first) {
+        const listName = cleanShort(first.name, 22).toLowerCase();
+        corridorPersonal.push({
+          lines: [`did you leave "${listName}"`, 'on the table?'],
+          style: 'pencil'
+        });
+
+        const warlord = (first.units || []).find((u) => u.isWarlord);
+        if (warlord?.name) {
+          const wl = cleanShort(warlord.name, 22).toLowerCase();
+          corridorPersonal.push({
+            lines: [`${wl} went left.`, 'don’t follow.'],
             style: 'charcoal'
           });
         }
+      }
 
-        // Check if this roster has a Warlord unit!
-        const warlord = (r.units || []).find((u) => u.isWarlord);
-        if (warlord && warlord.name) {
-          personal.push({
-            lines: [truncateLine(warlord.name.toUpperCase(), 21), 'WAS LEFT BEHIND'],
-            subtext: r.name,
-            style: 'blood'
-          });
-        }
-      });
-
-      if (rosters.length >= 2) {
-        personal.push({
-          lines: [`${rosters.length} ARMIES MUSTERED`, 'NONE FOUND YOU'],
-          style: 'scratch'
+      if (rosters.length >= 3) {
+        deadEndPersonal.push({
+          lines: [`${rosters.length} lists.`, 'none of them lead out.'],
+          isDeadEnd: true,
+          style: 'pencil'
         });
       }
     }
 
-    // 2. Recent Play Now Games (victories, losses, opponents, scores, factions)
-    const savedGames = loadAllSavedGames();
+    // Subtle references to recent games, scores, opponents, and wins/losses
     if (savedGames.length > 0) {
-      let wins = 0;
       let losses = 0;
-      let draws = 0;
-
+      let wins = 0;
       for (const g of savedGames) {
-        const totals = g.finalScores || computeGameTotals(g);
-        if (totals.winner === 'player') wins++;
-        else if (totals.winner === 'opponent') losses++;
-        else draws++;
+        const t = g.finalScores || computeGameTotals(g);
+        if (t.winner === 'player') wins++;
+        else if (t.winner === 'opponent') losses++;
       }
 
-      // Personalize from the 3 most recent games
-      for (const g of savedGames.slice(0, 3)) {
-        const totals = g.finalScores || computeGameTotals(g);
-        const oppName = truncateLine((g.opponent?.name || 'OPPONENT').toUpperCase(), 16);
-        const oppFaction = truncateLine((g.opponent?.factionName || '').toUpperCase(), 20);
-        const scoreStr = `${totals.playerTotal} - ${totals.opponentTotal}`;
+      const latest = savedGames[0];
+      const latestTotals = latest.finalScores || computeGameTotals(latest);
+      const rawOpp = (latest.opponent?.name || '').trim();
+      const hasRealOpp = rawOpp && !/^(opponent|player 2|enemy)$/i.test(rawOpp);
+      const opp = cleanShort(rawOpp, 16).toLowerCase();
+      const oppFaction = cleanShort((latest.opponent?.factionName || '').trim(), 20).toLowerCase();
 
-        if (totals.winner === 'opponent') {
-          personal.push({
-            lines: [`YOU LOST TO ${oppName}`, `${scoreStr}... STILL HURTS`],
-            subtext: oppFaction ? `vs ${oppFaction}` : 'it remembers',
-            style: 'blood'
-          });
-        } else if (totals.winner === 'player') {
-          personal.push({
-            lines: [`YOU BEAT ${oppName}`, 'DID IT MATTER?'],
-            subtext: `victory (${scoreStr})`,
+      if (latestTotals.winner === 'opponent') {
+        // Just the raw score — super subtle and creepy!
+        corridorPersonal.push({
+          lines: [`${latestTotals.playerTotal} to ${latestTotals.opponentTotal}.`, 'you still think about it.'],
+          style: 'stain'
+        });
+        if (hasRealOpp) {
+          deadEndPersonal.push({
+            lines: [`${opp} already left.`, 'why are you still here?'],
+            isDeadEnd: true,
             style: 'charcoal'
           });
+        }
+      } else if (latestTotals.winner === 'player') {
+        if (hasRealOpp) {
+          corridorPersonal.push({
+            lines: [`you beat ${opp}.`, 'the lights still went out.'],
+            style: 'pencil'
+          });
         } else {
-          personal.push({
-            lines: [`DRAW VS ${oppName}`, `${scoreStr} — NEVER ENDED`],
-            style: 'scratch'
-          });
-        }
-
-        if (oppFaction && oppFaction !== 'UNKNOWN') {
-          personal.push({
-            lines: [oppFaction, 'IS IN THE NEXT HALL'],
-            subtext: `played against ${oppName}`,
-            style: 'scratch'
-          });
-        }
-
-        const pName = (g.player?.name || '').trim();
-        if (pName && !/^(player|player 1|you|me)$/i.test(pName)) {
-          personal.push({
-            lines: [`${truncateLine(pName.toUpperCase(), 18)}...`, 'TURN AROUND'],
-            style: 'blood'
+          corridorPersonal.push({
+            lines: [`${latestTotals.playerTotal} points.`, 'it didn’t help.'],
+            style: 'pencil'
           });
         }
       }
 
-      if (savedGames.length >= 2) {
-        personal.push({
-          lines: [`${wins} WINS. ${losses} LOSSES.`, draws > 0 ? `${draws} DRAWS. STILL DARK.` : 'STILL IN THE DARK.'],
+      if (oppFaction && oppFaction !== 'unknown') {
+        corridorPersonal.push({
+          lines: [`something from ${oppFaction}`, 'is in the next room.'],
           style: 'charcoal'
         });
       }
+
+      const rawPlayer = (latest.player?.name || '').trim();
+      if (rawPlayer && !/^(player|player 1|you|me)$/i.test(rawPlayer)) {
+        deadEndPersonal.push({
+          lines: [`wrong way, ${cleanShort(rawPlayer, 14).toLowerCase()}.`],
+          isDeadEnd: true,
+          style: 'stain'
+        });
+      }
+
+      if (wins + losses >= 2) {
+        deadEndPersonal.push({
+          lines: [`${wins} won. ${losses} lost.`, 'still walking in circles.'],
+          isDeadEnd: true,
+          style: 'pencil'
+        });
+      }
     }
 
-    // 3. Unfinished active Play Now game
-    const activeGame = loadActivePlayNowGame();
-    if (activeGame && activeGame.opponent) {
-      const opp = truncateLine((activeGame.opponent.name || 'THEM').toUpperCase(), 16);
-      personal.push({
-        lines: [`ROUND ${activeGame.currentRound || 1} VS ${opp}`, 'NEVER FINISHED'],
-        subtext: 'they are still waiting',
-        style: 'blood'
+    if (activeGame?.opponent) {
+      const round = activeGame.currentRound || 1;
+      deadEndPersonal.push({
+        lines: [`round ${round} never ended.`],
+        isDeadEnd: true,
+        style: 'stain'
       });
     }
   } catch {
-    // Ignore storage parse failures gracefully
+    // ignore storage errors
   }
 
-  // Always include 2-3 eerie Backrooms & diegetic audio clues mixed with personal memories
-  const classic: BackroomsWallMemory[] = [
-    {
-      lines: ["IT'S DARK IN HERE", "it's dark in here"],
-      subtext: 'follow the sound',
-      style: 'blood'
-    },
-    {
-      lines: ['IF IT GOES QUIET', 'TURN AROUND'],
-      subtext: 'wrong way',
-      style: 'scratch'
-    },
-    {
-      lines: ['LISTEN TO THE', 'WHISPERS'],
-      subtext: 'they know the way out',
-      style: 'charcoal'
-    },
-    {
-      lines: ["DON'T LOOK BACK", 'KEEP WALKING'],
-      style: 'scratch'
-    }
+  // Clever, quiet dead-end fallbacks
+  const deadEndClassic: BackroomsWallMemory[] = [
+    { lines: ['it went quiet.', 'you know why.'], isDeadEnd: true, style: 'pencil' },
+    { lines: ['you already checked', 'this corner.'], isDeadEnd: true, style: 'charcoal' },
+    { lines: ['nothing here.', 'don’t turn around too fast.'], isDeadEnd: true, style: 'stain' }
   ];
 
-  // Deduplicate by primary line and build final diverse pool
-  const seen = new Set<string>();
-  const uniquePersonal = shuffle(personal).filter((m) => {
-    const key = m.lines.join('|');
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-
-  // Prioritize personal memories (up to maxCount - 2) + 2 classic clues so the player always sees their own history AND the audio clue
-  const targetPersonal = Math.min(uniquePersonal.length, Math.max(0, maxCount - 2));
-  const picked = [
-    ...uniquePersonal.slice(0, targetPersonal),
-    ...classic.slice(0, Math.max(2, maxCount - targetPersonal))
+  // Rare, subtle corridor whispers
+  const corridorClassic: BackroomsWallMemory[] = [
+    { lines: ['listen.', 'not to the lights.'], style: 'pencil' },
+    { lines: ["it's dark in here"], style: 'stain' },
+    { lines: ['keep walking.', 'it’s closer.'], style: 'charcoal' }
   ];
 
-  return shuffle(picked).slice(0, maxCount);
+  const deadEndMessages = [...shuffle(deadEndPersonal).slice(0, 2), ...shuffle(deadEndClassic)].slice(0, 3);
+  const corridorMessages = [...shuffle(corridorPersonal).slice(0, 2), ...shuffle(corridorClassic)].slice(0, 3);
+
+  return { deadEndMessages, corridorMessages };
 }
