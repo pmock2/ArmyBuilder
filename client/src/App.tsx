@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount, getEffectiveGroupMaxCount, clampSelectedOptionsForModelCount } from './types/roster';
 import { FactionDetail, FactionSummary } from './types/faction';
 import factionsIndexData from './data/factions_index.json';
@@ -49,6 +49,14 @@ import {
 import { detectTrackableArmyRule } from './utils/armyRuleTracking';
 import { hasApiKey } from './services/geminiService';
 import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft, Users, AlertCircle, X } from 'lucide-react';
+import { BackroomsDarknessOverlay } from './components/BackroomsDarknessOverlay';
+import {
+  isBackroomsTriggerName,
+  loadBackroomsCorruptedState,
+  saveBackroomsCorruptedState
+} from './utils/backroomsCorruption';
+
+const BackroomsMode = lazy(() => import('./components/BackroomsMode'));
 
 export const App: React.FC = () => {
   const [rosters, setRosters] = useState<ArmyRoster[]>(() => loadAllRosters());
@@ -58,6 +66,23 @@ export const App: React.FC = () => {
   });
   const [urlImportError, setUrlImportError] = useState<string | null>(null);
   const [urlImportWarnings, setUrlImportWarnings] = useState<string[]>([]);
+  const [isBackroomsActive, setIsBackroomsActive] = useState(false);
+  const [isDarkCorrupted, setIsDarkCorrupted] = useState<boolean>(() => loadBackroomsCorruptedState());
+
+  const handleBackroomsCollect = () => {
+    setIsBackroomsActive(false);
+    setIsDarkCorrupted(true);
+    saveBackroomsCorruptedState(true);
+  };
+
+  const handleBackroomsExit = () => {
+    setIsBackroomsActive(false);
+  };
+
+  const handleRestoreLights = () => {
+    setIsDarkCorrupted(false);
+    saveBackroomsCorruptedState(false);
+  };
   const [activeRoster, setActiveRoster] = useState<ArmyRoster | null>(() => {
     if (typeof window !== 'undefined' && extractShareCodeFromInput(window.location.href)) {
       return null;
@@ -182,6 +207,9 @@ export const App: React.FC = () => {
         setRosters(updated);
         setActiveRoster(updated.find((r) => r.id === roster.id) || roster);
         setUrlImportWarnings(warnings);
+        if (isBackroomsTriggerName(roster.name)) {
+          setIsBackroomsActive(true);
+        }
       } catch (err: any) {
         if (cancelled || attemptId !== activeAttempt) return;
         setUrlImportError(err?.message || 'Unable to open the linked army list.');
@@ -543,6 +571,9 @@ export const App: React.FC = () => {
     setRosters(updated);
     setActiveRoster(updated.find((r) => r.id === newRoster.id) || newRoster);
     setIsCreateModalOpen(false);
+    if (isBackroomsTriggerName(newRoster.name)) {
+      setIsBackroomsActive(true);
+    }
   };
 
   const handleDeleteRoster = (rosterId: string) => {
@@ -564,6 +595,9 @@ export const App: React.FC = () => {
     const updated = saveRoster(imported, { markViewed: true });
     setRosters(updated);
     setActiveRoster(updated.find((r) => r.id === imported.id) || imported);
+    if (isBackroomsTriggerName(imported.name)) {
+      setIsBackroomsActive(true);
+    }
   };
 
   const handleUpdateBattleSize = (size: BattleSize) => {
@@ -1171,10 +1205,39 @@ export const App: React.FC = () => {
     );
   }
 
+  const backroomsPortal = (
+    <>
+      {isBackroomsActive && (
+        <Suspense
+          fallback={
+            <div
+              data-backrooms-exempt="true"
+              className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center font-mono text-amber-200/80 gap-3"
+            >
+              <div className="w-8 h-8 rounded-full border-2 border-amber-400/50 border-t-transparent animate-spin" />
+              <p className="text-xs tracking-[0.3em] uppercase">No-clipping into Level 0...</p>
+            </div>
+          }
+        >
+          <BackroomsMode
+            onCollect={handleBackroomsCollect}
+            onExit={handleBackroomsExit}
+          />
+        </Suspense>
+      )}
+      <BackroomsDarknessOverlay
+        active={isDarkCorrupted && !isBackroomsActive}
+        onRestoreLights={handleRestoreLights}
+        onReenterBackrooms={() => setIsBackroomsActive(true)}
+      />
+    </>
+  );
+
   // If No Active Roster, Show Landing Page
   if (!activeRoster) {
     return (
       <>
+        {backroomsPortal}
         {urlImportErrorModal}
         <LandingPage
           rosters={rosters}
@@ -1737,6 +1800,7 @@ export const App: React.FC = () => {
 
       <InstallPromptBanner />
       <StagingBanner />
+      {backroomsPortal}
     </div>
   );
 };
