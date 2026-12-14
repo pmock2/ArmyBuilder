@@ -1,5 +1,11 @@
 import { FactionArmyRule } from '../types/faction';
-import { BattleSize, SelectedDetachment, SelectedUnit, normalizeDetachmentName } from '../types/roster';
+import {
+  BattleSize,
+  SelectedDetachment,
+  SelectedUnit,
+  hasUnitKeywordOrCategory,
+  normalizeDetachmentName
+} from '../types/roster';
 
 export type TrackableArmyRuleType =
   | 'combat-doctrines'
@@ -92,13 +98,46 @@ export const COMBAT_DOCTRINES: CombatDoctrineDef[] = [
   }
 ];
 
-export function getCombatDoctrineLimits(selectedDetachments: SelectedDetachment[]) {
+export interface CombatDoctrineLimits {
+  assaultBaseMax: number;
+  devastatorBaseMax: number;
+  tacticalBaseMax: number;
+  hasGladiusBonus: boolean;
+  hasSpearpointBonus: boolean;
+  hasBladeOfUltramar: boolean;
+  hasMarneusCalgar: boolean;
+}
+
+export function getCombatDoctrineLimits(
+  selectedDetachments: SelectedDetachment[],
+  rosterUnits: SelectedUnit[] = []
+): CombatDoctrineLimits {
   const names = new Set(selectedDetachments.map((d) => normalizeDetachmentName(d.name)));
+  const hasMarneusCalgar = rosterUnits.some((u) => {
+    const unitName = (u.name || u.datasheet?.name || '').trim().toLowerCase();
+    return unitName.includes('marneus calgar') || hasUnitKeywordOrCategory(u, 'Marneus Calgar');
+  });
+  const hasBladeOfUltramar = names.has('blade of ultramar');
+  const bladeBonus = hasBladeOfUltramar && hasMarneusCalgar ? 1 : 0;
+
   return {
-    assaultBaseMax: names.has('assault brethren') ? 2 : 1,
-    devastatorBaseMax: 1,
-    tacticalBaseMax: names.has('tactical brethren') ? 2 : 1,
-    hasGladiusBonus: names.has('gladius task force')
+    assaultBaseMax:
+      1 +
+      (names.has('assault brethren') ? 1 : 0) +
+      bladeBonus,
+    devastatorBaseMax:
+      1 +
+      (names.has('devastator brethren') ? 1 : 0) +
+      (names.has("forgefather's seekers") ? 1 : 0) +
+      bladeBonus,
+    tacticalBaseMax:
+      1 +
+      (names.has('tactical brethren') ? 1 : 0) +
+      bladeBonus,
+    hasGladiusBonus: names.has('gladius task force'),
+    hasSpearpointBonus: names.has('spearpoint task force'),
+    hasBladeOfUltramar,
+    hasMarneusCalgar
   };
 }
 
@@ -203,13 +242,41 @@ export const AGILE_MANOEUVRES: AgileManoeuvreDef[] = [
 
 export function getBattleFocusRoundTokens(
   battleSize: BattleSize,
-  selectedDetachments: SelectedDetachment[]
+  selectedDetachments: SelectedDetachment[],
+  livingUnits: SelectedUnit[] = []
 ): number {
   const base = battleSize === 'incursion' ? 2 : battleSize === 'onslaught' ? 6 : 4;
   const hasWarhost = selectedDetachments.some(
     (d) => normalizeDetachmentName(d.name) === 'warhost'
   );
-  return base + (hasWarhost ? 1 : 0);
+  const hasTimelessStrategist = livingUnits.some(
+    (u) => normalizeDetachmentName(u.enhancement?.name) === 'timeless strategist'
+  );
+  return base + (hasWarhost ? 1 : 0) + (hasTimelessStrategist ? 1 : 0);
+}
+
+// 3b. Drukhari: Power from Pain
+export function getStartingPainTokens(
+  selectedDetachments: SelectedDetachment[],
+  rosterUnits: SelectedUnit[] = []
+): { total: number; combos: number; hasRealspace: boolean } {
+  const hasRealspace = selectedDetachments.some(
+    (d) => normalizeDetachmentName(d.name) === 'realspace raiders'
+  );
+  if (!hasRealspace) {
+    return { total: 2, combos: 0, hasRealspace: false };
+  }
+  const hasUnitType = (kw: string) =>
+    rosterUnits.some(
+      (u) =>
+        hasUnitKeywordOrCategory(u, kw) ||
+        (u.name || u.datasheet?.name || '').trim().toLowerCase() === kw.toLowerCase()
+    );
+  let combos = 0;
+  if (hasUnitType('Archon') && hasUnitType('Kabalite Warriors')) combos += 1;
+  if (hasUnitType('Succubus') && hasUnitType('Wyches')) combos += 1;
+  if (hasUnitType('Haemonculus') && hasUnitType('Wracks')) combos += 1;
+  return { total: 2 + combos * 2, combos, hasRealspace: true };
 }
 
 // 4. Chaos Knights: Harbingers of Dread
@@ -372,10 +439,15 @@ export const KHORNE_BLESSINGS: KhorneBlessingDef[] = [
 ];
 
 // 8. Genestealer Cults: Cult Ambush
-export function getStartingResurgencePoints(battleSize: BattleSize): number {
-  if (battleSize === 'incursion') return 6;
-  if (battleSize === 'onslaught') return 14;
-  return 10;
+export function getStartingResurgencePoints(
+  battleSize: BattleSize,
+  rosterUnits: SelectedUnit[] = []
+): number {
+  const base = battleSize === 'incursion' ? 6 : battleSize === 'onslaught' ? 14 : 10;
+  const hasDeedsEnhancement = rosterUnits.some(
+    (u) => normalizeDetachmentName(u.enhancement?.name) === 'deeds that speak to the masses'
+  );
+  return base + (hasDeedsEnhancement ? 2 : 0);
 }
 
 // 9. Adeptus Custodes: Martial Ka'tah
@@ -424,6 +496,63 @@ export const KATAH_STANCES: KatahStanceDef[] = [
     effect: 'Ignore modifiers to BS, Hit rolls, and Wound rolls.'
   }
 ];
+
+export interface FavouredKatahBonus {
+  stanceId: string;
+  stanceName: string;
+  detachmentName: string;
+  bonus: string;
+}
+
+const FAVOURED_KATAH_BY_DETACHMENT: Record<string, FavouredKatahBonus> = {
+  'aquilan shield': {
+    stanceId: 'salvus',
+    stanceName: 'Salvus',
+    detachmentName: 'Aquilan Shield',
+    bonus: 'Ranged attacks gain +6" Range.'
+  },
+  'dread host': {
+    stanceId: 'dacatarai',
+    stanceName: 'Dacatarai',
+    detachmentName: 'Dread Host',
+    bonus: 'Engaged enemy Pile-in/Consolidation reduced by 2".'
+  },
+  'emissaries imperatus': {
+    stanceId: 'conservai',
+    stanceName: 'Conservai',
+    detachmentName: 'Emissaries Imperatus',
+    bonus: 'Advance/Fall Back does not prevent starting an Action.'
+  },
+  "emperor's chosen": {
+    stanceId: 'rendax',
+    stanceName: 'Rendax',
+    detachmentName: "Emperor's Chosen",
+    bonus: 'Engaged Monster/Vehicle takes 1 / D3 / 3 MW on D6.'
+  },
+  'shadow keepers': {
+    stanceId: 'kaptaris',
+    stanceName: 'Kaptaris',
+    detachmentName: 'Shadow Keepers',
+    bonus: 'Engaged enemy takes Battle-shock test at -1.'
+  },
+  'solar watch': {
+    stanceId: 'calistus',
+    stanceName: 'Calistus',
+    detachmentName: 'Solar Watch',
+    bonus: '+2" Move characteristic.'
+  }
+};
+
+export function getFavouredKatahBonuses(
+  selectedDetachments: SelectedDetachment[]
+): FavouredKatahBonus[] {
+  const result: FavouredKatahBonus[] = [];
+  for (const det of selectedDetachments) {
+    const match = FAVOURED_KATAH_BY_DETACHMENT[normalizeDetachmentName(det.name)];
+    if (match) result.push(match);
+  }
+  return result;
+}
 
 // 10. Adeptus Mechanicus: Doctrina Imperatives
 export interface DoctrinaImperativeDef {

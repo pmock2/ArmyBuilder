@@ -26,6 +26,7 @@ export interface ArmyRulePlayState {
   chivalricQuality?: string | null;
   chivalricQualityRandom?: boolean;
   chivalricHonoured?: boolean;
+  chivalricFulfilledOaths?: Array<{ deed: string; quality: string }>;
 
   // Aeldari: Battle Focus
   battleFocusTokens?: number;

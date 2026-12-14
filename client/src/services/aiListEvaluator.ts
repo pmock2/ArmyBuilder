@@ -14,6 +14,8 @@ interface MetaFactionEntry {
   podiumCount: number;
   firstPlaceCount: number;
   topDetachments: { name: string; count: number }[];
+  topDetachmentCombos?: { name: string; count: number }[];
+  topForceDispositions?: { name: string; count: number }[];
 }
 
 interface MetaSnapshot {
@@ -22,6 +24,15 @@ interface MetaSnapshot {
 }
 
 let cachedMeta: MetaSnapshot | null | undefined;
+
+const CODEX_SM_FALLBACK_IDS = [
+  'imperium-ultramarines',
+  'imperium-salamanders',
+  'imperium-raven-guard',
+  'imperium-imperial-fists',
+  'imperium-iron-hands',
+  'imperium-white-scars'
+];
 
 async function getMetaFactionSummary(factionId: string): Promise<string> {
   if (cachedMeta === undefined) {
@@ -32,13 +43,29 @@ async function getMetaFactionSummary(factionId: string): Promise<string> {
       cachedMeta = null;
     }
   }
-  const entry = cachedMeta?.factions?.[factionId];
+  let entry = cachedMeta?.factions?.[factionId];
+  let isFallback = false;
+  if (!entry && (factionId === 'imperium-space-marines' || CODEX_SM_FALLBACK_IDS.includes(factionId))) {
+    const firstSib = CODEX_SM_FALLBACK_IDS.map((id) => cachedMeta?.factions?.[id]).find(Boolean);
+    if (firstSib) {
+      entry = firstSib;
+      isFallback = true;
+    }
+  }
   if (!entry) return '';
   const topDets = (entry.topDetachments || [])
     .slice(0, 4)
     .map((d) => `${d.name} (${d.count})`)
     .join(', ');
-  return `Tournament Meta Snapshot for ${entry.factionName}: ${entry.podiumCount} podium finishes (${entry.firstPlaceCount} 1st places)${topDets ? `; top detachments: ${topDets}` : ''}.`;
+  const topCombos = (entry.topDetachmentCombos || [])
+    .slice(0, 2)
+    .map((c) => `${c.name} (${c.count})`)
+    .join(', ');
+  const topDisps = (entry.topForceDispositions || [])
+    .slice(0, 3)
+    .map((d) => `${d.name} (${d.count})`)
+    .join(', ');
+  return `Tournament Meta Snapshot for ${isFallback ? 'Codex Space Marines' : entry.factionName}: ${entry.podiumCount} podium finishes (${entry.firstPlaceCount} 1st places)${topDets ? `; top detachments: ${topDets}` : ''}${topCombos ? `; winning combos: ${topCombos}` : ''}${topDisps ? `; top Force Dispositions: ${topDisps}` : ''}.`;
 }
 
 function summarizeSelectedWargear(u: SelectedUnit): string[] {

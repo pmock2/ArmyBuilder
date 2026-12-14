@@ -37,7 +37,9 @@ import {
   getActiveOrkRiledUpSources,
   getBattleFocusRoundTokens,
   getCombatDoctrineLimits,
+  getFavouredKatahBonuses,
   getGateOfInfinityLimit,
+  getStartingPainTokens,
   getStartingResurgencePoints
 } from '../utils/armyRuleTracking';
 
@@ -70,7 +72,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
 
   // 1. Space Marines: Combat Doctrines
   if (ruleType === 'combat-doctrines') {
-    const limits = getCombatDoctrineLimits(selectedDetachments);
+    const limits = getCombatDoctrineLimits(selectedDetachments, rosterUnits);
     const uses = armyRuleState.doctrineUses || { assault: 0, devastator: 0, tactical: 0 };
     const active = armyRuleState.activeDoctrine || null;
 
@@ -80,11 +82,24 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
       tactical: limits.tacticalBaseMax
     };
 
-    const gladiusExtraUsed =
-      Math.max(0, uses.assault - baseMaxMap.assault) +
-      Math.max(0, uses.devastator - baseMaxMap.devastator) +
-      Math.max(0, uses.tactical - baseMaxMap.tactical);
-    const gladiusRemaining = limits.hasGladiusBonus ? Math.max(0, 1 - gladiusExtraUsed) : 0;
+    const overflowA = Math.max(0, uses.assault - baseMaxMap.assault);
+    const overflowD = Math.max(0, uses.devastator - baseMaxMap.devastator);
+    const overflowT = Math.max(0, uses.tactical - baseMaxMap.tactical);
+    const atOverflow = overflowA + overflowT;
+
+    const spearpointMax = limits.hasSpearpointBonus ? 1 : 0;
+    const gladiusMax = limits.hasGladiusBonus ? 1 : 0;
+
+    // Storm-Swift Onslaught can only cover Assault/Tactical overflow; allocate it before Codex Discipline
+    const spearpointUsed = Math.min(spearpointMax, atOverflow);
+    const remainingATOverflow = atOverflow - spearpointUsed;
+    const gladiusUsed = Math.min(gladiusMax, overflowD + remainingATOverflow);
+
+    const spearpointRemaining = spearpointMax - spearpointUsed;
+    const gladiusRemaining = gladiusMax - gladiusUsed;
+
+    const getBonusRemainingFor = (id: 'assault' | 'devastator' | 'tactical') =>
+      id === 'devastator' ? gladiusRemaining : gladiusRemaining + spearpointRemaining;
 
     const handleActivate = (id: 'assault' | 'devastator' | 'tactical') => {
       if (active === id) {
@@ -94,7 +109,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
         });
         return;
       }
-      const maxForDoc = baseMaxMap[id] + gladiusRemaining;
+      const maxForDoc = Math.max(uses[id], baseMaxMap[id]) + getBonusRemainingFor(id);
       if (uses[id] >= maxForDoc) return;
       onChangeArmyRuleState({
         ...armyRuleState,
@@ -108,7 +123,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
 
     const handleAdjustUse = (id: 'assault' | 'devastator' | 'tactical', delta: number) => {
       const current = uses[id];
-      const maxForDoc = baseMaxMap[id] + gladiusRemaining;
+      const maxForDoc = Math.max(current, baseMaxMap[id]) + getBonusRemainingFor(id);
       const nextCount = Math.min(Math.max(0, current + delta), delta > 0 ? maxForDoc : current);
       if (nextCount === current) return;
       const nextActive = nextCount === 0 && active === id ? null : active;
@@ -142,6 +157,30 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
                 Codex Discipline: {gladiusRemaining}/1 bonus
               </span>
             )}
+            {limits.hasSpearpointBonus && (
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                  spearpointRemaining > 0
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                    : 'bg-theme-surface border-theme-border-subtle text-theme-text-muted'
+                }`}
+              >
+                Storm-Swift Onslaught: {spearpointRemaining}/1 Assault/Tactical
+              </span>
+            )}
+            {limits.hasBladeOfUltramar && (
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                  limits.hasMarneusCalgar
+                    ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+                    : 'bg-theme-surface border-theme-border-subtle text-theme-text-muted'
+                }`}
+              >
+                {limits.hasMarneusCalgar
+                  ? 'Mastered Doctrines: +1 each (Calgar)'
+                  : 'Mastered Doctrines: needs Marneus Calgar'}
+              </span>
+            )}
           </div>
           {active && (
             <button
@@ -158,7 +197,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
           {COMBAT_DOCTRINES.map((doc) => {
             const usedCount = uses[doc.id];
             const baseMax = baseMaxMap[doc.id];
-            const effectiveMax = baseMax + (usedCount > baseMax ? 1 : gladiusRemaining);
+            const extraUsedOnDoc = Math.max(0, usedCount - baseMax);
+            const bonusRemaining = getBonusRemainingFor(doc.id);
+            const effectiveMax = baseMax + extraUsedOnDoc + bonusRemaining;
             const isActive = active === doc.id;
             const isExhausted = usedCount >= effectiveMax && !isActive;
 
@@ -186,7 +227,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
                       )}
                       <span className="text-[10px] font-mono font-semibold text-theme-text-muted">
                         {Math.max(0, baseMax - usedCount)}/{baseMax}
-                        {usedCount > baseMax ? ' (+1)' : ''}
+                        {extraUsedOnDoc > 0 ? ` (+${extraUsedOnDoc})` : ''}
                       </span>
                     </div>
                   </div>
@@ -236,25 +277,61 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
     const qualityId = armyRuleState.chivalricQuality || null;
     const isHonoured = Boolean(armyRuleState.chivalricHonoured);
     const anyRandom = Boolean(armyRuleState.chivalricDeedRandom || armyRuleState.chivalricQualityRandom);
-    const cpReward = anyRandom ? 3 : 2;
+    const hasQuestorisCompanions = selectedDetachments.some(
+      (d) => normalizeDetachmentName(d.name) === 'questoris companions'
+    );
+    const fulfilledOaths = hasQuestorisCompanions ? armyRuleState.chivalricFulfilledOaths || [] : [];
+    const usedDeeds = new Set(fulfilledOaths.map((o) => o.deed));
+    const usedQualities = new Set(fulfilledOaths.map((o) => o.quality));
+    const isAdditionalOath = fulfilledOaths.length > 0;
+    const cpReward = isAdditionalOath ? 1 : anyRandom ? 3 : 2;
+    const availableDeeds = CHIVALRIC_DEEDS.filter((d) => !usedDeeds.has(d.id));
+    const availableQualities = CHIVALRIC_QUALITIES.filter((q) => !usedQualities.has(q.id));
 
     const rollRandomDeed = () => {
-      const roll = Math.floor(Math.random() * 6) + 1;
-      const idx = roll <= 2 ? 0 : roll <= 4 ? 1 : 2;
+      if (availableDeeds.length === 0) return;
+      let picked = availableDeeds[0];
+      if (availableDeeds.length === CHIVALRIC_DEEDS.length) {
+        const roll = Math.floor(Math.random() * 6) + 1;
+        const idx = roll <= 2 ? 0 : roll <= 4 ? 1 : 2;
+        picked = CHIVALRIC_DEEDS[idx];
+      } else {
+        picked = availableDeeds[Math.floor(Math.random() * availableDeeds.length)];
+      }
       onChangeArmyRuleState({
         ...armyRuleState,
-        chivalricDeed: CHIVALRIC_DEEDS[idx].id,
+        chivalricDeed: picked.id,
         chivalricDeedRandom: true
       });
     };
 
     const rollRandomQuality = () => {
-      const roll = Math.floor(Math.random() * 6) + 1;
-      const idx = roll <= 2 ? 0 : roll <= 4 ? 1 : 2;
+      if (availableQualities.length === 0) return;
+      let picked = availableQualities[0];
+      if (availableQualities.length === CHIVALRIC_QUALITIES.length) {
+        const roll = Math.floor(Math.random() * 6) + 1;
+        const idx = roll <= 2 ? 0 : roll <= 4 ? 1 : 2;
+        picked = CHIVALRIC_QUALITIES[idx];
+      } else {
+        picked = availableQualities[Math.floor(Math.random() * availableQualities.length)];
+      }
       onChangeArmyRuleState({
         ...armyRuleState,
-        chivalricQuality: CHIVALRIC_QUALITIES[idx].id,
+        chivalricQuality: picked.id,
         chivalricQualityRandom: true
+      });
+    };
+
+    const handleDrawNextOath = () => {
+      if (!deedId || !qualityId) return;
+      onChangeArmyRuleState({
+        ...armyRuleState,
+        chivalricFulfilledOaths: [...fulfilledOaths, { deed: deedId, quality: qualityId }],
+        chivalricDeed: null,
+        chivalricQuality: null,
+        chivalricDeedRandom: false,
+        chivalricQualityRandom: false,
+        chivalricHonoured: false
       });
     };
 
@@ -262,30 +339,86 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
       <div className="space-y-3" onClick={(e) => e.stopPropagation()}>
         {/* Oath Status Banner */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={() =>
-              onChangeArmyRuleState({
-                ...armyRuleState,
-                chivalricHonoured: !isHonoured
-              })
-            }
-            className={`min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all ${
-              isHonoured
-                ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200 shadow-sm'
-                : 'bg-theme-card/85 border-amber-500/40 text-amber-200 hover:bg-amber-500/15'
-            }`}
-          >
-            <ShieldCheck className={`w-4 h-4 ${isHonoured ? 'text-emerald-400' : 'text-amber-400'}`} />
-            <span>{isHonoured ? `Oath Fulfilled — Honoured (+${cpReward} CP)` : `Mark Oath Fulfilled (+${cpReward} CP)`}</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() =>
+                onChangeArmyRuleState({
+                  ...armyRuleState,
+                  chivalricHonoured: !isHonoured
+                })
+              }
+              className={`min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all ${
+                isHonoured
+                  ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200 shadow-sm'
+                  : 'bg-theme-card/85 border-amber-500/40 text-amber-200 hover:bg-amber-500/15'
+              }`}
+            >
+              <ShieldCheck className={`w-4 h-4 ${isHonoured ? 'text-emerald-400' : 'text-amber-400'}`} />
+              <span>{isHonoured ? `Oath Fulfilled — Honoured (+${cpReward} CP)` : `Mark Oath Fulfilled (+${cpReward} CP)`}</span>
+            </button>
 
-          {anyRandom && (
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">
-              Random Oath (+3 CP)
-            </span>
-          )}
+            {hasQuestorisCompanions &&
+              isHonoured &&
+              deedId &&
+              qualityId &&
+              availableDeeds.length > 1 &&
+              availableQualities.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleDrawNextOath}
+                  className="min-h-[34px] px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 hover:bg-amber-500/30 text-xs font-bold transition-colors"
+                >
+                  Next Oath (Heroes of Legend)
+                </button>
+              )}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {hasQuestorisCompanions && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300">
+                Heroes of Legend: {fulfilledOaths.length} archived
+              </span>
+            )}
+            {anyRandom && !isAdditionalOath && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                Random Oath (+3 CP)
+              </span>
+            )}
+          </div>
         </div>
+
+        {fulfilledOaths.length > 0 && (
+          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/35 flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+              <span className="font-bold text-emerald-300">Active Fulfilled Qualities:</span>
+              {fulfilledOaths.map((o, idx) => {
+                const q = CHIVALRIC_QUALITIES.find((item) => item.id === o.quality);
+                return (
+                  <span
+                    key={`${o.deed}-${o.quality}-${idx}`}
+                    className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 font-semibold"
+                    title={q?.summary}
+                  >
+                    {q?.name || o.quality}
+                  </span>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onChangeArmyRuleState({
+                  ...armyRuleState,
+                  chivalricFulfilledOaths: []
+                })
+              }
+              className="text-[10px] font-semibold text-theme-text-muted hover:text-theme-text underline"
+            >
+              Clear Archived
+            </button>
+          </div>
+        )}
 
         {/* Deed & Quality Pickers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -297,8 +430,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
               </span>
               <button
                 type="button"
+                disabled={availableDeeds.length === 0}
                 onClick={rollRandomDeed}
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-theme-surface border border-amber-500/35 text-amber-300 hover:bg-amber-500/15 flex items-center gap-1"
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-theme-surface border border-amber-500/35 text-amber-300 hover:bg-amber-500/15 disabled:opacity-40 flex items-center gap-1"
               >
                 <Dices className="w-3 h-3" />
                 <span>Random D6</span>
@@ -307,10 +441,12 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
             <div className="space-y-1">
               {CHIVALRIC_DEEDS.map((d) => {
                 const selected = deedId === d.id;
+                const alreadyFulfilled = usedDeeds.has(d.id);
                 return (
                   <button
                     key={d.id}
                     type="button"
+                    disabled={alreadyFulfilled}
                     onClick={() =>
                       onChangeArmyRuleState({
                         ...armyRuleState,
@@ -319,13 +455,18 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
                       })
                     }
                     className={`w-full text-left p-2 rounded-lg border transition-all ${
-                      selected
+                      alreadyFulfilled
+                        ? 'bg-emerald-950/30 border-emerald-500/30 text-theme-text-muted opacity-60 cursor-not-allowed'
+                        : selected
                         ? 'bg-amber-500/15 border-amber-400/70 text-theme-text'
                         : 'bg-theme-card/70 border-theme-border-subtle/80 text-theme-text-secondary hover:border-amber-500/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="text-xs font-bold text-theme-text">{d.name}</span>
+                      <span className="text-xs font-bold text-theme-text">
+                        {d.name}
+                        {alreadyFulfilled ? ' (Done)' : ''}
+                      </span>
                       <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-theme-surface text-amber-300 border border-theme-border-subtle">
                         {d.roll}
                       </span>
@@ -345,8 +486,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
               </span>
               <button
                 type="button"
+                disabled={availableQualities.length === 0}
                 onClick={rollRandomQuality}
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-theme-surface border border-amber-500/35 text-amber-300 hover:bg-amber-500/15 flex items-center gap-1"
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-theme-surface border border-amber-500/35 text-amber-300 hover:bg-amber-500/15 disabled:opacity-40 flex items-center gap-1"
               >
                 <Dices className="w-3 h-3" />
                 <span>Random D6</span>
@@ -355,10 +497,12 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
             <div className="space-y-1">
               {CHIVALRIC_QUALITIES.map((q) => {
                 const selected = qualityId === q.id;
+                const alreadyFulfilled = usedQualities.has(q.id);
                 return (
                   <button
                     key={q.id}
                     type="button"
+                    disabled={alreadyFulfilled}
                     onClick={() =>
                       onChangeArmyRuleState({
                         ...armyRuleState,
@@ -367,13 +511,18 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
                       })
                     }
                     className={`w-full text-left p-2 rounded-lg border transition-all ${
-                      selected
+                      alreadyFulfilled
+                        ? 'bg-emerald-950/30 border-emerald-500/40 text-theme-text-muted opacity-75 cursor-not-allowed'
+                        : selected
                         ? 'bg-amber-500/15 border-amber-400/70 text-theme-text'
                         : 'bg-theme-card/70 border-theme-border-subtle/80 text-theme-text-secondary hover:border-amber-500/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="text-xs font-bold text-theme-text">{q.name}</span>
+                      <span className="text-xs font-bold text-theme-text">
+                        {q.name}
+                        {alreadyFulfilled ? ' (Active)' : ''}
+                      </span>
                       <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-theme-surface text-amber-300 border border-theme-border-subtle">
                         {q.roll}
                       </span>
@@ -391,7 +540,8 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
 
   // 3. Aeldari: Battle Focus
   if (ruleType === 'battle-focus') {
-    const roundMax = getBattleFocusRoundTokens(battleSize, selectedDetachments);
+    const livingUnits = rosterUnits.filter((u) => !isUnitDestroyedInPlay(u, playState, rosterUnits));
+    const roundMax = getBattleFocusRoundTokens(battleSize, selectedDetachments, livingUnits);
     const tokens =
       typeof armyRuleState.battleFocusTokens === 'number'
         ? armyRuleState.battleFocusTokens
@@ -537,10 +687,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
 
   // 4. Drukhari: Power from Pain
   if (ruleType === 'power-from-pain') {
-    const tokens = armyRuleState.painTokens ?? 0;
-    const hasRealspace = selectedDetachments.some(
-      (d) => normalizeDetachmentName(d.name) === 'realspace raiders'
-    );
+    const startInfo = getStartingPainTokens(selectedDetachments, rosterUnits);
+    const tokens =
+      typeof armyRuleState.painTokens === 'number' ? armyRuleState.painTokens : startInfo.total;
 
     const setTokens = (next: number) =>
       onChangeArmyRuleState({
@@ -598,8 +747,11 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
           </div>
         </div>
         <p className="text-[11px] text-theme-text-muted">
-          Gain 1 token: Start of Command phase • Enemy unit destroyed • Enemy fails Battle-shock.
-          {hasRealspace ? ' (Realspace Raiders: +2 starting tokens per combo.)' : ''}
+          Start: {startInfo.total} tokens
+          {startInfo.hasRealspace
+            ? ` (Alliance of Agony: ${startInfo.combos} combo${startInfo.combos === 1 ? '' : 's'} = +${startInfo.combos * 2})`
+            : ''}
+          . Gain 1: Start of Command phase • Enemy destroyed • Enemy fails Battle-shock.
         </p>
       </div>
     );
@@ -684,23 +836,41 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
       <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="text-[11px] text-theme-text-secondary">
-            <span className="font-bold text-amber-300">Deathly Terror</span> always active (-1 Ld within 9&quot;). Unlock in Rounds 1, 3, 5
-            {hasTraitoris ? ' (+1 extra in BR 1).' : '.'}
+            <span className="font-bold text-amber-300">Deathly Terror</span> always active (-1 Ld within 9&quot;).{' '}
+            {hasTraitoris
+              ? 'Paragons of Terror: All 6 Dread abilities active from Battle Round 1.'
+              : 'Unlock in Rounds 1, 2, 4.'}
           </div>
           <div className="flex items-center gap-1.5">
+            {hasTraitoris && activeDreads.length < DREAD_ABILITIES.length && (
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeArmyRuleState({
+                    ...armyRuleState,
+                    activeDreads: DREAD_ABILITIES.map((d) => d.id)
+                  })
+                }
+                className="min-h-[28px] px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25"
+              >
+                Activate All (Traitoris)
+              </button>
+            )}
             {lastRoll && (
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300">
                 2D6: {lastRoll[0]} &amp; {lastRoll[1]}
               </span>
             )}
-            <button
-              type="button"
-              onClick={rollTwoDreads}
-              className="min-h-[28px] px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 flex items-center gap-1"
-            >
-              <Dices className="w-3.5 h-3.5" />
-              <span>Roll 2D6</span>
-            </button>
+            {!hasTraitoris && (
+              <button
+                type="button"
+                onClick={rollTwoDreads}
+                className="min-h-[28px] px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 flex items-center gap-1"
+              >
+                <Dices className="w-3.5 h-3.5" />
+                <span>Roll 2D6</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -739,13 +909,34 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
     const round = armyRuleState.contagionRound || 1;
     const plagueId = armyRuleState.chosenPlague || null;
     const rangeMap: Record<1 | 2 | 3, string> = { 1: '3"', 2: '6"', 3: '9"' };
+    const detNames = new Set(selectedDetachments.map((d) => normalizeDetachmentName(d.name)));
+    const hasChampions = detNames.has('champions of contagion');
+    const hasTallyband = detNames.has('tallyband summoners');
+    const hasParagons = detNames.has('paragons of putrescence');
 
     return (
       <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-theme-text-secondary">
-            Contagion Range: <span className="font-mono font-bold text-emerald-300">{rangeMap[round]}</span>
-          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-theme-text-secondary">
+              Contagion Range: <span className="font-mono font-bold text-emerald-300">{rangeMap[round]}</span>
+            </span>
+            {hasChampions && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                Manifold Maladies: Switch Plague each BR
+              </span>
+            )}
+            {hasTallyband && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                +3&quot; near Plague Legions (max 12&quot;)
+              </span>
+            )}
+            {hasParagons && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                Characters +3&quot; range (max 12&quot;)
+              </span>
+            )}
+          </div>
           <div className="inline-flex items-center gap-1 bg-theme-surface border border-theme-border rounded-lg p-0.5">
             {([1, 2, 3] as const).map((r) => (
               <button
@@ -865,6 +1056,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
   if (ruleType === 'blessings-of-khorne') {
     const active = armyRuleState.activeBlessings || [];
     const dice = armyRuleState.blessingsDice || null;
+    const hasButchers = selectedDetachments.some(
+      (d) => normalizeDetachmentName(d.name) === 'butchers of khorne'
+    );
 
     const toggleBlessing = (id: string) => {
       const exists = active.includes(id);
@@ -894,12 +1088,19 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
     return (
       <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-theme-text-secondary">
-            Active Blessings:{' '}
-            <span className={`font-mono font-bold ${active.length > 2 ? 'text-amber-300' : 'text-red-300'}`}>
-              {active.length}/2
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-theme-text-secondary">
+              Active Blessings:{' '}
+              <span className={`font-mono font-bold ${active.length > 2 ? 'text-amber-300' : 'text-red-300'}`}>
+                {active.length}/2
+              </span>
             </span>
-          </span>
+            {hasButchers && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-200">
+                Adamantine Avalanche: Engaged Terminators +1 Blessing in Fight
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -975,7 +1176,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
 
   // 10. Genestealer Cults: Cult Ambush
   if (ruleType === 'cult-ambush') {
-    const startMax = getStartingResurgencePoints(battleSize);
+    const startMax = getStartingResurgencePoints(battleSize, rosterUnits);
     const points =
       typeof armyRuleState.resurgencePoints === 'number'
         ? armyRuleState.resurgencePoints
@@ -1081,6 +1282,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
   // 11. Adepta Sororitas: Acts of Faith (Miracle Dice Pool)
   if (ruleType === 'acts-of-faith') {
     const dice = armyRuleState.miracleDice || [];
+    const hasArmyOfFaith = selectedDetachments.some(
+      (d) => normalizeDetachmentName(d.name) === 'army of faith'
+    );
 
     const addDie = (value: number) => {
       onChangeArmyRuleState({
@@ -1103,9 +1307,16 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
     return (
       <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-theme-text-secondary">
-            Miracle Dice Pool ({dice.length})
-          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-theme-text-secondary">
+              Miracle Dice Pool ({dice.length})
+            </span>
+            {hasArmyOfFaith && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                Sacred Rites: 2 Acts of Faith / phase per unit
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -1179,16 +1390,29 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
       return unitHasMartialKatah(u, children);
     });
     const readiedCount = eligibleUnits.filter((u) => !playState[u.instanceId]?.kaTahUsed).length;
+    const favouredKatahs = getFavouredKatahBonuses(selectedDetachments);
+    const favouredByStanceId = new Map(favouredKatahs.map((f) => [f.stanceId, f]));
 
     return (
       <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-theme-text-secondary">
-            Readied Units:{' '}
-            <span className="font-mono font-bold text-amber-300">
-              {readiedCount}/{eligibleUnits.length}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-theme-text-secondary">
+              Readied Units:{' '}
+              <span className="font-mono font-bold text-amber-300">
+                {readiedCount}/{eligibleUnits.length}
+              </span>
             </span>
-          </span>
+            {favouredKatahs.map((fav) => (
+              <span
+                key={fav.detachmentName}
+                title={`${fav.detachmentName}: ${fav.bonus}`}
+                className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300"
+              >
+                Favoured: {fav.stanceName} ({fav.detachmentName})
+              </span>
+            ))}
+          </div>
 
           <div className="flex items-center gap-1.5">
             <button
@@ -1217,18 +1441,33 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
 
         {showKatahRef && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
-            {KATAH_STANCES.map((k) => (
-              <div
-                key={k.id}
-                className="p-2 rounded-lg bg-theme-card/75 border border-theme-border-subtle"
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-bold text-amber-200">{k.name}</span>
-                  <span className="text-[10px] text-theme-text-muted truncate">{k.when}</span>
+            {KATAH_STANCES.map((k) => {
+              const fav = favouredByStanceId.get(k.id);
+              return (
+                <div
+                  key={k.id}
+                  className={`p-2 rounded-lg border ${
+                    fav
+                      ? 'bg-amber-500/10 border-amber-400/60'
+                      : 'bg-theme-card/75 border-theme-border-subtle'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-bold text-amber-200">
+                      {k.name}
+                      {fav ? ' ★' : ''}
+                    </span>
+                    <span className="text-[10px] text-theme-text-muted truncate">{k.when}</span>
+                  </div>
+                  <p className="text-[11px] text-theme-text-secondary leading-snug mt-0.5">{k.effect}</p>
+                  {fav && (
+                    <p className="text-[11px] text-amber-300 font-medium leading-snug mt-0.5">
+                      {fav.detachmentName}: {fav.bonus}
+                    </p>
+                  )}
                 </div>
-                <p className="text-[11px] text-theme-text-secondary leading-snug mt-0.5">{k.effect}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -1308,14 +1547,29 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
     const orderedUnits = rosterUnits.filter(
       (u) => !isUnitDestroyedInPlay(u, playState, rosterUnits) && Boolean(playState[u.instanceId]?.activeOrder)
     );
+    const detNames = new Set(selectedDetachments.map((d) => normalizeDetachmentName(d.name)));
+    const hasGrizzled = detNames.has('grizzled company');
+    const hasArmouredInfantry = detNames.has('armoured infantry');
 
     return (
       <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-theme-text-secondary">
-            Active Orders:{' '}
-            <span className="font-mono font-bold text-amber-300">{orderedUnits.length}</span>
-          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-theme-text-secondary">
+              Active Orders:{' '}
+              <span className="font-mono font-bold text-amber-300">{orderedUnits.length}</span>
+            </span>
+            {hasGrizzled && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                Ruthless Discipline: +1 Order/Officer • Re-roll Hit 1s
+              </span>
+            )}
+            {hasArmouredInfantry && (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300">
+                Squadron Command: Officers can order Squadron
+              </span>
+            )}
+          </div>
           {orderedUnits.length > 0 && onClearAllOrders && (
             <button
               type="button"
@@ -1350,16 +1604,34 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
   if (ruleType === 'gate-of-infinity') {
     const limit = getGateOfInfinityLimit(battleSize);
     const used = Math.min(armyRuleState.gateOfInfinityUsed ?? 0, limit);
+    const hasAugurium = selectedDetachments.some(
+      (d) => normalizeDetachmentName(d.name) === 'augurium task force'
+    );
 
     return (
       <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-theme-text-secondary">
-            Picked Up This Turn:{' '}
-            <span className="font-mono font-bold text-sky-300">
-              {used}/{limit}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-theme-text-secondary">
+              Picked Up This Turn:{' '}
+              <span className="font-mono font-bold text-sky-300">
+                {used}/{limit}
+              </span>
             </span>
-          </span>
+            {hasAugurium && (
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                  used < limit
+                    ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+                    : 'bg-theme-surface border-theme-border-subtle text-theme-text-muted'
+                }`}
+              >
+                {used < limit
+                  ? 'Prescient Redeployment: +1 at start of Move (BR 2+)'
+                  : 'Prescient Redeployment: Max reached'}
+              </span>
+            )}
+          </div>
 
           <div className="flex items-center gap-1.5">
             {Array.from({ length: limit }, (_, i) => i + 1).map((n) => {
@@ -1407,6 +1679,9 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
     const yp = armyRuleState.yieldPoints ?? 0;
     const mode = armyRuleState.efficiencyMode || 'hostile';
     const suggested: 'hostile' | 'fortify' = yp >= 7 ? 'fortify' : 'hostile';
+    const hasMercenary = selectedDetachments.some(
+      (d) => normalizeDetachmentName(d.name) === 'mercenary oathband'
+    );
 
     const setYp = (next: number) =>
       onChangeArmyRuleState({
@@ -1443,16 +1718,33 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
             </div>
           </div>
 
-          {suggested !== mode && (
+          {hasMercenary ? (
             <button
               type="button"
+              disabled={yp < 3}
               onClick={() =>
-                onChangeArmyRuleState({ ...armyRuleState, efficiencyMode: suggested })
+                onChangeArmyRuleState({
+                  ...armyRuleState,
+                  yieldPoints: Math.max(0, yp - 3),
+                  efficiencyMode: mode === 'hostile' ? 'fortify' : 'hostile'
+                })
               }
-              className="min-h-[28px] px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/45 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
+              className="min-h-[28px] px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/45 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-35"
             >
-              End Command Phase → {suggested === 'fortify' ? 'Fortify (7+ YP)' : 'Hostile (<7 YP)'}
+              Spend 3 YP → {mode === 'hostile' ? 'Fortify' : 'Hostile'}
             </button>
+          ) : (
+            suggested !== mode && (
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeArmyRuleState({ ...armyRuleState, efficiencyMode: suggested })
+                }
+                className="min-h-[28px] px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/45 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
+              >
+                End Command Phase → {suggested === 'fortify' ? 'Fortify (7+ YP)' : 'Hostile (<7 YP)'}
+              </button>
+            )
           )}
         </div>
 
@@ -1469,7 +1761,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-bold text-theme-text">Hostile Acquisition</span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-theme-surface border border-theme-border-subtle text-amber-300">
-                &lt; 7 YP
+                {hasMercenary ? 'Start / -3 YP' : '< 7 YP'}
               </span>
             </div>
             <p className="text-[11px] text-theme-text-muted leading-snug mt-0.5">
@@ -1489,7 +1781,7 @@ export const ArmyRuleTracker: React.FC<ArmyRuleTrackerProps> = ({
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-bold text-theme-text">Fortify Takeover</span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-theme-surface border border-theme-border-subtle text-emerald-300">
-                7+ YP
+                {hasMercenary ? 'Spend 3 YP' : '7+ YP'}
               </span>
             </div>
             <p className="text-[11px] text-theme-text-muted leading-snug mt-0.5">

@@ -3,7 +3,7 @@ import { X, Sparkles, Wand2, Loader2, Key, AlertCircle, ArrowRight, Dices, Packa
 import { BattleSize, ArmyRoster } from '../types/roster';
 import { FactionSummary, FactionDetail } from '../types/faction';
 import { hasApiKey } from '../services/geminiService';
-import { identifyTargetFaction, generateRosterPlan, buildRosterFromPlan, generateAiPromptIdea } from '../services/aiRosterBuilder';
+import { identifyTargetFaction, generateValidatedRoster, generateAiPromptIdea } from '../services/aiRosterBuilder';
 import { hasAnyOwnedModels, getTotalOwnedModelsCount, loadAllOwnedModels } from '../utils/ownedModelsStorage';
 import { startVoxTransmission } from '../utils/haptics';
 import factionsIndexData from '../data/factions_index.json';
@@ -87,15 +87,18 @@ export const AiArmyCreatorModal: React.FC<AiArmyCreatorModalProps> = ({
       }
       const factionData: FactionDetail = await res.json();
 
-      // 3. Generate Roster Plan with Gemini
-      setStatusStep(`Consulting 11th edition rules & building competitive roster...`);
+      // 3. Generate, validate & optimize Roster with 11th edition rules & modern meta
+      setStatusStep(`Consulting 11th Edition rules, stratagems & tournament meta...`);
       const battleSizeParam = preferredBattleSize === 'auto' ? undefined : preferredBattleSize;
-      const plan = await generateRosterPlan(prompt.trim(), factionData, battleSizeParam, onlyOwnedModels);
-
-      // 4. Hydrate into full ArmyRoster
-      setStatusStep('Finalizing leader attachments, model thresholds & Warlord...');
       const factions = factionsIndexData as FactionSummary[];
-      const roster = buildRosterFromPlan(plan, factionData, factions, onlyOwnedModels);
+      const { roster } = await generateValidatedRoster(
+        prompt.trim(),
+        factionData,
+        factions,
+        battleSizeParam,
+        onlyOwnedModels,
+        (step) => setStatusStep(step)
+      );
 
       setIsGenerating(false);
       onCreateRoster(roster);

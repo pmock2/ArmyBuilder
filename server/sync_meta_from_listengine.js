@@ -33,6 +33,7 @@ const ARMY_TO_FACTION_ID = {
   'adepta sororitas': 'imperium-adepta-sororitas',
   'adeptus custodes': 'imperium-adeptus-custodes',
   'adeptus mechanicus': 'imperium-adeptus-mechanicus',
+  'adeptus titanicus': 'imperium-adeptus-titanicus',
   'astra militarum': 'imperium-astra-militarum',
   'imperial agents': 'imperium-agents-of-the-imperium',
   'agents of the imperium': 'imperium-agents-of-the-imperium',
@@ -51,11 +52,14 @@ const ARMY_TO_FACTION_ID = {
   'white scars': 'imperium-white-scars',
   'space marines': 'imperium-space-marines',
   'space marines (astartes)': 'imperium-space-marines',
+  'adeptus astartes': 'imperium-space-marines',
   'aeldari': 'aeldari-craftworlds',
   'drukhari': 'aeldari-drukhari',
   'chaos daemons': 'chaos-chaos-daemons',
   'chaos knights': 'chaos-chaos-knights',
   'chaos space marines': 'chaos-chaos-space-marines',
+  'heretic astartes': 'chaos-chaos-space-marines',
+  'titanicus traitoris': 'chaos-titanicus-traitoris',
   'death guard': 'chaos-death-guard',
   'emperors children': 'chaos-emperor-s-children',
   "emperor's children": 'chaos-emperor-s-children',
@@ -112,6 +116,39 @@ function resolveFactionId(item, cleanText) {
   return resolved;
 }
 
+const DISPOSITION_PATTERNS = [
+  ['Take and Hold', /\btake\s+and\s+hold\b/i],
+  ['Purge the Foe', /\bpurge\s+the\s+foe\b/i],
+  ['Reconnaissance', /\breconnaissance\b/i],
+  ['Priority Assets', /\bpriority\s+assets\b/i],
+  ['Disruption', /\bdisruption\b/i]
+];
+
+function extractForceDisposition(cleanText) {
+  const header = cleanText.split('\n').slice(0, 14).join('\n');
+  for (const [name, rx] of DISPOSITION_PATTERNS) {
+    if (rx.test(header)) return name;
+  }
+  return null;
+}
+
+function extractUnitCountsFromListText(cleanText) {
+  const counts = {};
+  const lines = cleanText.split('\n');
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed || /^[•◦*\-]/.test(trimmed)) continue;
+    const m = trimmed.match(/^(.+?)\s*(?:\((\d+)\s*(?:points?|pts?)\)|\[(\d+)\s*(?:points?|pts?)\])\s*(?:-?\s*warlord.*)?$/i);
+    if (!m) continue;
+    const uName = m[1].trim();
+    if (!uName || uName.length < 3 || uName.length > 65) continue;
+    if (/^(?:strike force|incursion|onslaught|army roster|total|attached unit|force disposition)/i.test(uName)) continue;
+    if (/\(\d+\s*detachment points?\)/i.test(trimmed)) continue;
+    counts[uName] = (counts[uName] || 0) + 1;
+  }
+  return counts;
+}
+
 async function fetchPosition(pos, maxPages) {
   const all = [];
   for (let page = 1; page <= maxPages; page++) {
@@ -164,6 +201,9 @@ async function main() {
         podiumCount: 0,
         firstPlaceCount: 0,
         detachmentCounts: {},
+        detachmentComboCounts: {},
+        dispositionCounts: {},
+        unitListAppearanceCounts: {},
         lists: []
       };
     }
@@ -172,15 +212,33 @@ async function main() {
     bucket.podiumCount++;
     if (Number(item.rank) === 1) bucket.firstPlaceCount++;
 
-    const dets = Array.isArray(item.detachment)
+    const dets = (Array.isArray(item.detachment)
       ? item.detachment
       : item.detachment
       ? [item.detachment]
-      : [];
-    for (const d of dets) {
-      const cleanD = String(d).trim();
-      if (!cleanD) continue;
-      bucket.detachmentCounts[cleanD] = (bucket.detachmentCounts[cleanD] || 0) + 1;
+      : []
+    )
+      .map((d) => String(d).trim())
+      .filter(Boolean);
+    const uniqueDets = Array.from(new Set(dets.map((d) => d.toLowerCase()))).map(
+      (lower) => dets.find((d) => d.toLowerCase() === lower) || lower
+    );
+    for (const d of uniqueDets) {
+      bucket.detachmentCounts[d] = (bucket.detachmentCounts[d] || 0) + 1;
+    }
+    if (uniqueDets.length > 0) {
+      const comboKey = [...uniqueDets].sort((a, b) => a.localeCompare(b)).join(' + ');
+      bucket.detachmentComboCounts[comboKey] = (bucket.detachmentComboCounts[comboKey] || 0) + 1;
+    }
+
+    const disp = extractForceDisposition(listText);
+    if (disp) {
+      bucket.dispositionCounts[disp] = (bucket.dispositionCounts[disp] || 0) + 1;
+    }
+
+    const unitCounts = extractUnitCountsFromListText(listText);
+    for (const uName of Object.keys(unitCounts)) {
+      bucket.unitListAppearanceCounts[uName] = (bucket.unitListAppearanceCounts[uName] || 0) + 1;
     }
 
     bucket.lists.push({
@@ -190,8 +248,9 @@ async function main() {
       rank: Number(item.rank) || 1,
       wins: Number(item.wins) || 0,
       loss: Number(item.loss) || 0,
-      detachments: dets,
-      listText: listText.slice(0, 2400)
+      detachments: uniqueDets,
+      forceDisposition: disp,
+      listText: listText.slice(0, 5500)
     });
   }
 
@@ -203,6 +262,21 @@ async function main() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
       .map(([name, count]) => ({ name, count }));
+
+    const topDetachmentCombos = Object.entries(bucket.detachmentComboCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, count]) => ({ name, count }));
+
+    const topForceDispositions = Object.entries(bucket.dispositionCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, count]) => ({ name, count }));
+
+    const topUnits = Object.entries(bucket.unitListAppearanceCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 18)
+      .map(([name, listCount]) => ({ name, listCount }));
 
     // Prioritize 1st place, larger events, and most recent dates
     bucket.lists.sort((a, b) => {
@@ -217,7 +291,10 @@ async function main() {
       podiumCount: bucket.podiumCount,
       firstPlaceCount: bucket.firstPlaceCount,
       topDetachments,
-      sampleWinningLists: bucket.lists.slice(0, 3)
+      topDetachmentCombos,
+      topForceDispositions,
+      topUnits,
+      sampleWinningLists: bucket.lists.slice(0, 4)
     };
 
     leaderboard.push({
