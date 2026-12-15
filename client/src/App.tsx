@@ -1680,6 +1680,8 @@ export const App: React.FC = () => {
           availableDatasheets={combinedFactionUnits}
           unitsInRoster={activeRoster.units}
           battleSize={activeRoster.battleSize}
+          totalPoints={validation.totalPoints}
+          pointsLimit={validation.pointsLimit}
           initialRoleFilter={browserRoleFilter}
           includeLegends={activeRoster.includeLegends || false}
           includeSpecialUnits={activeRoster.includeSpecialUnits || false}

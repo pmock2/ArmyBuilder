@@ -6,6 +6,7 @@ import {
   SelectedDetachment,
   BattleSize,
   getUnitRole,
+  getUnitTotalPts,
   isUnitEffectivelyBattleline,
   isLegendsUnit,
   isSpecialUnit,
@@ -20,6 +21,8 @@ interface UnitBrowserModalProps {
   availableDatasheets: Datasheet[];
   unitsInRoster: SelectedUnit[];
   battleSize: BattleSize;
+  totalPoints?: number;
+  pointsLimit?: number;
   initialRoleFilter?: string;
   includeLegends?: boolean;
   includeSpecialUnits?: boolean;
@@ -37,6 +40,8 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
   availableDatasheets,
   unitsInRoster,
   battleSize,
+  totalPoints,
+  pointsLimit,
   initialRoleFilter = 'All',
   includeLegends = false,
   includeSpecialUnits = false,
@@ -57,6 +62,20 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
   }, [isOpen, initialRoleFilter]);
 
   const limits = BATTLE_SIZE_CONFIGS[battleSize] || BATTLE_SIZE_CONFIGS['strike-force'];
+  const resolvedPointsLimit = pointsLimit ?? limits.points;
+  const resolvedTotalPoints = useMemo(() => {
+    if (typeof totalPoints === 'number') return totalPoints;
+    return unitsInRoster.reduce((sum, u) => sum + getUnitTotalPts(u, unitsInRoster), 0);
+  }, [totalPoints, unitsInRoster]);
+  const remainingPoints = resolvedPointsLimit - resolvedTotalPoints;
+
+  let pointsColor = 'text-theme-text';
+  if (resolvedTotalPoints > resolvedPointsLimit) pointsColor = 'text-theme-danger font-bold';
+  else if (resolvedTotalPoints === resolvedPointsLimit) pointsColor = 'text-theme-success font-bold';
+
+  let remainingColor = 'text-theme-accent-soft';
+  if (remainingPoints < 0) remainingColor = 'text-theme-danger';
+  else if (remainingPoints === 0) remainingColor = 'text-theme-success';
 
   const unitContext = useMemo(
     () => ({ factionId, factionName, detachments: selectedDetachments }),
@@ -104,16 +123,40 @@ export const UnitBrowserModal: React.FC<UnitBrowserModalProps> = ({
       <div className="bg-theme-surface border border-theme-border w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-theme-border-subtle bg-theme-surface">
-          <div className="flex items-center gap-2">
-            <h2 className="font-warhammer text-base sm:text-lg font-bold text-theme-text">
+        <div className="flex items-start sm:items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-theme-border-subtle bg-theme-surface">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0">
+            <h2 className="font-warhammer text-base sm:text-lg font-bold text-theme-text truncate">
               {initialRoleFilter && initialRoleFilter !== 'All' ? initialRoleFilter : 'Muster Units'} ({filtered.length})
             </h2>
+
+            {/* Roster Points Total & Remaining */}
+            <div
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto bg-theme-bg/90 px-2.5 py-1 rounded-xl border border-theme-border-subtle font-mono text-xs whitespace-nowrap"
+              aria-label={`Points total: ${resolvedTotalPoints} of ${resolvedPointsLimit}, ${remainingPoints >= 0 ? `${remainingPoints} remaining` : `${Math.abs(remainingPoints)} over limit`}`}
+            >
+              <span className="text-[11px] font-sans font-semibold text-theme-text-secondary">
+                Pts:
+              </span>
+              <div className="flex items-baseline gap-0.5">
+                <span className={`text-xs sm:text-sm font-bold ${pointsColor}`}>
+                  {resolvedTotalPoints}
+                </span>
+                <span className="text-[11px] sm:text-xs font-medium text-theme-text-muted">
+                  /{resolvedPointsLimit}
+                </span>
+              </div>
+              <span className="text-theme-border font-bold">•</span>
+              <span className={`text-[11px] sm:text-xs font-semibold ${remainingColor}`}>
+                {remainingPoints >= 0
+                  ? `${remainingPoints} left`
+                  : `${Math.abs(remainingPoints)} over`}
+              </span>
+            </div>
           </div>
 
           <button
             onClick={onClose}
-            className="btn-theme-icon min-w-[38px] min-h-[38px] rounded-xl"
+            className="btn-theme-icon min-w-[38px] min-h-[38px] rounded-xl shrink-0"
             aria-label="Close unit browser"
           >
             <X className="w-4 h-4 stroke-[2]" />
