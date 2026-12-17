@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil, Share2, Clock } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
-import { computeGameTotals, formatDurationLabel } from '../../utils/playNowStorage';
+import { computeGameTotals, formatDurationLabel, sanitizeGameDuration } from '../../utils/playNowStorage';
 import { PlayNowExportModal } from './PlayNowShareModal';
 import { useBackNavigation } from '../../utils/backNavigation';
 
@@ -107,10 +107,10 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
                 <span className="text-xs text-theme-text-muted">
                   {game.endedEarlyRound ? `Ended Early (Round ${game.endedEarlyRound})` : '5 Battle Rounds Complete'}
                 </span>
-                {game.durationSeconds !== undefined && game.durationSeconds > 0 && (
+                {sanitizeGameDuration(game.durationSeconds) !== undefined && (
                   <span className="text-xs font-mono text-amber-300 inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    {formatDurationLabel(game.durationSeconds)}
+                    {formatDurationLabel(sanitizeGameDuration(game.durationSeconds))}
                   </span>
                 )}
               </div>

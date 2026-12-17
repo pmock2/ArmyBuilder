@@ -120,12 +120,47 @@ export function sortSavedGamesByDateDesc(games: SavedGame[]): SavedGame[] {
   });
 }
 
+export const MAX_VALID_GAME_DURATION_SECONDS = 12 * 3600; // 12 hours max reasonable battle duration
+
+export function sanitizeGameDuration(totalSeconds?: number | null): number | undefined {
+  if (totalSeconds === undefined || totalSeconds === null || !Number.isFinite(totalSeconds)) {
+    return undefined;
+  }
+  const safe = Math.floor(totalSeconds);
+  if (safe <= 0 || safe > MAX_VALID_GAME_DURATION_SECONDS) {
+    return undefined;
+  }
+  return safe;
+}
+
 export function loadAllSavedGames(): SavedGame[] {
   try {
     const raw = localStorage.getItem(SAVED_GAMES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? sortSavedGamesByDateDesc(parsed as SavedGame[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    let scrubbedAny = false;
+    const cleaned = (parsed as SavedGame[]).map((g) => {
+      if (g.durationSeconds === undefined) return g;
+      const valid = sanitizeGameDuration(g.durationSeconds);
+      if (valid === g.durationSeconds) return g;
+      scrubbedAny = true;
+      const copy = { ...g };
+      if (valid === undefined) {
+        delete copy.durationSeconds;
+      } else {
+        copy.durationSeconds = valid;
+      }
+      return copy;
+    });
+    if (scrubbedAny) {
+      try {
+        localStorage.setItem(SAVED_GAMES_KEY, JSON.stringify(cleaned));
+      } catch {
+        // Ignore storage write errors during passive cleanup
+      }
+    }
+    return sortSavedGamesByDateDesc(cleaned);
   } catch {
     return [];
   }
@@ -155,22 +190,27 @@ export function saveCompletedGame(game: SavedGame): SavedGame {
   const finalScores = computeGameTotals(game);
   const nowIso = new Date().toISOString();
   const completedAt = game.completedAt || nowIso;
-  const startIso = game.startedAt || game.createdAt;
-  const computedDuration =
+  const isImported = Boolean(game.id?.startsWith('ttb_'));
+  const rawDuration =
     game.durationSeconds !== undefined
       ? game.durationSeconds
-      : startIso
-      ? Math.max(0, Math.round((Date.parse(completedAt) - Date.parse(startIso)) / 1000))
+      : !isImported && game.startedAt
+      ? Math.max(0, Math.round((Date.parse(completedAt) - Date.parse(game.startedAt)) / 1000))
       : undefined;
+  const computedDuration = sanitizeGameDuration(rawDuration);
 
   const finalized: SavedGame = {
     ...game,
     status: 'completed',
     completedAt,
-    durationSeconds: computedDuration,
     updatedAt: nowIso,
     finalScores
   };
+  if (computedDuration !== undefined) {
+    finalized.durationSeconds = computedDuration;
+  } else {
+    delete finalized.durationSeconds;
+  }
 
   const existing = loadAllSavedGames();
   const idx = existing.findIndex(g => g.id === finalized.id);
@@ -273,13 +313,20 @@ export function parseImportedGameJson(rawText: string, swapPerspective = false):
     throw new Error('This JSON does not look like a valid Play Now game export.');
   }
 
+  const cleanImportedDuration = sanitizeGameDuration(candidate.durationSeconds);
   const baseGame: SavedGame = {
     ...(candidate as SavedGame),
     id: `game_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     status: 'completed',
+    startedAt: undefined,
+    durationSeconds: cleanImportedDuration,
     photos: Array.isArray(candidate.photos) ? candidate.photos : [],
     updatedAt: new Date().toISOString()
   };
+  delete baseGame.startedAt;
+  if (cleanImportedDuration === undefined) {
+    delete baseGame.durationSeconds;
+  }
 
   const finalGame = swapPerspective ? swapGamePerspective(baseGame) : baseGame;
   return {

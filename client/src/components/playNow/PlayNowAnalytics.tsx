@@ -14,6 +14,7 @@ import { normalizeDispositionId } from '../../data/missionDeckRules';
 import {
   computeGameTotals,
   formatDurationLabel,
+  sanitizeGameDuration,
   sortSavedGamesByDateDesc
 } from '../../utils/playNowStorage';
 
@@ -143,9 +144,10 @@ export const PlayNowAnalytics: React.FC<PlayNowAnalyticsProps> = ({ deck, savedG
         secondVpSum += t.playerTotal;
       }
 
-      if (g.durationSeconds && g.durationSeconds > 0) {
+      const validDuration = sanitizeGameDuration(g.durationSeconds);
+      if (validDuration !== undefined) {
         timedGames++;
-        totalDurationSec += g.durationSeconds;
+        totalDurationSec += validDuration;
       }
 
       // Disposition
