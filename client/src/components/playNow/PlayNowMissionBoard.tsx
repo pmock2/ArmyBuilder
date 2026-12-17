@@ -31,7 +31,12 @@ import {
   isControlActiveForRound,
   computeControlVp
 } from '../../data/missionDeckRules';
-import { computeGameTotals, formatElapsedClock } from '../../utils/playNowStorage';
+import {
+  computeGameTotals,
+  formatElapsedClock,
+  MAX_VALID_GAME_DURATION_SECONDS,
+  sanitizeGameDuration
+} from '../../utils/playNowStorage';
 import { useBackNavigation } from '../../utils/backNavigation';
 import { PlayNowMapModal } from './PlayNowMapModal';
 import { MissionRuleCardBody } from './MissionRuleCardBody';
@@ -88,7 +93,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   const [earlyFinishConfirmOpen, setEarlyFinishConfirmOpen] = useState(false);
   const [photoPromptRound, setPhotoPromptRound] = useState<number | null>(null);
   const [pendingActionAfterPhoto, setPendingActionAfterPhoto] = useState<'next-round' | 'finish' | null>(null);
-  const [elapsedSec, setElapsedSec] = useState<number>(0);
+  const [elapsedSec, setElapsedSec] = useState<number | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const linkedRoster = useMemo(
@@ -121,20 +126,37 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
 
   const round = game.currentRound;
 
-  // Live Battle Timer (runs from startedAt until completed; frozen when editing a completed game)
+  // Live Battle Timer (runs only for active games with an explicit startedAt; never ticks on completed/imported games or >12h)
   useEffect(() => {
-    if (game.status === 'completed' && game.durationSeconds !== undefined) {
-      setElapsedSec(game.durationSeconds);
+    if (game.status === 'completed') {
+      setElapsedSec(sanitizeGameDuration(game.durationSeconds) ?? null);
       return;
     }
-    const startIso = game.startedAt || game.createdAt;
-    const startMs = Date.parse(startIso);
-    if (Number.isNaN(startMs)) return;
-    const tick = () => setElapsedSec(Math.max(0, Math.floor((Date.now() - startMs) / 1000)));
+    if (!game.startedAt) {
+      setElapsedSec(null);
+      return;
+    }
+    const startMs = Date.parse(game.startedAt);
+    if (Number.isNaN(startMs)) {
+      setElapsedSec(null);
+      return;
+    }
+    let intervalId: number | undefined;
+    const tick = () => {
+      const sec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      if (sec > MAX_VALID_GAME_DURATION_SECONDS) {
+        setElapsedSec(null);
+        if (intervalId !== undefined) window.clearInterval(intervalId);
+        return;
+      }
+      setElapsedSec(sec);
+    };
     tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, [game.status, game.durationSeconds, game.startedAt, game.createdAt]);
+    intervalId = window.setInterval(tick, 1000);
+    return () => {
+      if (intervalId !== undefined) window.clearInterval(intervalId);
+    };
+  }, [game.status, game.durationSeconds, game.startedAt]);
 
   // Android hardware/gesture Back support across rounds & all board modals
   useBackNavigation(round >= 2, () => advanceToRound(1));
@@ -957,13 +979,15 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
             <span className="text-[10px] font-mono uppercase tracking-widest text-theme-text-muted font-bold leading-none">
               VS
             </span>
-            <span
-              className="inline-flex items-center gap-0.5 text-[10px] font-mono text-amber-300/90 tabular-nums"
-              title="Battle Timer"
-            >
-              <Clock className="w-2.5 h-2.5" />
-              {formatElapsedClock(elapsedSec)}
-            </span>
+            {elapsedSec !== null && (
+              <span
+                className="inline-flex items-center gap-0.5 text-[10px] font-mono text-amber-300/90 tabular-nums"
+                title="Battle Timer"
+              >
+                <Clock className="w-2.5 h-2.5" />
+                {formatElapsedClock(elapsedSec)}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 min-w-0 bg-rose-950/35 border border-rose-500/35 rounded-xl px-2.5 py-1.5">
@@ -1130,7 +1154,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                   Finish Battle Early?
                 </h3>
                 <p className="text-xs text-theme-text-muted">
-                  End the game in Round {round} at {totals.playerTotal}–{totals.opponentTotal} VP and stop the timer ({formatElapsedClock(elapsedSec)}).
+                  End the game in Round {round} at {totals.playerTotal}–{totals.opponentTotal} VP{elapsedSec !== null ? ` and stop the timer (${formatElapsedClock(elapsedSec)})` : ''}.
                 </p>
               </div>
             </div>

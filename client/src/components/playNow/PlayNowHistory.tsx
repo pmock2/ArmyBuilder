@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
-import { computeGameTotals, formatDurationLabel, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
+import { computeGameTotals, formatDurationLabel, sanitizeGameDuration, sortSavedGamesByDateDesc } from '../../utils/playNowStorage';
 import { PlayNowExportModal, PlayNowImportModal } from './PlayNowShareModal';
 import { PlayNowJoinLiveModal } from './PlayNowLiveModal';
 import { PlayNowAnalytics } from './PlayNowAnalytics';
@@ -332,10 +332,10 @@ export const PlayNowHistory: React.FC<PlayNowHistoryProps> = ({
                           <Calendar className="w-3 h-3" />
                           {formatGameDate(game.completedAt || game.updatedAt || game.createdAt)}
                         </span>
-                        {game.durationSeconds !== undefined && game.durationSeconds > 0 && (
+                        {sanitizeGameDuration(game.durationSeconds) !== undefined && (
                           <span className="text-[11px] text-theme-text-muted inline-flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {formatDurationLabel(game.durationSeconds)}
+                            {formatDurationLabel(sanitizeGameDuration(game.durationSeconds))}
                           </span>
                         )}
                         {layout && (

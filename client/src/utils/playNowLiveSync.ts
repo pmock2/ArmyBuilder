@@ -111,6 +111,8 @@ function fromHostPerspective(
   const oriented = role === 'guest' ? swapGamePerspective(cloudGame) : cloudGame;
   return {
     ...oriented,
+    // Keep the viewed round local to each player so navigating to adjust previous rounds never yanks other players
+    currentRound: localBase ? localBase.currentRound : oriented.currentRound,
     photos: localBase?.photos || [],
     liveSync: { roomCode, role },
     player: {
@@ -379,26 +381,31 @@ export async function pushLiveGameUpdate(
   if (!prevHost) {
     patch['game'] = nextHost;
   } else {
-    if (nextHost.currentRound !== prevHost.currentRound) {
-      patch['game.currentRound'] = nextHost.currentRound;
-    }
+    let hasSyncedChanges = false;
+    // Intentionally do NOT sync game.currentRound so each player can navigate rounds independently
     if (nextHost.status !== prevHost.status) {
       patch['game.status'] = nextHost.status;
+      hasSyncedChanges = true;
     }
     if (nextHost.completedAt !== prevHost.completedAt && nextHost.completedAt) {
       patch['game.completedAt'] = nextHost.completedAt;
+      hasSyncedChanges = true;
     }
     if (nextHost.durationSeconds !== prevHost.durationSeconds && nextHost.durationSeconds !== undefined) {
       patch['game.durationSeconds'] = nextHost.durationSeconds;
+      hasSyncedChanges = true;
     }
     if (nextHost.endedEarlyRound !== prevHost.endedEarlyRound && nextHost.endedEarlyRound !== undefined) {
       patch['game.endedEarlyRound'] = nextHost.endedEarlyRound;
+      hasSyncedChanges = true;
     }
     if (JSON.stringify(nextHost.player) !== JSON.stringify(prevHost.player)) {
       patch['game.player'] = nextHost.player;
+      hasSyncedChanges = true;
     }
     if (JSON.stringify(nextHost.opponent) !== JSON.stringify(prevHost.opponent)) {
       patch['game.opponent'] = nextHost.opponent;
+      hasSyncedChanges = true;
     }
     for (let r = 1; r <= 5; r++) {
       const nextRd = nextHost.rounds[r];
@@ -406,10 +413,15 @@ export async function pushLiveGameUpdate(
       if (!nextRd) continue;
       if (JSON.stringify(nextRd.player) !== JSON.stringify(prevRd?.player)) {
         patch[`game.rounds.${r}.player`] = nextRd.player;
+        hasSyncedChanges = true;
       }
       if (JSON.stringify(nextRd.opponent) !== JSON.stringify(prevRd?.opponent)) {
         patch[`game.rounds.${r}.opponent`] = nextRd.opponent;
+        hasSyncedChanges = true;
       }
+    }
+    if (!hasSyncedChanges) {
+      return;
     }
   }
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Trophy, CheckCircle2, RotateCcw, ArrowLeft, Camera, Shield, Swords, Award, Pencil, Share2, Clock } from 'lucide-react';
 import { MissionDeckData, SavedGame } from '../../types/playNow';
-import { computeGameTotals, formatDurationLabel } from '../../utils/playNowStorage';
+import { computeGameTotals, formatDurationLabel, sanitizeGameDuration } from '../../utils/playNowStorage';
 import { PlayNowExportModal } from './PlayNowShareModal';
 import { useBackNavigation } from '../../utils/backNavigation';
 
@@ -107,10 +107,10 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
                 <span className="text-xs text-theme-text-muted">
                   {game.endedEarlyRound ? `Ended Early (Round ${game.endedEarlyRound})` : '5 Battle Rounds Complete'}
                 </span>
-                {game.durationSeconds !== undefined && game.durationSeconds > 0 && (
+                {sanitizeGameDuration(game.durationSeconds) !== undefined && (
                   <span className="text-xs font-mono text-amber-300 inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    {formatDurationLabel(game.durationSeconds)}
+                    {formatDurationLabel(sanitizeGameDuration(game.durationSeconds))}
                   </span>
                 )}
               </div>
@@ -371,6 +371,15 @@ export const PlayNowResults: React.FC<PlayNowResultsProps> = ({
                 <td className="py-2 px-2 text-sky-300">+{totals.playerBattleReady}</td>
                 <td className="py-2 px-2" colSpan={2} />
                 <td className="py-2 pl-2 text-rose-300">+{totals.opponentBattleReady}</td>
+              </tr>
+              <tr className="bg-theme-card border-t-2 border-theme-border font-extrabold">
+                <td className="py-2.5 pr-3 font-sans text-theme-text">Total</td>
+                <td className="py-2.5 px-2 text-sky-300">{totals.playerPrimary}</td>
+                <td className="py-2.5 px-2 text-sky-300">{totals.playerSecondary}</td>
+                <td className="py-2.5 px-2 text-sky-200">{totals.playerTotal}</td>
+                <td className="py-2.5 px-2 text-rose-300">{totals.opponentPrimary}</td>
+                <td className="py-2.5 px-2 text-rose-300">{totals.opponentSecondary}</td>
+                <td className="py-2.5 pl-2 text-rose-200">{totals.opponentTotal}</td>
               </tr>
             </tbody>
           </table>

@@ -9,12 +9,39 @@ import {
   Layers,
   Award
 } from 'lucide-react';
-import { MissionDeckData, SavedGame } from '../../types/playNow';
+import { ForceDispositionId, MissionDeckData, SavedGame } from '../../types/playNow';
+import { normalizeDispositionId } from '../../data/missionDeckRules';
 import {
   computeGameTotals,
   formatDurationLabel,
+  sanitizeGameDuration,
   sortSavedGamesByDateDesc
 } from '../../utils/playNowStorage';
+
+function resolveGamePlayerDisposition(
+  game: SavedGame,
+  deck: MissionDeckData
+): ForceDispositionId | null {
+  const stored = normalizeDispositionId(game.player?.disposition);
+  const matchedPlayerPrim = game.player?.primaryMissionId
+    ? deck.primaryMissions.find((m) => m.id === game.player.primaryMissionId)
+    : undefined;
+  const matchedOppPrim = game.opponent?.primaryMissionId
+    ? deck.primaryMissions.find((m) => m.id === game.opponent.primaryMissionId)
+    : undefined;
+  const inferredFromMission =
+    matchedPlayerPrim?.playerDisposition || matchedOppPrim?.opponentDisposition || null;
+  const fromRoster =
+    normalizeDispositionId(game.player?.rosterSnapshot?.forceDisposition) ||
+    normalizeDispositionId(game.player?.rosterSnapshot?.forceDispositions?.[0]);
+
+  // Earlier score-sheet imports hardcoded 'TakeAndHold' regardless of the matched Primary Mission
+  if (game.id?.startsWith('ttb_') && stored === 'TakeAndHold' && inferredFromMission) {
+    return inferredFromMission;
+  }
+
+  return stored || fromRoster || inferredFromMission;
+}
 
 interface PlayNowAnalyticsProps {
   deck: MissionDeckData;
@@ -117,13 +144,14 @@ export const PlayNowAnalytics: React.FC<PlayNowAnalyticsProps> = ({ deck, savedG
         secondVpSum += t.playerTotal;
       }
 
-      if (g.durationSeconds && g.durationSeconds > 0) {
+      const validDuration = sanitizeGameDuration(g.durationSeconds);
+      if (validDuration !== undefined) {
         timedGames++;
-        totalDurationSec += g.durationSeconds;
+        totalDurationSec += validDuration;
       }
 
       // Disposition
-      const dKey = g.player.disposition;
+      const dKey = resolveGamePlayerDisposition(g, deck);
       if (dKey) {
         const cur = dispMap.get(dKey) || { games: 0, wins: 0, primSum: 0, totalSum: 0 };
         cur.games++;
