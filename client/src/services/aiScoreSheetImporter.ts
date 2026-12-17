@@ -1,5 +1,6 @@
 import { callGeminiVision } from './geminiService';
 import { MissionDeckData, SavedGame, RoundPlayerScore } from '../types/playNow';
+import { normalizeDispositionId } from '../data/missionDeckRules';
 import { computeGameTotals } from '../utils/playNowStorage';
 
 interface ExtractedScoreSheet {
@@ -10,6 +11,7 @@ interface ExtractedScoreSheet {
     name?: string;
     faction?: string;
     detachment?: string;
+    disposition?: string;
     primaryMission?: string;
     battleReady?: boolean;
   };
@@ -17,6 +19,7 @@ interface ExtractedScoreSheet {
     name?: string;
     faction?: string;
     detachment?: string;
+    disposition?: string;
     primaryMission?: string;
     battleReady?: boolean;
   };
@@ -124,6 +127,7 @@ Return ONLY valid JSON matching this exact schema:
     "name": "Player 1 / left-side / top player name",
     "faction": "Faction or Chapter name",
     "detachment": "Detachment name or empty string",
+    "disposition": "Force Disposition if shown (Take and Hold, Purge the Foe, Disruption, Reconnaissance, or Priority Assets), or empty string",
     "primaryMission": "Primary mission name or empty string",
     "battleReady": true or false (true if +10 Painted / Battle Ready is scored)
   },
@@ -131,6 +135,7 @@ Return ONLY valid JSON matching this exact schema:
     "name": "Player 2 / right-side / bottom player name",
     "faction": "Faction or Chapter name",
     "detachment": "Detachment name or empty string",
+    "disposition": "Force Disposition if shown (Take and Hold, Purge the Foe, Disruption, Reconnaissance, or Priority Assets), or empty string",
     "primaryMission": "Primary mission name or empty string",
     "battleReady": true or false (true if +10 Painted / Battle Ready is scored)
   },
@@ -192,6 +197,17 @@ Rules:
   const pFaction = parsed.player?.faction?.trim() || 'Unknown Faction';
   const oFaction = parsed.opponent?.faction?.trim() || 'Unknown Faction';
 
+  const resolvedPlayerDisposition =
+    normalizeDispositionId(parsed.player?.disposition) ||
+    matchedPPrim?.playerDisposition ||
+    matchedOPrim?.opponentDisposition ||
+    'TakeAndHold';
+  const resolvedOpponentDisposition =
+    normalizeDispositionId(parsed.opponent?.disposition) ||
+    matchedOPrim?.playerDisposition ||
+    matchedPPrim?.opponentDisposition ||
+    'TakeAndHold';
+
   const game: SavedGame = {
     id: `ttb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     status: 'completed',
@@ -212,7 +228,7 @@ Rules:
       rosterName: parsed.player?.detachment?.trim() || pFaction,
       factionName: pFaction,
       rosterSnapshot: null,
-      disposition: 'TakeAndHold',
+      disposition: resolvedPlayerDisposition,
       primaryMissionId: matchedPPrim?.id || deck?.primaryMissions[0]?.id || 'battlefield-dominance',
       battleReady: parsed.player?.battleReady ?? true,
       trackCp: false,
@@ -229,7 +245,7 @@ Rules:
       rosterName: parsed.opponent?.detachment?.trim() || oFaction,
       factionName: oFaction,
       rosterSnapshot: null,
-      disposition: 'TakeAndHold',
+      disposition: resolvedOpponentDisposition,
       primaryMissionId: matchedOPrim?.id || deck?.primaryMissions[0]?.id || 'battlefield-dominance',
       battleReady: parsed.opponent?.battleReady ?? true,
       trackCp: false,
