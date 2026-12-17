@@ -39,7 +39,7 @@
       "rules": [
         {
           "name": "A Perfect Ambush",
-          "description": "Each time a GENESTEALER CULTS unit from your army is set up on the battlefield as Reinforcements, until the end of your next Fight phase, weapons equipped by models in that unit have the [SUSTAINED HITS 1] and [IGNORES COVER] abilities"
+          "description": "Each time a ^^**GENESTEALER CULTS**^^ unit from your army is set up on the battlefield as Reinforcements, until the end of your next Fight phase, weapons equipped by models in that unit have the [SUSTAINED HITS 1] and [IGNORES COVER] abilities."
         },
         {
           "name": "Ignores Cover",
@@ -67,7 +67,7 @@
       "rules": [
         {
           "name": "Unquestioning Fanaticism",
-          "description": "For each **ACOLYTE HYBRIDS**, **HYBRID METAMORPHS**, and **NEOPHYTE HYBRID** unit from your army, while one or more **CHARACTER** models are leading that unit, you can re-roll Advance and Charge rolls made for it. If that **CHARACTER** model is a **MAGUS**, **PRIMUS**, or **ACOLYTE ICONWARD**, that model has the Feel No Pain 3+ ability while leading that unit."
+          "description": "For each ACOLyTE HybRIDS, HybRID METAmORPHS and NEOPHyTE HybRIDS unit from your army, while one or more CHARACTER models are leading that unit, you can re-roll Advance and Charge rolls made for it. If that ^^**CHARACTER**^^ model is a MAgUS, PRImUS or ACOLyTE ICONwARD, that model has the Feel No Pain 3+ ability while leading that unit."
         }
       ]
     },
@@ -127,11 +127,11 @@
       "rules": [
         {
           "name": "Brood Brothers",
-          "description": "You can include **^^Astra Militarum^^** units in your army, even though they do not have the **^^Genestealer Cult^^** Faction keyword. The combined points cost of such units you can include in your army is:\n\n- Incursion: Up to 500 pts\n- Strike Force: Up to 1000 pts\n- Onslaught: Up to 1500 pts\n\nA **GENESTEALER CULTS** model must be your **WARLORD**, and **ASTRA MILITARUM** models from your army lose the Voice of Command ability if they have it. You cannot include units with any of the following keywords in your army using this rule: **AIRCRAFT**; **COMMISSAR**; **EPIC HERO**; **MILITARUM TEMPESTUS**; **OGRYN**; **RATLING**; **TECH‑PRIEST ENGINSEER**; **MINISTORUM PRIEST**."
+          "description": "You can include ASTRA MILITARUm units in your army, even though they do not have the ^^**GENESTEALER CULTS**^^ Faction keyword. The combined points cost of such units you can include in your army is:\n\n• Incursion: Up to 500 pts\n• Strike Force: Up to 1000 pts\n• Onslaught: Up to 1500 pts\nA ^^**GENESTEALER CULTS**^^ model must be your ^^**WARLORD**^^, and ^^**ASTRA MILITARUM**^^ models from your army lose the Voice of Command ability if they have it. You cannot include units with any of the following keywords in your army using this rule: ^^**AIRCRAFT**^^; ^^**COMMISSAR**^^; ^^**EPIC HERO**^^; ^^**MILITARUM TEMPESTUS**^^; ^^**OGRYN**^^; ^^**RATLING**^^; ^^**TECH-PRIEST ENGINSEER**^^; ^^**MINISTORUM PRIEST**^^."
         },
         {
           "name": "Integrated Tactics",
-          "description": "Each time an **^^Astra Militarum^^** unit from your army is selected to shoot, you can select one enemy unit within 18\" of and visible to that unit. If you do, until the end of the phase, models in that **^^Astra Militarum^^** unit can only target that enemy unit (and only if it is an eligible target) and that enemy unit is caught in overlapping fire. While an enemy unit is caught in overlapping fire, each time a **^^Genestealer Cult^^** model from your army targets that enemy unit with a ranged attack, add 1 to the Hit roll."
+          "description": "Each time an ASTRA MILITARUm unit from your army (see below) is selected to shoot, you can select one enemy unit within 18\" of and visible to that unit. If you do, until the end of the phase, models in that ^^**ASTRA MILITARUM**^^ unit can only target that enemy unit (and only if it is an eligible target) and that enemy unit is caught in overlapping fire. While an enemy unit is caught in overlapping fire, each time a ^^**GENESTEALER CULTS**^^ model from your army targets that enemy unit with a ranged attack, add 1 to the Hit roll."
         }
       ]
     },
@@ -155,7 +155,7 @@
         },
         {
           "name": "Psionic Parasitism",
-          "description": "At the end of your Movement phase, for each TYRANIDS SYNAPSE unit from your army, you can select one friendly GENESTEALER CULTS unit (excluding PURESTRAIN GENESTEALER and PATRIARCH units) and one friendly TYRANIDS unit each within 9\" of and visible to that SYNAPSE unit. If you do, that GENESTEALER CULTS unit from your army suffers D3+1 mortal wounds and one model in the selected TYRANIDS unit regains up to that many lost wounds and until the start of your next Movement phase, each time a model in the selected TYRANIDS unit makes an attack, add 1 to the Hit roll.\n\nTYRANIDS units from your army have the following ability:\n\nCatalyst (Aura): While an enemy unit is within 6\" of this unit, each time a friendly GENESTEALER CULTS unit makes an attack that targets that enemy unit, add 1 to the Hit roll."
+          "description": "At the end of your Movement phase, for each Tyranids Synapse unit from your army, you can select one friendly Genestealer Cults unit (excluding Purestrain Genestealer and Patriarch units) and one friendly Tyranids unit each within 9\" of and visible to that ^^**SYNAPSE**^^ unit. If you do, that ^^**GENESTEALER CULTS**^^ unit from your army suffers D3+1 mortal wounds and one model in the selected ^^**TYRANIDS**^^ unit regains up to that many lost wounds and until the start of your next Movement phase, each time a model in the selected ^^**TYRANIDS**^^ unit makes an attack, add 1 to the Hit roll.\n^^**TYRANIDS**^^ units from your army have the following ability:\n**Catalyst (Aura):** While an enemy unit is within 6\" of this unit, each time a friendly ^^**GENESTEALER CULTS**^^ unit makes an attack that targets that enemy unit, add 1 to the Hit roll.\nThe Star Children’s Blessings\nYou can include Tyranids Vanguard Invader units (excluding ^^**AIRCRAFT**^^, ^^**BROODLORD**^^ and ^^**GENESTEALERS**^^ units) in your army. The combined points cost of such units depends on your battle size:\n\n• **Incursion:** Up to 500 pts\n• **Strike Force:** Up to 1000 pts\n• **Onslaught:** Up to 1500 pts\n\nNo ^^**TYRANIDS**^^ models from your army can be your ^^**WARLORD**^^."
         }
       ]
     },
@@ -175,7 +175,7 @@
       "rules": [
         {
           "name": "Killer Reputation",
-          "description": "Friendly **KELERMORPH/LOCUS/REDUCTUS SABOTEUR/SANCTUS** models have **KILLER**.\n- Friendly **KILLER** models’ attacks can:\n-- Re‑roll **hit rolls** of 1.\n-- Re‑roll **wound rolls** of 1."
+          "description": "Friendly KELERMORPH/LOCUS/REDUCTUS SABOTEUR/SANCTUS models have KILLER.\nFriendly ^^**KILLER**^^ models’ attacks can:\n\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1"
         }
       ]
     },
@@ -321,7 +321,7 @@
     {
       "id": "4cd9-313f-cd9b-c85a",
       "name": "Unending Swarm",
-      "dpCost": 2,
+      "dpCost": 1,
       "tags": [
         "TAKE AND HOLD"
       ],
@@ -378,7 +378,7 @@
       "rules": [
         {
           "name": "Leader-beasts",
-          "description": "- Friendly **TYRANID WARRIORS WITH RANGED BIO‑WEAPONS/TYRANID WARRIORS WITH MELEE BIO‑WEAPONS** units have:\n-- **TYRANID WARRIORS**.\n-- **BATTLELINE**.\n- **TYRANID WARRIORS/TYRANID PRIME WITH LASH WHIP/WINGED TYRANID PRIME** models from your army have 5+ **InSv**."
+          "description": "• Friendly TYRANID WARRIORS WITH RANGED BIO-WEAPONS/TYRANID WARRIORS WITH MELEE BIO-WEAPONS units have:\n• ^^**TYRANID WARRIORS**^^.\n• BATTLELINE.\n\n• TYRANID WARRIORS/TYRANID PRIME WITH LASH WHIP/WINGED TYRANID PRIME models from your army have 5+ InSv."
         }
       ]
     },
@@ -404,7 +404,7 @@
         },
         {
           "name": "Surprise Assault",
-          "description": "Each time a **^^Tyranids^^** model from your army makes an attack, re-roll a Hit roll of 1.\n\nEach time a **^^Burrower^^** unit from your army is set up on the battlefield from Reserves, place a circular 40mm Tunnel Marker anywhere on the battlefield within 1\" of that unit and more than 3\" horizontally away from all enemy units.\n\nIn the Reinforcements step of your Movement phase, when you set up a unit on the battlefield from Reserves, you can set that unit up wholly within 9\" of one of your Tunnel Markers and more than 6\" horizontally away from any enemy units.\n\nIf an enemy model (excluding **^^Aircraft^^**) ends any kind of move within 3\" of one of your Tunnel Markers, that Tunnel Marker is removed from the battlefield."
+          "description": "Each time a Tyranids model from your army makes an attack, re-roll a Hit roll of 1.\nEach time a Burrower unit from your army is set up on the battlefield from Reserves, place a circular 40mm Tunnel Marker anywhere on the battlefield within 1\" of that unit and more than 3\" horizontally away from all enemy units.\nIn the Reinforcements step of your Movement phase, when you set up a unit on the battlefield from Reserves, you can set that unit up wholly within 9\" of one of your Tunnel Markers and more than 6\" horizontally away from any enemy units.\nIf an enemy model (excluding ^^**AIRCRAFT**^^) ends any kind of move within 3\" of one of your Tunnel Markers, that Tunnel Marker is removed from the battlefield.\nKEYWORDS\nMawloc and Trygon units from your army have the ^^**BURROWER**^^ keyword.\nIn the Muster Armies step, you can select up to 2 ^^**TRYGON**^^ models from your army. The selected units gain the ^^**CHARACTER**^^ keyword.\n**Designer’s Note:** *This means that the selected models can be given Enhancements and one of them can be selected as your ^^**WARLORD**^^.*"
         }
       ]
     },
@@ -448,7 +448,7 @@
       "rules": [
         {
           "name": "Higher Imperatives",
-          "description": "Friendly **NORN EMISSARY/NORN ASSIMILATOR** units have the **Protean Purpose** ability."
+          "description": "Friendly NORN EMISSARY/NORN ASSIMILATOR units have the following ability:\n**Protean Purpose:** (Once per battle, per unit) In your Command phase, you can use this ability. If you do, this unit can make a selection for its **Singular Purpose** ability (this replaces the previous selection)."
         }
       ]
     }
@@ -573,7 +573,7 @@
       "id": "9785-ca88-1ecd-2d55",
       "name": "Parasitic Biomorphology",
       "pts": 25,
-      "description": "**^^Tyranids^^** model only. Add 1 to the Strength characteristic of melee weapons equipped by models in the bearer's unit. The first time the bearer's unit destroys an enemy unit in the Fight phase while the bearer is within 6\" of one or more **^^Harvester^^** units, until the end of battle, add 1 to the Attacks characteristic of melee weapons equipped by models in the bearer's unit.",
+      "description": "^^**TYRANIDS**^^ model only. Add 1 to the Strength characteristic of melee weapons equipped by models in the bearer’s unit. The first time the bearer’s unit destroys an enemy unit in the Fight phase while the bearer is within 6\" of one or more friendly Harvester units, until the end of the battle, add 1 to the Attacks characteristic of melee weapons equipped by models in the bearer’s unit.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Assimilation Swarm",
@@ -588,7 +588,7 @@
         {
           "name": "Parasitic Biomorphology",
           "type": "ability",
-          "description": "**^^Tyranids^^** model only. Add 1 to the Strength characteristic of melee weapons equipped by models in the bearer's unit. The first time the bearer's unit destroys an enemy unit in the Fight phase while the bearer is within 6\" of one or more **^^Harvester^^** units, until the end of battle, add 1 to the Attacks characteristic of melee weapons equipped by models in the bearer's unit."
+          "description": "^^**TYRANIDS**^^ model only. Add 1 to the Strength characteristic of melee weapons equipped by models in the bearer’s unit. The first time the bearer’s unit destroys an enemy unit in the Fight phase while the bearer is within 6\" of one or more friendly Harvester units, until the end of the battle, add 1 to the Attacks characteristic of melee weapons equipped by models in the bearer’s unit."
         }
       ],
       "statModifiers": [
@@ -628,7 +628,7 @@
       "id": "a223-8758-335-7c21",
       "name": "Biophagic Flow (Aura)",
       "pts": 10,
-      "description": "**^^Tyranids^^** model only. While a friendly **^^Harvester^^** model is within 12\" of the bearer, when using the Feed the Swarm ability, that **^^Harvester^^** model can Regenerate one friendly **^^Tyranids^^** unit that is within 9\" instead of one within 6\".",
+      "description": "^^**TYRANIDS**^^ model only. While a friendly Harvester model is within 12\" of the bearer, when using the Feed the Swarm ability, that ^^**HARVESTER**^^ model can Regenerate one friendly ^^**TYRANIDS**^^ unit that is within 9\" of it, instead of one within 6\".",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Assimilation Swarm",
@@ -643,7 +643,7 @@
         {
           "name": "Biophagic Flow (Aura)",
           "type": "ability",
-          "description": "**^^Tyranids^^** model only. While a friendly **^^Harvester^^** model is within 12\" of the bearer, when using the Feed the Swarm ability, that **^^Harvester^^** model can Regenerate one friendly **^^Tyranids^^** unit that is within 9\" instead of one within 6\"."
+          "description": "^^**TYRANIDS**^^ model only. While a friendly Harvester model is within 12\" of the bearer, when using the Feed the Swarm ability, that ^^**HARVESTER**^^ model can Regenerate one friendly ^^**TYRANIDS**^^ unit that is within 9\" of it, instead of one within 6\"."
         }
       ]
     },
@@ -651,7 +651,7 @@
       "id": "131b-ff57-84bb-e87a",
       "name": "Monstrous Nemesis",
       "pts": 25,
-      "description": "**^^Tyranids Monster^^** only. Each time the bearer makes a melee attack that targets a **^^Monster^^** or **^^Vehicle^^** unit, add 1 to the Wound roll.",
+      "description": "Tyranids Monster model only. Each time the bearer makes a melee attack that targets a ^^**MONSTER**^^ or ^^**VEHICLE**^^ unit, add 1 to the Wound roll.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Crusher Stampede",
@@ -667,7 +667,7 @@
         {
           "name": "Monstrous Nemesis",
           "type": "ability",
-          "description": "**^^Tyranids Monster^^** only. Each time the bearer makes a melee attack that targets a **^^Monster^^** or **^^Vehicle^^** unit, add 1 to the Wound roll."
+          "description": "Tyranids Monster model only. Each time the bearer makes a melee attack that targets a ^^**MONSTER**^^ or ^^**VEHICLE**^^ unit, add 1 to the Wound roll."
         }
       ]
     },
@@ -691,7 +691,7 @@
         {
           "name": "Null Nodules",
           "type": "ability",
-          "description": "**^^Tyranids Monster^^** only. Once per battle, when a Psychic Attack is allocated to the bearer, it can use this ability. If it does, until the end of the phase, the bearer has the Feel No Pain 5+ ability against Psychic Attacks."
+          "description": "CARNIFEXES unit only. This unit has +1 BS."
         }
       ]
     },
@@ -699,7 +699,7 @@
       "id": "7a14-6c3f-a0e8-a8c7",
       "name": "Ominous Presence",
       "pts": 15,
-      "description": "**^^Tyranids Monster^^** only. Add 3 to the bearer's Objective Control characteristic.",
+      "description": "Tyranids Monster model only. Add 3 to the bearer’s Objective Control characteristic.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Crusher Stampede",
@@ -715,7 +715,7 @@
         {
           "name": "Ominous Presence",
           "type": "ability",
-          "description": "**^^Tyranids Monster^^** only. Add 3 to the bearer's Objective Control characteristic."
+          "description": "Tyranids Monster model only. Add 3 to the bearer’s Objective Control characteristic."
         }
       ],
       "statModifiers": [
@@ -747,7 +747,7 @@
         {
           "name": "Enraged Reserves",
           "type": "ability",
-          "description": "**^^Tyranids Monster^^** only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. It can fight after the attacking model's unit has finished making its attacks, and is then removed from play."
+          "description": "TYRANIDS MONSTER model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
         }
       ]
     },
@@ -755,7 +755,7 @@
       "id": "6fe4-d5e5-26c-449a",
       "name": "Psychostatic Disruption (Aura)",
       "pts": 30,
-      "description": "**^^Tyranids Synapse^^** model only. Enemy units that arrive on the battlefield from Reserves cannot be set up with 12\" of the bearer. In addition, once per battle, during the first or second battle round, when your opponent declares that a unit will arrive on the battlefield from Strategic Reserves, the bearer can use this enhancement. If it does, roll one D6: on a 4+, that enemy cannot arrive on the battlefield this turn.",
+      "description": "Tyranids Synapse model only. Enemy units that arrive on the battlefield from Reserves cannot be set up within 12\" of the bearer. In addition, once per battle, during the first or second battle round, when your opponent declares that a unit will arrive on the battlefield from Strategic Reserves, the bearer can use this Enhancement. If it does, roll one D6: on a 4+, that enemy unit cannot arrive on the battlefield this turn.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Synaptic Nexus",
@@ -771,7 +771,7 @@
         {
           "name": "Psychostatic Disruption (Aura)",
           "type": "ability",
-          "description": "**^^Tyranids Synapse^^** model only. Enemy units that arrive on the battlefield from Reserves cannot be set up with 12\" of the bearer. In addition, once per battle, during the first or second battle round, when your opponent declares that a unit will arrive on the battlefield from Strategic Reserves, the bearer can use this enhancement. If it does, roll one D6: on a 4+, that enemy cannot arrive on the battlefield this turn."
+          "description": "Tyranids Synapse model only. Enemy units that arrive on the battlefield from Reserves cannot be set up within 12\" of the bearer. In addition, once per battle, during the first or second battle round, when your opponent declares that a unit will arrive on the battlefield from Strategic Reserves, the bearer can use this Enhancement. If it does, roll one D6: on a 4+, that enemy unit cannot arrive on the battlefield this turn."
         }
       ]
     },
@@ -779,7 +779,7 @@
       "id": "3701-5586-1d17-d3e1",
       "name": "Synaptic Control",
       "pts": 20,
-      "description": "**^^Tyranids Synapse^^** model only. Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of the attack.",
+      "description": "Tyranids Synapse model only. Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Synaptic Nexus",
@@ -795,7 +795,7 @@
         {
           "name": "Synaptic Control",
           "type": "ability",
-          "description": "**^^Tyranids Synapse^^** model only. Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of the attack."
+          "description": "Tyranids Synapse model only. Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack."
         }
       ]
     },
@@ -827,7 +827,7 @@
       "id": "84e3-612f-dc55-695e",
       "name": "Power of the Hive Mind",
       "pts": 10,
-      "description": "**^^Tyranids Psyker^^** model only. Improve the Strength and Armour Penetration characteristic of psychic weapons equipped by the wearer of 1.",
+      "description": "Tyranids Psyker model only. Improve the Strength and Armour Penetration characteristics of psychic weapons equipped by the bearer by 1.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Synaptic Nexus",
@@ -843,7 +843,7 @@
         {
           "name": "Power of the Hive Mind",
           "type": "ability",
-          "description": "**^^Tyranids Psyker^^** model only. Improve the Strength and Armour Penetration characteristic of psychic weapons equipped by the wearer of 1."
+          "description": "Tyranids Psyker model only. Improve the Strength and Armour Penetration characteristics of psychic weapons equipped by the bearer by 1."
         }
       ],
       "statModifiers": [
@@ -954,7 +954,7 @@
       "id": "d597-c1dc-494d-271d",
       "name": "Adrenalised Onslaught",
       "pts": 15,
-      "description": "**^^Tyranids^^** model only. Each time the bearer's unit makes a Pile In or Consolidation, models in this unit can move an additional 3\"",
+      "description": "^^**TYRANIDS**^^ model only. Each time the bearer’s unit Piles In or Consolidates, models in this unit can move an additional 3\".",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Unending Swarm",
@@ -969,7 +969,7 @@
         {
           "name": "Adrenalised Onslaught",
           "type": "ability",
-          "description": "**^^Tyranids^^** model only. Each time the bearer's unit makes a Pile In or Consolidation, models in this unit can move an additional 3\""
+          "description": "^^**TYRANIDS**^^ model only. Each time the bearer’s unit Piles In or Consolidates, models in this unit can move an additional 3\"."
         }
       ]
     },
@@ -977,7 +977,7 @@
       "id": "b119-9e54-236-21ef",
       "name": "Hunting Grounds",
       "pts": 30,
-      "description": "**^^Tyranids^^** model only. While the bearer is on the battlefield, each time your opponent sets up a Reserves unit on the battlefield, roll one D6: on a 2+ that unit must make a Battle-shock test.",
+      "description": "^^**TYRANIDS**^^ model only. While the bearer is on the battlefield, each time your opponent sets up a Reserves unit on the battlefield, roll one D6: on a 2+, that unit must take a Battle-shock test.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Vanguard Onslaught",
@@ -992,7 +992,7 @@
         {
           "name": "Hunting Grounds",
           "type": "ability",
-          "description": "**^^Tyranids^^** model only. While the bearer is on the battlefield, each time your opponent sets up a Reserves unit on the battlefield, roll one D6: on a 2+ that unit must make a Battle-shock test."
+          "description": "^^**TYRANIDS**^^ model only. While the bearer is on the battlefield, each time your opponent sets up a Reserves unit on the battlefield, roll one D6: on a 2+, that unit must take a Battle-shock test."
         }
       ]
     },
@@ -1023,7 +1023,7 @@
       "id": "c38c-8aa3-738b-382c",
       "name": "Stalker",
       "pts": 10,
-      "description": "**^^Vanguard Invader^^** model only. At the start of the battle, select one enemy unit. Each time the bearer makes an attack that targets that enemy unit, add 1 to the Hit roll and Wound roll.",
+      "description": "Vanguard Invader model only. At the start of the battle, select one enemy unit. Each time the bearer makes an attack that targets that enemy unit, add 1 to the Hit roll and add 1 to the Wound roll.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Vanguard Onslaught",
@@ -1039,7 +1039,7 @@
         {
           "name": "Stalker",
           "type": "ability",
-          "description": "**^^Vanguard Invader^^** model only. At the start of the battle, select one enemy unit. Each time the bearer makes an attack that targets that enemy unit, add 1 to the Hit roll and Wound roll."
+          "description": "Vanguard Invader model only. At the start of the battle, select one enemy unit. Each time the bearer makes an attack that targets that enemy unit, add 1 to the Hit roll and add 1 to the Wound roll."
         }
       ]
     },
@@ -1319,7 +1319,7 @@
       "id": "826e-321d-6d5d-a609",
       "name": "Alien Majesty",
       "pts": 15,
-      "description": "**^^Abominant^^**, **^^Biophagus^^** or **^^Patriarch^^** model only. While an enemy unit is in within Engagement Range of the bearer's unit, subtract 1 from the Objective Control characteristic of models in that enemy unit (to a minimum of 1).",
+      "description": "AbOmINANT, BIOPHAgUS or PATRIARCH model only. While an enemy unit is within Engagement Range of the bearer’s unit, subtract 1 from the Objective Control characteristic of models in that enemy unit (to a minimum of 1).",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Biosanctic Broodsurge",
@@ -1335,7 +1335,7 @@
         {
           "name": "Alien Majesty",
           "type": "ability",
-          "description": "**^^Abominant^^**, **^^Biophagus^^** or **^^Patriarch^^** model only. While an enemy unit is in within Engagement Range of the bearer's unit, subtract 1 from the Objective Control characteristic of models in that enemy unit (to a minimum of 1)."
+          "description": "AbOmINANT, BIOPHAgUS or PATRIARCH model only. While an enemy unit is within Engagement Range of the bearer’s unit, subtract 1 from the Objective Control characteristic of models in that enemy unit (to a minimum of 1)."
         }
       ]
     },
@@ -1385,7 +1385,7 @@
       "id": "42ae-8e75-ce9d-af5b",
       "name": "The Hero Returned",
       "pts": 20,
-      "description": "**^^Genestealer Cults Infantry^^** model only. Improve the Leadership and Objective Control characteristic of models in the bearer's unit by 1",
+      "description": "^^**GENESTEALER CULTS INFANTRY**^^ model only. Improve the Leadership and Objective Control characteristics of models in the bearer’s unit by 1.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Brood Brother Auxilia",
@@ -1398,7 +1398,7 @@
         {
           "name": "The Hero Returned",
           "type": "ability",
-          "description": "**^^Genestealer Cults Infantry^^** model only. Improve the Leadership and Objective Control characteristic of models in the bearer's unit by 1"
+          "description": "^^**GENESTEALER CULTS INFANTRY**^^ model only. Improve the Leadership and Objective Control characteristics of models in the bearer’s unit by 1."
         }
       ],
       "statModifiers": [
@@ -1552,7 +1552,7 @@
       "id": "7402-e585-d7cf-913e",
       "name": "Our Time is Nigh",
       "pts": 20,
-      "description": "**^^Genestealer Cults^^** model only. Once per battle, when the bearer's unit declares a charge, the bearer can use the Enhancement. If it does, until the end of the phase, add 2 to Charge rolls made for the bearer's unit.",
+      "description": "^^**GENESTEALER CULTS**^^ model only. Once per battle, when the bearer’s unit declares a charge, the bearer can use this Enhancement. If it does, until the end of the phase, add 2 to Charge rolls made for the bearer’s unit.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Host of Ascension",
@@ -1564,7 +1564,7 @@
         {
           "name": "Our Time is Nigh",
           "type": "ability",
-          "description": "**^^Genestealer Cults^^** model only. Once per battle, when the bearer's unit declares a charge, the bearer can use the Enhancement. If it does, until the end of the phase, add 2 to Charge rolls made for the bearer's unit."
+          "description": "^^**GENESTEALER CULTS**^^ model only. Once per battle, when the bearer’s unit declares a charge, the bearer can use this Enhancement. If it does, until the end of the phase, add 2 to Charge rolls made for the bearer’s unit."
         }
       ]
     },
@@ -1572,7 +1572,7 @@
       "id": "ca5f-020c-44b1-586b",
       "name": "A Chink in Their Armour",
       "pts": 20,
-      "description": "**^^Genestealer Cults^^** model only. Each time the bearer is set up on the battlefield as Reinforcements, until the end of your next Fight phase, ranged weapons equipped in the bearer's unit have the **[LETHAL HITS]** ability.",
+      "description": "^^**GENESTEALER CULTS**^^ model only. Each time the bearer is set up on the battlefield as Reinforcements, until the end of your next Fight phase, ranged weapons equipped by models in the bearer’s unit have the [LETHAL HITS] ability.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Host of Ascension",
@@ -1584,7 +1584,7 @@
         {
           "name": "A Chink in Their Armour",
           "type": "ability",
-          "description": "**^^Genestealer Cults^^** model only. Each time the bearer is set up on the battlefield as Reinforcements, until the end of your next Fight phase, ranged weapons equipped in the bearer's unit have the **[LETHAL HITS]** ability."
+          "description": "^^**GENESTEALER CULTS**^^ model only. Each time the bearer is set up on the battlefield as Reinforcements, until the end of your next Fight phase, ranged weapons equipped by models in the bearer’s unit have the [LETHAL HITS] ability."
         },
         {
           "name": "Lethal Hits",
@@ -1658,7 +1658,7 @@
       "id": "40bc-293e-9c00-be28",
       "name": "Cartographic Data-leech",
       "pts": 10,
-      "description": "**^^Genestealer Cults^^** model only. While the bearer is embarked within a **^^Transport^^**, each time that **^^Transport^^** is selected to shoot, until end of the phase, improve the Ballistic Skill characteristic of ranged weapons equipped by that **^^Transport^^** as a result of the Firing Deck ability by 1.",
+      "description": "GENESTEALER CULTS model only. While the bearer is embarked within a TRANSPORT, each time that ^^**TRANSPORT**^^ is selected to shoot, until the end of the phase, improve the Ballistic Skill characteristic of ranged weapons equipped by that ^^**TRANSPORT**^^ as a result of the Firing Deck ability by 1.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Outlander Claw",
@@ -1670,7 +1670,7 @@
         {
           "name": "Cartographic Data-leech",
           "type": "ability",
-          "description": "**^^Genestealer Cults^^** model only. While the bearer is embarked within a **^^Transport^^**, each time that **^^Transport^^** is selected to shoot, until end of the phase, improve the Ballistic Skill characteristic of ranged weapons equipped by that **^^Transport^^** as a result of the Firing Deck ability by 1."
+          "description": "GENESTEALER CULTS model only. While the bearer is embarked within a TRANSPORT, each time that ^^**TRANSPORT**^^ is selected to shoot, until the end of the phase, improve the Ballistic Skill characteristic of ranged weapons equipped by that ^^**TRANSPORT**^^ as a result of the Firing Deck ability by 1."
         }
       ]
     },
@@ -1678,7 +1678,7 @@
       "id": "97f4-3a22-fb1c-def6",
       "name": "Starfall Shells",
       "pts": 10,
-      "description": "**^^Genestealer Cults Mounted^^** model only. In your Shooting phase, after the bearer has shot, select one enemy unit by one or more of those attacks made with a cult sniper rifle. Until the start of your next Shooting phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll.",
+      "description": "GENESTEALER CULTS MOUNTED model only. In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks made with a cult sniper rifle. Until the start of your next Shooting phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll.",
       "isUpgrade": false,
       "groupId": "fa5b-f646-b960-a8d3",
       "detachment": "Outlander Claw",
@@ -1691,7 +1691,7 @@
         {
           "name": "Starfall Shells",
           "type": "ability",
-          "description": "**^^Genestealer Cults Mounted^^** model only. In your Shooting phase, after the bearer has shot, select one enemy unit by one or more of those attacks made with a cult sniper rifle. Until the start of your next Shooting phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll."
+          "description": "GENESTEALER CULTS MOUNTED model only. In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks made with a cult sniper rifle. Until the start of your next Shooting phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll."
         }
       ]
     },
@@ -1895,7 +1895,7 @@
         {
           "name": "Talons of the Sire",
           "type": "ability",
-          "description": "**PATRIARCH** model only. This unit’s attacks can re‑roll **wound rolls** of 1."
+          "description": "PATRIARCH model only. This unit’s attacks can:\n- Re-roll hit rolls of 1.\n- Re-roll wound rolls of 1."
         }
       ]
     },
@@ -2258,7 +2258,7 @@
         },
         {
           "name": "The Chosen One",
-          "description": "While this model is leading a unit, each time a model in that unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 4+ do not remove the destroyed model from play, it can fight after the attacking model's unit has finished making it's attacks and is then removed from play."
+          "description": "While this model is leading a unit, each time a model in that unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
         },
         {
           "name": "Regenerating Gene-mass",
@@ -2882,11 +2882,11 @@
       "abilities": [
         {
           "name": "Outrider Gangs",
-          "description": "Each time you use the Cult Ambush ability to set this unit back up on the battlefield, in addition to the normal rules, all of its models must be set up wholly within 9\" of a battlefield edge and at least one of its models must be touching one of your Cult Ambush markers (that marker is then removed from the battlefield). If this cannot be done, this unit cannot be set back up."
+          "description": "Each time you use the Cult Ambush ability to set this unit back upon the battlefield, in addition to the normal rules, all of its models must be set up wholly within 9\" of a battlefield edge and at least one of its models must be touching one of your Cult Ambush markers (that marker is then removed from the battlefield). If this cannot be done, this unit cannot be set back up."
         },
         {
           "name": "Demolition Run",
-          "description": "Once per battle round, in your Movement phase, when this unit ends a Normal, Advance, or Fall Back move, you can select one enemy unit within 6\" of and visible to this unit and roll one D6 for each ATALAN JACKALS model in this unit: for each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds.)"
+          "description": "Once per turn, in your Movement phase, when this unit ends a Normal, Advance or Fall Back move, you can select one enemy unit within 6\" of and visible to this unit and roll one D6 for each ^^**ATALAN JACKALS**^^ model in this unit: for each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
         },
         {
           "name": "Cult Ambush",
@@ -3391,7 +3391,7 @@
       "abilities": [
         {
           "name": "Voice of New Truths",
-          "description": "In your Command phase, one model from your army with this ability can use it, if it does, select one enemy unit with 18\" of it, that enemy unit must take a Battle-shock test."
+          "description": "In your Command phase, one model from your army with this ability can use it. If it does, select one enemy unit within 18\" of it; that enemy unit must take a Battle-shock test."
         },
         {
           "name": "Scrambler Array",
@@ -4536,7 +4536,7 @@
         },
         {
           "name": "Bodyguard",
-          "description": "While this model is leading a unit, other Character models attached to that unit have the Feel No Pain 4+ ability"
+          "description": "While this model is leading a unit, other Character models attached to that unit have the Feel No Pain 4+ ability."
         },
         {
           "name": "Leader",
@@ -4656,15 +4656,15 @@
       "abilities": [
         {
           "name": "Psychic Familiar",
-          "description": "Once per battle, at the start of any of your opponent’s Shooting phases, this model can use its psychic familiar. If it does, until the end of the phase, add 6\" to the range of its Mind Control ability."
+          "description": "Once per battle, at the start of your opponent’s Shooting phase, this model can use its psychic familiar. If it does, until the end of the phase, add 6 ” to the range of its Mind Control ability.\n**Designer’s Note:** *Place a Psychic Familiar token next to the model, removing it once this ability has been used.*"
         },
         {
           "name": "Mind Control (Psychic)",
-          "description": "At the start of your opponent’s Shooting phase, one PSYKER model from your army with this ability can use it. If used, select one enemy unit within 18\" of and visible to that PSYKER model and roll one D6: on a 1, that PSYKER model suffers D3 mortal wounds; on a 2-5, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll; on a 6, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll and subtract 1 from the Wound Roll."
+          "description": "At the start of your opponent’s Shooting phase, one Psyker model from your army with this ability can use it. If used, select one enemy unit within 18\" of that ^^**PSYKER**^^ model and roll one D6: on a 1, that ^^**PSYKER**^^ model suffers D3 mortal wounds; on a 2-5, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll; on a 6, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll and subtract 1 from the Wound roll."
         },
         {
           "name": "Spiritual Leader",
-          "description": "Once per battle, at the start of any phase, you can select one friendly GENESTELERS CULTS unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked."
+          "description": "Once per battle, at the start of any phase, you can select one friendly ^^**GENESTEALER CULTS**^^ unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked."
         },
         {
           "name": "Leader",
@@ -4890,7 +4890,7 @@
       "abilities": [
         {
           "name": "A Plan Generations in the Making",
-          "description": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn."
+          "description": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Deep Strike",
@@ -5617,7 +5617,7 @@
         },
         {
           "name": "Psychic Familiar",
-          "description": "Once per battle, at the start of the Fight phase, this model can use its psychic familiar. If it does, until the end of the phase, add 6\" to the range of its Cosmic Horror ability."
+          "description": "Once per battle, at the start of the Fight phase, this model can use its psychic familiar. If it does, until the end of the phase, add 6\" to the range of its Cosmic Horror ability.\n**Designer’s Note:** *Place a Psychic Familiar token next to the model, removing it once this ability has been used.*"
         },
         {
           "name": "Supreme Commander",
@@ -6000,11 +6000,11 @@
       "abilities": [
         {
           "name": "Primed and Ready",
-          "description": "In your Shooting phase, you can select one model from your army with this ability as the target of the Grenade Stratagem for 0CP, provided that model has not already been the target of that Stratagem this phase."
+          "description": "In your Shooting phase, you can select one model from your army with this ability as the target of the Explosives Stratagem for 0CP, provided that model has not already been the target of that Stratagem this phase."
         },
         {
           "name": "Planted Explosives",
-          "description": "Once per battle, when an enemy unit ends a Normal, Advance or Fall Back move within 8\" of this model, this model can use its Reductus mine. If it does, roll one D6: on a 2+, that enemy unit suffers D3+3 mortal wounds. Only one model from your army with this ability can use it in the same battle round."
+          "description": "Once per battle, when an enemy unit ends a Normal, Advance or Fall Back move within 8\" of this model, this model can use its Reductus mine. If it does, roll one D6: on a 2+, that enemy unit suffers D3+3 mortal wounds. Only one model from your army with this ability can use it in the same battle round.\n**Designer’s Note:** *Place a Reductus Mine token next to the model, removing it once this ability has been used.*"
         },
         {
           "name": "Infiltrators",
@@ -34587,7 +34587,7 @@
       "isBattleline": false,
       "isDedicatedTransport": false,
       "isLeader": true,
-      "isSupport": false,
+      "isSupport": true,
       "canLead": [
         "- **^^Acolyte Hybrids",
         "- **^^Hybrid Metamorphs",
@@ -34779,7 +34779,7 @@
           "S": "5",
           "AP": "-2",
           "D": "3",
-          "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
+          "keywords": "anti-monster/vehicle 4+"
         },
         {
           "name": "Leader's Bio-weapons",
@@ -34789,13 +34789,13 @@
           "S": "5",
           "AP": "-2",
           "D": "1",
-          "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
+          "keywords": "anti-monster/vehicle 4+"
         }
       ],
       "abilities": [
         {
           "name": "Claimed for the Cult",
-          "description": "At the start of your Command phase, roll one D6 for each objective marker that you control that has one or more units from your army with this ability within range of it. If one or more of the results is a 4+, you gain 1CP."
+          "description": "At the start of your Command phase, roll one D6 for each objective marker you control that has one or more units from your army with this ability within range of it. If one or more of the results is a 4+, you gain 1CP."
         },
         {
           "name": "Deep Strike",
@@ -34900,7 +34900,7 @@
                   "S": "5",
                   "AP": "-2",
                   "D": "3",
-                  "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
+                  "keywords": "anti-monster/vehicle 4+"
                 },
                 {
                   "name": "Anti",
@@ -34936,7 +34936,7 @@
                   "S": "5",
                   "AP": "-2",
                   "D": "1",
-                  "keywords": "Anti-Monster 4+, Anti-Vehicle 4+"
+                  "keywords": "anti-monster/vehicle 4+"
                 }
               ]
             },
@@ -56251,19 +56251,21 @@
         "Imperium",
         "Epic Hero",
         "Infantry",
-        "Grenades"
+        "Grenades",
+        "Character"
       ],
       "keywords": [
         "Gaunt’s Ghosts",
         "Imperium",
         "Epic Hero",
         "Infantry",
-        "Grenades"
+        "Grenades",
+        "Character"
       ],
       "factionKeywords": [
         "Astra Militarum"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": true,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -57914,7 +57916,7 @@
         },
         {
           "name": "Ogryn Bodyguard",
-          "description": "While one or more **^^Officer^^** models are in the same unit as this model, those **^^Officer^^** models have the Feel No Pain 4+ ability"
+          "description": "While one or more Officer models are in the same unit as this model, those ^^**OFFICER**^^ models have the Feel No Pain 4+ ability."
         },
         {
           "name": "Feel No Pain 5+",
@@ -58053,7 +58055,7 @@
         {
           "name": "Ripper gun",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "6",
           "AP": "-1",
@@ -58072,7 +58074,7 @@
         },
         {
           "name": "Ogryn Bodyguard",
-          "description": "While one or more **^^Officer^^** models are in the same unit as this model, those **^^Officer^^** models have the Feel No Pain 4+ ability"
+          "description": "While one or more Officer models are in the same unit as this model, those ^^**OFFICER**^^ models have the Feel No Pain 4+ ability."
         },
         {
           "name": "Slabshield",
@@ -58207,7 +58209,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "6",
                   "AP": "-1",
@@ -58915,7 +58917,7 @@
           "name": "Bolt pistol",
           "range": "12\"",
           "A": "1",
-          "BS": "3+",
+          "BS": "4+",
           "S": "4",
           "AP": "0",
           "D": "1",
@@ -59141,7 +59143,7 @@
                   "count": 1,
                   "range": "12\"",
                   "A": "1",
-                  "BS": "3+",
+                  "BS": "4+",
                   "S": "4",
                   "AP": "0",
                   "D": "1",
@@ -60490,7 +60492,7 @@
           "name": "Bolt pistol",
           "range": "12\"",
           "A": "1",
-          "BS": "3+",
+          "BS": "4+",
           "S": "4",
           "AP": "0",
           "D": "1",
@@ -60956,7 +60958,7 @@
                   "count": 1,
                   "range": "12\"",
                   "A": "1",
-                  "BS": "3+",
+                  "BS": "4+",
                   "S": "4",
                   "AP": "0",
                   "D": "1",
@@ -62309,7 +62311,7 @@
         },
         {
           "name": "Mechanised Spearhead",
-          "description": "Friendly REGIMENT units within 12\" of this model that disembarked from a TRANSPORT this turn are eligible to declare a charge."
+          "description": "In your Movement phase, each time a friendly Astra Militarum Regiment unit disembarks from a Transport that is within 12\" of this model, after that unit has been set up, this model can issue 1 Order to that ^^**REGIMENT**^^ unit, regardless of how many Orders this model has already issued this turn."
         },
         {
           "name": "Aquiline Prow",

@@ -54,7 +54,7 @@
       "rules": [
         {
           "name": "Da Hunt Is On",
-          "description": "Friendly **BEAST SNAGGA** units' attacks that targets a **MONSTER/VEHICLE** unit have +1 **AP**."
+          "description": "Friendly Beast Snagga units’ attacks that target a ^^**MONSTER/VEHICLE**^^ unit have +1 **AP**."
         }
       ]
     },
@@ -74,7 +74,7 @@
       "rules": [
         {
           "name": "Try Dat Button!",
-          "description": "In your Shooting phase or the Fight phase, when a friendly **ORKS WALKER** unit (excluding **TITANIC** units) is **selected to attack**, you can use this ability. If you do, roll either one D6 or two D6 (keep re-rolling duplicate results). This unit's attacks have the relevant rule(s).\n\nIf you rolled two D6, when this unit has attacked, this unit makes one **hazard roll**."
+          "description": "In your Shooting phase or the Fight phase, when a friendly Orks Walker unit (excluding Titanic units) is selected to attack, you can use this ability. If you do, roll either one D6 or two D6 (keep re-rolling duplicate results). This unit’s attacks have the relevant rule(s):\n**^^**TRY DAT BUTTON!**^^**^^**D6**^^^^**RESULT**^^**1-2**+1 **A****3-4**+2 **S****5-6**+1 **AP**\nIf you rolled two D6, when this unit has attacked, this unit makes one hazard roll."
         }
       ]
     },
@@ -154,7 +154,7 @@
       "rules": [
         {
           "name": "Suspiciously Well Organised",
-          "description": "Friendly **STORMBOYZ** units have **BATTLELINE**.\n- When a friendly **BOYZ/KOMMANDOS/STORMBOYZ** unit is selected to make an **fall‑back move**, that **fall-back move** does not prevent that unit from being **eligible to declare a charge**."
+          "description": "• Friendly Stormboyz units have ^^**BATTLELINE**^^.\n• When a friendly Boyz/Kommandos/Stormboyz unit is selected to make a fall-back move, that **fall-back move** does not prevent that unit from being eligible to declare a charge."
         }
       ]
     },
@@ -214,7 +214,7 @@
       "rules": [
         {
           "name": "Dakka! Dakka! Dakka!",
-          "description": "Friendly **ORKS INFANTRY** units’ ranged attacks have **[ASSAULT]**.\n- While this unit is **riled up**, +3\" **R**."
+          "description": "Friendly Orks Infantry units’ ranged attacks have:\n\n• [Assault].\n• While this unit is riled up, +3\" **R**."
         }
       ]
     },
@@ -254,7 +254,7 @@
       "rules": [
         {
           "name": "Unpredictable Genius",
-          "description": "In your Shooting phase, when all of a friendly **BIG MEK/MEK GUNS/MORKANAUT/WAZBOM BLASTAJET** unit's ranged attacks target a single enemy unit: roll one D6:\n\n"
+          "description": "In your Shooting phase, when all of a friendly Big Mek/Mek Gunz/Morkanaut/Wazbom Blastajet unit’s ranged attacks target a single enemy unit, roll one D6:\n**^^**UNPREDICTABLE GENIUS**^^**^^**D6**^^^^**RESULT**^^**1****Dat’s Weird:** The target unit has 4+ **InSv** until your unit has shot.**2-3****Hop Splat:** Select one other enemy unit within 3\" of the target. That unit suffers D3 **mortal wounds**.**4****Seekerz:** Those attacks have +1 to **hit rolls**.**5****Lifted:** The target unit has ^^**FLY**^^, and cannot have the **benefit of cover**, until your unit has shot.**6****Runtified:** The target unit has -1 **T** until your unit has shot."
         }
       ]
     },
@@ -274,7 +274,7 @@
       "rules": [
         {
           "name": "Skyborne Loons",
-          "description": "- Friendly **ORKS AIRCRAFT** do not count towards the combined points value of your **strategic reserves** units.\n- While a friendly **ORKS AIRCRAFT/DEFFKOPTAS** unit is **riled up**, this unit's ranged attacks have +1 to **hit rolls**."
+          "description": "• Friendly Orks Aircraft units do not count towards the combined points value of your strategic reserves units.\n• While a friendly Orks Aircraft/Deffkoptas unit is riled up, this unit’s ranged attacks have +1 to hit rolls."
         }
       ]
     },
@@ -314,7 +314,7 @@
       "rules": [
         {
           "name": "Powers of Da Waaagh!",
-          "description": "Friendly **ORKS PSYKER** models' **[PSYCHIC]** attacks have:\n- +1 **S**.\n- +1 **S** for every 5 models in this unit (or embarked within this model).\n\nFriendly **ORKS PSYKER** models have the **Roar of Mork** and **Visions of Violence psychic abilities** "
+          "description": "Friendly Orks Psyker models’ [Psychic] attacks have:\n\n• +1 **S**.\n• +1 **S** for every 5 models in this unit (or embarked within this model).\n\nFriendly ^^**ORKS PSYKER**^^ models have the following psychic abilities:\n**Roar of Mork (psychic level 1):** In your Movement phase, if this unit is not battle-shocked, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n\n• On a 1, this unit is **battle-shocked**.\n• Select one enemy unit (excluding ^^**MONSTER/VEHICLE**^^ units) within 12\" of this unit. That enemy unit makes a battle-shock roll, with -1 from that **battle-shock roll** for every 10 models in this unit.\n\n**Visions of Violence (psychic level 1):** At the start of the Fight phase, if this unit is not battle-shocked, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n\n• On a 1, this unit is **battle-shocked**.\n• This unit has Fights First."
         }
       ]
     }
@@ -551,7 +551,7 @@
       "id": "2381-390e-5e7d-0426",
       "name": "Kill Kommanda",
       "pts": 20,
-      "description": "**BIG MEK/WARBOSS INFANTRY** model only. While this unit is part of an attached unit, this model has:\n- **Infiltrators**.\n- **Stealth**.",
+      "description": "Big Mek/Warboss Infantry model only. While this model is part of an attached unit, this model has:\n\n• Infiltrators.\n• Stealth.",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
       "detachment": "Taktikal Brigade",
@@ -560,7 +560,7 @@
         {
           "name": "Kill Kommanda",
           "type": "ability",
-          "description": "**BIG MEK/WARBOSS INFANTRY** model only. While this unit is part of an attached unit, this model has:\n- **Infiltrators**.\n- **Stealth**."
+          "description": "Big Mek/Warboss Infantry model only. While this model is part of an attached unit, this model has:\n\n• Infiltrators.\n• Stealth."
         },
         {
           "name": "Stealth",
@@ -578,7 +578,7 @@
       "id": "10f9-eb42-632e-3a6f",
       "name": "Supa-glowy Fing",
       "pts": 25,
-      "description": "**ORKS INFANTRY** model only (excluding **WEIRDBOY** models). This model’s ranged attacks have:\n- **[ANTI-INFANTRY 4+}**\n\n- **[DEVASTATING WOUNDS]**.\n- **[SUPA-HAZARDOUS]**.",
+      "description": "Orks Infantry model only (excluding Weirdboy models). This model’s ranged attacks have:\n\n• [Anti-Infantry 4+].\n• [Devastating Wounds].\n• ^^**[SUPA-HAZARDOUS]**^^.\n\n^^**[SUPA-HAZARDOUS]**^^: Each time a unit is selected to shoot, after that unit has resolved all of its attacks, make two hazard rolls for that unit for each ^^**[SUPA-HAZARDOUS]**^^ weapon you selected in the Select Weapons step.",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
       "detachment": "Shoota Boyz",
@@ -587,7 +587,7 @@
         {
           "name": "Supa-glowy Fing",
           "type": "ability",
-          "description": "**ORKS INFANTRY** model only (excluding **WEIRDBOY** models). This model’s ranged attacks have:\n- **[ANTI-INFANTRY 4+}**\n\n- **[DEVASTATING WOUNDS]**.\n- **[SUPA-HAZARDOUS]**."
+          "description": "Orks Infantry model only (excluding Weirdboy models). This model’s ranged attacks have:\n\n• [Anti-Infantry 4+].\n• [Devastating Wounds].\n• ^^**[SUPA-HAZARDOUS]**^^.\n\n^^**[SUPA-HAZARDOUS]**^^: Each time a unit is selected to shoot, after that unit has resolved all of its attacks, make two hazard rolls for that unit for each ^^**[SUPA-HAZARDOUS]**^^ weapon you selected in the Select Weapons step."
         },
         {
           "name": "Supa-hazardous",
@@ -711,7 +711,7 @@
       "id": "c26f-7506-afbf-4b71",
       "name": "Surly As A Squiggoth",
       "pts": 25,
-      "description": "**INFANTRY WARBOSS** model only. (Once per battle, per army) At the end of phase in which this model is **destroyed**, roll one D6:\n- On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed**, **unengaged**, with 3 wounds remaining.",
+      "description": "Infantry Warboss model only. (Once per battle, per army) At the end of a phase in which this model is destroyed, roll one D6:\n\n• On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed**, unengaged, with 3 wounds remaining.",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
       "detachment": "Brute Bosses",
@@ -720,7 +720,7 @@
         {
           "name": "Surly As A Squiggoth",
           "type": "ability",
-          "description": "**INFANTRY WARBOSS** model only. (Once per battle, per army) At the end of phase in which this model is **destroyed**, roll one D6:\n- On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed**, **unengaged**, with 3 wounds remaining."
+          "description": "Infantry Warboss model only. (Once per battle, per army) At the end of a phase in which this model is destroyed, roll one D6:\n\n• On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed**, unengaged, with 3 wounds remaining."
         }
       ]
     },
@@ -728,7 +728,7 @@
       "id": "1776-bf60-6198-7d1d",
       "name": "Da Gobshot Thunderbuss",
       "pts": 20,
-      "description": "Grants Da Gobshot Thunderbuss (24\" A:6 BS:4+ S:7 AP:-2 D:2 [LETHAL HITS: non-MONSTER/VEHICLE, RAPID FIRE 6])",
+      "description": "Warboss model only. This model has the following weapon:",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
       "detachment": "Brute Bosses",
@@ -744,7 +744,8 @@
           "S": "7",
           "AP": "-2",
           "D": "2",
-          "keywords": "LETHAL HITS: non-MONSTER/VEHICLE, RAPID FIRE 6"
+          "keywords": "LETHAL HITS: non-MONSTER/VEHICLE, RAPID FIRE 6",
+          "description": "Warboss model only. This model has the following weapon:"
         }
       ]
     },
@@ -825,7 +826,7 @@
       "id": "f2d7-e5cc-ac0a-9a47",
       "name": "Da Krunch",
       "pts": 10,
-      "description": "Grants Da Krunch (24\" A:3 BS:4+ S:5 AP:-1 D:1 [BLAST 3, HAZARDOUS, LETHAL HITS, PSYCHIC])",
+      "description": "Orks Psyker model only. This model has the following weapon.",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
       "detachment": "Wurrband",
@@ -841,7 +842,8 @@
           "S": "5",
           "AP": "-1",
           "D": "1",
-          "keywords": "BLAST 3, HAZARDOUS, LETHAL HITS, PSYCHIC"
+          "keywords": "BLAST 3, HAZARDOUS, LETHAL HITS, PSYCHIC",
+          "description": "Orks Psyker model only. This model has the following weapon."
         }
       ]
     },
@@ -849,7 +851,7 @@
       "id": "d7a1-b719-0a67-2b10",
       "name": "'Eadbanger",
       "pts": 15,
-      "description": "Grants 'Eadbanger (24\" A:2 BS:4+ S:6 AP:-3 D:3 [HAZARDOUS, PRECISION, PSYCHIC])",
+      "description": "Orks Psyker model only. This model has the following weapon.",
       "isUpgrade": false,
       "groupId": "1dd8-39ae-cbd8-a9fa",
       "detachment": "Wurrband",
@@ -865,7 +867,8 @@
           "S": "6",
           "AP": "-3",
           "D": "3",
-          "keywords": "HAZARDOUS, PRECISION, PSYCHIC"
+          "keywords": "HAZARDOUS, PRECISION, PSYCHIC",
+          "description": "Orks Psyker model only. This model has the following weapon."
         }
       ]
     },
@@ -1008,7 +1011,7 @@
       "id": "bc26-0d3f-87e6-1e9f",
       "name": "Temperamental Shokka",
       "pts": 20,
-      "description": "**BIG MEK WITH SHOKK ATTACK GUN** model only. In your Shooting phase, when this unit is **selected to shoot**, you can roll one D6:\n- On a 1, this model's Shokk Attack Gun weapon has **[TORRENT]**, and when this unit has shot, this model is **destroyed**.\n- On a 2-5, this model's Shokk Attack Gun weapon has +1 **A**.\n- One a 6, this model's Shokk Attack Gun wepon has **SUSTAINED HITS 2]**.",
+      "description": "Big Mek with Shokk Attack Gun model only. In your Shooting phase, when this unit is selected to shoot, you can roll one D6:\n\n• On a 1, this model’s Shokk Attack Gun weapon has [Torrent], and when this unit has shot, this model is destroyed.\n• On a 2-5, this model’s Shokk Attack Gun weapon has +1 **A**.\n• On a 6, this model’s Shokk Attack Gun weapon has [Sustained Hits 2].",
       "isUpgrade": true,
       "groupId": "ebea-74c4-f3db-183d",
       "detachment": "Madcap Meks",
@@ -1017,7 +1020,7 @@
         {
           "name": "Temperamental Shokka",
           "type": "ability",
-          "description": "**BIG MEK WITH SHOKK ATTACK GUN** model only. In your Shooting phase, when this unit is **selected to shoot**, you can roll one D6:\n- On a 1, this model's Shokk Attack Gun weapon has **[TORRENT]**, and when this unit has shot, this model is **destroyed**.\n- On a 2-5, this model's Shokk Attack Gun weapon has +1 **A**.\n- One a 6, this model's Shokk Attack Gun wepon has **SUSTAINED HITS 2]**."
+          "description": "Big Mek with Shokk Attack Gun model only. In your Shooting phase, when this unit is selected to shoot, you can roll one D6:\n\n• On a 1, this model’s Shokk Attack Gun weapon has [Torrent], and when this unit has shot, this model is destroyed.\n• On a 2-5, this model’s Shokk Attack Gun weapon has +1 **A**.\n• On a 6, this model’s Shokk Attack Gun weapon has [Sustained Hits 2]."
         }
       ]
     },
@@ -1221,7 +1224,7 @@
       "abilities": [
         {
           "name": "Full Throttle",
-          "description": "In your Command phase, select one Throttlerokkit Shokka Engine ability. This unit has that ability until the start of your next Command phase."
+          "description": "In your Command phase, select one Throttlerokkit Shokka Engine ability (see above). This unit has that ability until the start of your next Command phase."
         },
         {
           "name": "Deadly Demise D3",
@@ -1840,7 +1843,7 @@
       "abilities": [
         {
           "name": "Fortification",
-          "description": "While an enemy unit is **engaged** with only **FORTIFICATION** units:\n- That enemy unit can be selected as a target of ranged attacks.\n- When shooting that enemy unit, those ranged attacks have -1 to **hit rolls** (excluding **[CLOSE-QUARTERS** attacks).\n- When that enemy unit is selected to make a **fall-back move**, if that enemy unit if only **engaged** with **FORTIFICATION** units, and that enemy unit is not **battle-shocked**, **hazard rolls** made for that enemy unit are automatically passed."
+          "description": "While an enemy unit is engaged with only ^^**FORTIFICATION**^^ units:\n\n• That enemy unit can be selected as a target of ranged attacks.\n• When shooting that enemy unit, those ranged attacks have -1 to hit rolls (excluding [Close-quarters] attacks).\n• When that enemy unit is selected to make a fall-back move, if that enemy unit is only engaged with ^^**FORTIFICATION**^^ units, and that enemy unit is not battle-shocked, hazard rolls made for that enemy unit are automatically passed."
         },
         {
           "name": "Raucous Occupants",
@@ -2500,7 +2503,7 @@
         },
         {
           "name": "Ammo Runts (Once per battle, per unit)",
-          "description": "In your Shooting phase, when this unit is **selected to shoot**, you can use this ability. If you do, this unit's ranged attacks have +1 to **hit rolls**.\n*Place any number of Ammo Runts tokens next to the unit, removing them when this ability is used.*"
+          "description": "In your Shooting phase, when this unit is selected to shoot, you can use this ability. If you do, this unit’s ranged attacks have +1 to hit rolls.\n*Place any number of Ammo Runt tokens next to the unit, removing them when this ability is used.*"
         },
         {
           "name": "Tide of Muscle",
@@ -2930,7 +2933,7 @@
       "abilities": [
         {
           "name": "Burna Bomb",
-          "description": "At the end of your opponent’s Fight phase, you can select one **visible** enemy unit (excluding **Lone Operative** and **MONSTER/VEHICLE** units) within 36\" of this unit, and roll one D6 for that units. On a 2+:\n- That enemy unit suffers D3 **mortal wounds**.\n- That enemy unit cannot be **hidden** until the end of your next turn.\n- Ranged attacks that target that enemy unit have **[IGNORES COVER]** until the end of your next turn."
+          "description": "At the end of your opponent’s Fight phase, select one visible enemy unit (excluding Lone Operative and ^^**MONSTER/VEHICLE**^^ units) within 36\" of this unit, and roll one D6 for that unit. On a 2+:\n\n• That enemy unit suffers D3 mortal wounds.\n• That enemy unit cannot be hidden until the end of your next turn.\n• Ranged attacks that target that enemy unit have [IGNORES COVER] until the end of your next turn."
         },
         {
           "name": "Damaged 4",
@@ -3923,7 +3926,7 @@
       "abilities": [
         {
           "name": "Finderz Keeperz",
-          "description": "In your Shooting phase, if any of the following apply, this unit's ranged attacks have +1 **AP**.\n- This unit is within range of an **objective**.\n- The target of that attack is within range of an **objective**."
+          "description": "In your Shooting phase, if any of the following apply, this unit’s ranged attacks have +1 **AP**:\n\n• This unit is within range of an objective.\n• The target of that attack is within range of an **objective**."
         },
         {
           "name": "Waaagh!",
@@ -4197,7 +4200,7 @@
           "range": "24\"",
           "A": "2",
           "BS": "5+",
-          "S": "4",
+          "S": "5",
           "AP": "0",
           "D": "1",
           "keywords": "BLAST 2"
@@ -4827,7 +4830,7 @@
           "S": "5",
           "AP": "-1",
           "D": "1",
-          "keywords": "ANTI-MONSTER/VEHICLE 4+"
+          "keywords": "ANTI-MONSTER/VEHICLE 4+, Extra Attacks"
         },
         {
           "name": "Savage Horns and Hooves",
@@ -6547,7 +6550,7 @@
       "abilities": [
         {
           "name": "Madcap Artillery",
-          "description": "In your Shooting phase, when this unit has shot, if all ranged weapons equipped by each Mek Gunz model in this unit are the same, select one enemy unit hit by those attacks. That enemy unit has the ability below that matches that weapon's name until the start of your next turn:\n- **Bubblechukka:** This unit is **wobbled**. While a **wobbled** unit is attacking, its targets have the **benefit of cover** against those attacks.\n- **Kustom Mega-kannon:** This unit is zapped. While a unit is **zapped**, that unit has -1 **Ld**.\n- **Smash Gun:** This unit is **smashed**. While a unit is **smashed**, that unit has -2\" **M**.\n- **Tracktor Kannon:** This unit is **grounded**. While a unit is **grounded**, it cannot **take to the skies**.\n*Place five Grot Crew tokens next to each Mek Gun model, removing one each time its Mek Gun model loses a wound (a Mek Gun model itself is considered to represent its final wound).*"
+          "description": "In your Shooting phase, when this unit has shot, if all ranged weapons equipped by each Mek Gunz model in this unit are the same, select one enemy unit hit by those attacks. That enemy unit has the ability below that matches that weapon’s name until the start of your next turn:\n\n• **Bubblechukka:** This unit is wobbled. While a wobbled unit is attacking, its targets have the benefit of cover against those attacks.\n• **Kustom Mega-kannon:** This unit is zapped. While a unit is zapped, that unit has -1 **Ld**.\n• **Smasha Gun:** This unit is smashed. While a unit is smashed, that unit has -2\" **M**.\n• **Traktor Kannon:** This unit is **grounded**. While a unit is **grounded**, it cannot take to the skies.\n*Place five Grot Crew tokens next to each Mek Gun model, removing one each time its Mek Gun model loses a wound (a Mek Gun model itself is considered to represent its final wound).*"
         },
         {
           "name": "Waaagh!",
@@ -6852,7 +6855,7 @@
         },
         {
           "name": "Da Bigger Dey Iz…",
-          "description": "This unit's melee attacks that target a **MONSTER/VEHICLE** unit can re-roll **wounds rolls**."
+          "description": "This unit’s melee attacks that target a ^^**MONSTER/VEHICLE**^^ unit can re-roll wound rolls."
         },
         {
           "name": "Feel No Pain 5+",
@@ -9742,7 +9745,7 @@
       "abilities": [
         {
           "name": "Waaagh! Energy (psyker level 1)",
-          "description": "This model has the **psychic abilities** listed in the Psychic Abilities section."
+          "description": "This model has the psychic abilities listed in the Psychic Abilities section (see above)."
         },
         {
           "name": "Support",
@@ -10643,7 +10646,7 @@
       "abilities": [
         {
           "name": "Walking Bastion",
-          "description": "This unit's attacks can ignore modifiers to:\n- BS/WS\n- Hit rolls"
+          "description": "This unit’s attacks can ignore modifiers to:\n\n• **BS/WS**.\n• Hit rolls."
         },
         {
           "name": "Firing Deck 11",
@@ -11688,7 +11691,7 @@
         },
         {
           "name": "Bust 'Em",
-          "description": "In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. That enemy unit is **busted** until the end of the turn:\n- Friendly **SPEED FREEKS** units' attacks that target a **busted** unit have **[LETHAL HITS]**."
+          "description": "In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. That unit is **busted** until the end of the turn:\n\n• Friendly Speed Freeks units’ attacks that target a **busted** unit have [Lethal Hits]."
         },
         {
           "name": "Waaagh!",
@@ -18692,7 +18695,7 @@
       "abilities": [
         {
           "name": "Nazdreg's Know-wotz",
-          "description": "- This unit has **Deep Strike**\n- This unit's ranged attacks have **[IGNORES COVER]**."
+          "description": "• This unit has Deep Strike.\n• This unit’s ranged attacks have [Ignores Cover]."
         },
         {
           "name": "Supreme Kunnin' (Once per phase, per army)",
@@ -18825,7 +18828,7 @@
       "abilities": [
         {
           "name": "That'll Learn Ya (Once per battle round, per unit)",
-          "description": "When this unit becomes **battle-shocked**, if this unit contains 4+ Gretchin models, you can roll one D3:\n- That number of Gretchin models in this unit are **destroyed**.\n- That unit is no longer **battle-shocked**."
+          "description": "When this unit becomes battle-shocked, if this unit contains 4+ Gretchin models, you can roll one D3:\n\n• That number of Gretchin models in this unit are destroyed.\n• This unit is no longer **battle-shocked**."
         },
         {
           "name": "Support",

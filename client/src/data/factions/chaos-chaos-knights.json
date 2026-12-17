@@ -12,7 +12,7 @@
   "armyRules": [
     {
       "name": "Harbingers of Dread",
-      "description": "If your Army Faction is CHAOS KNIGHTS, each unit from your army with this ability has Dread abilities, depending which are active for your army. The Deathly Terror ability is active for your army from the start of the battle. In addition, at the start of the first, second and fourth battle rounds, you can either select one of the other Dread abilities or randomly select two Dread abilities to be active for your army by rolling two D6, re-rolling duplicate results, and applying the results rolled, from those numbered 1-6 below.\nAny Dread abilities that have been selected are active for your army until the end of the battle. You cannot select the same Dread ability more than once per battle.\n\n**DEATHLY TERROR (AURA)**\nWhile an enemy unit is within 9\" of this unit, worsen the Leadership characteristic of models in that unit by 1.\n\n**1 - DESPAIR**\nIn your Command phase, you can select one enemy unit within 12\" of a friendly CHARACTER unit with this ability. That enemy unit makes a battle-shock roll.\n\n**2 - DOOM**\nEach time a model in this unit makes an attack that targets a Battle-shocked unit, add 1 to the Wound roll.\n\n**3 - DARKNESS**\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly CHAOS KNIGHTS units more than 12\" from that enemy unit have Stealth until that unit has shot.\n\n**4 - DISMAY (AURA)**\nIn the Battle-shock step of your opponent’s Command phase, for each enemy unit that is below its Starting Strength and within 9\" of this model, that enemy unit must take a Battle-shock test.\n\n**5 - DELIRIUM (AURA)**\nWhile an enemy unit is within 9\" of this model, each time that unit fails a Battle-shock test, it suffers D3 mortal wounds.\n\n**6 - DOMINION**\nAdd 3\" to the range of this model’s Aura abilities.",
+      "description": "If your Army Faction is CHAOS KNIGHTS, each unit from your army with this ability has Dread abilities, depending which are active for your army. The Deathly Terror ability is active for your army from the start of the battle. In addition, at the start of the first, second and fourth battle rounds, you can either select one of the other Dread abilities or randomly select two Dread abilities to be active for your army by rolling two D6, re-rolling duplicate results, and applying the results rolled, from those numbered 1-6 below.\nAny Dread abilities that have been selected are active for your army until the end of the battle. You cannot select the same Dread ability more than once per battle.\n\n**DEATHLY TERROR (AURA)**\nWhile an enemy unit is within 9\" of this unit, worsen the Leadership characteristic of models in that unit by 1.\n\n**1 - DESPAIR**\nIn your Command phase, you can select one enemy unit within 12\" of a friendly CHARACTER unit with this ability. That enemy unit makes a battle-shock roll.\n\n**2 - DOOM**\nEach time a model in this unit makes an attack that targets a Battle-shocked unit, add 1 to the Wound roll.\n\n**3 - DARKNESS**\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly CHAOS KNIGHTS units more than 12\" from that enemy unit have Stealth until that unit has shot.\n\n**4 - DISMAY (AURA)**\nIn the Battle-shock step of your opponent’s Command phase, for each enemy unit that is below its Starting Strength and within 9\" of this model, that enemy unit must take a Battle-shock test.\n\n**5 - DELIRIUM (AURA)**\nWhile an enemy unit that is Below Half-strength is within 9\" of this model, each time that unit fails a Battle-shock test, it suffers D3 mortal wounds.\n\n**6 - DOMINION**\nAdd 3\" to the range of this model’s Aura abilities.",
       "tables": [
         {
           "title": "Dread Abilities",
@@ -24,8 +24,8 @@
             },
             {
               "roll": "1",
-              "name": "Despair (Aura)",
-              "description": "While an enemy unit is within 9\" of this model, worsen the Leadership characteristic of models in that unit by 1. This is cumulative with the Deathly Terror ability (see above)."
+              "name": "Despair",
+              "description": "In your Command phase, you can select one enemy unit within 12\" of a friendly CHARACTER unit with this ability. That enemy unit makes a battle-shock roll."
             },
             {
               "roll": "2",
@@ -35,7 +35,7 @@
             {
               "roll": "3",
               "name": "Darkness",
-              "description": "This model has **Stealth**."
+              "description": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly CHAOS KNIGHTS units more than 12\" from that enemy unit have **Stealth** until that unit has shot."
             },
             {
               "roll": "4",
@@ -122,7 +122,7 @@
       "rules": [
         {
           "name": "Tyrannical Court",
-          "description": "Improve the Objective Control characteristic of ^^**Chaos Knight Character^^** models from your army by 2. In addition, once per battle round, if your ^^**Warlord^^** is on the battlefield, you can use the Claimed for the Dark Gods Stratagem for 0CP."
+          "description": "Improve the Objective Control characteristic of Chaos Knights Character models from your army by 2. In addition, once per battle round, if your ^^**WARLORD**^^ is on the battlefield, you can use the Claimed for the Dark Gods Stratagem for 0CP."
         }
       ]
     },
@@ -142,7 +142,7 @@
       "rules": [
         {
           "name": "Marked Prey",
-          "description": "In your Command phase, select up to one enemy unit. That enemy unit is marked prey until the end of the turn:\nWhen a friendly WAR DOGS unit is selected to attack, that unit’s attacks that target a marked prey unit have:\n- [LETHAL HITS].\n- Or: [SUSTAINED HITS 1].\n\n**KEYWORDS**\nWhile using the Houndpack Lance Detachment, the following rules apply:\n- Your army must include three or more WAR DOG units.\n- WAR DOG units from your army have the BATTLELINE keyword.\n- When mustering your army, select three WAR DOG units from your army. Until the end of the battle, those units have the CHARACTER keyword and the Strategic Commander army rule.\nDesigner’s Note: This means that the selected units can be given Enhancements and one of them can be selected as your WARLORD."
+          "description": "In your Command phase, select up to one enemy unit. That enemy unit is **marked prey** until the end of the turn:\n\n• When a friendly WAR DOGS unit is selected to attack, that unit’s attacks that target a **marked prey** unit have:\n\n• [LETHAL HITS].\n• Or: [SUSTAINED HITS 1].\n\nKEYWORDS\nWhile using the Houndpack Lance Detachment, the following rules apply:\n\n• Your army must include three or more ^^**WAR DOG**^^ units.\n• ^^**WAR DOG**^^ units from your army have the ^^**BATTLELINE**^^ keyword.\n• When mustering your army, select three ^^**WAR DOG**^^ units from your army. Until the end of the battle, those units have the ^^**CHARACTER**^^ keyword* and the Strategic Commander army rule.\n\n***Designer’s Note:** *This means that the selected units can be given Enhancements and one of them can be selected as your ^^**WARLORD**^^.*"
         }
       ]
     },
@@ -164,7 +164,7 @@
       "rules": [
         {
           "name": "Malefic Surge",
-          "description": "In your Command phase, one or more ^^**Chaos Knights^^** units from your army can make a Malefic Surge. Each one that does must first take a Leadership test; if that test is failed, that unit suffers D3 mortal wounds. Then, until the start of your next Command phase, that unit is Empowered. While a unit is Empowered, it can use one of the Malefic Surge abilities below. Once that unit has used a Malefic Surge ability, it is no longer Empowered.\n\n**Unholy Hunger:** When a model in this unit makes a Normal, Advance or Fall Back move, until the end of the phase, add 3\" to its Move characteristic.\n\n**Diabolic Power:** When this unit is selected to shoot or fight, select either the [Lethal Hits] or [Sustained Hits 1] ability. Until the end of the phase, weapons equipped by models in this unit have the selected ability.\n\n**Unnatural Fortitude:** When this unit is selected as the target of an attack, until the end of the phase, select one of the following:\n- Models in this unit have a 5+ invulnerable save\n- Models in this unit have the Feel No Pain 6+ ability."
+          "description": "In your Command phase, one or more Chaos Knights units from your army can make a Malefic Surge. Each one that does must first take a Leadership test; if that test is failed, that unit suffers D3 mortal wounds. Then, until the start of your next Command phase, that unit is Empowered. While a unit is Empowered it can use one of the Malefic Surge abilities below. Once that unit has used a Malefic Surge ability, it is no longer Empowered.\n\n• **Unholy Hunger:** When a model in this unit makes a Normal, Advance or Fall Back move, until the end of the phase, add 3\" to its Move characteristic.\n• **Diabolic Power:** When this unit is selected to shoot or fight, select either the [LETHAL HITS] or [SUSTAINED HITS 1] ability. Until the end of the phase, weapons equipped by models in this unit have the selected ability.\n• **Unnatural Fortitude:** When this unit is selected as the target of an attack, select one of the following to apply until the end of the phase:\n\n• Models in this unit have a 5+ invulnerable save.\n• Models in this unit have the Feel No Pain 6+ ability.\n\n**Designer’s Note:** *We recommend placing a token next to Chaos Knights models that are Empowered, removing it once they have used a Malefic Surge ability, and removing all unused tokens at the start of your Command phase.*"
         }
       ]
     },
@@ -184,7 +184,7 @@
       "rules": [
         {
           "name": "Masters of the Pack",
-          "description": "If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while one or more friendly WAR DOG models are within range of that TITANIC CHAOS KNIGHTS unit’s Aura ability, that TITANIC CHAOS KNIGHTS unit is affected by that Aura ability as well.\n\nExample: One or more friendly WAR DOG models are within 9\" of a KNIGHT DESECRATOR when it is selected to shoot. As a result, the KNIGHT DESECRATOR Taskmaster ability also affects itself, even though it does not have the WAR DOG keyword, so each time that KNIGHT DESECRATOR makes a ranged attack, Hit rolls of 1 are re-rolled."
+          "description": "If a Titanic Chaos Knights unit from your army has an Aura ability that affects friendly War Dog units, while one or more friendly ^^**WAR DOG**^^ models are within range of that ^^**TITANIC CHAOS KNIGHTS**^^ unit’s Aura ability, that ^^**TITANIC CHAOS KNIGHTS**^^ unit is affected by that Aura ability as well.\n**Example:** *One or more friendly ^^**WAR DOG**^^ models are within 9\" of a Knight Desecrator when it is selected to shoot. As a result, the ^^**KNIGHT DESECRATOR**^^’s Taskmaster ability also affects itself, even though it does not have the ^^**WAR DOG**^^ keyword, so each time that ^^**KNIGHT DESECRATOR**^^ makes a ranged attack, Hit rolls of 1 are re-rolled.*"
         }
       ]
     },
@@ -216,9 +216,7 @@
         "RECONNAISSANCE"
       ],
       "constraints": {
-        "exclusiveTags": [
-          "WAR DOGS"
-        ],
+        "exclusiveTags": [],
         "exclusiveChapters": false,
         "requiredPrimaryCatalogue": null,
         "synergies": []
@@ -226,7 +224,7 @@
       "rules": [
         {
           "name": "Scenting Fear",
-          "description": "Friendly WAR DOG units have the following ability:\n\n**Scenting Fear:** In your Shooting phase, you can select one visible enemy unit within 24\" of this unit. That unit is scented: While a unit is scented, that unit has +3\" detection range."
+          "description": "Friendly WAR DOG units have the following ability:\n**Scenting Fear:** In your Shooting phase, you can select one visible enemy unit within 24\" of this unit. That unit is **scented**:\n\n• While a unit is **scented**, that unit has +3\" detection range."
         }
       ]
     }
@@ -248,7 +246,7 @@
         {
           "name": "Malevolent Heraldry",
           "type": "ability",
-          "description": "Each time you roll dice to randomly select which Dread abilities are active for your army, if the bearer is on the battlefield, you can re-roll one or both results rolled."
+          "description": "CHAOS KNIGHTS model only. While an enemy unit is within 9\" of this unit, that enemy unit has -1 Ld."
         }
       ]
     },
@@ -284,7 +282,7 @@
       "id": "6e61-530c-d0b5-486c",
       "name": "Tyrant's Shadow",
       "pts": 25,
-      "description": "At the end of your Command phase, select one objective marker the bearer is in range of and that you control. That objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a ^^**Chaos Knights^^** model from your army.",
+      "description": "^^**CHAOS KNIGHTS**^^ model only. At the end of your Command phase, select one objective marker the bearer is within range of and that you control. That objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a ^^**CHAOS KNIGHTS**^^ model from your army.",
       "isUpgrade": false,
       "groupId": "18da-1609-c0fb-cf69",
       "detachment": "Traitoris Lance",
@@ -296,7 +294,7 @@
         {
           "name": "Tyrant's Shadow",
           "type": "ability",
-          "description": "At the end of your Command phase, select one objective marker the bearer is in range of and that you control. That objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a ^^**Chaos Knights^^** model from your army."
+          "description": "^^**CHAOS KNIGHTS**^^ model only. At the end of your Command phase, select one objective marker the bearer is within range of and that you control. That objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a ^^**CHAOS KNIGHTS**^^ model from your army."
         }
       ]
     },
@@ -739,7 +737,7 @@
       "id": "36be-0c43-6c75-17b9",
       "name": "Octagram of Conjuration",
       "pts": 40,
-      "description": "While a friendly ^^**War Dog**^^ model is within 9” of this model, after that ^^**War Dog**^^ model has shot, you can select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle‑shock test.",
+      "description": "Knight Abominant model only. The bearer has the following ability:\n**Octagram of Conjuration (Aura):** While a friendly War Dog model is within 9\" of this model, after that ^^**WAR DOG**^^ model has shot, you can select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test.",
       "isUpgrade": false,
       "groupId": "18da-1609-c0fb-cf69",
       "detachment": "Helhunt Lance",
@@ -751,7 +749,7 @@
         {
           "name": "Octagram of Conjuration (Aura)",
           "type": "ability",
-          "description": "While a friendly ^^**War Dog**^^ model is within 9” of this model, after that ^^**War Dog**^^ model has shot, you can select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle‑shock test."
+          "description": "Knight Abominant model only. The bearer has the following ability:\n**Octagram of Conjuration (Aura):** While a friendly War Dog model is within 9\" of this model, after that ^^**WAR DOG**^^ model has shot, you can select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test."
         }
       ]
     },
@@ -791,7 +789,7 @@
         {
           "name": "Aspect of the Beast",
           "type": "ability",
-          "description": "At the start of your Command phase, select one Dread ability to be active for the bearer until the start of your next Command phase, in addition to the Dread abilities active for your army."
+          "description": "CHAOS KNIGHTS model only. The bearer has the following ability:\n\nAspect of the Beast (Aura): While a friendly WAR DOG unit is within 9\" of this unit, that unit’s attacks can re-roll wound rolls of 1."
         }
       ]
     },
@@ -5864,7 +5862,7 @@
       "factionKeywords": [
         "Chaos Knights"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": false,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -6039,7 +6037,7 @@
       "factionKeywords": [
         "Chaos Knights"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": false,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -6932,7 +6930,7 @@
       "abilities": [
         {
           "name": "Shock Charge",
-          "description": "You can target this model with the Tank Shock Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
+          "description": "You can target this model with the Crushing Impact Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
         },
         {
           "name": "Dark Fervour (Aura)",
@@ -7105,7 +7103,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -7115,7 +7113,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -7238,7 +7236,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -7250,7 +7248,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -7405,7 +7403,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -7415,7 +7413,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -7426,7 +7424,7 @@
       "abilities": [
         {
           "name": "Grav-pinned",
-          "description": "In your Shooting phase, after this model has shot, if an enemy ^^**Infantry^^** unit was hit by one or more of those attacks made with a graviton crusher, until the end of your opponent’s next turn, that enemy unit is grav-pinned. While a unit is grav-pinned, subtract 2 from that unit’s Move characteristic and subtract 2 from Advance and Charge rolls made for that unit."
+          "description": "In your Shooting phase, after this model has shot, if an enemy ^^**INFANTRY**^^ unit was hit by one or more of those attacks made with a graviton crusher, until the end of your opponent’s next turn, that enemy unit is grav-pinned. While a unit is grav-pinned, subtract 2 from that unit’s Move characteristic and subtract 2 from Charge rolls made for that unit."
         },
         {
           "name": "Preysight (Aura)",
@@ -7538,7 +7536,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -7550,7 +7548,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -8114,7 +8112,7 @@
           "S": "7",
           "AP": "-1",
           "D": "2",
-          "keywords": "Anti-FLY 2, Twin-linked"
+          "keywords": "anti-fly 2+, twin-linked"
         },
         {
           "name": "Despoiler gatling cannon",
@@ -8338,7 +8336,7 @@
                   "S": "7",
                   "AP": "-1",
                   "D": "2",
-                  "keywords": "Anti-FLY 2, Twin-linked"
+                  "keywords": "anti-fly 2+, twin-linked"
                 },
                 {
                   "name": "Anti",
@@ -9499,7 +9497,7 @@
       "abilities": [
         {
           "name": "Brigand",
-          "description": "Ranged weapons equipped by this model have the [Ignores Cover] ability while targeting enemy units in range of one or more objective markers."
+          "description": "Each time this model makes a ranged attack that targets a unit that is within range of one or more objective markers, that attack has the [IGNORES COVER] ability."
         },
         {
           "name": "Deadly Demise D3",
@@ -10382,7 +10380,7 @@
       "abilities": [
         {
           "name": "Protection Protocols",
-          "description": "You can target this unit with the Heroic Intervention Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
+          "description": "You can target this unit with the Heroic Intervention **stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n\n• That use is -1 CP.\n• That use does not prevent any uses of that **stratagem** on other units this phase."
         },
         {
           "name": "Damaged: 1-5 wounds remaining",
@@ -11055,7 +11053,7 @@
         },
         {
           "name": "Close-range Killers (Aura)",
-          "description": "While a friendly ^^**War Dog^^** model is within 9\" of this model, each time that ^^**War Dog^^** model makes an attack that targets the closest enemy unit, improve the Armour Penetration characteristic of that attack by 1."
+          "description": "While a friendly War Dog model is within 9\" of this model, each time that ^^**WAR DOG**^^ model makes an attack that targets the closest eligible target, improve the Armour Penetration characteristic of that attack by 1."
         },
         {
           "name": "Super-Heavy Walker",
@@ -11375,7 +11373,7 @@
       "abilities": [
         {
           "name": "The Dark Master (Aura)",
-          "description": "The area of the battlefield within 6\" of this model is considered to be within your army’s Shadow of Chaos."
+          "description": "The area of the battlefield within 6\" of this model is within your army’s Shadow of Chaos."
         },
         {
           "name": "Shadow Form",
@@ -13224,7 +13222,7 @@
       "abilities": [
         {
           "name": "Prince of Darkness (Aura)",
-          "description": "While a friendly LEGIONES DAEMONICA unit is within 6\" of this model, models in that unit have the Stealth ability."
+          "description": "While a friendly LEGIONES DAEMONICA unit is within 6\" of this unit, that unit is **shrouded**:\n\n• While a unit is **shrouded**, when an enemy unit is selected to shoot, friendly **shrouded** units more than 12\" from that enemy unit have Stealth until that unit has shot."
         },
         {
           "name": "Unholy Vigour",
@@ -14832,7 +14830,7 @@
         },
         {
           "name": "Altered Reality (Psychic)",
-          "description": "Once per battle round, after a Hit roll, a Wound roll or a saving throw is made for this model, you can change the result of that roll to a 6."
+          "description": "Once per battle round, after a Hit roll, a Wound roll, or a saving throw is made for this model, you can change the result of that roll to an unmodified 6."
         },
         {
           "name": "Deep Strike",
@@ -21371,7 +21369,7 @@
         },
         {
           "name": "Mischief and Confusion",
-          "description": "At the start of your opponent’s Shooting phase, select one enemy unit within 12\" of and visible to this model and roll one D6: on a 2-5, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll; on a 6, that enemy unit is not eligible to shoot this phase"
+          "description": "At the start of your opponent’s Shooting phase, select one enemy unit within 12\" of and visible to this model and roll one D6: on a 2-5, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll; on a 6, that enemy unit is not eligible to shoot this phase."
         },
         {
           "name": "The Shadow of Chaos",
@@ -21652,7 +21650,7 @@
       "abilities": [
         {
           "name": "Tormentbringer (Aura)",
-          "description": "While a friendly **^^Slaanesh Legions Daemonica**^^ unit is within 6\" of this model, melee weapons in that unit have the [^^SUSTAINED HITS 1^^] ability."
+          "description": "While a friendly Slaanesh Legiones Daemonica unit is within 6\" of this model, melee weapons in that unit have the [SUSTAINED HITS 1] ability."
         },
         {
           "name": "Hysterical Frenzy",
@@ -29618,7 +29616,7 @@
       "abilities": [
         {
           "name": "The Warmaster",
-          "description": "In your Command phase, select one Warmaster ability. Until the start of your next Command phase, this model has that ability."
+          "description": "In your Command phase, select one Warmaster ability (see left). Until the start of your next Command phase, this model has that ability."
         },
         {
           "name": "Tactical Leader",
@@ -29768,7 +29766,7 @@
         },
         {
           "name": "Head Taker",
-          "description": "While this model is leading a unit, each time this model’s unit ends a Charge move, select one enemy unit within Engagement Range of this model’s unit and roll one D6 for each model in this model’s unit which is within Engagement Range of that enemy unit: for each 4+, that enemy unit suffers 1 mortal wound."
+          "description": "While this model is leading a unit, each time this model’s unit ends a Charge move, select one enemy unit within Engagement Range of this model’s unit and roll one D6 for each model in this models unit that is within Engagement Range of that enemy unit: for each 4+, that enemy unit suffers 1 mortal wound."
         },
         {
           "name": "Herald of the Apocalypse (Aura)",
@@ -30044,7 +30042,7 @@
         },
         {
           "name": "Lord of Chaos",
-          "description": "While this model is within 3\" of a friendly ^^**Heretic Astartes Infantry^^** unit, this model has **Lone Operative**."
+          "description": "While this model is within 3\" of one or more friendly Heretic Astartes Infantry units, this model has the Lone Operative ability."
         },
         {
           "name": "Deadly Demise D3",
@@ -30386,17 +30384,19 @@
         "Chaos",
         "Chaos Undivided",
         "Infantry",
-        "Leader"
+        "Leader",
+        "Character"
       ],
       "keywords": [
         "Epic Hero",
         "Chaos",
         "Chaos Undivided",
         "Infantry",
-        "Leader"
+        "Leader",
+        "Character"
       ],
       "factionKeywords": [],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": true,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -30647,7 +30647,7 @@
         },
         {
           "name": "Guns Blazing",
-          "description": "Once per turn, in your opponent's Shooting phase, when an enemy unit makes a ranged attacks that targets a friendly HERETIC ASTARTES unit within 3\" of this model, after that enemy unit has shot, this model can shoot as if it were your Shooting phase, but it must target only that enemy unit when doing so and can only do so if that enemy unit is an eligible target."
+          "description": "Once per turn, in your opponent's Shooting phase, when an enemy unit makes a ranged attack that targets a friendly ^^**HERETIC ASTARTES**^^ unit within 3\" of this model, after that enemy unit has shot, this model can shoot as if it were your Shooting phase, but it must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
         },
         {
           "name": "Dark Pacts",
@@ -32378,7 +32378,7 @@
       "abilities": [
         {
           "name": "Corrupt Machine Spirits",
-          "description": "At the start of your Shooting phase, select one visible enemy ^^**Vehicle^^** unit within 12\" of this model and roll one D6: on a 2‑3, that enemy unit suffers D3 mortal wounds; on a 4‑5, that enemy unit suffers 3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds.’"
+          "description": "At the start of your Shooting phase, select one visible enemy ^^**VEHICLE**^^ unit within 12\" of this model and roll one D6: on a 2-3, that enemy unit suffers D3 mortal wounds; on a 4-5, that enemy unit suffers 3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
         },
         {
           "name": "Spirit Thief",
@@ -32703,7 +32703,7 @@
           "S": "8",
           "AP": "-4",
           "D": "D3",
-          "keywords": "Melta 1, Pistol"
+          "keywords": "pistol, melta 2"
         },
         {
           "name": "➤ Plasma pistol - standard",
@@ -37634,7 +37634,7 @@
       "abilities": [
         {
           "name": "Soul Eater",
-          "description": "At the end of the Fight phase, if one or more attacks made by this model that phase destroyed one or more enemy units, until the end of the battle, add 1 to the Attacks characteristic of this model’s weapons."
+          "description": "At the end of the Fight phase, if one or more attacks made by this model this phase destroyed one or more enemy units, until the end of the battle, add 1 to the Attacks characteristic of this model’s weapons."
         },
         {
           "name": "Dark Pacts",
@@ -37903,8 +37903,8 @@
           "range": "24\"",
           "A": "1",
           "BS": "4+",
-          "S": "4",
-          "AP": "0",
+          "S": "5",
+          "AP": "-1",
           "D": "1",
           "keywords": "Anti-INFANTRY 4+, Devastating Wounds, Rapid Fire 1"
         }
@@ -40682,7 +40682,7 @@
         },
         {
           "name": "Fortification",
-          "description": "While an enemy unit is only within Engagement Range of one or more ^^**Fortifications**^^ from your army:\n- That unit can still be selected as the target of ranged attacks, but each time such an attack is made, unless it is made with a Pistol, subtract 1 from the Hit roll.\n- Models in that unit do not need to take Desperate Escape tests due to Falling Back while Battle-shocked, except for those that will move over enemy models when doing so."
+          "description": "While an enemy unit is only within Engagement Range of one or more ^^**FORTIFICATIONS**^^ from your army:\n\n• That unit can still be selected as the target of ranged attacks, but each time such an attack is made, unless it is made with a Pistol weapon, subtract 1 from the Hit roll.\n• Models in that unit do not need to take Desperate Escape tests due to Falling Back while Battle-shocked, except for those that will move over enemy models when doing so."
         },
         {
           "name": "Deadly Demise D6",
@@ -63335,7 +63335,7 @@
           "range": "Melee",
           "A": "3",
           "WS": "3+",
-          "S": "4",
+          "S": "5",
           "AP": "0",
           "D": "1",
           "keywords": ""
@@ -63363,7 +63363,7 @@
         {
           "name": "Paired accursed weapons",
           "range": "Melee",
-          "A": "5",
+          "A": "4",
           "WS": "3+",
           "S": "5",
           "AP": "-2",
@@ -63661,7 +63661,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63709,7 +63709,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63745,7 +63745,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63781,7 +63781,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63829,7 +63829,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63882,7 +63882,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63916,7 +63916,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "5",
+                  "A": "4",
                   "WS": "3+",
                   "S": "5",
                   "AP": "-2",
@@ -63935,7 +63935,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -63988,7 +63988,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
@@ -64387,7 +64387,7 @@
           "range": "12\"",
           "A": "1",
           "BS": "3+",
-          "S": "4",
+          "S": "5",
           "AP": "-1",
           "D": "1",
           "keywords": "Pistol"
@@ -64484,7 +64484,7 @@
         },
         {
           "name": "Choice Samples",
-          "description": "While this unit's Garreon the Corpsemaster model is on the battlefield, in your Command phase, select one of the following: you can return one destroyed model (excluding ^^**Character**^^ models) to this unit, or, if one or more ^^**Heretic Astartes Infantry**^^ units from your army are below Starting Strength and within 3\" of this unit, you gain 1CP."
+          "description": "While this unit’s Garreon the Corpsemaster is on the battlefield, in your Command phase, select one of the following: you can return 1 destroyed model (excluding ^^**CHARACTER**^^ models) to this unit, or, if one or more Heretic Astartes Infantry units from your army are below Starting Strength and within 3\" of this unit, you gain 1CP."
         }
       ],
       "transportCapacity": null,
@@ -64983,11 +64983,11 @@
       "abilities": [
         {
           "name": "Brutal Raider",
-          "description": "Each time this model's unit ends a Charge move, until the end of the turn, add 1 to the Strength characteristic of melee weapons equipped by this model and improve the Armour Penetration characteristic of those weapons by 1."
+          "description": "Each time this model’s unit ends a Charge move, until the end of the turn, add 1 to the Strength characteristic of melee weapons equipped by this model and improve the Armour Penetration characteristics of those weapons by 1."
         },
         {
           "name": "Raider's Due",
-          "description": "Each time this unit declares a Charge that targets one or more units that are within range of one or more objective markers, you can re-roll the Charge roll."
+          "description": "When this unit declares a charge, If an enemy unit within range of an objective is within 12\" of this unit, you can use this ability. If you do:\n\n• This unit can re-roll that charge roll.\n• This unit must end that charge move engaged with one or more of those enemy units."
         },
         {
           "name": "Leader",

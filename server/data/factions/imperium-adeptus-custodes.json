@@ -32,7 +32,7 @@
       "rules": [
         {
           "name": "Silent Sisterhood",
-          "description": "- When mustering your army, you can select a friendly ^^**Anathema Psykana Character**^^ model to be your ^^**Warlord**^^.\n- Friendly ^^**Prosecutor Squad**^^ units have ^^**Battleline**^^.\n- Friendly ^^**Anathema Psykana**^^ units have the Creeping Dread ability."
+          "description": "• When mustering your army, you can select a friendly Anathema Psykana Character model to be your ^^**WARLORD**^^.\n• Friendly Prosecutor SQUAD units have ^^**BATTLELINE**^^.\n• Friendly Anathema Psykana units have the following ability:\n**Creeping Dread (Aura):** In the Battle-shock step of your opponent’s Command phase, each enemy unit within 12\" of this unit that is a ^^**PSYKER**^^ unit/below starting strength makes a battle-shock roll, with -1 to that **battle-shock roll**."
         }
       ]
     },
@@ -92,7 +92,7 @@
       "rules": [
         {
           "name": "Moritoi Ancients",
-          "description": "- While a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is at **starting strength**, that unit has +2 OC.\n- While a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is below **starting strength**, that unit's attacks can re-roll **hit rolls** of 1.\nWhile a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is **below half-strength**, that unit's attacks can:\n- Re-roll **hit rolls** of 1.\n- Re-roll **wound rolls** of 1."
+          "description": "• While a friendly Adeptus Custodes Dreadnought unit is at starting strength, that unit has +2 **OC**.\n• While a friendly ^^**ADEPTUS CUSTODES DREADNOUGHT**^^ unit is below starting strength, that unit’s attacks can re-roll hit rolls of 1.\n• While a friendly ^^**ADEPTUS CUSTODES DREADNOUGHT**^^ unit is below half-strength, that unit’s attacks can:\n\n• Re-roll **hit rolls** of 1.\n• Re-roll wound rolls of 1."
         }
       ]
     },
@@ -114,7 +114,7 @@
       "rules": [
         {
           "name": "Martial Mastery",
-          "description": "In the Fight phase, when a friendly ^^**Adeptus Custodes**^^ unit is **selected to fight**, that unit's melee attacks have:\n- [SUSTAINED HITS 1]\n- Or: [LETHAL HITS]"
+          "description": "In the Fight phase, when a friendly Adeptus Custodes unit is selected to fight, that unit’s melee attacks have:\n\n• [Sustained Hits 1].\n• Or: [Lethal Hits]."
         }
       ]
     },
@@ -196,7 +196,7 @@
       "rules": [
         {
           "name": "Instruments of the Emperor's Wrath",
-          "description": "Friendly ^^**Adeptus Custodes**^^ units can re-roll **charge rolls**.\n\n**Favoured Ka'tah**: DACATARAI\nAdditional Effect: When an enemy unit **engaged** with your unit makes a **pile in/consolidation move**, -2\" from that **pile in/consolidation move**."
+          "description": "Friendly Adeptus Custodes units can re-roll charge rolls.\n**Favoured ka’tah:** Dacatarai\n**Additional Effect:** When an enemy unit engaged with your unit makes a pile-in/consolidation move, -2\" from that **pile-in**/**consolidation move**."
         }
       ]
     },
@@ -280,7 +280,7 @@
       "rules": [
         {
           "name": "Talon Sortie",
-          "description": "When a friendly ^^**Adeptus Custodes**^^ units makes a **fall-back move**, that **fall-back move** does not prevent that unit from being **eligible to charge**.\n\n**Favoured Ka'tah**: CALISTUS\nAdditional Effect: Your unit has +2\" M.\n"
+          "description": "When a friendly Adeptus Custodes unit makes a fall-back move, that **fall-back move** does not prevent that unit from being eligible to charge.\n**Favoured ka’tah:** Calistus\n**Additional Effect:** Your unit has +2\" **M**."
         }
       ]
     }
@@ -311,7 +311,7 @@
       "id": "901f-a880-87c5-56c3",
       "name": "Emperor's Light",
       "pts": 15,
-      "description": "Grants Emperor's Light (Melee A:3 WS:2+ S:5 AP:-2 D:2 [Extra Attacks])",
+      "description": "^^**ADEPTUS CUSTODES**^^ model only. This model has the following weapon:",
       "isUpgrade": false,
       "groupId": "a43b-fe98-3d93-435d",
       "detachment": "Guardians of the Throne",
@@ -331,7 +331,8 @@
           "S": "5",
           "AP": "-2",
           "D": "2",
-          "keywords": "Extra Attacks"
+          "keywords": "Extra Attacks",
+          "description": "^^**ADEPTUS CUSTODES**^^ model only. This model has the following weapon:"
         }
       ]
     },
@@ -564,7 +565,7 @@
       "id": "81dd-c173-5c11-1134",
       "name": "Auriferous Orb",
       "pts": 20,
-      "description": "In your Shooting phase, when this unit has shot, select one enemy unit hit by this unit's Auriferous Orb weapon. That enemy unit's attacks have -1 to **hit rolls** until the start of your next turn.",
+      "description": "^^**ADEPTUS CUSTODES**^^ model only. This model has the following weapon:",
       "isUpgrade": false,
       "groupId": "a43b-fe98-3d93-435d",
       "detachment": "Emissaries Imperatus",
@@ -584,7 +585,8 @@
           "S": "1",
           "AP": "0",
           "D": "1",
-          "keywords": "Anti-non-MONSTER/VEHICLE 2+, Blinding Light, Devastating Wounds"
+          "keywords": "Anti-non-MONSTER/VEHICLE 2+, Blinding Light, Devastating Wounds",
+          "description": "^^**ADEPTUS CUSTODES**^^ model only. This model has the following weapon:"
         },
         {
           "name": "Blinding Light",
@@ -697,7 +699,7 @@
       "id": "b2be-907f-f3fd-a540",
       "name": "Auric Eagle",
       "pts": 15,
-      "description": "This unit has +1 to **advance rolls** and **charge rolls**.",
+      "description": "Adeptus Custodes Infantry/Mounted unit only (excluding Terminator units). This unit has +1 to advance rolls and charge rolls.",
       "isUpgrade": true,
       "groupId": "a43b-fe98-3d93-435d",
       "detachment": "Solar Watch",
@@ -718,7 +720,7 @@
         {
           "name": "Auric Eagle",
           "type": "ability",
-          "description": "This unit has +1 to **advance rolls** and **charge rolls**."
+          "description": "Adeptus Custodes Infantry/Mounted unit only (excluding Terminator units). This unit has +1 to advance rolls and charge rolls."
         }
       ]
     },
@@ -769,7 +771,7 @@
       "id": "9802-9f18-ae5b-f8a7",
       "name": "Inspirational Exemplar",
       "pts": 10,
-      "description": "(Once per battle round, per army) At the start of any phase, you can select one friendly **battle-shocked** **^^Adeptus Custodes^^** unit within 9\" of the bearer: that unit is no longer **battle-shocked**.",
+      "description": "Adeptus Custodes Infantry model only. (Once per battle round, per army) At the start of any phase, you can select one friendly battle-shocked Adeptus Custodes unit within 9\" of this model. That unit is no longer **battle-shocked**.",
       "isUpgrade": false,
       "groupId": "a43b-fe98-3d93-435d",
       "detachment": "Auric Champions",
@@ -783,7 +785,7 @@
         {
           "name": "Inspirational Exemplar",
           "type": "ability",
-          "description": "(Once per battle round, per army) At the start of any phase, you can select one friendly **battle-shocked** **^^Adeptus Custodes^^** unit within 9\" of the bearer: that unit is no longer **battle-shocked**."
+          "description": "Adeptus Custodes Infantry model only. (Once per battle round, per army) At the start of any phase, you can select one friendly battle-shocked Adeptus Custodes unit within 9\" of this model. That unit is no longer **battle-shocked**."
         }
       ]
     },
@@ -864,7 +866,7 @@
       "id": "5ea7-0802-49e5-2bbd",
       "name": "Leonine Ferocity",
       "pts": 20,
-      "description": "(Once per phase, per unit)\nYou can target this unit with the **Rapid Ingress stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n- That use is -1 CP.\n- That use does not prevent any uses of that **stratagem** on other units this phase.",
+      "description": "Shield-Captain in Allarus Terminator Armour model only. (Once per phase, per army) You can target this unit with the Rapid Ingress **stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n\n• That use is -1 CP.\n• That use does not prevent any uses of that **stratagem** on other units this phase.",
       "isUpgrade": false,
       "groupId": "a43b-fe98-3d93-435d",
       "detachment": "Lions of the Emperor",
@@ -876,7 +878,7 @@
         {
           "name": "Leonine Ferocity",
           "type": "ability",
-          "description": "(Once per phase, per unit)\nYou can target this unit with the **Rapid Ingress stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n- That use is -1 CP.\n- That use does not prevent any uses of that **stratagem** on other units this phase."
+          "description": "Shield-Captain in Allarus Terminator Armour model only. (Once per phase, per army) You can target this unit with the Rapid Ingress **stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n\n• That use is -1 CP.\n• That use does not prevent any uses of that **stratagem** on other units this phase."
         }
       ]
     },
@@ -1858,7 +1860,7 @@
         },
         {
           "name": "Sword of the Throne",
-          "description": "At the start of the first battle round, select one enemy unit to be this model's **mark**.\n-This model's attacks that target this model's **mark** have +1 to **wound rolls**.\n- Each time this model's **mark** is destroyed, select one enemy unit to be this model's **mark**."
+          "description": "At the start of the first battle round, select one enemy unit to be this model’s **mark**:\n\n• This model’s attacks that target this model’s **mark** have +1 to wound rolls.\n• Each time this model’s **mark** is destroyed, select one enemy unit to be this model’s **mark**."
         },
         {
           "name": "Swift Onslaught",
@@ -2016,7 +2018,7 @@
       "abilities": [
         {
           "name": "Living Fortress",
-          "description": "Attacks that target this unit have -1AP."
+          "description": "Attacks that target this unit have -1 **AP**."
         },
         {
           "name": "Deep Strike",
@@ -2291,7 +2293,7 @@
         },
         {
           "name": "Corner the Quarry",
-          "description": "When an enemy unit (excluding MONSTERS/VEHICLES) **engaged** with this unit makes a **fall-back move**, that enemy unit must use the **desperate escape mode**. If that enemy unit is **battle-shocked**, -1 from those **hazard rolls**."
+          "description": "When an enemy unit (excluding ^^**MONSTER/VEHICLE**^^ units) engaged with this unit makes a fall-back move, that enemy unit must use the desperate escape mode. If that enemy unit is battle-shocked, -1 from those hazard rolls."
         },
         {
           "name": "Scouts 7\"",
@@ -2552,7 +2554,7 @@
       "abilities": [
         {
           "name": "Purity of Execution",
-          "description": "In your Shooting phase, you can select one **visible** enemy unit within 18\" of this unit. That unit is **detected**.\n- While a unit is **detected**, that unit has +3\" **detection range**."
+          "description": "In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. That unit is **detected**:\n\n• While a unit is **detected**, that unit has +3\" detection range."
         },
         {
           "name": "Feel No Pain 3+*",
@@ -3532,7 +3534,7 @@
         },
         {
           "name": "Captain-General (Aura)",
-          "description": "Friendly ^^**Adeptus Custodes**^^ units (excluding ^^**MONSTER/VEHICLE**^^ units) within 6\" of this model can:\n- Re-roll hit rolls of 1\n- Re-roll wound rolls of 1"
+          "description": "Friendly Adeptus Custodes units (excluding Monster/Vehicle units) within 6\" of this model can:\n\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1."
         },
         {
           "name": "Moment Shackle",
@@ -4257,7 +4259,7 @@
       "abilities": [
         {
           "name": "Quicksilver Execution",
-          "description": "If this unit made a **charge move** this turn, this unit's melee attacks have [SUSTAINED HITS 1]"
+          "description": "If this unit made a charge move this turn, this unit’s melee attacks have [Sustained Hits 1]."
         },
         {
           "name": "Martial Ka'tah",
@@ -4556,7 +4558,7 @@
       "abilities": [
         {
           "name": "Sanctified Flames",
-          "description": "In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. That enemy unit makes a **battle-shock roll* with -1 to that **battle-shock roll** if that enemy unit is a ^^**Psyker**^^ unit.."
+          "description": "In your Shooting phase, when this unit has shot, you can select one enemy unit hit by those attacks. That enemy unit makes a battle-shock roll, with -1 to that **battle-shock roll** if that enemy unit is a ^^**PSYKER**^^ unit."
         },
         {
           "name": "Scouts 7\"",
@@ -5707,7 +5709,7 @@
         {
           "name": "Armoured hull",
           "range": "Melee",
-          "A": "4",
+          "A": "3",
           "WS": "4+",
           "S": "6",
           "AP": "0",
@@ -5937,7 +5939,7 @@
       "abilities": [
         {
           "name": "Destructor Optics",
-          "description": "This unit's ranged attacks that target a unit (excluding MONSTER/VEHICLE) have +1 AP."
+          "description": "This unit’s ranged attacks that target a unit (excluding ^^**MONSTER/VEHICLE**^^ units) have +1 **AP**."
         },
         {
           "name": "Deadly Demise D3",
@@ -6594,9 +6596,9 @@
         {
           "name": "Armoured hull",
           "range": "Melee",
-          "A": "4",
+          "A": "6",
           "WS": "4+",
-          "S": "6",
+          "S": "8",
           "AP": "0",
           "D": "1",
           "keywords": ""
@@ -6800,7 +6802,7 @@
           "A": "3",
           "BS": "2+",
           "S": "18",
-          "AP": "-4",
+          "AP": "-3",
           "D": "D6+6",
           "keywords": ""
         }
@@ -6820,7 +6822,7 @@
       "abilities": [
         {
           "name": "Infernus Firebombs",
-          "description": "At the end of your opponent's Fight phase, select one visible enemy unit (excluding Lone Operative and Aircraft units) within 24\" of this unit:\n- Ranged attacks that target that enemy unit have [IGNORES COVER] until the end of your next turn,\n- Roll one D6 for each model in that enemy unit:\n- On a 6, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
+          "description": "At the end of your opponent’s Fight phase, select one visible enemy unit (excluding Lone Operative and ^^**AIRCRAFT**^^ units) within 24\" of this unit:\n\n• Ranged attacks that target that enemy unit have [IGNORES COVER] until the end of your next turn. Roll one D6 for each model in that enemy unit:\n\n• On a 6, that enemy unit suffers 1 mortal wound (to a maximum of 6 **mortal wounds**)."
         },
         {
           "name": "Deadly Demise D6",
@@ -10114,7 +10116,7 @@
           "range": "Melee",
           "A": "4",
           "WS": "4+",
-          "S": "7",
+          "S": "8",
           "AP": "-1",
           "D": "2",
           "keywords": ""
@@ -10990,7 +10992,7 @@
       "abilities": [
         {
           "name": "Suppression Protocols",
-          "description": "In your Shooting phase, after this model has shot, select one enemy unit (excluding **^^Monsters^^** and **^^Vehicles^^**) hit by one or more of those attacks made with an Armiger autocannon. Until the start of your next turn, that enemy unit is suppressed. While that unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+          "description": "In your Shooting phase, after this model has shot, select one enemy unit (excluding ^^**MONSTERS**^^ and ^^**VEHICLES**^^) hit by one or more of those attacks made with an Armiger autocannon. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
         },
         {
           "name": "Deadly Demise D3",
@@ -14405,7 +14407,7 @@
       "factionKeywords": [
         "Imperial Knights"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": false,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -14581,7 +14583,7 @@
       "factionKeywords": [
         "Imperial Knights"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": false,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -14977,7 +14979,7 @@
       "abilities": [
         {
           "name": "Shock Charge",
-          "description": "You can target this model with the Tank Shock Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
+          "description": "You can target this model with the Crushing Impact Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
         },
         {
           "name": "Deadly Demise D6+2",
@@ -15654,7 +15656,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -15664,7 +15666,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -15783,7 +15785,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -15795,7 +15797,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -15946,7 +15948,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -15956,7 +15958,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -16075,7 +16077,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -16087,7 +16089,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -16704,13 +16706,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 125,
+      "baseCost": 100,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 125
+          "cost": 100
         }
       ],
       "stats": {
@@ -16857,13 +16859,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 85
+          "cost": 75
         }
       ],
       "stats": {
@@ -17001,13 +17003,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 110
+          "cost": 90
         }
       ],
       "stats": {
@@ -17052,7 +17054,7 @@
         },
         {
           "name": "Overkill",
-          "description": "Once per battle, in your Movement phase, this model can use this ability before it makes a Normal move. If it does, until the end of the turn, add 6\" to this model's Movement characteristic and add 3 to the Attacks characteristic of this model's melee weapons."
+          "description": "Once per battle, in your Movement phase, this model can use this ability before it makes a Normal move. If it does, until the end of the turn, add 6\" to this model’s Move characteristic and add 3 to the Attacks characteristic of this model’s melee weapons."
         },
         {
           "name": "Assigned Agents",
@@ -17137,13 +17139,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {
@@ -17285,13 +17287,13 @@
         "IMPERIAL NAVY BREACHERS",
         "VOIDSMEN-AT-ARMS"
       ],
-      "baseCost": 105,
+      "baseCost": 75,
       "minModels": 4,
       "maxModels": 4,
       "costTiers": [
         {
           "models": 4,
-          "cost": 105
+          "cost": 75
         }
       ],
       "stats": {
@@ -17425,7 +17427,7 @@
         },
         {
           "name": "Warrant of Trade",
-          "description": "If your army contains one or more models with this ability, after both players have deployed their armies, select up to D3 IMPERIUM BATTLELINE units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserve, regardless of how many units are already in Strategic Reserve."
+          "description": "If your army includes one or more units with this ability, after both players have deployed their armies, select upto D3 IMpERIUM BATTlElINE units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
         },
         {
           "name": "Healing Serum",
@@ -17510,13 +17512,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 70,
+      "baseCost": 50,
       "minModels": 6,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 6,
-          "cost": 70
+          "cost": 50
         }
       ],
       "stats": {
@@ -17680,13 +17682,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 80,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 90
+          "cost": 80
         }
       ],
       "stats": {
@@ -17861,15 +17863,15 @@
       "abilities": [
         {
           "name": "Breaching Team",
-          "description": "Each time a model in this unit makes an attack, re-roll a Wound roll of 1. If the target of that attack is an enemy unit within range of an objective marker, you can re-roll the Wound roll instead."
+          "description": "Each time a model in this unit makes an attack, re-roll a Wound roll of 1. If the target is within range of an objective marker, you can re-roll the Wound roll instead."
         },
         {
           "name": "Gheistskull",
-          "description": "Once per battle, when you select this unit as the target of the Grenade Stratagem, you can target one enemy unit visible to and within 18\" of this unit that is not within Engagement Range of any units from your army, instead of one within 8\"."
+          "description": "Once per battle, when you select this unit as the target of the Explosives Stratagem, you can target one enemy unit visible to and within 18\" of this unit that is not within Engagement Range of any units from your army, instead of one within 8\"."
         },
         {
           "name": "CAT Unit",
-          "description": "Once per battle, when this unit is selected to shoot, until the end of the phase, ranged weapons equipped by this unit gain the [Ignores Cover] ability."
+          "description": "Once per battle, when this unit is selected to shoot, until the end of the phase, ranged weapons equipped by models in this unit gain the [IGNORES COVER] ability.\n**Designer’s Note:** *Place one Gheistskull and one CAT Unit token next to this unit, removing each token once the relevant ability has been used.*"
         },
         {
           "name": "Endurant shield",
@@ -18295,13 +18297,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 100,
+      "baseCost": 85,
       "minModels": 11,
       "maxModels": 11,
       "costTiers": [
         {
           "models": 11,
-          "cost": 100
+          "cost": 85
         }
       ],
       "stats": {
@@ -18478,13 +18480,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 80,
       "minModels": 11,
       "maxModels": 11,
       "costTiers": [
         {
           "models": 11,
-          "cost": 85
+          "cost": 80
         }
       ],
       "stats": {
@@ -18888,13 +18890,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 85,
+      "baseCost": 75,
       "minModels": 11,
       "maxModels": 11,
       "costTiers": [
         {
           "models": 11,
-          "cost": 85
+          "cost": 75
         }
       ],
       "stats": {
@@ -19129,13 +19131,13 @@
         "SUBDUCTOR SQUAD",
         "VIGILANT SQUAD"
       ],
-      "baseCost": 110,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 110
+          "cost": 75
         }
       ],
       "stats": {
@@ -19284,13 +19286,13 @@
         "SUBDUCTOR SQUAD",
         "VIGILANT SQUAD"
       ],
-      "baseCost": 95,
+      "baseCost": 75,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 75
         }
       ],
       "stats": {
@@ -19341,7 +19343,7 @@
       "abilities": [
         {
           "name": "Malefic Wardings (Psychic)",
-          "description": "While this model is leading a unit, models in that unit have a 6+ invulnerable save, and 4+ invulnerable save against Psychic Attacks and attacks made by DAEMON models."
+          "description": "While this model is leading a unit, models in that unit have a 6+ invulnerable save, and a 4+ invulnerable save against Psychic Attacks and attacks made by ^^**DAEMON**^^ models."
         },
         {
           "name": "Tactical Leader",
@@ -19992,13 +19994,13 @@
         "SUBDUCTOR SQUAD",
         "VIGILANT SQUAD"
       ],
-      "baseCost": 65,
+      "baseCost": 55,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 65
+          "cost": 55
         }
       ],
       "stats": {
@@ -21710,13 +21712,13 @@
         "IMPERIAL NAVY BREACHERS",
         "VOIDSMEN-AT-ARMS"
       ],
-      "baseCost": 75,
+      "baseCost": 60,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 75
+          "cost": 60
         }
       ],
       "stats": {
@@ -21757,7 +21759,7 @@
       "abilities": [
         {
           "name": "Third Eye (Psychic)",
-          "description": "At the start of your Shooting phase, select one enemy unit within 12\" of and visible to this model. That enemy unit must take a Battle-shock test, subtracting 2 from the result if it is an INFANTRY unit; if the test is failed, that enemy unit suffers 3 mortal wounds."
+          "description": "At the start of your Shooting phase, select one enemy unit within 12\" of and visible to this model. That unit must take a Battle-shock test, subtracting 2 from the result if it is an ^^**INFANTRY**^^ unit. If the test is failed, that enemy unit suffers 3 mortal wounds."
         },
         {
           "name": "Gaze into the Empyrean (Psychic)",
@@ -22044,17 +22046,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 60,
+      "baseCost": 50,
       "minModels": 6,
       "maxModels": 12,
       "costTiers": [
         {
           "models": 6,
-          "cost": 60
+          "cost": 50
         },
         {
           "models": 12,
-          "cost": 120
+          "cost": 100
         }
       ],
       "stats": {
@@ -22175,7 +22177,7 @@
       "abilities": [
         {
           "name": "Loyal Henchmen",
-          "description": "While an INQUISITOR model is leading this unit, each time an attack targets this unit, subtract 1 from the Wound roll."
+          "description": "While an Inquisitor model is leading this unit, each time an attack is made against this unit, subtract 1 from the Wound roll."
         },
         {
           "name": "Inquisitorial Henchmen",
@@ -22588,13 +22590,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 190,
+      "baseCost": 175,
       "minModels": 5,
       "maxModels": 5,
       "costTiers": [
         {
           "models": 5,
-          "cost": 190
+          "cost": 175
         }
       ],
       "stats": {
@@ -22637,7 +22639,7 @@
           "S": "5",
           "AP": "0",
           "D": "1",
-          "keywords": "Psychic, Sustained Hits 1"
+          "keywords": "Precision, psychic, sustained hits 1"
         },
         {
           "name": "Psycannon",
@@ -22669,7 +22671,7 @@
         },
         {
           "name": "Hammerhand (Psychic)",
-          "description": "Each time this unit makes a Charge move, until the end of the turn, melee weapons equipped by models in this unit have the [LETHAL HITS] ability."
+          "description": "Each time a model in this unit makes a Charge move, until the end of the turn, melee weapons equipped by models in this unit have the [LETHAL HITS] ability."
         },
         {
           "name": "Deep Strike",
@@ -22744,7 +22746,7 @@
                   "S": "5",
                   "AP": "0",
                   "D": "1",
-                  "keywords": "Psychic, Sustained Hits 1"
+                  "keywords": "Precision, psychic, sustained hits 1"
                 },
                 {
                   "name": "Psychic",
@@ -23041,7 +23043,7 @@
           "name": "Hunter-killer missile",
           "range": "48\"",
           "A": "1",
-          "BS": "2+",
+          "BS": "4+",
           "S": "14",
           "AP": "-3",
           "D": "D6",
@@ -23113,7 +23115,7 @@
       "abilities": [
         {
           "name": "Rapid Deployment",
-          "description": "Units can disembark from this TRANSPORT after it has Advanced. Units that do so count as having made a Normal move that phase, and cannot declare a charge in the same turn, but can otherwise act normally."
+          "description": "Units can disembark from this ^^**TRANSPORT**^^ after it has Advanced. Units that do so make a shock disembark move (Core Rules, 18.07) for that disembarkation."
         },
         {
           "name": "Deadly Demise D3",
@@ -23151,7 +23153,7 @@
                   "count": 1,
                   "range": "48\"",
                   "A": "1",
-                  "BS": "2+",
+                  "BS": "4+",
                   "S": "14",
                   "AP": "-3",
                   "D": "D6",
@@ -23594,13 +23596,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 110,
+      "baseCost": 90,
       "minModels": 10,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 10,
-          "cost": 110
+          "cost": 90
         }
       ],
       "stats": {
@@ -23640,8 +23642,8 @@
           "range": "24\"",
           "A": "1",
           "BS": "4+",
-          "S": "4",
-          "AP": "0",
+          "S": "5",
+          "AP": "-1",
           "D": "1",
           "keywords": "Anti-Infantry 4+, Devastating Wounds, Rapid Fire 1"
         },
@@ -23791,11 +23793,11 @@
       "abilities": [
         {
           "name": "Defenders of the Faith",
-          "description": "If you control an objective marker at the end of your Command phase and this unit is within range of that objective marker, that objective marker remains under your control, even if you have no models in range of it, until your opponent controls it at the start or end of any turn."
+          "description": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Incensor Cherub",
-          "description": "Once per battle, you can target this unit with the Command Re-roll Stratagem for 0CP and can do so if you have already targeted a different unit with that Stratagem this phase."
+          "description": "Once per battle, you can target this unit with the Command Re-roll Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase.\n**Designer’s Note:** *Place an Incensor Cherub token next to the unit, removing it once this ability has been used.*"
         },
         {
           "name": "Simulacrum Imperialis",
@@ -24316,8 +24318,8 @@
                   "range": "24\"",
                   "A": "1",
                   "BS": "4+",
-                  "S": "4",
-                  "AP": "0",
+                  "S": "5",
+                  "AP": "-1",
                   "D": "1",
                   "keywords": "Anti-Infantry 4+, Devastating Wounds, Rapid Fire 1"
                 },
@@ -24552,13 +24554,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 115,
+      "baseCost": 100,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 115
+          "cost": 100
         }
       ],
       "stats": {
@@ -24577,7 +24579,7 @@
           "name": "Heavy bolter",
           "range": "36\"",
           "A": "3",
-          "BS": "4+",
+          "BS": "3+",
           "S": "5",
           "AP": "-1",
           "D": "2",
@@ -24871,7 +24873,7 @@
         {
           "name": "Boltgun",
           "range": "24\"",
-          "A": "2",
+          "A": "1",
           "BS": "3+",
           "S": "5",
           "AP": "-1",
@@ -24882,9 +24884,9 @@
           "name": "Frag cannon",
           "range": "18\"",
           "A": "2",
-          "BS": "4+",
+          "BS": "3+",
           "S": "7",
-          "AP": "-1",
+          "AP": "-2",
           "D": "2",
           "keywords": "Blast 1, Heavy, Lethal Hits, Rapid Fire 1"
         },
@@ -25014,7 +25016,7 @@
       "abilities": [
         {
           "name": "Death to the Alien",
-          "description": "Each time a model in this unit makes an attack, re-roll a Hit roll of 1. If the target of that attack does not have the IMPERIUM or CHAOS keywords, you can re-roll the Hit roll instead."
+          "description": "This unit’s attacks can:\n\n• Re-roll hit rolls of 1.\n• Or: If the target of those attacks does not have ^^**IMPERIUM/CHAOS**^^, re-roll **hit rolls**."
         },
         {
           "name": "Storm Shield",
@@ -25046,7 +25048,7 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "24\"",
-                  "A": "2",
+                  "A": "1",
                   "BS": "3+",
                   "S": "5",
                   "AP": "-1",
@@ -25119,9 +25121,9 @@
                   "count": 1,
                   "range": "18\"",
                   "A": "2",
-                  "BS": "4+",
+                  "BS": "3+",
                   "S": "7",
-                  "AP": "-1",
+                  "AP": "-2",
                   "D": "2",
                   "keywords": "Blast 1, Heavy, Lethal Hits, Rapid Fire 1"
                 },
@@ -25396,7 +25398,7 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "24\"",
-                  "A": "2",
+                  "A": "1",
                   "BS": "3+",
                   "S": "5",
                   "AP": "-1",
@@ -32830,7 +32832,7 @@
           "S": "7",
           "AP": "-2",
           "D": "2",
-          "keywords": "Blast 1, Heavy, Lethal Hits, Rapid Fire 1"
+          "keywords": "blast, heavy, lethal hits, rapid fire 1"
         },
         {
           "name": "Hellstorm bolt rifle",
@@ -32932,7 +32934,7 @@
         },
         {
           "name": "Kill Team",
-          "description": "Each time an attack targets this unit, if it contains models with different Toughness characteristics, until the attacking unit has finished making its attacks, use the Toughness characteristic of the majority of the models in that unit when determining what roll is required for that attack to successfully wound. If two or more Toughness characteristics are tied for majority, use the highest value. \nFor the purposes of determining which models in this unit can embark within a ^^**Transport^^**, Gravis Veteran models take up the space of 2 models, but can otherwise embark within any ^^**Transport^^** their unit can embark within, even though similar models in other units have the ^^**Gravis^^** keyword. \n**Designer’s Note**: *While the abstractions in the above rule cause some models to behave differently to similar models in other units, they are designed to minimise complicated Transport rules.*"
+          "description": "Each time an attack targets this unit, if it contains models with different **T** characteristics, until the attacking models has finished making it’s attacks, use the **T** characteristic of the majority of the models in the unit when determining what roll is required for that attack to successfully wound. If two or more **T** characteristics are tied for majority, use the highest value.\nFor the purpose of determining which models in this unit can embark within a Transport, Gravis Veteran models take up the space of 2 models, but can otherwise embark within any Transport their unit can embark within, even though similar models in other units have the Gravis keyword."
         },
         {
           "name": "Storm shield",

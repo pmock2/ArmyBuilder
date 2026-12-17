@@ -291,8 +291,8 @@ export const DREAD_ABILITIES: DreadAbilityDef[] = [
   {
     id: '1',
     roll: '1',
-    name: 'Despair (Aura)',
-    effect: 'Enemy within 9" worsens Ld by 1 (stacks with Deathly Terror).'
+    name: 'Despair',
+    effect: 'In your Command phase, select one enemy unit within 12" of a friendly CHARACTER unit; it takes a Battle-shock test.'
   },
   {
     id: '2',
@@ -304,7 +304,7 @@ export const DREAD_ABILITIES: DreadAbilityDef[] = [
     id: '3',
     roll: '3',
     name: 'Darkness',
-    effect: 'Model has the Stealth ability.'
+    effect: "In opponent's Shooting phase, friendly CHAOS KNIGHTS units >12\" from the shooting unit have Stealth."
   },
   {
     id: '4',
