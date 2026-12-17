@@ -59,7 +59,7 @@
       "rules": [
         {
           "name": "Annihilation Protocol",
-          "description": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
+          "description": "• Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\n• Friendly NEKROSOR AMMENTAR models have Strategic Commander.\n• Each time a ^^**DESTROYER CULT**^^ unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack."
         }
       ]
     },
@@ -79,7 +79,7 @@
       "rules": [
         {
           "name": "Power Matrix",
-          "description": "Certain areas of the battlefield are considered to be within your army's Power Matrix, as follows:\n- Your deployment zone is always within your army's Power Matrix.\n- At the start of any phase, if you control at least half of the objective markers within No Man's Land, until the end of that phase, No Man's Land is within your army's Power Matrix.\n- At the start of any phase, if you control at least half of the objective markers within your opponent's deployment zone, until the end of that phase, your opponent's deployment zone is within your army's Power Matrix.\nEach time a model in a CRYPTEK or CANOPTEK unit from your army makes an attack, re-roll a Hit roll of 1. If such a unit is wholly within your Power Matrix, you can re-roll the Hit roll instead."
+          "description": "Certain areas of the battlefield are considered to be within your army’s Power Matrix, as follows:\n\n• Your deployment zone is always within your army’s Power Matrix.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Power Matrix.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Power Matrix.\nEach time a model in a CRYPTEK or CANOPTEK unit from your army makes an attack, re-roll a Hit roll of 1. If such a unit is wholly within your army’s Power Matrix, you can re-roll the Hit roll instead."
         }
       ]
     },
@@ -99,7 +99,7 @@
       "rules": [
         {
           "name": "Worthy Foes",
-          "description": "In your Command phase, select one enemy unit. Until the start of your next Command phase, each time an NOBLE, LYCHGUARD or TRIARCH unit from your army makes an attack against that unit, add 1 to the Wound roll."
+          "description": "In your Command phase, select one enemy unit. Until the start of your next Command phase, each time a Noble, Lychguard or Triarch unit from your army makes an attack that targets that unit, add 1 to the Wound roll."
         }
       ]
     },
@@ -120,7 +120,7 @@
       "rules": [
         {
           "name": "Hyperphasing",
-          "description": "At the end of your opponent's turn, you can select a number of NECRONS units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size, as follows:\nIncursion - Up to 1 unit.\nStrike Force - Up to 2 units\nOnslaught - Up to 3 units\nOnce you have made your selection, remove those units from the battlefield and place them into Strategic Reserves."
+          "description": "At the end of your opponent’s turn, you can select a number of ^^**NECRONS**^^ units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size, as follows:\n**BATTLE SIZE****NUMBER OF UNITS**Incursion**Up to 1 units**Strike Force**Up to 2 units**Onslaught**Up to 3 units**\nOnce you have made your selections, remove those units from the battlefield and place them into Strategic Reserves."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "rules": [
         {
           "name": "Technosorcerous Augmentations",
-          "description": "- Ranged weapons equipped by ^^**Cryptek^^** models from your army have the [ASSAULT] ability.\n- In your Shooting phase, each time a ^^**Cryptek^^** unit from your army is selected to shoot, select one of the following abilities: [ANTI‑INFANTRY 3+], [ANTI‑MOUNTED 4+], [ASSAULT], [HEAVY], [IGNORES COVER]. Until the end of the phase, ranged weapons equipped by models in that unit have that ability"
+          "description": "• Ranged weapons equipped by Cryptek models from your army have the [ASSAULT] ability.\n• In your Shooting phase, each time a Cryptek unit from your army is selected to shoot, select one of the following abilities: [ANTI-INFANTRY 3+], [ANTI-MOUNTED 4+], [ASSAULT], [HEAVY], [IGNORES COVER]. Until the end of the phase, ranged weapons equipped by models in that unit have that ability."
         }
       ]
     },
@@ -202,7 +202,7 @@
       "rules": [
         {
           "name": "Cosmic Distortion",
-          "description": "^^**Necrons Monster^^** units from your army have the following ability: \n\nDistortion Fields (Aura): While an enemy unit is within 6\" of this unit, it is unravelling. While an enemy unit is unravelling, each time an attack targets that unit, improve the Armour Penetration characteristic of that attack by 1. \nAt the start of each phase, for each ^^**Necrons Monster^^** unit from your army, that unit can suffer 3 mortal wounds. If it does, until the end of the phase, the range of that unit’s Distortion Fields Aura ability is increased to 9\".\n\nRestrictions\n\nWhen mustering your army, each ^^**Necrons Monster^^** unit from your army has the relevant Necrodermal Binding ability shown on the right, and you must increase the points cost of each of those units by the amount shown in the Munitorum Field Manual. If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+          "description": "Necrons Monster units from your army have the following ability:\n**Distortion Fields (Aura):** While an enemy unit is within 6\" of this unit, it is unravelling. While an enemy unit is unravelling, each time an attack targets that unit, improve the Armour Penetration characteristic of that attack by 1.\nAt the start of each phase, for each ^^**NECRONS MONSTER**^^ unit from your army, that unit can suffer 3 mortal wounds. If it does, until the end of the phase, the range of that unit’s Distortion Fields Aura ability is increased to 9\".\n**Designer’s Note:** *If your army contains more than one Transcendent C’tan unit, each of those units must take the Reletavistic Tether ability.*\nRESTRICTIONS\nWhen mustering your army, each ^^**NECRONS MONSTER**^^ unit from your army has the relevant Necrodermal Binding ability shown below, and you must increase the points cost of each of those units by the amount shown in the *Munitorum Field Manual*. If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
         }
       ]
     },
@@ -334,7 +334,7 @@
       "id": "d191-f492-ef11-6c9d",
       "name": "Dimensional Overseer",
       "pts": 25,
-      "description": "NECRONS model only. While the bearer is on the battlefield or in Strategic Reserves, add 1 to the number of units from your army that you can select for the Hyperphasing rule.",
+      "description": "^^**NECRONS**^^ model only. While the bearer is on the battlefield or in Strategic Reserves, add one to the number of units from your army that you can select for the Hyperphasing rule.",
       "isUpgrade": false,
       "groupId": "9574-b5d1-8b0a-d95d",
       "detachment": "Hypercrypt Legion",
@@ -343,7 +343,7 @@
         {
           "name": "Dimensional Overseer",
           "type": "ability",
-          "description": "NECRONS model only. While the bearer is on the battlefield or in Strategic Reserves, add 1 to the number of units from your army that you can select for the Hyperphasing rule."
+          "description": "^^**NECRONS**^^ model only. While the bearer is on the battlefield or in Strategic Reserves, add one to the number of units from your army that you can select for the Hyperphasing rule."
         }
       ]
     },
@@ -351,7 +351,7 @@
       "id": "cb96-5b69-ad55-31ce",
       "name": "Eternal Madness",
       "pts": 20,
-      "description": "NECRONS model only. In the Fight phase, each time a model in the bearer's unit is destroyed, if that model had not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking model's unit has finished making its attacks, and is then removed from play.",
+      "description": "^^**NECRONS**^^ model only. In the Fight phase, each time a model in the bearer’s unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking models unit has finished making its attacks, and is then removed from play.",
       "isUpgrade": false,
       "groupId": "9574-b5d1-8b0a-d95d",
       "detachment": "Annihilation Legion",
@@ -360,7 +360,7 @@
         {
           "name": "Eternal Madness",
           "type": "ability",
-          "description": "NECRONS model only. In the Fight phase, each time a model in the bearer's unit is destroyed, if that model had not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking model's unit has finished making its attacks, and is then removed from play."
+          "description": "^^**NECRONS**^^ model only. In the Fight phase, each time a model in the bearer’s unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking models unit has finished making its attacks, and is then removed from play."
         }
       ]
     },
@@ -385,7 +385,7 @@
       "id": "90ad-322-9cab-ceed",
       "name": "Soulless Reaper",
       "pts": 15,
-      "description": "DESTROYER CULT model only. Each time an enemy unit within Engagement Range of the bearer's unit is selected to Fall Back, roll one D6. On a 3+, that unit cannot Fall Back and must Remain Stationary.",
+      "description": "DESTROYER CULT model only. Each time an enemy unit within Engagement Range of the bearer’s unit is selected to Fall Back, roll one D6: on a 3+, that unit cannot Fall Back this phase and must Remain Stationary.",
       "isUpgrade": false,
       "groupId": "9574-b5d1-8b0a-d95d",
       "detachment": "Annihilation Legion",
@@ -397,7 +397,7 @@
         {
           "name": "Soulless Reaper",
           "type": "ability",
-          "description": "DESTROYER CULT model only. Each time an enemy unit within Engagement Range of the bearer's unit is selected to Fall Back, roll one D6. On a 3+, that unit cannot Fall Back and must Remain Stationary."
+          "description": "DESTROYER CULT model only. Each time an enemy unit within Engagement Range of the bearer’s unit is selected to Fall Back, roll one D6: on a 3+, that unit cannot Fall Back this phase and must Remain Stationary."
         }
       ]
     },
@@ -470,7 +470,7 @@
       "id": "a894-7fcb-6cf-6809",
       "name": "Autodivinator",
       "pts": 15,
-      "description": "CRYPTEK model only. Each time your opponent gains a CP as a result of an ability, roll one D6: on a 2+, you also gain 1CP.",
+      "description": "CRYPTEK model only. Each time your opponent gains a CP as the result of an ability, roll one D6: on a 2+, you also gain 1CP.",
       "isUpgrade": false,
       "groupId": "9574-b5d1-8b0a-d95d",
       "detachment": "Canoptek Court",
@@ -482,7 +482,7 @@
         {
           "name": "Autodivinator",
           "type": "ability",
-          "description": "CRYPTEK model only. Each time your opponent gains a CP as a result of an ability, roll one D6: on a 2+, you also gain 1CP."
+          "description": "CRYPTEK model only. Each time your opponent gains a CP as the result of an ability, roll one D6: on a 2+, you also gain 1CP."
         }
       ]
     },
@@ -684,7 +684,7 @@
       "id": "564a-6fab-2aa8-260e",
       "name": "Dread Majesty",
       "pts": 30,
-      "description": "While a friendly ^^**Necrons**^^ unit (excluding ^^**Monster^^** and ^^**Titianic^^** units) is within 6\" of the bearer, each time a model in that unit makes an attack, re‑roll a Hit roll of 1 and re‑roll a Wound roll of 1.",
+      "description": "Overlord or Catacomb Command Barge model only. While a friendly ^^**NECRONS**^^ unit (excluding Monster and Titanic units) is within 6\" of the bearer, each time a model in that unit makes an attack, re-roll a Hit roll of 1 and re-roll a Wound roll of 1.",
       "isUpgrade": false,
       "groupId": "9574-b5d1-8b0a-d95d",
       "detachment": "Starshatter Arsenal",
@@ -699,7 +699,7 @@
         {
           "name": "Dread Majesty (Aura)",
           "type": "ability",
-          "description": "While a friendly ^^**Necrons**^^ unit (excluding ^^**Monster^^** and ^^**Titianic^^** units) is within 6\" of the bearer, each time a model in that unit makes an attack, re‑roll a Hit roll of 1 and re‑roll a Wound roll of 1."
+          "description": "Overlord or Catacomb Command Barge model only. While a friendly ^^**NECRONS**^^ unit (excluding Monster and Titanic units) is within 6\" of the bearer, each time a model in that unit makes an attack, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
         }
       ]
     },
@@ -944,7 +944,7 @@
       "id": "ac69-1119-fea9-9088",
       "name": "Cursed Circlet",
       "pts": 25,
-      "description": "Each time an enemy unit is selected to shoot, after that unit has shot, if any models from the bearer’s unit were destroyed as a result of those attacks, the bearer’s unit can make a Surge move. To do so, roll one D6: the bearer’s unit can be moved a number of inches up to the result, but the bearer’s unit must finish that move as close as possible to the closest enemy unit (excluding ^^**Aircraft^^**). \nWhen doing so, those models can be moved within Engagement Range of that enemy unit. A unit cannot make a Surge move while it is Battle‑shocked.",
+      "description": "Destroyer Cult model only. In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit was destroyed by those attacks, this unit can make a surge move of up to D6\".",
       "isUpgrade": false,
       "groupId": "9574-b5d1-8b0a-d95d",
       "detachment": "Cursed Legion",
@@ -961,7 +961,7 @@
         {
           "name": "Cursed Circlet",
           "type": "ability",
-          "description": "Each time an enemy unit is selected to shoot, after that unit has shot, if any models from the bearer’s unit were destroyed as a result of those attacks, the bearer’s unit can make a Surge move. To do so, roll one D6: the bearer’s unit can be moved a number of inches up to the result, but the bearer’s unit must finish that move as close as possible to the closest enemy unit (excluding ^^**Aircraft^^**). \nWhen doing so, those models can be moved within Engagement Range of that enemy unit. A unit cannot make a Surge move while it is Battle‑shocked."
+          "description": "Destroyer Cult model only. In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit was destroyed by those attacks, this unit can make a surge move of up to D6\"."
         }
       ]
     },
@@ -1072,7 +1072,7 @@
       "id": "e402-fe4a-b246-540e",
       "name": "Singularity Matrix",
       "pts": 45,
-      "description": "Each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.",
+      "description": "C’tan Shard of the Deceiver model only. This model has the following ability:\n**Lord of Deceit (Aura):** Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do increase the CP cost of that use of that stratagem by 1CP.",
       "isUpgrade": true,
       "groupId": "e09-d7d6-e4e3-42c1",
       "detachment": "Pantheon of Woe",
@@ -1084,7 +1084,7 @@
         {
           "name": "Lord of Deceit (Aura)",
           "type": "ability",
-          "description": "Each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP."
+          "description": "C’tan Shard of the Deceiver model only. This model has the following ability:\n**Lord of Deceit (Aura):** Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do increase the CP cost of that use of that stratagem by 1CP."
         }
       ],
       "isMandatory": true
@@ -1972,7 +1972,7 @@
         },
         {
           "name": "Ancient Collector",
-          "description": "While this model is leading a unit, at the end of your Command phase, if that unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at start or end of any turn."
+          "description": "While this model is leading a unit, at the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Surrogate Hosts",
@@ -3613,7 +3613,7 @@
         },
         {
           "name": "Technomancer",
-          "description": "At the end of your Movement phase, select one friendly NECRONS model within 6\" of the bearer. That model regains up to D3 lost wounds. Each model can only be selected for this ability once per turn."
+          "description": "At the end of your Movement phase, you can select one friendly ^^**NECRONS**^^ model within 6\" of the bearer. That model regains up to D3 lost wounds. Each model can only be selected for this ability once per turn."
         },
         {
           "name": "Reanimation Protocols",
@@ -3728,11 +3728,11 @@
         },
         {
           "name": "Nightmare Shroud (Aura)",
-          "description": "In the Battle-shock step of your opponent's Command phase, if an enemy unit that is below its Starting Strength is within 6\" of this model, that enemy unit must take a Battle-shock test, subtracting 1 from the roll when it does so."
+          "description": "In the Battle-Shock step of your opponent’s Command phase, if an enemy unit that is below its Starting Strength is within 6\" of this model, that enemy unit must take a Battle-Shock test, subtracting 1 from the test when it does so."
         },
         {
           "name": "Harbinger of Despair",
-          "description": "Once per turn, at the start of your Command, Movement, Shooting, Charge or Fight phase, you can select one enemy unit within 18\" of this model. That unit must take a Battle-shock test, subtracting 1 from the roll when it does so."
+          "description": "Once per turn, at the start of your Command, Movement, Shooting, Charge or Fight phase, you can select one enemy unit within 18\" of this model. That unit must take a Battle-Shock test, subtracting 1 from the test when it does so."
         },
         {
           "name": "Reanimation Protocols",
@@ -3842,11 +3842,11 @@
         },
         {
           "name": "Timesplinter Mantle",
-          "description": "- This unit has Stealth. \n- Melee attacks that target this unit have -1 to hit rolls."
+          "description": "• This unit has Stealth.\n• Melee attacks that target this unit have ‐1 to hit rolls."
         },
         {
           "name": "Chronometron",
-          "description": "In your Shooting phase, after this model’s unit has shot, if it is not within Engagement Range of any enemy units, that unit can make a Normal move of up to 5\". If it does, until the end of the turn, that unit is not eligible to declare a charge."
+          "description": "In your Shooting phase, after this model’s unit has shot, if it is not within Engagement Range of any enemy units, that unit can make a Normal move of up to 5\" as if it were your Movement phase. If it does, until the end of the turn, that unit is not eligible to declare a charge."
         },
         {
           "name": "Reanimation Protocols",
@@ -4084,7 +4084,7 @@
       "abilities": [
         {
           "name": "Their Number is Legion",
-          "description": "Each time this unit’s Reanimation Protocols activate, you can re-roll the dice to see how many wounds are regenerated."
+          "description": "Each time this unit’s Reanimation Protocols activate, you can re-roll the dice to see how many wounds are reanimated."
         },
         {
           "name": "Reanimation Protocols",
@@ -4561,7 +4561,7 @@
         },
         {
           "name": "Multi-threat Eliminator",
-          "description": "Once per turn, in your opponent's Shooting phase, when an enemy unit makes a ranged attack that targets a friendly NECRONS unit within 3\" of a model with this ability, after that enemy has shot, one model with this ability that is within 3\" of that target can shoot as if it were your Shooting phase, but must target that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
+          "description": "Once per turn, in your opponent’s Shooting phase, when an enemy unit makes a ranged attack that targets a friendly ^^**NECRONS**^^ unit within 3\" of a model with this ability, after that enemy unit has shot, one model with this ability that is within 3\" of that target can shoot as if it were your Shooting phase, but it must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
         },
         {
           "name": "Deep Strike",
@@ -4672,7 +4672,7 @@
       "abilities": [
         {
           "name": "Guardian Protocols",
-          "description": "While a NOBLE model is leading this unit, each time an attack targets this unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of this unit, subtract 1 from the Wound roll."
+          "description": "While a Noble model is leading this unit, each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic, subtract 1 from the Wound roll."
         },
         {
           "name": "Reanimation Protocols",
@@ -5325,7 +5325,7 @@
       "abilities": [
         {
           "name": "Targeting Relay",
-          "description": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, that unit cannot have the Benefit of Cover."
+          "description": "In your Shooting phase, each time this model is selected to shoot, after resolving its attacks, select one enemy unit that was hit by one or more of those attacks. Until the end of the phase, that unit cannot have the Benefit of Cover."
         },
         {
           "name": "Reanimation Protocols",
@@ -5549,7 +5549,7 @@
       "abilities": [
         {
           "name": "Grand Illusion",
-          "description": "If your army includes this model, after both players have deployed their armies, select up to three ^^**NECRONS^^** units from your army and redeploy them. When doing so, any of those units can be placed in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+          "description": "If your army includes this model, after both players have deployed their armies, select up to three ^^**NECRONS**^^ units from your army and redeploy them. When doing so, any of those units can be placed into Strategic Reserves, regardless of how many units are already in Strategic Reserves."
         },
         {
           "name": "Reanimation Protocols",
@@ -7864,7 +7864,7 @@
       "abilities": [
         {
           "name": "Optimised for Slaughter",
-          "description": "Each time a model in this unit makes an attack with an enmitic exterminator that targets a unit (excluding MONSTERS and VEHICLES), re-roll a Wound roll of 1. Each time a model in this unit makes an attack with a gauss destructor against a MONSTER or VEHICLE unit, re-roll a Wound roll of 1."
+          "description": "Each time a model in this unit makes an attack with an enmitic exterminator that targets a unit (excluding ^^**MONSTERS**^^ and ^^**VEHICLES**^^), re-roll a Wound roll of 1. Each time a model in this unit makes an attack with a gauss destructor that targets a ^^**MONSTER**^^ or ^^**VEHICLE**^^, re-roll a Wound roll of 1."
         },
         {
           "name": "Reanimation Protocols",
@@ -8432,7 +8432,7 @@
       "abilities": [
         {
           "name": "Atavistic Instigation",
-          "description": "Each time this model targets an enemy unit with its heavy death ray, your opponent must declare if that unit will stand firm or duck for cover:\n■ If it stands firm, when resolving attacks against that unit this phase, a successful unmodified Hit roll of 5+ scores a Critical Hit.\n■ If it ducks for cover, until the start of your next Shooting phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+          "description": "Each time this model targets an enemy unit with its heavy death ray, your opponent must declare if that unit will stand firm or duck for cover:\n\n• If it stands firm, when resolving ranged attacks against that unit this phase, a successful unmodified Hit roll of 5+ scores a Critical Hit.\n• If it ducks for cover, until the start of your next Shooting phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
         },
         {
           "name": "Damaged: 1-4 wounds remaining",
@@ -8679,7 +8679,7 @@
         },
         {
           "name": "Powers of the C’tan",
-          "description": "In your Shooting phase, when this model is selected to shoot, first select up to 2 different C’tan Powers weapons. Until the end of the phase, this model is equipped with those weapons in addition to its other weapons (this model cannot make attacks with any other C’tan Powers weapon you did not select in this way this phase)."
+          "description": "In your Shooting phase, when this model is selected to shoot, first select up to two different C’tan Powers weapons (see left). Until the end of the phase, this model is equipped with those weapons in addition to its other weapons (this model cannot make attacks with any other C’tan Powers weapon you did not select in this way this phase)."
         },
         {
           "name": "Reanimation Protocols",
@@ -8941,17 +8941,19 @@
         "Faction: Necrons",
         "Vehicle",
         "Epic Hero",
-        "Triarch"
+        "Triarch",
+        "Character"
       ],
       "keywords": [
         "Vehicle",
         "Epic Hero",
-        "Triarch"
+        "Triarch",
+        "Character"
       ],
       "factionKeywords": [
         "Necrons"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": true,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -9183,7 +9185,7 @@
       "abilities": [
         {
           "name": "Reanimation Nodes (Aura)",
-          "description": "While a friendly NECRONS INFANTRY unit is within 6” of this FORTIFICATION, models in that unit have the Feel No Pain 6+ ability."
+          "description": "While a friendly Necrons Infantry unit is within 6\" of this Fortification, models in that unit have Feel No Pain 6+ ability."
         },
         {
           "name": "Ancient Cover",

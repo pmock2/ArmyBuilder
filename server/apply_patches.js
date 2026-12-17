@@ -356,6 +356,7 @@ function applyAllPatches() {
         if (enhPatch.newName && enh.name !== enhPatch.newName) {
           allChanges.push(`[${fMeta.id}] Enhancement "${enh.name}"${enh.detachment ? ` (${enh.detachment})` : ''} renamed -> "${enhPatch.newName}"`);
           enh.name = enhPatch.newName;
+          if (enh.profiles?.[0]) enh.profiles[0].name = enhPatch.newName;
           factionModified = true;
         }
         if (enhPatch.pts !== undefined && enh.pts !== enhPatch.pts) {
@@ -366,6 +367,10 @@ function applyAllPatches() {
         if (enhPatch.description !== undefined && enh.description !== enhPatch.description) {
           enh.description = enhPatch.description;
           allChanges.push(`[${fMeta.id}] Enhancement "${enh.name}" description updated`);
+          factionModified = true;
+        }
+        if (enh.profiles?.[0] && enh.description !== undefined && enh.profiles[0].description !== enh.description) {
+          enh.profiles[0].description = enh.description;
           factionModified = true;
         }
       }

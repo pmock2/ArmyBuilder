@@ -36,7 +36,7 @@
       "rules": [
         {
           "name": "Verminous Haze",
-          "description": "In the **Declare Battle Formations** step, you can select up to two friendly **PLAGUE MARINES** units. Those units have **Infiltrators**. \n"
+          "description": "In the Declare Battle Formations step, you can select up to two friendly PLAGUE MARINES units. Those units have Infiltrators.\nThis detachment has the FLYBLOWN tag and cannot be taken with another ^^**FLYBLOWN**^^ **detachment**."
         }
       ]
     },
@@ -78,7 +78,7 @@
       "rules": [
         {
           "name": "Numberless Horde",
-          "description": "In your Command phase in each of the following battle rounds, depending on your chosen battle size, add a new ^^**Poxwalkers**^^ unit with a Starting Strength of 10 to your army, in Strategic Reserves.\n\nIncursion - Battle Rounds 2,3\nStrike Force - Battle Rounds 2,3,4\nOnslaught - Battle Round 2,3,4,5\n\n^^**Poxwalkers**^^ unit from your army gain the ^^**Battleline**^^ keyword."
+          "description": "In your Command phase in each of the following battle rounds, depending on your chosen battle size, add a new Poxwalkers unit with a Starting Strength of 10 to your army, in Strategic Reserves.\n**BATTLE SIZE****BATTLE ROUNDS**Incursion**2,3**Strike Force**2, 3, 4**Onslaught**2, 3, 4, 5**\nKEYWORDS\n^^**POXWALKERS**^^ units from your army gain the ^^**BATTLELINE**^^ keyword."
         }
       ]
     },
@@ -118,7 +118,7 @@
       "rules": [
         {
           "name": "Miasmic Bombardment",
-          "description": "At the start of the battle round, select a number of enemy units more than 12\" away from every model in your army that is on the battle field. Until the end of the battle round, those enemy units are Afflicted. The maximum number of units you can select in this way depends on the battle size, as shown below.\n\nIncursion - 1 Unit\nStrike Force - 2 Units\nOnslaught - 3 Units"
+          "description": "At the start of the battle round, select a number of enemy units more than 12\" away from every model from your army that is on the battlefield. Until the end of the battle round, those enemy units are Afflicted. The maximum number of units you can select in this way depends on the battle size, as shown below.\n**BATTLE SIZE****UNITS**Incursion**1**Strike Force**2**Onslaught**3**"
         }
       ]
     },
@@ -158,7 +158,7 @@
       "rules": [
         {
           "name": "Reverberant Rancidity",
-          "description": "While a ^^**Plague Legions^^** unit from your army is within 7\" of one or more ^^**Death Guard^^** units from your army, that ^^**Plague Legions^^** unit has the Nurgle's Gift ability.\n\nWhile a ^^**Death Guard^^** unit from your army is within 7\" of one or more ^^**Plague Legions^^** units from your army, add 3\" to that ^^**Death Guard^^** unit's Contagion Range."
+          "description": "While a Plague Legions unit from your army is within 7\" of one or more ^^**DEATH GUARD**^^ units from your army, that ^^**PLAGUE LEGIONS**^^ unit has the Nurgle’s Gift ability.\nWhile a Death Guard unit from your army is within 7\" of one or more ^^**PLAGUE LEGIONS**^^ units from your army, add 3\" to that ^^**DEATH GUARD**^^ units Contagion Range.\nPLAGUE LEGIONS\nYou can include Plague Legions units in your army, even though they do not have the ^^**DEATH GUARD**^^ Faction keyword. The combined points cost of such units you can include in your army is:\n\n• **Incursion:** Up to 500 pts\n• **Strike Force:** Up to 1000 pts\n• **Onslaught:** Up to 1500 pts\n\nNo ^^**PLAGUE LEGIONS**^^ models from your army can be your ^^**WARLORD**^^."
         }
       ]
     },
@@ -178,7 +178,7 @@
       "rules": [
         {
           "name": "Warped and Rusted Animus",
-          "description": "Friendly FOETID BLOAT‑DRONE/FOETID BLOAT‑DRONE WITH HEAVY BLIGHT LAUNCHER/HELBRUTE/MYPHITIC BLIGHT‑HAULER units have CONTAGION ENGINE. \n- Friendly CONTAGION ENGINE units’ ranged attacks have [ASSAULT]. \n"
+          "description": "• Friendly FOETID BLOAT-DRONE/FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER/HELBRUTE/MYPHITIC BLIGHT-HAULER units have CONTAGION ENGINE.\n• Friendly ^^**CONTAGION ENGINE**^^ units’ ranged attacks have [ASSAULT].\n\nThis detachment has the ENGINES tag and cannot be taken with another ^^**ENGINES**^^ **detachment**."
         }
       ]
     },
@@ -208,7 +208,7 @@
       "id": "8192-f68c-a482-67fb",
       "name": "Host of the Hybridised Pox",
       "pts": 25,
-      "description": "(Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the **Plagues** listed in **Nurgle’s Gift** (see Codex: Death Guard). Enemy units within **Contagion Range** of this unit also have the effect of that **Plague** in addition to your army’s chosen **Plague** until the end of the battle.",
+      "description": "DEATH GUARD INFANTRY model only. (Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the **Plague** listed in Nurgle’s Gift. Enemy units within Contagion Range of this unit also have the effect of that **Plague** in addition to your army’s chosen **Plague** until the end of the battle.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Paragons of Putrescence",
@@ -220,7 +220,7 @@
         {
           "name": "Host of the Hybridised Pox",
           "type": "ability",
-          "description": "(Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the **Plagues** listed in **Nurgle’s Gift** (see Codex: Death Guard). Enemy units within **Contagion Range** of this unit also have the effect of that **Plague** in addition to your army’s chosen **Plague** until the end of the battle."
+          "description": "DEATH GUARD INFANTRY model only. (Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the **Plague** listed in Nurgle’s Gift. Enemy units within Contagion Range of this unit also have the effect of that **Plague** in addition to your army’s chosen **Plague** until the end of the battle."
         }
       ]
     },
@@ -228,7 +228,7 @@
       "id": "9dbc-d91b-ac2e-ad5a",
       "name": "Rejuvenating Swarm",
       "pts": 30,
-      "description": "Attacks that target this unit with a **S** greater than this unit’s **T** have ‑1 to **wound rolls**.",
+      "description": "DEATH GUARD INFANTRY model only (excluding TERMINATOR models). Attacks that target this unit with a **S** greater than this unit’s **T** have -1 to wound rolls.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Paragons of Putrescence",
@@ -243,7 +243,7 @@
         {
           "name": "Rejuvenating Swarm",
           "type": "ability",
-          "description": "Attacks that target this unit with a **S** greater than this unit’s **T** have ‑1 to **wound rolls**."
+          "description": "DEATH GUARD INFANTRY model only (excluding TERMINATOR models). Attacks that target this unit with a **S** greater than this unit’s **T** have -1 to wound rolls."
         }
       ]
     },
@@ -271,7 +271,7 @@
       "id": "fc03-ee34-9e65-b5d0",
       "name": "Furnace of Plagues",
       "pts": 25,
-      "description": "Add 1 to the Strength and Attacks characteristics of the bearer's melee weapons, and the bearer's melee weapons have the Devastating Wounds abilty.",
+      "description": "^^**DEATH GUARD**^^ model only. Add 1 to the Strength and Attacks characteristics of the bearers melee weapons, and the bearer’s melee weapons have the [DEVASTATING WOUNDS] ability.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Virulent Vectorium",
@@ -283,7 +283,7 @@
         {
           "name": "Furnace of Plagues",
           "type": "ability",
-          "description": "Add 1 to the Strength and Attacks characteristics of the bearer's melee weapons, and the bearer's melee weapons have the Devastating Wounds abilty."
+          "description": "^^**DEATH GUARD**^^ model only. Add 1 to the Strength and Attacks characteristics of the bearers melee weapons, and the bearer’s melee weapons have the [DEVASTATING WOUNDS] ability."
         },
         {
           "name": "Devastating Wounds",
@@ -328,7 +328,7 @@
       "id": "b061-4cca-0e42-60de",
       "name": "Lord of the Walking Pox",
       "pts": 15,
-      "description": "If the bearer is leading a ^^**Poxwalkers**^^ unit, and is in Strategic Reserves, for the purposes of setting up that unit on the battlefield, treat the current battle round as the third battle round.",
+      "description": "^^**DEATH GUARD**^^ model only. If the bearer is leading a Poxwalker unit, and is in Strategic Reserves, for the purposes of setting up that unit on the battlefield, treat the current battle round as the third battle round.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Shamblerot Vectorium",
@@ -340,7 +340,7 @@
         {
           "name": "Lord of the Walking Pox",
           "type": "ability",
-          "description": "If the bearer is leading a ^^**Poxwalkers**^^ unit, and is in Strategic Reserves, for the purposes of setting up that unit on the battlefield, treat the current battle round as the third battle round."
+          "description": "^^**DEATH GUARD**^^ model only. If the bearer is leading a Poxwalker unit, and is in Strategic Reserves, for the purposes of setting up that unit on the battlefield, treat the current battle round as the third battle round."
         }
       ]
     },
@@ -393,7 +393,7 @@
       "id": "2a86-fc8d-0b82-f33d",
       "name": "Talisman of Burgeoning",
       "pts": 25,
-      "description": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Toughness characteristic of ^^**Poxwalkers**^^ models in that unit.",
+      "description": "^^**DEATH GUARD**^^ model only. While the bearer is leading a unit, add 1 to the Toughness characteristic of Poxwalkers models in that unit.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Shamblerot Vectorium",
@@ -405,7 +405,7 @@
         {
           "name": "Talisman of Burgeoning",
           "type": "ability",
-          "description": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Toughness characteristic of ^^**Poxwalkers**^^ models in that unit."
+          "description": "^^**DEATH GUARD**^^ model only. While the bearer is leading a unit, add 1 to the Toughness characteristic of Poxwalkers models in that unit."
         }
       ],
       "statModifiers": [
@@ -421,7 +421,7 @@
       "id": "e45e-833b-8c0e-2d83",
       "name": "Witherbone Pipes",
       "pts": 25,
-      "description": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Objective Control characteristic of models in that unit, and each time that unit takes a Battle-shock or Leadership test, add 1 to that test.",
+      "description": "Noxious Blightbringer only. While the bearer is leading a Poxwalkers unit, add 1 to the Objective Control characteristic of models in that unit, and each time that unit takes a Battle-shock or Leadership test, add 1 to that test.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Shamblerot Vectorium",
@@ -433,7 +433,7 @@
         {
           "name": "Witherbone Pipes",
           "type": "ability",
-          "description": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Objective Control characteristic of models in that unit, and each time that unit takes a Battle-shock or Leadership test, add 1 to that test."
+          "description": "Noxious Blightbringer only. While the bearer is leading a Poxwalkers unit, add 1 to the Objective Control characteristic of models in that unit, and each time that unit takes a Battle-shock or Leadership test, add 1 to that test."
         }
       ],
       "statModifiers": [
@@ -449,7 +449,7 @@
       "id": "3aa3-3439-ca1f-dcff",
       "name": "Sorrowsyphon",
       "pts": 10,
-      "description": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Damage characteristic of the bearer's Plague Wind weapon. Each time the bearer makes one or more attacks with a Plague Wind weapon, after the bearer's unit has resolved its attacks, D3 Bodyguard models from the bearer's unit are destroyed.",
+      "description": "Malignant Plaguecaster only. While the bearer is leading a Poxwalkers unit, add 1 to the Damage characteristic of the bearer’s Plague Wind weapon. Each time the bearer makes one or more attacks with a Plague Wind weapon, after the bearer’s unit has resolved its attacks, D3 Bodyguard models from the bearer’s unit are destroyed.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Shamblerot Vectorium",
@@ -461,7 +461,7 @@
         {
           "name": "Sorrowsyphon",
           "type": "ability",
-          "description": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Damage characteristic of the bearer's Plague Wind weapon. Each time the bearer makes one or more attacks with a Plague Wind weapon, after the bearer's unit has resolved its attacks, D3 Bodyguard models from the bearer's unit are destroyed."
+          "description": "Malignant Plaguecaster only. While the bearer is leading a Poxwalkers unit, add 1 to the Damage characteristic of the bearer’s Plague Wind weapon. Each time the bearer makes one or more attacks with a Plague Wind weapon, after the bearer’s unit has resolved its attacks, D3 Bodyguard models from the bearer’s unit are destroyed."
         }
       ]
     },
@@ -489,7 +489,7 @@
       "id": "54d1-47d8-6892-8cc8",
       "name": "Vile Vigour",
       "pts": 15,
-      "description": "While the bearer is leading a unit, add 1\" to the Movement characteristics of models in that unit and you can re-roll Advance rolls made for that unit.",
+      "description": "Terminator model only. While the bearer is leading a unit, add 1\" to the Movement characteristic of models in that unit and you can re-roll Advance rolls made for that unit.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Death Lord's Chosen",
@@ -501,7 +501,7 @@
         {
           "name": "Vile Vigour",
           "type": "ability",
-          "description": "While the bearer is leading a unit, add 1\" to the Movement characteristics of models in that unit and you can re-roll Advance rolls made for that unit."
+          "description": "Terminator model only. While the bearer is leading a unit, add 1\" to the Movement characteristic of models in that unit and you can re-roll Advance rolls made for that unit."
         }
       ]
     },
@@ -569,7 +569,7 @@
       "id": "c013-427c-9dcf-4672",
       "name": "Bilemaw Blight",
       "pts": 10,
-      "description": "At the start of your Shooting phase, until the end of the phase, add 12\" to the Range characteristics of the bearer's Plague Wind weapon.",
+      "description": "Malignant Plaguecaster only. At the start of your Shooting phase, until the end of the phase, add 12\" to the Range characteristics of the bearer’s Plague Wind weapon.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Mortarion's Hammer",
@@ -581,7 +581,7 @@
         {
           "name": "Bilemaw Blight",
           "type": "ability",
-          "description": "At the start of your Shooting phase, until the end of the phase, add 12\" to the Range characteristics of the bearer's Plague Wind weapon."
+          "description": "Malignant Plaguecaster only. At the start of your Shooting phase, until the end of the phase, add 12\" to the Range characteristics of the bearer’s Plague Wind weapon."
         }
       ]
     },
@@ -609,7 +609,7 @@
       "id": "8cc9-40cb-cee0-848c",
       "name": "Tendrilous Emissions",
       "pts": 30,
-      "description": "While the bearer is within 3\" of one or more friendly ^^**Death Guard Vehicle**^^ units, the bearer has the Lone Operative ability, and each time one of those ^^**Vehicle**^^ units makes a ranged attack that targets an enemy unit visible to the bearer, re-roll a Wound roll of 1.",
+      "description": "Lord of Virulence only. While the bearer is within 3\" of one or more friendly Death Guard Vehicle units, the bearer has the Lone Operative ability, and each time one of those ^^**VEHICLE**^^ units makes a ranged attack that targets an enemy unit visible to the bearer, re-roll a Wound roll of 1.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Mortarion's Hammer",
@@ -621,7 +621,7 @@
         {
           "name": "Tendrilous Emissions",
           "type": "ability",
-          "description": "While the bearer is within 3\" of one or more friendly ^^**Death Guard Vehicle**^^ units, the bearer has the Lone Operative ability, and each time one of those ^^**Vehicle**^^ units makes a ranged attack that targets an enemy unit visible to the bearer, re-roll a Wound roll of 1."
+          "description": "Lord of Virulence only. While the bearer is within 3\" of one or more friendly Death Guard Vehicle units, the bearer has the Lone Operative ability, and each time one of those ^^**VEHICLE**^^ units makes a ranged attack that targets an enemy unit visible to the bearer, re-roll a Wound roll of 1."
         }
       ]
     },
@@ -629,7 +629,7 @@
       "id": "9f94-ad56-6960-a8a2",
       "name": "Final Ingredient",
       "pts": 20,
-      "description": "Once per battle, after the bearer's unit has fought, if one or more ^^**Character**^^ models were destroyed by those attacks, select one Plague. Until the end of the battle, if an enemy unit is Afflicted, that unit has the effect of the selected Plague in addition to any other.",
+      "description": "Biologus Putrifier only. Once per battle, after the bearers unit has fought, if one or more ^^**CHARACTER**^^ models were destroyed as a result of those attacks, select one Plague. Until the end of the battle, while an enemy unit is Afflicted, that unit has the effect of the selected Plague in addition to any other.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Champions of Contagion",
@@ -641,7 +641,7 @@
         {
           "name": "Final Ingredient",
           "type": "ability",
-          "description": "Once per battle, after the bearer's unit has fought, if one or more ^^**Character**^^ models were destroyed by those attacks, select one Plague. Until the end of the battle, if an enemy unit is Afflicted, that unit has the effect of the selected Plague in addition to any other."
+          "description": "Biologus Putrifier only. Once per battle, after the bearers unit has fought, if one or more ^^**CHARACTER**^^ models were destroyed as a result of those attacks, select one Plague. Until the end of the battle, while an enemy unit is Afflicted, that unit has the effect of the selected Plague in addition to any other."
         }
       ]
     },
@@ -649,7 +649,7 @@
       "id": "0127-1cdc-7c04-1be7",
       "name": "Visions of Virulence",
       "pts": 15,
-      "description": "While an enemy unit is enfeebled by the bearer's Pestilent Fallout ability, that unit is also Afflicted.",
+      "description": "Malignant Plaguecaster only. While an enemy unit is enfeebled by the bearer’s Pestilent Fallout ability, that unit is also Afflicted.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Champions of Contagion",
@@ -661,7 +661,7 @@
         {
           "name": "Visions of Virulence",
           "type": "ability",
-          "description": "While an enemy unit is enfeebled by the bearer's Pestilent Fallout ability, that unit is also Afflicted."
+          "description": "Malignant Plaguecaster only. While an enemy unit is enfeebled by the bearer’s Pestilent Fallout ability, that unit is also Afflicted."
         }
       ]
     },
@@ -669,7 +669,7 @@
       "id": "4b2f-fd90-3e08-e55b",
       "name": "Needle of Nurgle",
       "pts": 25,
-      "description": "Each time the bearer uses its Tainted Narthecium ability, you can return up to D3 destroyed models to the bearer's unit (instead of 1).",
+      "description": "Plague Surgeon only. Each time the bearer uses its Tainted Narthecium ability, you can return up to D3 destroyed models to the bearer’s unit (instead of 1).",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Champions of Contagion",
@@ -681,7 +681,7 @@
         {
           "name": "Needle of Nurgle",
           "type": "ability",
-          "description": "Each time the bearer uses its Tainted Narthecium ability, you can return up to D3 destroyed models to the bearer's unit (instead of 1)."
+          "description": "Plague Surgeon only. Each time the bearer uses its Tainted Narthecium ability, you can return up to D3 destroyed models to the bearer’s unit (instead of 1)."
         }
       ]
     },
@@ -689,7 +689,7 @@
       "id": "aa99-5dce-1f78-7d30",
       "name": "Cornucophagus",
       "pts": 20,
-      "description": "In the Declare Battle Formations step, select one Plague. Until the end of the battle, while an enemy is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other.",
+      "description": "Lord of Poxes only. In the Declare Battle Formations step select one Plague. Until the end of the battle, while an enemy unit is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Champions of Contagion",
@@ -701,7 +701,7 @@
         {
           "name": "Cornucophagus",
           "type": "ability",
-          "description": "In the Declare Battle Formations step, select one Plague. Until the end of the battle, while an enemy is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other."
+          "description": "Lord of Poxes only. In the Declare Battle Formations step select one Plague. Until the end of the battle, while an enemy unit is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other."
         }
       ]
     },
@@ -709,7 +709,7 @@
       "id": "4a94-69d0-2b40-b3c8",
       "name": "Beckoning Blight",
       "pts": 20,
-      "description": "Each time a ^^**Plague Legions^^** unit from your army is set up on the battle field using the Deep Strike ability, if it is set up wholly within 12\" of the bearer, it can be set up anywhere that is more than 6\" horizontally away from any enemy models, instead of more than 8\".",
+      "description": "Death Guard model only. Each time a Plague Legions unit from your army is set up on the battlefield using the Deep Strike ability, if it is set up wholly within 12\" of the bearer, it can be set up anywhere that is more than 6\" horizontally away from all enemy models, instead of more than 8\".",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Tallyband Summoners",
@@ -721,7 +721,7 @@
         {
           "name": "Beckoning Blight",
           "type": "ability",
-          "description": "Each time a ^^**Plague Legions^^** unit from your army is set up on the battle field using the Deep Strike ability, if it is set up wholly within 12\" of the bearer, it can be set up anywhere that is more than 6\" horizontally away from any enemy models, instead of more than 8\"."
+          "description": "Death Guard model only. Each time a Plague Legions unit from your army is set up on the battlefield using the Deep Strike ability, if it is set up wholly within 12\" of the bearer, it can be set up anywhere that is more than 6\" horizontally away from all enemy models, instead of more than 8\"."
         }
       ]
     },
@@ -769,7 +769,7 @@
       "id": "5123-28f8-2700-645b",
       "name": "Entropic Knell",
       "pts": 15,
-      "description": "In the Battle-shock step of your opponent's Command phase, each enemy unit within 6\" of the bearer that is below its Starting Strength must take a Battle-shock test, subtracting 1 from that test.",
+      "description": "Great Unclean One only. In the Battle-shock step of your opponent’s Command phase, each enemy unit within 6\" of the bearer that is below its Starting Strength must take a Battle-shock test, subtracting 1 from that test.",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Tallyband Summoners",
@@ -781,7 +781,7 @@
         {
           "name": "Entropic Knell",
           "type": "ability",
-          "description": "In the Battle-shock step of your opponent's Command phase, each enemy unit within 6\" of the bearer that is below its Starting Strength must take a Battle-shock test, subtracting 1 from that test."
+          "description": "Great Unclean One only. In the Battle-shock step of your opponent’s Command phase, each enemy unit within 6\" of the bearer that is below its Starting Strength must take a Battle-shock test, subtracting 1 from that test."
         }
       ]
     },
@@ -789,7 +789,7 @@
       "id": "f628-5d6a-d557-1516",
       "name": "Tome of Bounteous Blessings",
       "pts": 20,
-      "description": "Each time a ^^**Plague Legions^^** unit within 12\" of the bearer takes a Battle-shock test, add 1 to that test and, if that test is passed, one model in that unit regains up to D3 lost wounds (if that unit is a ^^**Battleline^^** unit and that test is passed, up to D3 destroyed models can be returned to that unit instead).",
+      "description": "Malignant Plaguecaster only. Each time a Plague Legions unit within 12\" of the bearer takes a Battle-shock test, add 1 to that test and, if that test is passed, one model in that unit regains up to D3 lost wounds (if that unit is a Battleline unit and that test is passed, up to D3 destroyed models can be returned to that unit instead).",
       "isUpgrade": false,
       "groupId": "c93c-acdd-5ab4-afb8",
       "detachment": "Tallyband Summoners",
@@ -801,7 +801,7 @@
         {
           "name": "Tome of Bounteous Blessings",
           "type": "ability",
-          "description": "Each time a ^^**Plague Legions^^** unit within 12\" of the bearer takes a Battle-shock test, add 1 to that test and, if that test is passed, one model in that unit regains up to D3 lost wounds (if that unit is a ^^**Battleline^^** unit and that test is passed, up to D3 destroyed models can be returned to that unit instead)."
+          "description": "Malignant Plaguecaster only. Each time a Plague Legions unit within 12\" of the bearer takes a Battle-shock test, add 1 to that test and, if that test is passed, one model in that unit regains up to D3 lost wounds (if that unit is a Battleline unit and that test is passed, up to D3 destroyed models can be returned to that unit instead)."
         }
       ]
     },
@@ -1264,7 +1264,7 @@
         },
         {
           "name": "Eater Plague (Psychic)",
-          "description": "In your Shooting phase, you can select one enemy unit within 18\" of and visible to this ^^**Psyker^^** (excluding units with the Lone Operative ability that are not part of an Attached unit and are not within 12\" of this ^^**Psyker^^** and roll one D6: on a 1, this ^^**Psyker^^**'s unit suffers D3 mortal wounds; on a 2-5, that enemy unit suffers D6 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
+          "description": "In your Shooting phase, you can select one enemy unit within 18\" of and visible to this ^^**PSYKER**^^ (excluding units with the Lone Operative ability that are not part of an Attached unit and are not within 12\" of this ^^**PSYKER**^^) and roll one D6: on a 1, this ^^**PSYKER**^^’s unit suffers D3 mortal wounds; on a 2-5, that enemy unit suffers D6 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
         },
         {
           "name": "Nurgle's Gift (Aura)",
@@ -2233,7 +2233,7 @@
         },
         {
           "name": "Blight Bombardment",
-          "description": "At the start of your Shooting phase, select one enemy unit within 30\" of and visible to this model. Until the end of the phase, each time a friendly ^^**Death Guard^^** unit makes a ranged attack that targets that unit, re-roll a Hit roll of 1 (if that attack is made with a Blast weapon, you can re-roll the Hit roll instead)."
+          "description": "At the start of your Shooting phase, select one enemy unit within 30\" of and visible to this model. Until the end of the phase, each time a friendly Death Guard model makes a ranged attack that targets that unit, re-roll a Hit roll of 1 (if that attack is made with a Blast weapon, you can re-roll the Hit roll instead)."
         },
         {
           "name": "Leader",
@@ -2363,7 +2363,7 @@
       "abilities": [
         {
           "name": "Vector of Disease",
-          "description": "While this model is leading a unit, melee weapons equipped by models in that unit have the **[Sustained Hits 1]** and **[Lance]** abilties."
+          "description": "While this model is leading a unit, melee weapons equipped by models in that unit have the [SUSTAINED HITS 1] and [LANCE] abilities."
         },
         {
           "name": "Unholy Resilience",
@@ -2943,7 +2943,7 @@
       "abilities": [
         {
           "name": "Gift of Contagion (Psychic)",
-          "description": "While this model is leading a unit, each time a model in that unit makes an attack which targets a unit which is Afflicted, that attack has the [Sustained Hits 1] ability."
+          "description": "While this model is leading a unit, each time a model in that unit makes an attack that targets a unit that is Afflicted, that attack has the [SUSTAINED HITS 1] ability."
         },
         {
           "name": "Pestilent Fallout (Psychic)",
@@ -4359,7 +4359,7 @@
         },
         {
           "name": "Blinding Spray",
-          "description": "In the Fight phase, you can select one model from your army with this ability to use this ability. If you do, until the end of that phase, that model's unit has the Fights First ability. Each model can only be selected for this ability once per battle."
+          "description": "In the Fight phase, you can select one model from your army with this ability to use this ability. If you do, until the end of the phase, that model’s unit has the Fights First ability. Each model can only be selected for this ability once per battle."
         },
         {
           "name": "Leader",
@@ -4485,11 +4485,11 @@
       "abilities": [
         {
           "name": "Extraction of Fresh Disease",
-          "description": "The first time this model's unit destroys an enemy unit as a result of a melee attack, until the end of the battle, add 6 to the Objective Control characteristic of this model."
+          "description": "The first time this model’s unit destroys an enemy unit as the result of a melee attack, until the end of the battle, add 6 to the Objective Control characteristic of this model."
         },
         {
           "name": "Foul Infusion",
-          "description": "While this model is leading a unit, weapons equipped by models in that unit have the [Lethal Hits] ability. In addition, each time a model in that unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only on a 6."
+          "description": "While this model is leading a unit, weapons equipped by models in that unit have the [LETHAL HITS] ability. In addition, each time a model in that unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6."
         },
         {
           "name": "Leader",
@@ -4876,7 +4876,7 @@
         },
         {
           "name": "Death Approaches",
-          "description": "In your Movement phase, when this unit is set up on the battlefield using the Deep Strike ability, it can be set up anywhere on the battlefield that is more than 6\" horizontally away from all Afflicted enemy units, and more than 8\" horizontally away from any other enemy units."
+          "description": "In your movement phase, each time this unit is set up on the battlefield using the Deep Strike ability, it can be set up anywhere on the battlefield that is more than 6\" horizontally away from all Afflicted enemy units, and more than 8\" horizontally away from all other enemy units."
         },
         {
           "name": "Nurgle's Gift (Aura)",
@@ -6357,13 +6357,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 105,
       "minModels": 1,
       "maxModels": 2,
       "costTiers": [
         {
           "models": 1,
-          "cost": 95
+          "cost": 105
         },
         {
           "models": 2,
@@ -6438,7 +6438,7 @@
       "abilities": [
         {
           "name": "Tank Hunters",
-          "description": "In your Shooting phase, each time a model in this unit makes a attack that targets a ^^**Monster^^** or ^^**Vehicle^^** unit, add 1 to the Hit roll and add 1 to the Wound roll."
+          "description": "In your Shooting phase, each time a model in this unit makes an attack that targets a ^^**MONSTER**^^ or ^^**VEHICLE**^^ unit, add 1 to the Hit roll and add 1 to the Wound roll."
         },
         {
           "name": "Deadly Demise D3",
@@ -8961,11 +8961,11 @@
       "abilities": [
         {
           "name": "Host of Plagues",
-          "description": "At the end of your Movement phase, roll one D6 for each enemy unit within 6\" of this model, adding 1 to the result if that unit is Afflicted; on a 3+, that enemy unit suffers D3 mortal wounds."
+          "description": "At the end of your Movement phase, roll one D6 for each enemy unit within 6\" of this model, adding 1 to the result if that enemy unit is Afflicted: on a 3+, that enemy unit suffers D3 mortal wounds."
         },
         {
           "name": "Lord of the Death Guard",
-          "description": "Once per turn, this model can use one of the Lord of the Death Guard abilties."
+          "description": "Once per turn, this model can use one of the Lord of the Death Guard abilities (see left)."
         },
         {
           "name": "Damaged: 1-6 wounds remaining",
@@ -19783,7 +19783,7 @@
           "name": "➤ Plasma pistol - standard",
           "range": "12\"",
           "A": "1",
-          "BS": "3+",
+          "BS": "2+",
           "S": "7",
           "AP": "-2",
           "D": "1",
@@ -19793,7 +19793,7 @@
           "name": "➤ Plasma pistol - supercharge",
           "range": "12\"",
           "A": "1",
-          "BS": "3+",
+          "BS": "2+",
           "S": "8",
           "AP": "-3",
           "D": "2",
@@ -19823,7 +19823,7 @@
         },
         {
           "name": "Shroud of Disease",
-          "description": "While this model is leading a unit, that unit cannot be targeted by ranged attacks unless the attacking unit is within 18\"."
+          "description": "While this model is leading a unit, that unit cannot be targeted by ranged attacks unless the attacking model is within 18\"."
         },
         {
           "name": "Nurgle's Gift (Aura)",
@@ -20930,7 +20930,7 @@
       "abilities": [
         {
           "name": "Explosive Blight",
-          "description": "In your Shooting phase, each time this model makes an attack that destroys an enemy unit, before removing the last model in that unit from play, roll a D6, adding 1 to the result if that unit is Afflicted; on a 5+, each enemy unit within 6\" of that model is Afflicted until the start of your next turn."
+          "description": "In your Shooting phase, each time this model makes an attack that destroys an enemy unit, before removing the last model in that unit from play, roll a D6, adding 1 to the result if that unit is Afflicted: on a 5+, each enemy unit within 6\" of that model is Afflicted until the start of your next turn."
         },
         {
           "name": "Deadly Demise D3",
@@ -26420,7 +26420,7 @@
       "factionKeywords": [
         "Chaos Knights"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": false,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -26596,7 +26596,7 @@
       "factionKeywords": [
         "Chaos Knights"
       ],
-      "isCharacter": false,
+      "isCharacter": true,
       "isEpicHero": false,
       "isBattleline": false,
       "isDedicatedTransport": false,
@@ -27493,7 +27493,7 @@
       "abilities": [
         {
           "name": "Shock Charge",
-          "description": "You can target this model with the Tank Shock Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
+          "description": "You can target this model with the Crushing Impact Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
         },
         {
           "name": "Dark Fervour (Aura)",
@@ -27667,7 +27667,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -27677,7 +27677,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -27800,7 +27800,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -27812,7 +27812,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -27968,7 +27968,7 @@
         {
           "name": "➤ Reaper chainsword - strike",
           "range": "Melee",
-          "A": "4",
+          "A": "5",
           "WS": "3+",
           "S": "14",
           "AP": "-4",
@@ -27978,7 +27978,7 @@
         {
           "name": "➤ Reaper chainsword - sweep",
           "range": "Melee",
-          "A": "12",
+          "A": "15",
           "WS": "3+",
           "S": "9",
           "AP": "-3",
@@ -27989,7 +27989,7 @@
       "abilities": [
         {
           "name": "Grav-pinned",
-          "description": "In your Shooting phase, after this model has shot, if an enemy ^^**Infantry^^** unit was hit by one or more of those attacks made with a graviton crusher, until the end of your opponent’s next turn, that enemy unit is grav-pinned. While a unit is grav-pinned, subtract 2 from that unit’s Move characteristic and subtract 2 from Advance and Charge rolls made for that unit."
+          "description": "In your Shooting phase, after this model has shot, if an enemy ^^**INFANTRY**^^ unit was hit by one or more of those attacks made with a graviton crusher, until the end of your opponent’s next turn, that enemy unit is grav-pinned. While a unit is grav-pinned, subtract 2 from that unit’s Move characteristic and subtract 2 from Charge rolls made for that unit."
         },
         {
           "name": "Preysight (Aura)",
@@ -28101,7 +28101,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "4",
+                  "A": "5",
                   "WS": "3+",
                   "S": "14",
                   "AP": "-4",
@@ -28113,7 +28113,7 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "12",
+                  "A": "15",
                   "WS": "3+",
                   "S": "9",
                   "AP": "-3",
@@ -28680,7 +28680,7 @@
           "S": "7",
           "AP": "-1",
           "D": "2",
-          "keywords": "Anti-FLY 2, Twin-linked"
+          "keywords": "anti-fly 2+, twin-linked"
         },
         {
           "name": "Despoiler gatling cannon",
@@ -28904,7 +28904,7 @@
                   "S": "7",
                   "AP": "-1",
                   "D": "2",
-                  "keywords": "Anti-FLY 2, Twin-linked"
+                  "keywords": "anti-fly 2+, twin-linked"
                 },
                 {
                   "name": "Anti",
@@ -30068,7 +30068,7 @@
       "abilities": [
         {
           "name": "Brigand",
-          "description": "Ranged weapons equipped by this model have the [Ignores Cover] ability while targeting enemy units in range of one or more objective markers."
+          "description": "Each time this model makes a ranged attack that targets a unit that is within range of one or more objective markers, that attack has the [IGNORES COVER] ability."
         },
         {
           "name": "Deadly Demise D3",
@@ -30955,7 +30955,7 @@
       "abilities": [
         {
           "name": "Protection Protocols",
-          "description": "You can target this unit with the Heroic Intervention Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
+          "description": "You can target this unit with the Heroic Intervention **stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n\n• That use is -1 CP.\n• That use does not prevent any uses of that **stratagem** on other units this phase."
         },
         {
           "name": "Damaged: 1-5 wounds remaining",
@@ -31630,7 +31630,7 @@
         },
         {
           "name": "Close-range Killers (Aura)",
-          "description": "While a friendly ^^**War Dog^^** model is within 9\" of this model, each time that ^^**War Dog^^** model makes an attack that targets the closest enemy unit, improve the Armour Penetration characteristic of that attack by 1."
+          "description": "While a friendly War Dog model is within 9\" of this model, each time that ^^**WAR DOG**^^ model makes an attack that targets the closest eligible target, improve the Armour Penetration characteristic of that attack by 1."
         },
         {
           "name": "Super-Heavy Walker",
@@ -40241,7 +40241,7 @@
       "abilities": [
         {
           "name": "The Dark Master (Aura)",
-          "description": "The area of the battlefield within 6\" of this model is considered to be within your army’s Shadow of Chaos."
+          "description": "The area of the battlefield within 6\" of this model is within your army’s Shadow of Chaos."
         },
         {
           "name": "Shadow Form",
@@ -42090,7 +42090,7 @@
       "abilities": [
         {
           "name": "Prince of Darkness (Aura)",
-          "description": "While a friendly LEGIONES DAEMONICA unit is within 6\" of this model, models in that unit have the Stealth ability."
+          "description": "While a friendly LEGIONES DAEMONICA unit is within 6\" of this unit, that unit is **shrouded**:\n\n• While a unit is **shrouded**, when an enemy unit is selected to shoot, friendly **shrouded** units more than 12\" from that enemy unit have Stealth until that unit has shot."
         },
         {
           "name": "Unholy Vigour",
@@ -43698,7 +43698,7 @@
         },
         {
           "name": "Altered Reality (Psychic)",
-          "description": "Once per battle round, after a Hit roll, a Wound roll or a saving throw is made for this model, you can change the result of that roll to a 6."
+          "description": "Once per battle round, after a Hit roll, a Wound roll, or a saving throw is made for this model, you can change the result of that roll to an unmodified 6."
         },
         {
           "name": "Deep Strike",
@@ -50237,7 +50237,7 @@
         },
         {
           "name": "Mischief and Confusion",
-          "description": "At the start of your opponent’s Shooting phase, select one enemy unit within 12\" of and visible to this model and roll one D6: on a 2-5, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll; on a 6, that enemy unit is not eligible to shoot this phase"
+          "description": "At the start of your opponent’s Shooting phase, select one enemy unit within 12\" of and visible to this model and roll one D6: on a 2-5, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll; on a 6, that enemy unit is not eligible to shoot this phase."
         },
         {
           "name": "The Shadow of Chaos",
@@ -50518,7 +50518,7 @@
       "abilities": [
         {
           "name": "Tormentbringer (Aura)",
-          "description": "While a friendly **^^Slaanesh Legions Daemonica**^^ unit is within 6\" of this model, melee weapons in that unit have the [^^SUSTAINED HITS 1^^] ability."
+          "description": "While a friendly Slaanesh Legiones Daemonica unit is within 6\" of this model, melee weapons in that unit have the [SUSTAINED HITS 1] ability."
         },
         {
           "name": "Hysterical Frenzy",

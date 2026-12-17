@@ -62,7 +62,7 @@
       "rules": [
         {
           "name": "Killing Blow",
-          "description": "During the first, second and third battle rounds, ranged weapons equipped by **T’AU EMPIRE** models from your army have the **[ASSAULT]** ability. During the first, second and third battle rounds, while a unit is a Guided unit (see For the Greater Good), its ranged weapons have the **[LETHAL HITS]** ability."
+          "description": "During the first, second and third battle rounds, ranged weapons equipped by ^^**T’AU EMPIRE**^^ models from your army have the [ASSAULT] ability. During the first, second and third battle rounds, while a unit is a Guided unit, its ranged weapons have the [LETHAL HITS] ability."
         },
         {
           "name": "Assault",
@@ -141,7 +141,7 @@
       "rules": [
         {
           "name": "Integrated Command Structure",
-          "description": "Friendly KROOT/VESPID STINGWINGS units have the following ability:\n**Harnessed Alien Instincts:** In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is prey-marked: While a unit is prey-marked, that unit has +3\" detection range.\n\nFriendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability:\n**Localised Stealth Projectors (Aura):** When a friendly KROOT/VESPID STINGWINGS unit within 9\" of this unit has shot, those attacks do not prevent that unit from being hidden.\n\nThis detachment has the AUXILIARIES tag and cannot be taken with another AUXILIARIES detachment."
+          "description": "Friendly KROOT/VESPID STINGWINGS units have the following ability:\n**Harnessed Alien Instincts:** In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is **prey-marked**:\n\n• While a unit is **prey-marked**, that unit has +3\" detection range\n\nFriendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability:\n**Localised Stealth Projectors (Aura):** When a friendly ^^**KROOT/VESPID STINGWINGS**^^ unit within 9\" of this unit has shot, those attacks do not prevent that unit from being hidden."
         }
       ]
     },
@@ -194,7 +194,7 @@
       "id": "6588-706c-183-89b6",
       "name": "Exemplar of the Kauyon",
       "pts": 20,
-      "description": "**^^T’au Empire^^** model only (excluding **^^Kroot Shaper^^** models). While the bearer is leading a unit, the Patient Hunter Detachment rule applies to that unit from the second battle round onwards instead of the third.",
+      "description": "^^**T’AU EMPIRE**^^ model only (excluding Kroot Shaper models). While the bearer is leading a unit, the Patient Hunter Detachment rule applies to that unit from the second battle round onwards instead of from the third.",
       "isUpgrade": false,
       "groupId": "fae2-569a-6bec-9167",
       "detachment": "Kauyon",
@@ -203,7 +203,7 @@
         {
           "name": "Exemplar of the Kauyon",
           "type": "ability",
-          "description": "**^^T’au Empire^^** model only (excluding **^^Kroot Shaper^^** models). While the bearer is leading a unit, the Patient Hunter Detachment rule applies to that unit from the second battle round onwards instead of the third."
+          "description": "^^**T’AU EMPIRE**^^ model only (excluding Kroot Shaper models). While the bearer is leading a unit, the Patient Hunter Detachment rule applies to that unit from the second battle round onwards instead of from the third."
         }
       ]
     },
@@ -360,7 +360,7 @@
       "id": "475a-416d-c4ff-9511",
       "name": "Prototype Weapon System",
       "pts": 15,
-      "description": "**^^T’au Empire Battlesuit^^** model only. Each time the bearer is select to shoot, select either the **[LETHAL HITS]** or **[SUSTAINED HITS 1]** ability. Until those attacks are resolved, ranged weapons equipped by the bearer have the select ability.",
+      "description": "T’au Empire Battlesuit model only. Each time the bearer is selected to shoot, select either the [LETHAL HITS] or [SUSTAINED HITS 1] ability. Until those attacks are resolved, ranged weapons equipped by the bearer have the selected ability.",
       "isUpgrade": false,
       "groupId": "fae2-569a-6bec-9167",
       "detachment": "Retaliation Cadre",
@@ -372,7 +372,7 @@
         {
           "name": "Prototype Weapon System",
           "type": "ability",
-          "description": "**^^T’au Empire Battlesuit^^** model only. Each time the bearer is select to shoot, select either the **[LETHAL HITS]** or **[SUSTAINED HITS 1]** ability. Until those attacks are resolved, ranged weapons equipped by the bearer have the select ability."
+          "description": "T’au Empire Battlesuit model only. Each time the bearer is selected to shoot, select either the [LETHAL HITS] or [SUSTAINED HITS 1] ability. Until those attacks are resolved, ranged weapons equipped by the bearer have the selected ability."
         },
         {
           "name": "Sustained Hits",
@@ -433,7 +433,7 @@
       "id": "e72b-61f3-5e33-983f",
       "name": "Nomadic Hunter",
       "pts": 20,
-      "description": "**^^Kroot Trail Shaper^^** model only. While the bearer is leading a unit, add 3\" to the Move characteristic of models in that unit and ranged weapons equipped by the models in that unit have the **[ASSAULT]** ability.",
+      "description": "Kroot Trail Shaper model only. While the bearer is leading a unit, add 3\" to the Move characteristic of models in that unit and ranged weapons equipped by models in that unit have the [ASSAULT] ability.",
       "isUpgrade": false,
       "groupId": "fae2-569a-6bec-9167",
       "detachment": "Kroot Hunting Pack",
@@ -446,7 +446,7 @@
         {
           "name": "Nomadic Hunter",
           "type": "ability",
-          "description": "**^^Kroot Trail Shaper^^** model only. While the bearer is leading a unit, add 3\" to the Move characteristic of models in that unit and ranged weapons equipped by the models in that unit have the **[ASSAULT]** ability."
+          "description": "Kroot Trail Shaper model only. While the bearer is leading a unit, add 3\" to the Move characteristic of models in that unit and ranged weapons equipped by models in that unit have the [ASSAULT] ability."
         }
       ],
       "statModifiers": [
@@ -1632,7 +1632,7 @@
           "name": "Missile pod",
           "range": "30\"",
           "A": "2",
-          "BS": "5+",
+          "BS": "3+",
           "S": "7",
           "AP": "-1",
           "D": "2",
@@ -2169,7 +2169,7 @@
           "name": "Missile pod",
           "range": "30\"",
           "A": "2",
-          "BS": "5+",
+          "BS": "3+",
           "S": "7",
           "AP": "-1",
           "D": "2",
@@ -2979,7 +2979,7 @@
       "abilities": [
         {
           "name": "Coordinated Leadership",
-          "description": "In your Command phase, roll one D6: on a 4+, you gain 1CP."
+          "description": "At the end of your Command phase, roll one D6: on a 4+, you gain 1CP."
         },
         {
           "name": "Leader",
@@ -4018,7 +4018,7 @@
       "abilities": [
         {
           "name": "Suppression Volley",
-          "description": "In your Shooting phase, after this unit has shot, select one enemy INFANTRY unit hit by one or more of those attacks. Until the start of your next turn, while unit is on the battlefield, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+          "description": "In your Shooting phase, after this unit has shot, select one enemy ^^**INFANTRY**^^ unit hit by one or more of those attacks. Until the start of your next turn, while this unit is on the battlefield, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
         },
         {
           "name": "DS8 Support Turret",
@@ -4659,7 +4659,7 @@
       "abilities": [
         {
           "name": "Fieldcraft",
-          "description": "At the end of the your Command phase, if this unit within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn."
+          "description": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Bodyguard",
@@ -9044,7 +9044,7 @@
         },
         {
           "name": "Battlesuit Support System",
-          "description": "The bearer’s unit is eligible to shoot in a turn in which it Fell Back, but when doing so only models equipped with this wargear can make ranged attacks."
+          "description": "The bearer is eligible to shoot in a turn in which it Fell Back."
         },
         {
           "name": "Weapon Support System",
@@ -9761,7 +9761,7 @@
       "abilities": [
         {
           "name": "Velocity Tracker",
-          "description": "Each time this model makes an attack with a ranged weapon that targets a unit that can FLY, you can re-roll the Hit roll."
+          "description": "Each time this model makes a ranged attack that targets a unit that can ^^**FLY**^^, you can re-roll the Hit roll."
         },
         {
           "name": "Damaged: 1-5 Wounds Remaining",
@@ -9773,7 +9773,7 @@
         },
         {
           "name": "Targeting Array",
-          "description": "Each time this model is selected to shoot, you can re-roll one Hit roll or you can re-roll one Wound roll when resolving those attacks."
+          "description": "Each time this unit is selected to shoot, you can re-roll one Hit roll or you can re-roll one Wound roll when resolving those attacks."
         },
         {
           "name": "For The Greater Good",
@@ -9996,7 +9996,7 @@
       "abilities": [
         {
           "name": "Rapid Deployment",
-          "description": "Units can disembark from this TRANSPORT after it has Advanced. Units that do so count as having made a Normal move that phase, and cannot declare a charge in the same turn, but can otherwise act normally in the remainder of the turn."
+          "description": "Units can disembark from this ^^**TRANSPORT**^^ after it has Advanced. Units that do so make a shock disembark move (Core Rules, 18.07) for that disembarkation."
         },
         {
           "name": "Deadly Demise D3",
@@ -10738,7 +10738,7 @@
       "abilities": [
         {
           "name": "Droneport",
-          "description": "Each time this FORTIFICATION is selected to shoot, its drone defenders weapon will target and resolve attacks against every enemy unit that is an eligible target to this FORTIFICATION."
+          "description": "Each time this ^^**FORTIFICATION**^^ is selected to shoot, its drone defender’s weapon will target and resolve attacks against every enemy unit that is an eligible target to this ^^**FORTIFICATION**^^."
         },
         {
           "name": "Deadly Demise D3",
@@ -16100,7 +16100,7 @@
           "name": "Missile pod",
           "range": "30\"",
           "A": "2",
-          "BS": "5+",
+          "BS": "4+",
           "S": "7",
           "AP": "-1",
           "D": "2",
@@ -16564,7 +16564,7 @@
         },
         {
           "name": "Battlesuit Support System",
-          "description": "The unit is eligible to shoot in a turn in which it Fell Back."
+          "description": "This unit is eligible to shoot in a turn in which it Fell Back."
         },
         {
           "name": "Deep Strike",
@@ -17317,7 +17317,7 @@
         },
         {
           "name": "Rites of Feasting",
-          "description": "While this model is leading a unit, models in that unit have the Feel Not Pain 6+ ability. If that unit destroys one or more enemy units in the Fight phase, until the end of the battle, models in that unit have the Feel No Pain 5+ ability instead."
+          "description": "While this model is leading a unit, models in that unit have the Feel No Pain 6+ ability. If that unit destroys one or more enemy units in the Fight phase, until the end of the battle, models in that unit have the Feel No Pain 5+ ability instead."
         },
         {
           "name": "Ritual Butchery",
@@ -17440,7 +17440,7 @@
           "range": "Melee",
           "A": "3",
           "WS": "3+",
-          "S": "4",
+          "S": "5",
           "AP": "0",
           "D": "1",
           "keywords": ""

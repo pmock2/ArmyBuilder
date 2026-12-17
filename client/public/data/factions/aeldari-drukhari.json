@@ -56,17 +56,15 @@
       "rules": [
         {
           "name": "Rain of Cruelty",
-          "description": "Each time a ^^**Drukhari**^^ unit from your army disembarks from a ^^**Transport**^^, until the end of the turn:\nRanged weapons equipped by models in that disembarking units have the ^^**[Ignores Cover]**^^ ability.\nMelee weapons equipped by models in that disembarking unit have the ^^**[Lance]**^^ ability."
+          "description": "Each time a Drukhari unit from your army disembarks from a Transport, until the end of the turn:\n\n• Ranged weapons equipped by models in that disembarking unit have the [ignores cover] ability.\n• Melee weapons equipped by models in that disembarking unit have the [lance] ability."
         }
       ]
     },
     {
       "id": "e688-8140-bc36-3cee",
       "name": "Reaper's Wager",
-      "dpCost": 3,
+      "dpCost": 2,
       "tags": [
-        "PURGE THE FOE",
-        "3DP DETACHMENT",
         "PRIORITY ASSETS"
       ],
       "constraints": {
@@ -78,7 +76,7 @@
       "rules": [
         {
           "name": "Callous Competition",
-          "description": "At the start of the battle, Drukhari units from your army are winning the wager.\nEach time a Drukhari unit from your army destroys an enemy unit, Drukhari units from your army are winning the wager.\nEach time a Harlequins unit from your army destroys an enemy unit, Harlequin units from your army are winning the wager.\nWhile Drukhari units from your army are winning the wager, Harlequin units from your army are losing the wager, and vice versa.\nEach time a Drukhari or Harlequins model from your army makes an attack, if that model’s unit is winning the wager, re-roll a Hit roll of 1. If that model's unit is losing the wager, re‑roll a Hit roll of 1 and re‑roll a Wound roll of 1 instead."
+          "description": "At the start of the battle, Drukhari units from your army are winning the wager.\nEach time a ^^**DRUKHARI**^^ unit from your army destroys an enemy unit, ^^**DRUKHARI**^^ units from your army are winning the wager.\nEach time a Harlequins unit from your army destroys an enemy unit, ^^**HARLEQUIN**^^ units from your army are winning the wager.\nWhile ^^**DRUKHARI**^^ units from your army are winning the wager, ^^**HARLEQUIN**^^ units from your army are losing the wager, and vice versa.\nEach time a ^^**DRUKHARI**^^ or ^^**HARLEQUINS**^^ model from your army makes an attack, if that model’s unit is winning the wager, re-roll a Hit roll of 1. If that model’s unit is losing the wager, re-roll a Hit roll of 1 and re-roll a Wound roll of 1 instead.\nHARLEQUINS\nYou can include Harlequins units in your army (see Codex: Aeldari). The combined points cost of such units depends on your battle size:\n\n• **Incursion:** Up to 500 pts\n• **Strike Force:** Up to 1000 pts\n• **Onslaught:** Up to 1500 pts\n\nNo ^^**HARLEQUINS**^^ models from your army can be your ^^**WARLORD**^^. If you select this Detachment, you cannot use the Corsairs and Travelling Players army rule."
         }
       ]
     },
@@ -118,7 +116,7 @@
       "rules": [
         {
           "name": "Murderous Agenda",
-          "description": "At the start of the first battle round, select one of the Contracts from below, then select one unit from your opponent's army that matches the 'Contract' description in the Contract. Until that Contract is completed, that unit is your Contract unit and ^^**Kabal**^^ and ^^**Blades For Hire**^^ units from your army have the ability stated in that Contract. At the start of your Command phase, if your Contract unit is destroyed, that Contract is completed and you gain 3 Pain tokens.\n\n**Trophy Hunters**\n**Contract:** One ^^**Character**^^ unit.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets the Contract unit, that attack has the ^^**[Precision]**^^ ability.\n\n**Sow Fear and Terror**\n**Contract:** One ^^**Infantry**^^ or ^^**Mounted**^^ unit (excluding units containing only ^^**Character**^^ models). At the start of Your Command phase, this Contract is completed if all non-^^**Character**^^ models in that unit are destroyed.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets an ^^**Infantry**^^ or ^^**Mounted**^^ unit, that attack has the ^^**[Sustained Hits 1]**^^ ability.\n\n**Show of Strength**\n**Contract:** One ^^**Monster**^^ or ^^**Vehicle**^^ unit.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets a ^^**Monster**^^ or ^^**Vehicle**^^ unit, that attack has the ^^**[Lethal Hits]**^^ ability."
+          "description": "At the start of the first battle round, select one of the Contracts below, then select one unit from your opponent’s army that matches the ‘Contract’ description in that Contract. Until that Contract is completed, that unit is your Contract unit and Kabal and Blades for Hire units from your army have the ability stated in that Contract. At the start of your Command phase, if your Contract unit is destroyed, that Contract is completed and you gain 3 Pain tokens.\nTrophy Hunters\n**Contract:** One ^^**CHARACTER**^^ unit.\n**Ability:** Each time a ^^**KABAL**^^ or ^^**BLADES FOR HIRE**^^ model in this unit makes an attack that targets the Contract unit, that attack has the [precision] ability.\nSow Fear and Terror\n**Contract:** One ^^**INFANTRY**^^ or ^^**MOUNTED**^^ unit (excluding units containing only ^^**CHARACTER**^^ models). At the start of your Command phase, this Contract is completed if all non-^^**CHARACTER**^^ models in that unit are destroyed.\n**Ability:** Each time a ^^**KABAL**^^ or ^^**BLADES FOR HIRE**^^ model in this unit makes an attack that targets an ^^**INFANTRY**^^ or ^^**MOUNTED**^^ unit, that attack has the [sustained hits 1] ability.\nShow of Strength\n**Contract:** One ^^**MONSTER**^^ or ^^**VEHICLE**^^ unit.\n**Ability:** Each time a ^^**KABAL**^^ or ^^**BLADES FOR HIRE**^^ model in this unit makes an attack that targets a ^^**MONSTER**^^ or ^^**VEHICLE**^^ unit, that attack has the [lethal hits] ability."
         }
       ]
     },
@@ -160,7 +158,7 @@
       "rules": [
         {
           "name": "Exacting Cruelty",
-          "description": "Friendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE]. If a friendly WYCH CULT unit made a charge move this turn, that unit's melee attacks have +1 S."
+          "description": "• Friendly WYCH CULT units’ melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE].\n• If a friendly ^^**WYCH CULT**^^ unit made a charge move this turn, that unit’s melee attacks have +1 **S**."
         }
       ]
     },
@@ -182,7 +180,7 @@
       "rules": [
         {
           "name": "Contracted Harvest",
-          "description": "Friendly BLADES FOR HIRE/KABAL units' ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE]. If a friendly BLADES FOR HIRE/KABAL unit made a charge move this turn, that unit's melee attacks have +1 S."
+          "description": "• Friendly BLADES FOR HIRE/KABAL units’ ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE].\n• If a friendly ^^**BLADES FOR HIRE/KABAL**^^ unit made a charge move this turn, that unit’s melee attacks have +1 **S**."
         }
       ]
     },
@@ -204,7 +202,7 @@
       "rules": [
         {
           "name": "Darkest Artifice",
-          "description": "Friendly CRONOS/TALOS units have +2 T. If a friendly HAEMONCULUS COVENS unit made a charge move this turn, that unit's melee attacks have +1 S."
+          "description": "• Friendly CRONOS/TALOS units have +2 **T**.\n• If a friendly HAEMONCULUS COVENS unit made a charge move this turn, that unit’s melee attacks have +1 **S**."
         }
       ]
     }
@@ -298,7 +296,7 @@
         {
           "name": "Labyrinthine Cunning",
           "type": "ability",
-          "description": "**^^Archon^^** model only. At the start of your Command phase, if the bearer is on the battlefield, you can do one of the following:\nSpend 1 Pain token and gain 1CP.\nRoll one D6: on a 4+, you gain 1CP."
+          "description": "ARCHON model only.\nThis unit’s ranged attacks have [ASSAULT].\nWhen this unit is selected to make an advance/fall-back move, that advance/fall-back move does not prevent this unit from being:\n- Eligible to shoot.\n- Eligible to declare a charge.\n- Eligible to start an action."
         }
       ]
     },
@@ -857,7 +855,7 @@
         {
           "name": "Periapt of Torments",
           "type": "ability",
-          "description": "**SUCCUBUS** model only. Enemy units cannot target this unit with **snap shooting** attacks."
+          "description": "SUCCUBUS model only. This unit has Scouts 8\"."
         }
       ]
     },
@@ -1107,7 +1105,7 @@
         },
         {
           "name": "Hatred Eternal (Pain)",
-          "description": "In your Shooting or the Fight phase, when you select this model's unit to shoot or fight, you can spend 1 Pain token to Empower that unit. While that unit is Empowered, each time a model in that unit makes an attack, you can re-roll the Hit roll."
+          "description": "In your Shooting phase or the Fight phase, when you select this model’s unit to shoot or fight, you can spend 1 Pain token to Empower that unit. While that unit is Empowered, each time a model in that unit makes an attack, you can re-roll the Hit roll."
         },
         {
           "name": "Power from Pain",
@@ -1979,7 +1977,7 @@
         },
         {
           "name": "Silent Executioner",
-          "description": "Each time this model make an attack that targets a unit that is below its Starting Strength, you can re-roll the Hit roll. If that target is Below Half-Strength, you can re-roll the Wound roll as well."
+          "description": "Each time this model makes an attack that targets a unit that is below its Starting Strength, you can re-roll the Hit roll. If that target is Below Half-strength, you can re-roll the Wound roll as well."
         },
         {
           "name": "Power from Pain",
@@ -2412,7 +2410,7 @@
           "S": "2",
           "AP": "0",
           "D": "1",
-          "keywords": "Anti-Infantry 3+, Assault, Twin Linked"
+          "keywords": "anti-infantry 3+, assault, twin-linked"
         },
         {
           "name": "Splinter Pistol",
@@ -3105,7 +3103,7 @@
       "abilities": [
         {
           "name": "Cruel Enforcers",
-          "description": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under you control, until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase."
+          "description": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Sadistic Raiders (Pain)",
@@ -3904,11 +3902,11 @@
       "abilities": [
         {
           "name": "Splinter Racks (Pain)",
-          "description": "In your Shooting phase, when you select this model to shoot, you can spend 1 Pain token to Empower this model. While Empowered, if one or more units are embarked within this model, each time this model makes an attack with a ranged weapon that has the ^^**Anti**^^ ability, you can re-roll the Hit roll."
+          "description": "In your Shooting phase, when you select this model to shoot, you can spend 1 Pain token to Empower this model. While Empowered, if one or more units are embarked within this model, each time this model makes an attack with a ranged weapon that has the [ANTI] ability, you can re-roll the Hit roll."
         },
         {
           "name": "Vanguard of the Dark City",
-          "description": "At the start of your Command phase, select one of the abilities in the Vanguard of the Dark City section for this model. Until the start of your next Command phase, this model has that ability."
+          "description": "At the start of your Command phase, select one of the abilities in the Vanguard of the Dark City section (see above) for this model. Until the start of your next Command phase, this model has that ability."
         },
         {
           "name": "Deadly Demise D3",
@@ -4303,7 +4301,7 @@
           "S": "2",
           "AP": "0",
           "D": "1",
-          "keywords": "Anti-Infantry 3+, Assault, Rapid Fire 2, Twin Linked"
+          "keywords": "anti-infantry 3+, assault, rapid fire 2, twin-linked"
         }
       ],
       "meleeWeapons": [
@@ -4446,7 +4444,7 @@
                   "S": "2",
                   "AP": "0",
                   "D": "1",
-                  "keywords": "Anti-Infantry 3+, Assault, Rapid Fire 2, Twin Linked"
+                  "keywords": "anti-infantry 3+, assault, rapid fire 2, twin-linked"
                 },
                 {
                   "name": "Rapid Fire",
@@ -4619,7 +4617,7 @@
       "abilities": [
         {
           "name": "Eviscerating Fly-by",
-          "description": "Each time this unit ends a Normal or Advance move, you can select one enemy unit (excluding ^^**Monster **^^and ^^**Vehicle**^^ units) that it moved over during that move, then roll one D6 for each model in this unit: for each 4+, that enemy unit suffers 1 mortal wound."
+          "description": "Each time this unit ends a Normal or Advance move, you can select one enemy unit (excluding ^^**MONSTERS**^^ and ^^**VEHICLES**^^) that it moved over during that move, then roll one D6 for each model in this unit: for each 4+, that enemy unit suffers 1 mortal wound."
         },
         {
           "name": "Matchless Swiftness (Pain)",
@@ -5196,11 +5194,11 @@
       "abilities": [
         {
           "name": "Airborne Evasion",
-          "description": "In your Shooting phase, after this unit has shot, if it is not within Engagement Range of any enemy units, it can make a Normal move of up to 6\". If it does, until the end of the turn, this unit is not eligible to declare a charge."
+          "description": "In your Shooting phase, after this unit has shot, if it is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\". If it does, until the end of the turn, this unit is not eligible to declare a charge."
         },
         {
           "name": "Winged Strike (Pain)",
-          "description": "In your Shooting phase, when you select this unit to shoot, you can spend 1 Pain token to Empower this unit. While Empowered, each time a model in this unit makes a range attack, you can re-roll the Hit roll."
+          "description": "In your Shooting phase, when you select this unit to shoot, you can spend 1 Pain token to Empower this unit. While Empowered, each time a model in this unit makes a ranged attack, you can re-roll the Hit roll."
         },
         {
           "name": "Deep Strike",
@@ -6362,7 +6360,7 @@
           "S": "2",
           "AP": "0",
           "D": "1",
-          "keywords": "Anti-Infantry 3+, Assault, Rapid Fire 2, Twin Linked"
+          "keywords": "anti-infantry 3+, assault, rapid fire 2, twin-linked"
         }
       ],
       "meleeWeapons": [
@@ -6384,7 +6382,7 @@
         },
         {
           "name": "Rapid Deployment (Pain)",
-          "description": "In your Movement phase, when you select this model to Advance, you can spend 1 Pain token to Empower this model. While Empowered, units can disembark from this model after it has Advanced. Units that do so count as having made a Normal move that phase, and cannot declare a charge in the same turn, but can otherwise act normally in the remainder of the turn."
+          "description": "In your Movement phase, when you select this model to Advance, you can spend 1 Pain token to Empower this model. While Empowered, units can disembark from this model after it has Advanced. Units that do so make a shock disembark move (Core Rules, 18.07) for that disembarkation."
         },
         {
           "name": "Deadly Demise 1",
@@ -6463,7 +6461,7 @@
                   "S": "2",
                   "AP": "0",
                   "D": "1",
-                  "keywords": "Anti-Infantry 3+, Assault, Rapid Fire 2, Twin Linked"
+                  "keywords": "anti-infantry 3+, assault, rapid fire 2, twin-linked"
                 },
                 {
                   "name": "Anti",
@@ -6576,7 +6574,7 @@
           "A": "D6",
           "BS": "3+",
           "S": "7",
-          "AP": "-2",
+          "AP": "-1",
           "D": "1",
           "keywords": "Blast"
         },
@@ -6620,7 +6618,7 @@
         },
         {
           "name": "Void Mine",
-          "description": "At the end of your opponent’s Fight phase, select one **visible** enemy model (excluding **Lone Operative** units) within 24\" of this unit, and roll one D6 for each enemy unit within D6\" of that model:\n- For each 4+, that enemy unit suffers D6 **mortal wounds**."
+          "description": "At the end of your opponent’s Fight phase, select one visible enemy model (excluding Lone Operative units) within 24\" of this unit, and roll one D6 for each enemy unit within D6\" of that model: For each 4+, that unit suffers D6 mortal wounds."
         },
         {
           "name": "Nowhere to Hide (Pain)",
@@ -6676,7 +6674,7 @@
                   "A": "D6",
                   "BS": "3+",
                   "S": "7",
-                  "AP": "-2",
+                  "AP": "-1",
                   "D": "1",
                   "keywords": "Blast"
                 },
@@ -6902,7 +6900,7 @@
       "abilities": [
         {
           "name": "Torturer’s Craft",
-          "description": "In your Shooting phase and the Fight phase, after this unit has shot or fought, select one enemy unit (excluding ^^**Vehicles**^^) hit by one or more of those attacks. That units must take a Battle-shock test."
+          "description": "In your Shooting phase and the Fight phase, after this unit has shot or fought, select one enemy unit (excluding ^^**VEHICLES**^^) hit by one or more of those attacks. That unit must take a Battle-shock test."
         },
         {
           "name": "Experimental Enhancements (Pain)",
@@ -7247,7 +7245,7 @@
       "abilities": [
         {
           "name": "No Escape",
-          "description": "Each time an enemy unit (excluding ^^**Monsters**^^ and ^^**Vehicles**^^) within Engagement Range of one or more units from your army with this ability Falls Back, all models in that enemy unit must take Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests."
+          "description": "Each time an enemy unit (excluding ^^**MONSTERS**^^ and ^^**VEHICLES**^^) within Engagement Range of one or more units from your army with this ability Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests."
         },
         {
           "name": "Acrobatic Gladiators (Pain)",
@@ -12406,7 +12404,7 @@
         },
         {
           "name": "Precognisant",
-          "description": "If you army includes this model, after both players have deployed their armies, select up to three ^^**Drukhari**^^ units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
+          "description": "If your army includes this model, after both players have deployed their armies, select up to three Drukhari units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
         },
         {
           "name": "Mind Like a Steel Trap",
@@ -16558,13 +16556,13 @@
       "canLead": [
         "- **^^Dire Avengers"
       ],
-      "baseCost": 135,
+      "baseCost": 125,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 135
+          "cost": 125
         }
       ],
       "stats": {
@@ -17516,7 +17514,7 @@
         },
         {
           "name": "Indomitable Strength of Will",
-          "description": "While this model is leading a unit, each time you spend a Battle Focus token to enable that unit to perform an Agile Manoeuvre, roll one D6: on a 3+ you gain 1 Battle Focus token."
+          "description": "While this model is leading a unit, each time you spend a Battle Focus token to enable that unit to perform an Agile Manoeuvre, roll one D6: on a 3+, you gain 1 Battle Focus token."
         },
         {
           "name": "Leader",
@@ -18025,11 +18023,11 @@
         },
         {
           "name": "Cry of the Wind",
-          "description": "Each time this model is set-up on the battlefield, until the end of the turn, each time this model makes a ranged attack, a successful unmodified Hit roll scores a Critical Hit."
+          "description": "Each time this model is set up on the battlefield, until the end of the turn, each time this model makes a ranged attack, a successful unmodified Hit roll scores a Critical Hit."
         },
         {
           "name": "Cloudstrider",
-          "description": "While this model is leading a unit, at the end of your opponent’s turn, if that unit is not within Engagement Range of one or more enemy units, you can remove it from the battlefield and place it into Strategic Reserves. In addition, while this model is leading a unit, when that unit is set up on the battlefield using the Deep Strike ability, in your Movement phase, it can use this ability. If it does, that unit can be set up anywhere on the battlefield that is more than 6\" horizontally away from all enemy models, but until the end of the turn, it is not eligible to declare a charge."
+          "description": "While this model is leading a unit, at the end of your opponent’s turn, if that unit is not within Engagement Range of one or more enemy units, you can remove it from the battlefield and place it into Strategic Reserves. In addition, while this model is leading a unit, when that unit is set up on the battlefield using the Deep Strike ability, in your movement phase, it can use this ability. If it does, that unit can be set up anywhere on the battlefield that is more than 6\" horizontally away from all enemy models, but until the end of the turn, it is not eligible to declare a charge.’"
         },
         {
           "name": "Deep Strike",
@@ -18096,13 +18094,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 160,
+      "baseCost": 145,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 160
+          "cost": 145
         }
       ],
       "stats": {
@@ -19021,13 +19019,13 @@
         "If this model is not already attached to a unit",
         "even if one **WARLOCKS** unit has already been attached to it"
       ],
-      "baseCost": 120,
+      "baseCost": 110,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 120
+          "cost": 110
         }
       ],
       "stats": {
@@ -19082,7 +19080,7 @@
         },
         {
           "name": "Doom (Psychic)",
-          "description": "At the end of your Movement phase, select one enemy unit within 18\" of and visible to this model. Until the start of your next Command phase, each time a friendly ^^Aeldari^^ model makes an attack that targets that enemy unit, add 1 to the Wound roll"
+          "description": "At the end of your Movement phase, select one enemy unit within 18\" of and visible to this model. Until the start of your next Command phase, each time a friendly ^^**AELDARI**^^ model makes an attack that targets that enemy unit, add 1 to the Wound roll."
         },
         {
           "name": "Leader",
@@ -19252,7 +19250,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         }
       ],
       "meleeWeapons": [
@@ -19274,7 +19272,7 @@
         },
         {
           "name": "Fire Support",
-          "description": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks. Until the end of the turn, each time a friendly model that disembarked from this Transport this turn makes an attack that targets that enemy unit, you can re-roll the Wound roll"
+          "description": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks. Until the end of the turn, each time a friendly model that disembarked from this ^^**TRANSPORT**^^ this turn makes an attack that targets that enemy unit, you can re-roll the Wound roll."
         },
         {
           "name": "Deadly Demise D3",
@@ -19316,7 +19314,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Assault",
@@ -19580,7 +19578,7 @@
           "name": "Shuriken Pistol",
           "range": "12\"",
           "A": "1",
-          "BS": "3+",
+          "BS": "2+",
           "S": "4",
           "AP": "-1",
           "D": "1",
@@ -19622,7 +19620,7 @@
       "abilities": [
         {
           "name": "Branching Fates (Psychic)",
-          "description": "While this model is leading a unit, once per phase you can change the result of one Hit roll, one Wound roll, or one Damage roll made for a model in that unit (excluding ^^Support Weapon^^ models) to an unmodified 6."
+          "description": "While this model is leading a unit, once per phase, you can change the result of one Hit roll, one Wound roll or one Damage roll made for a model in that unit (excluding Support Weapon models) to an unmodified 6."
         },
         {
           "name": "Guide (Psychic)",
@@ -19835,7 +19833,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         },
         {
           "name": "Singing Spear",
@@ -19873,7 +19871,7 @@
       "abilities": [
         {
           "name": "Branching Fates (Psychic)",
-          "description": "While this model is leading a unit, once per phase you can change the result of one Hit roll, one Wound roll, or one Damage roll made for a model in that unit to an unmodified 6."
+          "description": "While this model is leading a unit, once per phase, you can change the result of one Hit roll, one Wound roll or one Damage roll made for a model in that unit to an unmodified 6."
         },
         {
           "name": "Misfortune (Psychic)",
@@ -20390,13 +20388,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 150,
+      "baseCost": 140,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 150
+          "cost": 140
         }
       ],
       "stats": {
@@ -20439,7 +20437,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         },
         {
           "name": "Shuriken Cannon",
@@ -20509,7 +20507,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Assault",
@@ -20672,7 +20670,7 @@
         },
         {
           "name": "Unquenchable Resolve",
-          "description": "The first time this model is destroyed, at the end of the phase, roll one D6. On a 2+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one or more enemy units, with its full wounds remaining."
+          "description": "The first time this model is destroyed, at the end of the phase, roll one D6: on a 2+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one or more enemy units, with its full wounds remaining."
         },
         {
           "name": "Leader",
@@ -21064,13 +21062,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 155,
+      "baseCost": 140,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 155
+          "cost": 140
         }
       ],
       "stats": {
@@ -21271,7 +21269,7 @@
       "abilities": [
         {
           "name": "Acrobatic",
-          "description": "This unit is eligible to declare a charge in a turn in which it Advanced or Fell Back"
+          "description": "This unit is eligible to declare a charge in a turn in which it Advanced or Fell Back."
         },
         {
           "name": "Battle Focus",
@@ -21969,13 +21967,13 @@
       "canLead": [
         "Dark Reapers"
       ],
-      "baseCost": 100,
+      "baseCost": 90,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 100
+          "cost": 90
         }
       ],
       "stats": {
@@ -22080,13 +22078,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 165,
+      "baseCost": 155,
       "minModels": 1,
       "maxModels": 1,
       "costTiers": [
         {
           "models": 1,
-          "cost": 165
+          "cost": 155
         }
       ],
       "stats": {
@@ -22109,7 +22107,7 @@
           "S": "7",
           "AP": "-1",
           "D": "2",
-          "keywords": "Blast, Indirect Fire, Twin Linked"
+          "keywords": "blast, indirect fire, twin-linked"
         },
         {
           "name": "Twin Shuriken Catapult",
@@ -22119,7 +22117,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         },
         {
           "name": "Shuriken Cannon",
@@ -22189,7 +22187,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Assault",
@@ -22468,7 +22466,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         },
         {
           "name": "Laser Lance",
@@ -22729,7 +22727,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Assault",
@@ -22821,13 +22819,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 90,
+      "baseCost": 85,
       "minModels": 3,
       "maxModels": 6,
       "costTiers": [
         {
           "models": 3,
-          "cost": 90
+          "cost": 85
         },
         {
           "models": 6,
@@ -23450,17 +23448,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 75,
+      "baseCost": 70,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 75
+          "cost": 70
         },
         {
           "models": 10,
-          "cost": 145
+          "cost": 130
         }
       ],
       "stats": {
@@ -23887,7 +23885,7 @@
         },
         {
           "name": "Support Weapon",
-          "description": "Each time an attack targets this model's unit, it that unit contains one or more other models, until that attack is resolved, this model has a Toughness characteristic of 3."
+          "description": "Each time an attack targets this model’s unit, if that unit contains one or more other models, until that attack is resolved, this model has a Toughness characteristic of 3."
         }
       ],
       "transportCapacity": null,
@@ -23958,13 +23956,13 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 95,
+      "baseCost": 90,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 95
+          "cost": 90
         },
         {
           "models": 10,
@@ -24072,7 +24070,7 @@
       "abilities": [
         {
           "name": "Grenade Pack Flyover",
-          "description": "Once per turn, in your Movement phase, when this unit is set-up on the battlefield or ends a Normal, Advance or Fall Back move, it can use this ability. If it does, select one enemy unit within 8\" of and visible to this unit and roll one D6 for each ^^Swooping Hawks^^ model in this unit. For each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds). Each time this unit uses this ability , until the end of the turn, you cannot target this unit with the Grenades Stratagem."
+          "description": "Once per turn, in your Movement phase, when this unit is set up on the battlefield or ends a Normal, Advance or Fall Back move, it can use this ability. If it does, select one enemy unit within 8\" of and visible to this unit and roll one D6 for each Swooping Hawks model in this unit: for each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds). Each time this unit uses this ability, until the end of the turn, you cannot target this unit with the Explosives Stratagem."
         },
         {
           "name": "Deep Strike",
@@ -24370,7 +24368,7 @@
       "abilities": [
         {
           "name": "Way of the Blade",
-          "description": "While this model is leading a unit, models in that unit have the Fights First ability."
+          "description": "While this model is leadings unit, models in that unit have the Fights First ability."
         },
         {
           "name": "Yvraine's Champion",
@@ -24517,7 +24515,7 @@
         },
         {
           "name": "Ethereal Form",
-          "description": "Each time this model destroys an enemy unit it regains up to D3 lost wounds."
+          "description": "Each time this model destroys an enemy unit, it regains up to D3 lost wounds."
         },
         {
           "name": "Avatar of the Whispering God",
@@ -24684,7 +24682,7 @@
         },
         {
           "name": "Runes of Fortune (Psychic)",
-          "description": "Each time an enemy unit declares a charge, if one or more units with this ability are selected as a target of that charge, subtract 2 from the Charge roll."
+          "description": "Each time an enemy unit declares a charge, if one or more units with this ability are selected as a target of that charge, subtract 1 from the Charge roll."
         },
         {
           "name": "Psychic Communion (Psychic)",
@@ -24925,7 +24923,7 @@
         },
         {
           "name": "Psychic Communion (Psychic)",
-          "description": "Each time this unit is selected to shoot, for each ^^Warlock^^ model in this unit, until the end of the phase, add 1 to the Attacks and Strength characteristics of that model's Destructor weapon for each other friendly ^^Aeldari Psyker^^ model within 6\" of this model (to a maximum of +2)."
+          "description": "Each time this unit is selected to shoot, for each Warlock model in this unit, until the end of the phase, add 1 to the Attacks and Strength characteristics of that model’s Destructor weapon for each other friendly Aeldari Psyker model within 6\" of that model (to a maximum of +2)."
         },
         {
           "name": "Support",
@@ -25138,17 +25136,17 @@
       "isLeader": false,
       "isSupport": false,
       "canLead": [],
-      "baseCost": 105,
+      "baseCost": 100,
       "minModels": 5,
       "maxModels": 10,
       "costTiers": [
         {
           "models": 5,
-          "cost": 105
+          "cost": 100
         },
         {
           "models": 10,
-          "cost": 200
+          "cost": 190
         }
       ],
       "stats": {
@@ -25550,7 +25548,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         },
         {
           "name": "Shuriken Cannon",
@@ -25680,7 +25678,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Assault",
@@ -26289,22 +26287,22 @@
         {
           "name": "Heavy Wraithcannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "3+",
           "S": "20",
           "AP": "-4",
-          "D": "2D6",
+          "D": "D6+4",
           "keywords": "Devastating Wounds"
         },
         {
           "name": "Suncannon",
           "range": "48\"",
-          "A": "D6+4",
+          "A": "8",
           "BS": "3+",
           "S": "10",
           "AP": "-3",
           "D": "3",
-          "keywords": "Blast"
+          "keywords": "blast 2"
         },
         {
           "name": "Scatter Laser",
@@ -26356,7 +26354,7 @@
         },
         {
           "name": "Titanic Strides",
-          "description": "Each time this model makes a Normal, Advance or Fall Back move, it can move through models (excluding Titanic models) and sections of terrain features that are 4\" or less in height. When doing so:\nIt can move within Engagement Range of enemy models, but cannot end that move within Engagement Range of them.\nIt can also move through sections of terrain features that are more than 4\" in height, but if it does, after it has moved, roll one D6: on a 1, this model is battle-shocked."
+          "description": "Each time this model makes a Normal, Advance or Fall Back move, it can move through models (excluding ^^**TITANIC**^^ models) and sections of terrain features that are 4\" or less in height. When doing so:\n\n• It can move within Engagement Range of enemy models, but cannot end that move within Engagement Range of them.\n• It can also move through sections of terrain features that are more than 4\" in height, but if it does, after it has moved, roll one D6: on a 1, this model is Battle-shocked."
         },
         {
           "name": "Point-blank Devastation",
@@ -26397,11 +26395,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "3+",
                   "S": "20",
                   "AP": "-4",
-                  "D": "2D6",
+                  "D": "D6+4",
                   "keywords": "Devastating Wounds"
                 },
                 {
@@ -26454,12 +26452,12 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "48\"",
-                  "A": "D6+4",
+                  "A": "8",
                   "BS": "3+",
                   "S": "10",
                   "AP": "-3",
                   "D": "3",
-                  "keywords": "Blast"
+                  "keywords": "blast 2"
                 },
                 {
                   "name": "Blast",
@@ -26478,11 +26476,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "3+",
                   "S": "20",
                   "AP": "-4",
-                  "D": "2D6",
+                  "D": "D6+4",
                   "keywords": "Devastating Wounds"
                 },
                 {
@@ -26765,7 +26763,7 @@
       "abilities": [
         {
           "name": "Fated Hero",
-          "description": "At the start of the battle, select one of the following keywords: Infantry, Monster, Mounted, Vehicle. Each time this model makes an attack that targets a unit with the selected keyword, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
+          "description": "At the start of the battle, select one of the following keywords: ^^**INFANTRY**^^; ^^**MONSTER**^^; ^^**MOUNTED**^^; ^^**VEHICLE**^^. Each time this model makes an attack that targets a unit with the selected keyword, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
         },
         {
           "name": "Psychic Guidance",
@@ -27297,7 +27295,7 @@
       "abilities": [
         {
           "name": "Herald of Ynnead",
-          "description": "At the start of the Fight phase, select one enemy unit within Engagement Range of this model. Until the end of the phase, each time a friendly **AELDARI** model makes an attack that targets that unit, you can re‑roll a Wound roll of 1."
+          "description": "At the start of the Fight phase, select one enemy unit within Engagement Range of this model. Until the end of the phase, each time a friendly ^^**AELDARI**^^ model makes an attack that targets that unit, that model’s attacks can:\n\n• Re‑roll hit rolls of 1.\n• Re‑roll wound rolls of 1."
         },
         {
           "name": "Word of the Phoenix (Psychic)",
@@ -27419,7 +27417,7 @@
       "abilities": [
         {
           "name": "Malevolent Souls",
-          "description": "Each time a model in this unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 3+, do not remove it from play; that destroyed model can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
+          "description": "Each time a model in this unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 3+, do not remove it from play; that destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
         },
         {
           "name": "Psychic Guidance",
@@ -32233,7 +32231,7 @@
           "S": "4",
           "AP": "-1",
           "D": "1",
-          "keywords": "Assault, Twin Linked"
+          "keywords": "assault, twin-linked"
         },
         {
           "name": "Shuriken Pistol",
@@ -32291,7 +32289,7 @@
       "abilities": [
         {
           "name": "Psychic Communion (Psychic)",
-          "description": "Each time this unit is selected to shoot, for each ^^Warlock^^ model in this unit, until the end of the phase, add 1 to the Attacks and Strength characteristics of that model's Destructor weapon for each other friendly ^^Aeldari Psyker^^ model within 6\" of this model (to a maximum of +2)."
+          "description": "Each time this unit is selected to shoot, for each Warlock model in this unit, until the end of the phase, add 1 to the Attacks and Strength characteristics of that model’s Destructor weapon for each other friendly Aeldari Psyker model within 6\" of that model (to a maximum of +2)."
         },
         {
           "name": "Support",
@@ -32331,7 +32329,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Assault",
@@ -32438,7 +32436,7 @@
                   "S": "4",
                   "AP": "-1",
                   "D": "1",
-                  "keywords": "Assault, Twin Linked"
+                  "keywords": "assault, twin-linked"
                 },
                 {
                   "name": "Twin-linked",
@@ -32991,7 +32989,7 @@
         },
         {
           "name": "Crystalline Targeting",
-          "description": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, each time a friendly ^^Aeldari^^ unit makes an attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. Each unit can only be selected for that ability once per turn."
+          "description": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, each time a friendly ^^**AELDARI**^^ unit makes an attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. Each unit can only be selected for this ability once per turn."
         }
       ],
       "transportCapacity": null,
@@ -33234,7 +33232,7 @@
       "abilities": [
         {
           "name": "Monofilament Snare",
-          "description": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks made with its Shadow Weaver. Until the start of your next turn, that enemy unit it snared. While a unit is snared, each time that unit makes a Normal, Advance or Fall Back move, roll one D6 for each model in that unit: for each 1, that unit suffers 1 mortal wound."
+          "description": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks made with its shadow weaver. Until the start of your next turn, that enemy unit is snared. While a unit is snared, each time that unit makes a Normal, Advance or Fall Back move, roll one D6 for each model in that unit: for each 1, that unit suffers 1 mortal wound."
         },
         {
           "name": "Support Artillery",
@@ -33242,7 +33240,7 @@
         },
         {
           "name": "Support Weapon",
-          "description": "Each time an attack targets this model's unit, it that unit contains one or more other models, until that attack is resolved, this model has a Toughness characteristic of 3."
+          "description": "Each time an attack targets this model’s unit, if that unit contains one or more other models, until that attack is resolved, this model has a Toughness characteristic of 3."
         }
       ],
       "transportCapacity": null,
@@ -33367,7 +33365,7 @@
         },
         {
           "name": "Support Weapon",
-          "description": "Each time an attack targets this model's unit, it that unit contains one or more other models, until that attack is resolved, this model has a Toughness characteristic of 3."
+          "description": "Each time an attack targets this model’s unit, if that unit contains one or more other models, until that attack is resolved, this model has a Toughness characteristic of 3."
         }
       ],
       "transportCapacity": null,
@@ -33450,7 +33448,7 @@
       "rangedWeapons": [
         {
           "name": "Bright Lance",
-          "range": "48\"",
+          "range": "36\"",
           "A": "1",
           "BS": "3+",
           "S": "12",
@@ -33524,7 +33522,7 @@
       "abilities": [
         {
           "name": "Harassment Fire",
-          "description": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+          "description": "In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability. If you do:\n\n• This unit can make a normal move of up to D6\".\n• This unit is not eligible to declare a charge until the end of the turn."
         },
         {
           "name": "Battle Focus",
@@ -33556,7 +33554,7 @@
                   "name": "Bright Lance",
                   "type": "ranged",
                   "count": 1,
-                  "range": "48\"",
+                  "range": "36\"",
                   "A": "1",
                   "BS": "3+",
                   "S": "12",
@@ -33758,11 +33756,11 @@
         {
           "name": "Heavy Wraithcannon",
           "range": "36\"",
-          "A": "D3",
+          "A": "2",
           "BS": "3+",
           "S": "20",
           "AP": "-4",
-          "D": "2D6",
+          "D": "D6+4",
           "keywords": "Devastating Wounds"
         },
         {
@@ -33862,11 +33860,11 @@
                   "type": "ranged",
                   "count": 1,
                   "range": "36\"",
-                  "A": "D3",
+                  "A": "2",
                   "BS": "3+",
                   "S": "20",
                   "AP": "-4",
-                  "D": "2D6",
+                  "D": "D6+4",
                   "keywords": "Devastating Wounds"
                 },
                 {
@@ -34090,7 +34088,7 @@
       "abilities": [
         {
           "name": "Empowered by Death",
-          "description": "At the start of the Fight phase, if this model's unit is below its Starting Strength, models in that unit have the Fights First ability."
+          "description": "At the start of the Fight phase, if this model’s unit is below its Starting Strength, until the end of the phase, models in that unit have the Fights First ability."
         },
         {
           "name": "Storm of Blades",
@@ -34312,7 +34310,7 @@
           "name": "Splinter Pistol",
           "range": "12\"",
           "A": "1",
-          "BS": "2+",
+          "BS": "3+",
           "S": "2",
           "AP": "0",
           "D": "1",
@@ -34344,7 +34342,7 @@
       "abilities": [
         {
           "name": "Sadistic Raiders",
-          "description": "At the end of your Command phase, if you control an objective marker that this unit (or a Transport it is embarked within) is within range of, that objective marker remains under your control until your opponent's Level of Control  over that objective marker is greater than yours at the end of any phase."
+          "description": "At the end of your Command phase, if you control an objective marker that this unit (or a Transport it is embarked within) is within range of, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Disparate Paths",
@@ -34642,7 +34640,7 @@
                   "count": 1,
                   "range": "12\"",
                   "A": "1",
-                  "BS": "2+",
+                  "BS": "3+",
                   "S": "2",
                   "AP": "0",
                   "D": "1",
@@ -34827,7 +34825,7 @@
           "A": "1",
           "BS": "3+",
           "S": "8",
-          "AP": "-3",
+          "AP": "-4",
           "D": "D3",
           "keywords": "Pistol"
         }
@@ -34921,7 +34919,7 @@
                   "A": "1",
                   "BS": "3+",
                   "S": "8",
-                  "AP": "-3",
+                  "AP": "-4",
                   "D": "D3",
                   "keywords": "Pistol"
                 },
@@ -35024,7 +35022,7 @@
           "range": "Melee",
           "A": "3",
           "WS": "3+",
-          "S": "4",
+          "S": "5",
           "AP": "-2",
           "D": "2",
           "keywords": ""
@@ -35035,16 +35033,16 @@
           "A": "6",
           "WS": "3+",
           "S": "4",
-          "AP": "-1",
+          "AP": "-2",
           "D": "1",
           "keywords": "Twin-Linked"
         },
         {
           "name": "➤ Demiklaives - Single Blade",
           "range": "Melee",
-          "A": "3",
+          "A": "4",
           "WS": "3+",
-          "S": "4",
+          "S": "5",
           "AP": "-2",
           "D": "2",
           "keywords": ""
@@ -35053,7 +35051,7 @@
       "abilities": [
         {
           "name": "Tormentors",
-          "description": "At the start of the Fight phase, each enemy unit within Engagement Range of one or more units with this ability must take a Battle-shock test."
+          "description": "At the start of the Fight phase, each enemy unit within Engagement Range of one or more units from your army with this ability must take a Battle-shock test."
         },
         {
           "name": "Battle Focus",
@@ -35089,7 +35087,7 @@
                   "A": "6",
                   "WS": "3+",
                   "S": "4",
-                  "AP": "-1",
+                  "AP": "-2",
                   "D": "1",
                   "keywords": "Twin-Linked"
                 },
@@ -35098,9 +35096,9 @@
                   "type": "melee",
                   "count": 1,
                   "range": "Melee",
-                  "A": "3",
+                  "A": "4",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "-2",
                   "D": "2",
                   "keywords": ""
@@ -35124,7 +35122,7 @@
                   "range": "Melee",
                   "A": "3",
                   "WS": "3+",
-                  "S": "4",
+                  "S": "5",
                   "AP": "-2",
                   "D": "2",
                   "keywords": ""
@@ -35272,7 +35270,7 @@
       "abilities": [
         {
           "name": "Eviscerating Fly-by",
-          "description": "Each time this unit ends a Normal move, you can select one enemy unit (excluding Monster and Vehicle units) that it moved over during that move. If you do, roll one D6 for each model in this unit: for each 4+, that enemy unit suffers 1 mortal wound."
+          "description": "Each time this unit ends a Normal move, you can select one enemy unit (excluding ^^**MONSTERS**^^ and ^^**VEHICLES**^^) that it moved over during that move. If you do, roll one D6 for each model in this unit: for each 4+, that enemy unit suffers 1 mortal wound."
         },
         {
           "name": "Disparate Paths",
@@ -35977,7 +35975,7 @@
           "S": "2",
           "AP": "0",
           "D": "1",
-          "keywords": "Anti-Infantry 3+, Assault, Rapid Fire 1, Twin Linked"
+          "keywords": "anti-infantry 3+, assault, rapid fire 1, twin-linked"
         }
       ],
       "meleeWeapons": [
@@ -36078,7 +36076,7 @@
                   "S": "2",
                   "AP": "0",
                   "D": "1",
-                  "keywords": "Anti-Infantry 3+, Assault, Rapid Fire 1, Twin Linked"
+                  "keywords": "anti-infantry 3+, assault, rapid fire 1, twin-linked"
                 },
                 {
                   "name": "Anti",
@@ -39634,7 +39632,7 @@
           "S": "3",
           "AP": "-1",
           "D": "2",
-          "keywords": "ANTI-non‑MONSTER/VEHICLE 2+, PSYCHIC"
+          "keywords": "ANTI-non-MONSTER/VEHICLE 2+, PSYCHIC"
         },
         {
           "name": "Drakesteed Fangs and Talons",
