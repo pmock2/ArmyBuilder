@@ -685,14 +685,37 @@ export function getUnitTotalPts(unit: SelectedUnit, allUnits?: SelectedUnit[]): 
   return Number(unit.cost || 0) + getUnitWargearPts(unit) + Number(unit.enhancement?.pts || 0) + dupPenalty;
 }
 
+export function hasHoundpackLance(detachments?: SelectedDetachment[]): boolean {
+  return (detachments || []).some((det) => normalizeDetachmentName(det.name) === 'houndpack lance');
+}
+
+export function isUnitEffectivelyCharacter(
+  unitOrDatasheet: Datasheet | SelectedUnit,
+  activeDetachments?: SelectedDetachment[]
+): boolean {
+  if ('datasheet' in unitOrDatasheet) {
+    if (unitOrDatasheet.isCharacter || unitOrDatasheet.datasheet?.isCharacter) return true;
+    if (
+      unitOrDatasheet.isHoundpackCharacter &&
+      isWarDogUnit(unitOrDatasheet) &&
+      hasHoundpackLance(activeDetachments)
+    ) {
+      return true;
+    }
+    return false;
+  }
+  return Boolean(unitOrDatasheet.isCharacter);
+}
+
 export function unitMatchesEnhancementKeyword(
   d: Datasheet,
   keyword: string,
-  context?: UnitContext
+  context?: UnitContext,
+  isHoundpackChar = false
 ): boolean {
   const kwNorm = keyword.trim().toLowerCase();
   if (!kwNorm) return true;
-  if (kwNorm === 'character' && (d.isCharacter || d.hasCharacterModel)) return true;
+  if (kwNorm === 'character' && (d.isCharacter || d.hasCharacterModel || isHoundpackChar)) return true;
   if (kwNorm === 'epic hero' && d.isEpicHero) return true;
   if (kwNorm === 'battleline' && isUnitEffectivelyBattleline(d, context)) return true;
   if (kwNorm === 'dedicated transport' && d.isDedicatedTransport) return true;
@@ -728,17 +751,24 @@ export function isEnhancementEligibleForUnit(
   activeDetachments?: SelectedDetachment[]
 ): boolean {
   const d: Datasheet = 'datasheet' in unitOrDatasheet ? unitOrDatasheet.datasheet : unitOrDatasheet;
+  const isHoundpackChar =
+    'datasheet' in unitOrDatasheet &&
+    Boolean(unitOrDatasheet.isHoundpackCharacter) &&
+    isWarDogUnit(d) &&
+    hasHoundpackLance(activeDetachments);
   const isUnitSpecificUpgrade = Boolean(enh.isUpgrade && enh.groupId && enh.groupId === d.id);
   if (!d || d.isAllied || (d.isEpicHero && !isUnitSpecificUpgrade)) return false;
   if (!enh.isUpgrade && isCrucibleUnit(d)) return false;
 
-  // Check enhancement group link if indexed
-  if (Array.isArray(d.enhancementGroupIds)) {
-    if (d.enhancementGroupIds.length === 0) return false;
-    if (enh.groupId && !d.enhancementGroupIds.includes(enh.groupId)) return false;
-  } else {
-    // Fallback for legacy stored units before hydration
-    if (!d.isCharacter && !d.hasCharacterModel && !enh.isUpgrade) return false;
+  // Check enhancement group link if indexed (Houndpack Lance War Dog Characters bypass empty native groupId)
+  if (!isHoundpackChar) {
+    if (Array.isArray(d.enhancementGroupIds)) {
+      if (d.enhancementGroupIds.length === 0) return false;
+      if (enh.groupId && !d.enhancementGroupIds.includes(enh.groupId)) return false;
+    } else {
+      // Fallback for legacy stored units before hydration
+      if (!d.isCharacter && !d.hasCharacterModel && !enh.isUpgrade) return false;
+    }
   }
 
   // Every enhancement must belong to an active detachment
@@ -753,22 +783,22 @@ export function isEnhancementEligibleForUnit(
   // Check required keywords
   if (enh.requiredKeywords && enh.requiredKeywords.length > 0) {
     for (const rk of enh.requiredKeywords) {
-      if (!unitMatchesEnhancementKeyword(d, rk, detContext)) return false;
+      if (!unitMatchesEnhancementKeyword(d, rk, detContext, isHoundpackChar)) return false;
     }
   } else if (!enh.anyOfKeywords && !enh.isUpgrade) {
-    if (!d.isCharacter && !d.hasCharacterModel) return false;
+    if (!d.isCharacter && !d.hasCharacterModel && !isHoundpackChar) return false;
   }
 
   // Check any-of keyword groups (at least one keyword in each group must match)
   if (enh.anyOfKeywords && enh.anyOfKeywords.length > 0) {
     for (const group of enh.anyOfKeywords) {
-      if (!group.some(k => unitMatchesEnhancementKeyword(d, k, detContext))) return false;
+      if (!group.some(k => unitMatchesEnhancementKeyword(d, k, detContext, isHoundpackChar))) return false;
     }
   }
 
   // Check excluded keywords
   if (enh.excludedKeywords && enh.excludedKeywords.length > 0) {
-    if (enh.excludedKeywords.some(ek => unitMatchesEnhancementKeyword(d, ek, detContext))) return false;
+    if (enh.excludedKeywords.some(ek => unitMatchesEnhancementKeyword(d, ek, detContext, isHoundpackChar))) return false;
   }
 
   return true;
@@ -873,6 +903,16 @@ export function getEffectiveUnitAddedKeywords(
 
   if (isWarDogUnit(d) && !d.isBattleline && !nativeLower.has('battleline') && detNames.includes('houndpack lance')) {
     added.push({ kw: 'Battleline', source: 'Detachment: Houndpack Lance' });
+  }
+  if (
+    'datasheet' in unitOrDatasheet &&
+    unitOrDatasheet.isHoundpackCharacter &&
+    isWarDogUnit(d) &&
+    !d.isCharacter &&
+    !nativeLower.has('character') &&
+    detNames.includes('houndpack lance')
+  ) {
+    added.push({ kw: 'Character', source: 'Detachment: Houndpack Lance' });
   }
   if (isArmigerUnit(d) && !d.isBattleline && !nativeLower.has('battleline') && detNames.includes('spearhead-at-arms')) {
     added.push({ kw: 'Battleline', source: 'Detachment: Spearhead-at-Arms' });
@@ -991,6 +1031,7 @@ export interface SelectedUnit {
   isLeader: boolean;
   isSupport: boolean;
   isWarlord: boolean;
+  isHoundpackCharacter?: boolean; // Chaos Knights Houndpack Lance: up to 3 War Dogs designated as CHARACTER
   enhancement?: Enhancement;
   selectedOptions?: Record<string, string[]>;
   attachedToBodyguardId?: string; // If this unit is a Leader/Support/Retinue attached to a Bodyguard

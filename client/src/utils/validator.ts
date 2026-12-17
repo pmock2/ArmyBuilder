@@ -16,6 +16,7 @@ import {
   getDatasheetEffectiveMaxPerArmy,
   isArmigerUnit,
   isWarDogUnit,
+  isUnitEffectivelyCharacter,
   isTitanicUnit,
   isCrucibleUnit,
   isImperialKnightUnit,
@@ -578,7 +579,7 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
           });
         }
         const requiresCharacter = !enh.requiredKeywords || enh.requiredKeywords.some(k => k.toLowerCase() === 'character');
-        if (requiresCharacter && !u.isCharacter && !u.datasheet?.hasCharacterModel) {
+        if (requiresCharacter && !isUnitEffectivelyCharacter(u, detachments) && !u.datasheet?.hasCharacterModel) {
           issues.push({
             id: `non-character-enhancement-${u.name}`,
             severity: 'error',
@@ -847,6 +848,15 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
           severity: 'error',
           title: 'Houndpack Lance Minimum War Dogs',
           message: `Houndpack Lance requires at least 3 WAR DOG units (currently ${warDogUnits}).`
+        });
+      }
+      const houndpackChars = units.filter(u => isWarDogUnit(u) && u.isHoundpackCharacter);
+      if (houndpackChars.length > 3) {
+        issues.push({
+          id: 'houndpack-lance-max-characters',
+          severity: 'error',
+          title: 'Houndpack Lance Character Limit Exceeded',
+          message: `Houndpack Lance allows designating at most 3 WAR DOG units as CHARACTER (currently ${houndpackChars.length}).`
         });
       }
     }

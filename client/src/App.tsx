@@ -43,12 +43,16 @@ import {
   resetAllKaTahInPlayState,
   clearAllOrdersInPlayState,
   clearAllRiledUpInPlayState,
+  clearAllBattleShockInPlayState,
+  countBattleShockedUnitsInPlayState,
   isUnitDestroyedInPlay,
   isUnitConsolidatedUnderBodyguard
 } from './utils/playTracking';
+import { loadActivePlayNowGame } from './utils/playNowStorage';
+import { OpponentRosterEntry } from './components/PlayMathHammerPanel';
 import { detectTrackableArmyRule } from './utils/armyRuleTracking';
 import { hasApiKey } from './services/geminiService';
-import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft, Users, AlertCircle, X } from 'lucide-react';
+import { Shield, Sparkles, BookOpen, Plus, RotateCcw, Swords, ArrowLeft, Users, AlertCircle, AlertTriangle, X } from 'lucide-react';
 import { BackroomsDarknessOverlay } from './components/BackroomsDarknessOverlay';
 import {
   isBackroomsTriggerName,
@@ -127,6 +131,29 @@ export const App: React.FC = () => {
   const [landingInitialNav, setLandingInitialNav] = useState<'armies' | 'play'>('armies');
   const [autoResumePlayNow, setAutoResumePlayNow] = useState(false);
   const [doublesAnchorId, setDoublesAnchorId] = useState<string | null>(null);
+  const [playHomeAnchorId, setPlayHomeAnchorId] = useState<string | null>(null);
+  const [playOpponentRosterIds, setPlayOpponentRosterIds] = useState<[string | null, string | null]>(() => {
+    try {
+      const raw = localStorage.getItem('wh40k_11e_play_opp_rosters');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return [typeof parsed[0] === 'string' ? parsed[0] : null, typeof parsed[1] === 'string' ? parsed[1] : null];
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return [null, null];
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('wh40k_11e_play_opp_rosters', JSON.stringify(playOpponentRosterIds));
+    } catch {
+      // ignore
+    }
+  }, [playOpponentRosterIds]);
 
   // Android / mobile hardware Back button navigation stack
   useBackNavigation(Boolean(activeRoster), () => {
@@ -1035,6 +1062,15 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleClearAllBattleShock = () => {
+    if (!activeRoster) return;
+    setPlayState((prev) => {
+      const next = clearAllBattleShockInPlayState(prev);
+      saveRosterPlayState(activeRoster.id, next);
+      return next;
+    });
+  };
+
   // Launch Unit Browser
   const handleOpenBrowser = (roleKey: string) => {
     setBrowserRoleFilter(roleKey);
@@ -1473,38 +1509,134 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Doubles Mode (2v2) Play Mode Switcher Bar */}
-      {isPlayMode && (() => {
-        const anchorRoster =
+      {/* Unified Play Mode Roster Switcher Bar (Singles & Doubles Opponent List Quick Swap + MathHammer Context) */}
+      {(() => {
+        if (!isPlayMode) return null;
+
+        const activeGame = loadActivePlayNowGame();
+        const findRosterByIdOrSnap = (id?: string | null, snap?: ArmyRoster | null): ArmyRoster | null => {
+          if (id) {
+            const byId = rosters.find((r) => r.id === id);
+            if (byId) return byId;
+          }
+          if (snap) return snap;
+          return null;
+        };
+
+        // Determine Team 1 ("Your Side") anchor & optional Doubles partner
+        const gamePlayer1 = activeGame
+          ? findRosterByIdOrSnap(activeGame.player.rosterId, activeGame.player.rosterSnapshot)
+          : null;
+        const gamePlayer2 =
+          activeGame?.isDoubles && activeGame.player.partnerRosterId
+            ? findRosterByIdOrSnap(activeGame.player.partnerRosterId, null)
+            : null;
+        const gameOpp1 = activeGame
+          ? findRosterByIdOrSnap(activeGame.opponent.rosterId, activeGame.opponent.rosterSnapshot)
+          : null;
+        const gameOpp2 =
+          activeGame?.isDoubles && activeGame.opponent.partnerRosterId
+            ? findRosterByIdOrSnap(activeGame.opponent.partnerRosterId, null)
+            : null;
+
+        const storedAnchor =
           (doublesAnchorId ? rosters.find((r) => r.id === doublesAnchorId) : null) ||
-          (activeRoster.doublesEnabled && activeRoster.partnerRosterId ? activeRoster : null);
-        if (!anchorRoster || !anchorRoster.doublesEnabled || !anchorRoster.partnerRosterId) return null;
-        if (activeRoster.id !== anchorRoster.id && activeRoster.id !== anchorRoster.partnerRosterId) return null;
-        const partnerRoster = rosters.find((r) => r.id === anchorRoster.partnerRosterId);
-        if (!partnerRoster) return null;
+          (playHomeAnchorId ? rosters.find((r) => r.id === playHomeAnchorId) : null) ||
+          gamePlayer1 ||
+          activeRoster;
+
+        const isDoublesSession = Boolean(
+          activeGame?.isDoubles ||
+            (storedAnchor.doublesEnabled && storedAnchor.partnerRosterId)
+        );
+
+        const team1Primary = storedAnchor;
+        const team1Partner =
+          gamePlayer2 ||
+          (storedAnchor.doublesEnabled && storedAnchor.partnerRosterId
+            ? rosters.find((r) => r.id === storedAnchor.partnerRosterId) || null
+            : null);
+
+        const team2Opp1 =
+          gameOpp1 ||
+          (playOpponentRosterIds[0]
+            ? rosters.find((r) => r.id === playOpponentRosterIds[0]) || null
+            : null);
+        const team2Opp2 = isDoublesSession
+          ? gameOpp2 ||
+            (playOpponentRosterIds[1]
+              ? rosters.find((r) => r.id === playOpponentRosterIds[1]) || null
+              : null)
+          : null;
+
+        const team1List: { roster: ArmyRoster; tag: string }[] = [
+          { roster: team1Primary, tag: isDoublesSession ? 'You' : 'Your List' }
+        ];
+        if (team1Partner && team1Partner.id !== team1Primary.id) {
+          team1List.push({ roster: team1Partner, tag: 'Partner' });
+        }
+
+        const team2List: { roster: ArmyRoster; tag: string; slotIdx: 0 | 1; fromGame: boolean }[] = [];
+        if (team2Opp1 && !team1List.some((t) => t.roster.id === team2Opp1.id)) {
+          team2List.push({
+            roster: team2Opp1,
+            tag: isDoublesSession ? 'Opp 1' : 'Opponent',
+            slotIdx: 0,
+            fromGame: Boolean(gameOpp1)
+          });
+        }
+        if (
+          team2Opp2 &&
+          !team1List.some((t) => t.roster.id === team2Opp2.id) &&
+          !team2List.some((t) => t.roster.id === team2Opp2.id)
+        ) {
+          team2List.push({
+            roster: team2Opp2,
+            tag: 'Opp 2',
+            slotIdx: 1,
+            fromGame: Boolean(gameOpp2)
+          });
+        }
+
+        const usedIds = new Set([
+          ...team1List.map((x) => x.roster.id),
+          ...team2List.map((x) => x.roster.id)
+        ]);
+        const pickableOpponents = rosters.filter((r) => !usedIds.has(r.id));
+
+        const handlePickRosterInPlay = (target: ArmyRoster) => {
+          setPlayHomeAnchorId(team1Primary.id);
+          if (team1Primary.doublesEnabled && team1Primary.partnerRosterId) {
+            setDoublesAnchorId(team1Primary.id);
+          }
+          setActiveRoster(target);
+        };
+
+        const needsOpp1Picker = !team2Opp1 && pickableOpponents.length > 0;
+        const needsOpp2Picker = isDoublesSession && Boolean(team2Opp1) && !team2Opp2 && pickableOpponents.length > 0;
+
+        if (team1List.length === 1 && team2List.length === 0 && pickableOpponents.length === 0) {
+          return null;
+        }
 
         return (
           <div className="bg-theme-surface/95 border-b border-theme-border-subtle px-3 sm:px-6 py-2">
-            <div className="max-w-7xl mx-auto flex items-center gap-2">
-              <Users className="w-4 h-4 text-sky-400 shrink-0 hidden sm:block" />
-              <div className="flex-1 grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-theme-bg border border-theme-border-subtle">
-                {[
-                  { roster: anchorRoster, tag: 'You' },
-                  { roster: partnerRoster, tag: 'Partner' }
-                ].map(({ roster: r, tag }) => {
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap flex-1 min-w-0">
+                <Users className="w-4 h-4 text-sky-400 shrink-0 hidden sm:block" />
+
+                {/* Team 1 tabs (You + optional Doubles Partner) */}
+                {team1List.map(({ roster: r, tag }) => {
                   const selected = activeRoster.id === r.id;
                   return (
                     <button
-                      key={r.id}
+                      key={`t1-${r.id}`}
                       type="button"
-                      onClick={() => {
-                        setDoublesAnchorId(anchorRoster.id);
-                        setActiveRoster(r);
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg text-left transition-all min-w-0 ${
+                      onClick={() => handlePickRosterInPlay(r)}
+                      className={`px-2.5 py-1.5 rounded-lg text-left transition-all min-w-0 max-w-[200px] sm:max-w-[220px] ${
                         selected
-                          ? 'bg-sky-500/20 border border-sky-400/60 text-theme-text shadow-sm'
-                          : 'border border-transparent text-theme-text-muted hover:text-theme-text hover:bg-theme-card'
+                          ? 'bg-sky-500/20 border border-sky-400/70 text-theme-text shadow-sm'
+                          : 'bg-theme-bg/70 border border-theme-border-subtle text-theme-text-muted hover:text-theme-text hover:border-sky-500/40'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -1519,6 +1651,90 @@ export const App: React.FC = () => {
                     </button>
                   );
                 })}
+
+                {(team2List.length > 0 || needsOpp1Picker) && (
+                  <span className="text-[10px] font-mono font-bold uppercase text-theme-text-muted px-1">
+                    vs
+                  </span>
+                )}
+
+                {/* Team 2 tabs (Opponent / Doubles Opp 1 & Opp 2) */}
+                {team2List.map(({ roster: r, tag, slotIdx, fromGame }) => {
+                  const selected = activeRoster.id === r.id;
+                  return (
+                    <div key={`t2-${r.id}`} className="inline-flex items-stretch max-w-[220px] sm:max-w-[240px]">
+                      <button
+                        type="button"
+                        onClick={() => handlePickRosterInPlay(r)}
+                        className={`px-2.5 py-1.5 text-left transition-all min-w-0 ${
+                          !fromGame ? 'rounded-l-lg border-r-0' : 'rounded-lg'
+                        } ${
+                          selected
+                            ? 'bg-rose-500/20 border border-rose-400/70 text-theme-text shadow-sm'
+                            : 'bg-theme-bg/70 border border-theme-border-subtle text-theme-text-muted hover:text-theme-text hover:border-rose-500/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[10px] font-mono uppercase font-bold text-rose-300 shrink-0">
+                            {tag}
+                          </span>
+                          <span className="text-xs font-bold truncate">{r.name}</span>
+                        </div>
+                        <div className="text-[10px] text-theme-text-muted truncate">
+                          {r.subFactionName || r.factionName}
+                        </div>
+                      </button>
+                      {!fromGame && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next: [string | null, string | null] = [...playOpponentRosterIds] as [string | null, string | null];
+                            next[slotIdx] = null;
+                            setPlayOpponentRosterIds(next);
+                            if (activeRoster.id === r.id) {
+                              setActiveRoster(team1Primary);
+                            }
+                          }}
+                          className="px-1.5 rounded-r-lg border border-theme-border-subtle bg-theme-bg/70 text-theme-text-muted hover:text-rose-300 hover:border-rose-500/50 flex items-center justify-center"
+                          title={`Unlink ${tag} list`}
+                          aria-label={`Unlink ${tag} list`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Quick Opponent List Picker (Singles or Doubles Opp 1 / Opp 2) */}
+                {(needsOpp1Picker || needsOpp2Picker) && (
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const pickedId = e.target.value;
+                      if (!pickedId) return;
+                      setPlayHomeAnchorId(team1Primary.id);
+                      setPlayOpponentRosterIds((prev) =>
+                        needsOpp1Picker ? [pickedId, prev[1]] : [prev[0], pickedId]
+                      );
+                    }}
+                    className="h-[42px] px-2.5 rounded-lg bg-theme-bg border border-dashed border-rose-500/50 text-xs font-semibold text-rose-200 hover:border-rose-400 focus:outline-none focus:border-rose-400 cursor-pointer"
+                    aria-label={needsOpp1Picker ? 'Select opponent list for quick swap & MathHammer' : 'Select second opponent list for Doubles'}
+                  >
+                    <option value="">
+                      {needsOpp1Picker
+                        ? isDoublesSession
+                          ? '+ Opp 1 List (MathHammer)'
+                          : '+ Opponent List (Swap / MathHammer)'
+                        : '+ Opp 2 List'}
+                    </option>
+                    {pickableOpponents.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} ({r.subFactionName || r.factionName})
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
           </div>
@@ -1562,41 +1778,70 @@ export const App: React.FC = () => {
             />
 
             {/* 2. Battlefield Role Unit Sections */}
-            {isPlayMode && (activeRoster.units.length > 0 || hasAnyPlayTrackingChanges) && (
-              <div className="mb-3 px-3 py-2 rounded-xl bg-theme-surface/85 border border-theme-border-subtle flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                  <span className="font-semibold text-theme-text">
-                    Active:{' '}
-                    <span className="font-mono text-emerald-400 font-bold">
-                      {activeUnitsInPlay.length}
+            {isPlayMode && (activeRoster.units.length > 0 || hasAnyPlayTrackingChanges) && (() => {
+              const bsCount = countBattleShockedUnitsInPlayState(playState);
+              return (
+                <div className="mb-3 px-3 py-2 rounded-xl bg-theme-surface/85 border border-theme-border-subtle flex items-center justify-between gap-2 flex-wrap text-xs">
+                  <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <span className="font-semibold text-theme-text">
+                      Active:{' '}
+                      <span className="font-mono text-emerald-400 font-bold">
+                        {activeUnitsInPlay.length}
+                      </span>
                     </span>
-                  </span>
-                  <span className="text-theme-border">•</span>
-                  <span className="font-semibold text-theme-text">
-                    Destroyed:{' '}
-                    <span
-                      className={`font-mono font-bold ${
-                        destroyedUnits.length > 0 ? 'text-red-400' : 'text-theme-text-muted'
-                      }`}
-                    >
-                      {destroyedUnits.length}
+                    <span className="text-theme-border">•</span>
+                    <span className="font-semibold text-theme-text">
+                      Destroyed:{' '}
+                      <span
+                        className={`font-mono font-bold ${
+                          destroyedUnits.length > 0 ? 'text-red-400' : 'text-theme-text-muted'
+                        }`}
+                      >
+                        {destroyedUnits.length}
+                      </span>
                     </span>
-                  </span>
-                </div>
+                    {bsCount > 0 && (
+                      <>
+                        <span className="text-theme-border">•</span>
+                        <span className="font-semibold text-fuchsia-300 inline-flex items-center gap-1">
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          <span>
+                            Battle-shocked:{' '}
+                            <span className="font-mono font-bold">{bsCount}</span>
+                          </span>
+                        </span>
+                      </>
+                    )}
+                  </div>
 
-                {hasAnyPlayTrackingChanges && (
-                  <button
-                    type="button"
-                    onClick={handleResetPlayState}
-                    className="btn-theme-secondary min-h-[30px] px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs font-semibold shrink-0"
-                    title="Restore all units to full models and wounds"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Reset Game</span>
-                  </button>
-                )}
-              </div>
-            )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {bsCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleClearAllBattleShock}
+                        className="min-h-[30px] px-2.5 py-1 rounded-lg border border-fuchsia-500/50 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 flex items-center gap-1 text-xs font-semibold shrink-0"
+                        title="Clear Battle-shock from all units (start of Command phase)"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        <span>Clear BS</span>
+                      </button>
+                    )}
+
+                    {hasAnyPlayTrackingChanges && (
+                      <button
+                        type="button"
+                        onClick={handleResetPlayState}
+                        className="btn-theme-secondary min-h-[30px] px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs font-semibold shrink-0"
+                        title="Restore all units to full models and wounds"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Reset Game</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="space-y-3 pb-6">
               {activeArmyCategories.map((cat) => (
@@ -1652,26 +1897,83 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modals & Drawers */}
-      {factionData && (
-        <DatasheetModal
-          unit={activeDatasheetUnit?.datasheet || null}
-          selectedUnit={activeDatasheetUnit}
-          allUnitsInRoster={activeRoster.units}
-          availableEnhancements={factionData.enhancements}
-          selectedDetachments={activeRoster.detachments}
-          factionId={activeRoster.factionId}
-          factionName={activeRoster.factionName}
-          subFactionName={activeRoster.subFactionName}
-          isPlayMode={isPlayMode}
-          playState={playState}
-          onStepPlayRemaining={handleStepPlayRemaining}
-          onSetPlayRemaining={handleSetPlayRemaining}
-          onUpdateUnit={handleUpdateUnit}
-          onSetWarlord={handleSetWarlord}
-          isOpen={Boolean(activeDatasheetUnit)}
-          onClose={() => setActiveDatasheetUnitId(null)}
-        />
-      )}
+      {factionData && (() => {
+        // Compute opposing team's roster(s) for Play Mode MathHammer (Singles & Doubles aware)
+        const mathHammerOpponentRosters: OpponentRosterEntry[] = [];
+        if (isPlayMode && activeRoster) {
+          const activeGame = loadActivePlayNowGame();
+          const resolveR = (id?: string | null, snap?: ArmyRoster | null): ArmyRoster | null => {
+            if (id) {
+              const found = rosters.find((r) => r.id === id);
+              if (found) return found;
+            }
+            return snap || null;
+          };
+          const homeAnchor =
+            (doublesAnchorId ? rosters.find((r) => r.id === doublesAnchorId) : null) ||
+            (playHomeAnchorId ? rosters.find((r) => r.id === playHomeAnchorId) : null) ||
+            (activeGame ? resolveR(activeGame.player.rosterId, activeGame.player.rosterSnapshot) : null) ||
+            activeRoster;
+
+          const t1: OpponentRosterEntry[] = [{ roster: homeAnchor, label: 'Your List' }];
+          const t1Partner =
+            (activeGame?.isDoubles ? resolveR(activeGame.player.partnerRosterId, null) : null) ||
+            (homeAnchor.doublesEnabled && homeAnchor.partnerRosterId
+              ? rosters.find((r) => r.id === homeAnchor.partnerRosterId) || null
+              : null);
+          if (t1Partner && t1Partner.id !== homeAnchor.id) {
+            t1.push({ roster: t1Partner, label: 'Partner' });
+          }
+
+          const t2: OpponentRosterEntry[] = [];
+          const opp1 =
+            (activeGame ? resolveR(activeGame.opponent.rosterId, activeGame.opponent.rosterSnapshot) : null) ||
+            (playOpponentRosterIds[0] ? rosters.find((r) => r.id === playOpponentRosterIds[0]) || null : null);
+          const opp2 =
+            (activeGame?.isDoubles ? resolveR(activeGame.opponent.partnerRosterId, null) : null) ||
+            (playOpponentRosterIds[1] ? rosters.find((r) => r.id === playOpponentRosterIds[1]) || null : null);
+          if (opp1 && !t1.some((x) => x.roster.id === opp1.id)) {
+            t2.push({ roster: opp1, label: opp2 ? 'Opp 1' : 'Opponent' });
+          }
+          if (opp2 && !t1.some((x) => x.roster.id === opp2.id) && !t2.some((x) => x.roster.id === opp2.id)) {
+            t2.push({ roster: opp2, label: 'Opp 2' });
+          }
+
+          const viewingTeam2 = t2.some((x) => x.roster.id === activeRoster.id);
+          const targets = viewingTeam2 ? t1 : t2;
+          mathHammerOpponentRosters.push(...targets);
+        }
+
+        return (
+          <DatasheetModal
+            unit={activeDatasheetUnit?.datasheet || null}
+            selectedUnit={activeDatasheetUnit}
+            activeRoster={activeRoster}
+            opponentRosters={mathHammerOpponentRosters}
+            allUnitsInRoster={activeRoster.units}
+            availableEnhancements={factionData.enhancements}
+            selectedDetachments={activeRoster.detachments}
+            factionId={activeRoster.factionId}
+            factionName={activeRoster.factionName}
+            subFactionName={activeRoster.subFactionName}
+            isPlayMode={isPlayMode}
+            playState={playState}
+            onStepPlayRemaining={handleStepPlayRemaining}
+            onSetPlayRemaining={handleSetPlayRemaining}
+            onPatchUnitPlayState={handlePatchUnitPlayState}
+            onQuickSwapToRoster={(targetRoster) => {
+              if (!playHomeAnchorId && activeRoster) {
+                setPlayHomeAnchorId(activeRoster.id);
+              }
+              setActiveRoster(targetRoster);
+            }}
+            onUpdateUnit={handleUpdateUnit}
+            onSetWarlord={handleSetWarlord}
+            isOpen={Boolean(activeDatasheetUnit)}
+            onClose={() => setActiveDatasheetUnitId(null)}
+          />
+        );
+      })()}
 
       {factionData && (
         <UnitBrowserModal
