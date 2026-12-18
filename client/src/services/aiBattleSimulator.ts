@@ -195,7 +195,24 @@ Critical 11th Edition Rules Context you MUST incorporate into your analysis:
 Never invent units or rules that are not in the provided rosters/detachments. Reference the actual simulated win percentages, range brackets, and top MVP units cleanly.
 Return strictly valid JSON matching the requested schema.`;
 
-  const prompt = `Battlefield Setup: ${terrainModeLabel} | Starting Gap: ${simSettings?.startingGap ?? 28}" | Smart Transports/Reserves: ${simSettings?.smartTactics !== false ? 'On' : 'Off'}
+  const deploymentLabel =
+    report.deploymentMode === 'both'
+      ? 'Both Short Edge (28" Long Board) & Long Edge (18" Short Board) averaged'
+      : report.deploymentMode === 'long_edge'
+      ? 'Long Edge Deployment (18" Gap, Short Board)'
+      : 'Short Edge Deployment (28" Gap, Long Board)';
+
+  const deploymentBreakdownText =
+    report.deploymentBreakdown && report.deploymentBreakdown.length > 0
+      ? report.deploymentBreakdown
+          .map(
+            (d) =>
+              `  * ${d.label} (${d.gap}" Gap): ${report.armyAName} ${d.winA}% vs ${report.armyBName} ${d.winB}%`
+          )
+          .join('\n')
+      : '';
+
+  const prompt = `Battlefield Setup: ${terrainModeLabel} | Deployment: ${deploymentLabel} | Smart Transports/Reserves: ${simSettings?.smartTactics !== false ? 'On' : 'Off'}
 
 ${summarizeRosterForSimAi('ARMY A', rosterA, factionA, report.armyADetectedRules)}
 
@@ -203,7 +220,7 @@ ${summarizeRosterForSimAi('ARMY B', rosterB, factionB, report.armyBDetectedRules
 
 === MONTE CARLO SIMULATION RESULTS (4 BATTLE ROUNDS) ===
 - Overall Win Rate (50/50 Roll-Off): ${report.armyAName} ${report.overallWinA}% vs ${report.armyBName} ${report.overallWinB}% (Draw/Close: ${report.overallDraw}%)
-- If ${report.armyAName} Goes First: ${report.armyAName} wins ${report.aFirstWinA}% (End R2 Avg Alive: A ${report.trajectoryAFirst[1]?.aPtsLeft ?? 0} pts vs B ${report.trajectoryAFirst[1]?.bPtsLeft ?? 0} pts)
+${deploymentBreakdownText ? `- Win Rate by Board Deployment:\n${deploymentBreakdownText}\n` : ''}- If ${report.armyAName} Goes First: ${report.armyAName} wins ${report.aFirstWinA}% (End R2 Avg Alive: A ${report.trajectoryAFirst[1]?.aPtsLeft ?? 0} pts vs B ${report.trajectoryAFirst[1]?.bPtsLeft ?? 0} pts)
 - If ${report.armyBName} Goes First: ${report.armyBName} wins ${report.bFirstWinB}% (${report.armyAName} wins ${report.bFirstWinA}%; End R2 Avg Alive: A ${report.trajectoryBFirst[1]?.aPtsLeft ?? 0} pts vs B ${report.trajectoryBFirst[1]?.bPtsLeft ?? 0} pts)
 - First-Turn Roll-Off Swing: ${report.firstTurnSwing}%
 - Range Bracket Expected Alpha Damage (Open-LoS Output Benchmark):
