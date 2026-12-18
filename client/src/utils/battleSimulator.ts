@@ -6,9 +6,12 @@ import {
 import { FactionDetail } from '../types/faction';
 import { computeUnitEquippedData, ComputedWeaponProfile } from './equippedStats';
 
+export type DeploymentMode = 'both' | 'short_edge' | 'long_edge';
+
 export interface SimSettings {
   coverMode: 'standard' | 'open'; // standard = cover >12", open = no cover
-  startingGap: 28 | 18; // 28" standard deployment gap vs 18" close quarters
+  deploymentMode: DeploymentMode; // 'both' = runs both Short Edge (28" Long Board) and Long Edge (18" Short Board)
+  startingGap?: 28 | 18; // optional legacy override when deploymentMode is single
   smartTactics: boolean; // auto-embark transports & use strategic reserves when advantageous
   trials?: number; // default 1200 for instant UI responsiveness
 }
@@ -160,10 +163,31 @@ export interface SimUnit {
   freeStratPerTurn: boolean;
   hammerOfWrath4Plus: boolean;
   ramJetsD3Move: boolean;
+  rerollCharges: boolean;
+  advanceAndCharge: boolean;
+  plusChargeBonus: number;
+  expectedRangedOutput: number;
+  expectedMeleeOutput: number;
+  meleeReliant: boolean;
+  hasEffectiveLongRangeShooting: boolean;
   detectedBadges: string[];
   rangedGroups: ParsedSimWeapon[][];
   meleeGroups: ParsedSimWeapon[][];
   extraMeleeGroups: ParsedSimWeapon[][];
+}
+
+export interface DeploymentScenarioResult {
+  key: 'short_edge' | 'long_edge';
+  label: string;
+  subLabel: string;
+  gap: number;
+  winA: number;
+  winB: number;
+  draw: number;
+  aFirstWinA: number;
+  bFirstWinB: number;
+  trajectoryAFirst: RoundTrajectoryPoint[];
+  trajectoryBFirst: RoundTrajectoryPoint[];
 }
 
 export interface RangeBracketResult {
@@ -231,6 +255,9 @@ export interface SimulationReport {
   // Trajectories
   trajectoryAFirst: RoundTrajectoryPoint[];
   trajectoryBFirst: RoundTrajectoryPoint[];
+  // Deployment breakdown (Short Edge 28" Long Board vs Long Edge 18" Short Board)
+  deploymentMode: DeploymentMode;
+  deploymentBreakdown: DeploymentScenarioResult[];
   // Range bracket comparison
   rangeBrackets: RangeBracketResult[];
   // Unit MVPs
@@ -448,6 +475,27 @@ function detectArmyWideDefaults(
   let prioritisedEfficiency = false;
   let detectionRangeBonus = aiAdj?.detectionRangeBonus || 0;
   let shootWhileHiddenArmy = Boolean(aiAdj?.shootWhileHiddenArmy);
+  let armyRerollCharges = false;
+  let armyAdvanceAndCharge = false;
+  let terminatorPlusOneCharge = false;
+  let destroyerFlayedRerollCharges = false;
+
+  if (/Friendly .*? units can re-roll charge rolls/i.test(armyTexts)) {
+    armyRerollCharges = true;
+    detectedRules.push('Army Re-roll Charge Rolls');
+  }
+  if (/units in your army are eligible to declare a charge in a turn in which they Advanced/i.test(armyTexts)) {
+    armyAdvanceAndCharge = true;
+    detectedRules.push('Army Advance & Charge');
+  }
+  if (/Terminator units have \+1 to charge rolls/i.test(armyTexts)) {
+    terminatorPlusOneCharge = true;
+    detectedRules.push('Terminators +1" Charge');
+  }
+  if (/DESTROYER CULT.*?re-roll the Charge roll/i.test(armyTexts)) {
+    destroyerFlayedRerollCharges = true;
+    detectedRules.push('Destroyer/Flayed Ones Re-roll Charge');
+  }
 
   if (/Ironstorm Auto-Targeters/i.test(armyTexts)) {
     ironstormVehicles = true;
@@ -586,6 +634,10 @@ function detectArmyWideDefaults(
     prioritisedEfficiency,
     detectionRangeBonus,
     shootWhileHiddenArmy,
+    armyRerollCharges,
+    armyAdvanceAndCharge,
+    terminatorPlusOneCharge,
+    destroyerFlayedRerollCharges,
     aiAdj: aiAdj || null
   };
 }
@@ -676,6 +728,9 @@ export function buildSimArmy(
     let freeStratPerTurn = false;
     let hammerOfWrath4Plus = false;
     let ramJetsD3Move = false;
+    let rerollCharges = meta.armyRerollCharges;
+    let advanceAndCharge = meta.armyAdvanceAndCharge;
+    let plusChargeBonus = 0;
     let hasDeepStrike = false;
     let hasMysteriousGuardian = false;
     let shootWhileHidden = meta.shootWhileHiddenArmy;
@@ -766,6 +821,27 @@ export function buildSimArmy(
         badges.add('Hammer of Wrath');
       }
       if (/Ram Jets/i.test(abText)) ramJetsD3Move = true;
+      if (
+        !/while.*riled up/i.test(abText) &&
+        (/this (?:unit|model).*?re-?roll (?:advance and )?charge rolls/i.test(abText) ||
+          /re-?roll (?:advance and )?charge rolls made for (?:this|that) unit/i.test(abText))
+      ) {
+        rerollCharges = true;
+        badges.add('RR Charge');
+      }
+      if (
+        !/while.*riled up/i.test(abText) &&
+        (/eligible to declare a charge in a turn in which it (?:advanced|made an advance)/i.test(abText) ||
+          /advance move.*?does not prevent.*?eligible to declare a charge/i.test(abText))
+      ) {
+        advanceAndCharge = true;
+        badges.add('Adv+Charge');
+      }
+      const chgBonusM = abText.match(/(?:add|\+)\s*(\d+)\s+to\s+(?:advance\s+and\s+)?charge\s+rolls/i);
+      if (chgBonusM && !/enemy/i.test(abText.slice(Math.max(0, (chgBonusM.index || 0) - 40), chgBonusM.index || 0))) {
+        plusChargeBonus = Math.max(plusChargeBonus, parseInt(chgBonusM[1], 10));
+        badges.add(`+${chgBonusM[1]}" Charge`);
+      }
       if (/\bDeep Strike\b/i.test(abText) || kwSet.has('DEEP STRIKE')) hasDeepStrike = true;
       if (/\bInfiltrators\b/i.test(abText) || kwSet.has('INFILTRATORS')) infiltrators = true;
       if (/do not prevent (?:this|that) unit from being (?:\*\*)?hidden|shoot and remain hidden/i.test(abText)) {
@@ -921,6 +997,72 @@ export function buildSimArmy(
     const standardMelee = allMelee.filter((w) => !w.extraAttacks);
     const extraMelee = allMelee.filter((w) => w.extraAttacks);
 
+    const isTerminator = kwSet.has('TERMINATOR');
+    if (meta.terminatorPlusOneCharge && isTerminator) {
+      plusChargeBonus = Math.max(plusChargeBonus, 1);
+      badges.add('+1" Charge');
+    }
+    if (meta.destroyerFlayedRerollCharges && (kwSet.has('DESTROYER CULT') || kwSet.has('FLAYED ONES'))) {
+      rerollCharges = true;
+      badges.add('RR Charge');
+    }
+
+    const rangedGroups = groupWeaponProfiles(filteredRanged);
+    const meleeGroups = groupWeaponProfiles(standardMelee);
+    const extraMeleeGroups = groupWeaponProfiles(extraMelee);
+
+    const calcQuickWeaponProxy = (w: ParsedSimWeapon, isMelee: boolean): number => {
+      const benchTargets = [
+        { T: 4, sv: 3, w: 2 },
+        { T: 9, sv: 3, w: 10 }
+      ];
+      let sum = 0;
+      for (const bt of benchTargets) {
+        let shots = w.attacks.avg * w.count;
+        if (!isMelee && w.rapidFire) shots += w.rapidFire.avg * w.count * 0.5;
+        const pHit = w.torrent ? 1 : Math.min(0.95, Math.max(1 / 6, (7 - w.skill) / 6));
+        const wNeed = woundThreshold(w.strength, bt.T);
+        let pWound = (7 - wNeed) / 6;
+        if (w.twinLinked) pWound = 1 - (1 - pWound) * (1 - pWound);
+        const svNeed = bt.sv + w.ap;
+        const pUnsaved = svNeed > 6 ? 1 : Math.max(1 / 6, (svNeed - 1) / 6);
+        const meltaAvg = !isMelee && w.melta > 0 ? w.melta * 0.5 : 0;
+        const avgDmg = Math.min(bt.w, w.damage.avg + meltaAvg);
+        sum += shots * pHit * pWound * pUnsaved * avgDmg;
+      }
+      return sum / benchTargets.length;
+    };
+
+    const expectedRangedOutput = rangedGroups.reduce(
+      (sum, grp) => sum + Math.max(0, ...grp.map((w) => calcQuickWeaponProxy(w, false))),
+      0
+    );
+    let expectedMeleeOutput = 0;
+    for (const role of ['bodyguard', 'attached'] as const) {
+      const roleGroups = meleeGroups.filter((g) => g[0]?.ownerRole === role);
+      if (roleGroups.length > 0) {
+        expectedMeleeOutput += Math.max(
+          0,
+          ...roleGroups.flatMap((grp) => grp.map((w) => calcQuickWeaponProxy(w, true)))
+        );
+      }
+    }
+    for (const grp of extraMeleeGroups) {
+      expectedMeleeOutput += Math.max(0, ...grp.map((w) => calcQuickWeaponProxy(w, true)));
+    }
+
+    const maxDirectGunRange = Math.max(
+      0,
+      ...filteredRanged.filter((w) => !w.indirectFire).map((w) => w.range)
+    );
+    const meleeReliant =
+      (expectedMeleeOutput > 0 && expectedRangedOutput === 0) ||
+      (expectedMeleeOutput >= 2.2 && expectedMeleeOutput >= expectedRangedOutput * 0.7) ||
+      hammerOfWrath4Plus ||
+      freeCrushingImpact;
+    const hasEffectiveLongRangeShooting =
+      maxDirectGunRange >= 24 && expectedRangedOutput > expectedMeleeOutput * 1.35;
+
     simUnits.push({
       id: primary.instanceId,
       name: combinedName,
@@ -950,7 +1092,7 @@ export function buildSimArmy(
       canTransportJump,
       isGravis: kwSet.has('GRAVIS'),
       isJumpPack: kwSet.has('JUMP PACK'),
-      isTerminator: kwSet.has('TERMINATOR'),
+      isTerminator,
       hasDeepStrike,
       hasMysteriousGuardian,
       hasExplosives: kwSet.has('EXPLOSIVES') || kwSet.has('GRENADES'),
@@ -974,10 +1116,17 @@ export function buildSimArmy(
       freeStratPerTurn,
       hammerOfWrath4Plus,
       ramJetsD3Move,
+      rerollCharges,
+      advanceAndCharge,
+      plusChargeBonus,
+      expectedRangedOutput,
+      expectedMeleeOutput,
+      meleeReliant,
+      hasEffectiveLongRangeShooting,
       detectedBadges: Array.from(badges).slice(0, 4),
-      rangedGroups: groupWeaponProfiles(filteredRanged),
-      meleeGroups: groupWeaponProfiles(standardMelee),
-      extraMeleeGroups: groupWeaponProfiles(extraMelee)
+      rangedGroups,
+      meleeGroups,
+      extraMeleeGroups
     });
   }
 
@@ -1446,20 +1595,21 @@ function makeFreshLiveSide(
   isSideA = true,
   coverMode: SimSettings['coverMode'] = 'standard'
 ): LiveUnitState[] {
+  const dzDepth = startingGap >= 24 ? 6 : 4;
   const states: LiveUnitState[] = units.map((u) => {
     const maxRange = Math.max(
       0,
       ...u.rangedGroups.flatMap((g) => g.map((w) => w.range))
     );
-    const isBackline = maxRange >= 36 && u.meleeGroups.every((g) => g.every((w) => w.ap <= 1));
+    const isBackline = !u.meleeReliant && maxRange >= 36;
     const infOffset = u.infiltrators && coverMode === 'standard' ? 3 : 0;
     const startPos = isSideA
       ? isBackline
         ? 0
-        : 4 + infOffset
+        : dzDepth + infOffset
       : isBackline
-      ? 8 + startingGap
-      : 4 + startingGap - infOffset;
+      ? dzDepth * 2 + startingGap
+      : dzDepth + startingGap - infOffset;
 
     // 11e Deployment: Vehicles/Monsters/Mounted (non-Hidden units) deploy out of LoS behind obscuring ruins;
     // INFANTRY/BEASTS/SWARM deploy inside terrain Hidden (12" Gone-to-Ground detection range)
@@ -1559,9 +1709,18 @@ function computeAlphaBracket(
     const attSide = makeFreshLiveSide(attackers, dist, false, true, 'open');
     const defSide = makeFreshLiveSide(defenders, dist, false, false, 'open');
     for (const a of attSide) {
-      a.pos = 0;
+      if (includeMelee) {
+        const effM =
+          a.unit.M +
+          (a.unit.ramJetsD3Move ? d3() : 0) +
+          (attMeta.battleFocus ? 2 : 0);
+        const standOff = a.unit.meleeReliant ? 2.01 : Math.min(dist, 6);
+        a.pos = Math.min(Math.max(0, dist - standOff), effM);
+      } else {
+        a.pos = 0;
+      }
       a.stationary = dist >= 15 && !includeMelee;
-      a.chargedThisTurn = includeMelee;
+      a.chargedThisTurn = false;
       a.engaged = false;
       a.inReserve = false;
       a.outOfLos = false;
@@ -1584,6 +1743,7 @@ function computeAlphaBracket(
     let totalW = 0;
     // Shooting
     for (const att of attSide) {
+      const shootDist = Math.max(1, Math.abs(dist - att.pos));
       const rrPool = {
         hit: att.unit.rerollOneHit ? 1 : 0,
         wound: att.unit.rerollOneWound ? 1 : 0,
@@ -1602,7 +1762,7 @@ function computeAlphaBracket(
         for (const candTgt of aliveDefs) {
           const unitValRatio = candTgt.unit.pts / Math.max(1, candTgt.unit.totalStartingWounds);
           for (const candW of grp) {
-            const ev = estimateWeaponEv(candW, att, candTgt, dist, cover, false) * unitValRatio;
+            const ev = estimateWeaponEv(candW, att, candTgt, shootDist, cover, false) * unitValRatio;
             if (ev > bestScore) {
               bestScore = ev;
               bestTgt = candTgt;
@@ -1612,7 +1772,7 @@ function computeAlphaBracket(
         }
         if (bestScore <= 0) continue;
         totalW += executeWeaponAttack(bestW, att, bestTgt, {
-          dist,
+          dist: shootDist,
           cover,
           isMelee: false,
           rrPool,
@@ -1625,12 +1785,32 @@ function computeAlphaBracket(
       }
     }
 
-    // Melee + Charge Mortals
+    // Melee + Charge Distance Roll + Charge Mortals
     if (includeMelee) {
       let usedCrushing = false;
+      const baseChargeBonus =
+        (attMeta.blessingsOfKhorne ? 1 : 0) + (attMeta.aiAdj?.plusChargeRoll || 0);
       for (const att of attSide) {
         const aliveDefs = defSide.filter(isLiveAlive);
         if (aliveDefs.length === 0) break;
+        const wantsCharge =
+          att.unit.meleeReliant ||
+          att.unit.hammerOfWrath4Plus ||
+          att.unit.freeCrushingImpact ||
+          att.unit.meleeGroups.some((gr) => gr.some((w) => w.attacks.avg * w.count >= 12));
+        if (!wantsCharge) continue;
+
+        const chargeDist = Math.max(1, Math.abs(dist - att.pos));
+        if (chargeDist > 12) continue;
+        const chargeNeed = Math.max(3, Math.ceil(chargeDist));
+        const chargeBonus = baseChargeBonus + att.unit.plusChargeBonus;
+        let cRoll = d6() + d6() + chargeBonus;
+        if (cRoll < chargeNeed && att.unit.rerollCharges) {
+          cRoll = d6() + d6() + chargeBonus;
+        }
+        if (cRoll < chargeNeed) continue;
+        att.chargedThisTurn = true;
+
         aliveDefs.sort((a, b) => b.unit.pts - a.unit.pts);
         const mTgt = aliveDefs[0];
 
@@ -1723,7 +1903,7 @@ function computeAlphaBracket(
   };
 }
 
-// Run 4-Round Turn-by-Turn Battle Simulation for a fixed turn order (firstIsA: true | false)
+// Run 4-Round Turn-by-Turn Battle Simulation for a fixed turn order (firstIsA: true | false) and startingGap
 function simulateFourRoundMatch(
   unitsA: SimUnit[],
   metaA: ReturnType<typeof detectArmyWideDefaults>,
@@ -1731,8 +1911,10 @@ function simulateFourRoundMatch(
   metaB: ReturnType<typeof detectArmyWideDefaults>,
   firstIsA: boolean,
   settings: SimSettings,
+  startingGap: number,
   gamesCount: number
 ) {
+  const dzDepth = startingGap >= 24 ? 6 : 4;
   const totalPtsA = Math.max(1, unitsA.reduce((s, u) => s + u.pts, 0));
   const totalPtsB = Math.max(1, unitsB.reduce((s, u) => s + u.pts, 0));
   const totalWoundsA = Math.max(1, unitsA.reduce((s, u) => s + u.totalStartingWounds, 0));
@@ -1761,8 +1943,8 @@ function simulateFourRoundMatch(
   let winsB = 0;
 
   for (let g = 0; g < gamesCount; g++) {
-    const sideA = makeFreshLiveSide(unitsA, settings.startingGap, settings.smartTactics, true, settings.coverMode);
-    const sideB = makeFreshLiveSide(unitsB, settings.startingGap, settings.smartTactics, false, settings.coverMode);
+    const sideA = makeFreshLiveSide(unitsA, startingGap, settings.smartTactics, true, settings.coverMode);
+    const sideB = makeFreshLiveSide(unitsB, startingGap, settings.smartTactics, false, settings.coverMode);
     const mapA = new Map(sideA.map((s) => [s.unit.id, s]));
     const mapB = new Map(sideB.map((s) => [s.unit.id, s]));
     let turnSeq = 0;
@@ -1773,12 +1955,15 @@ function simulateFourRoundMatch(
       const cap = totalPts * 0.5;
       let resPts = goingSecondSide.filter((s) => s.inReserve).reduce((sum, s) => sum + s.unit.pts, 0);
       // Prioritize high-value short-range / melee units not already embarked
+      // On shorter boards (18" gap) with terrain cover, fast non-Deep Strike melee units (M>=10") prefer deploying behind ruins for a 6" charge instead of a 9" reserve charge
       const cands = goingSecondSide
         .filter((s) => !s.inReserve && !s.embarkedInId && s.passengers.length === 0 && !s.unit.defenderShield4Plus && !s.unit.isFortification)
         .filter((s) => {
           const maxRng = Math.max(0, ...s.unit.rangedGroups.flatMap((gr) => gr.map((w) => w.range)));
-          const strongMelee = s.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.damage.avg >= 2));
-          return s.unit.hasDeepStrike || maxRng <= 24 || strongMelee;
+          if (startingGap <= 20 && settings.coverMode === 'standard' && s.unit.meleeReliant && s.unit.M >= 10 && !s.unit.hasDeepStrike) {
+            return false;
+          }
+          return s.unit.hasDeepStrike || maxRng <= 24 || s.unit.meleeReliant;
         })
         .sort((a, b) => b.unit.pts - a.unit.pts);
 
@@ -1879,7 +2064,7 @@ function simulateFourRoundMatch(
         }
 
         const nearestE = getClosestEnemy(u.pos);
-        const enemyFrontPos = nearestE ? nearestE.pos : isSideA ? 4 + settings.startingGap : 4;
+        const enemyFrontPos = nearestE ? nearestE.pos : isSideA ? dzDepth + startingGap : dzDepth;
 
         if (u.inReserve) {
           if (round >= 2 || u.usedMysteriousGuardian) {
@@ -1901,7 +2086,8 @@ function simulateFourRoundMatch(
         const hasIndirectOnly = allRanged.length > 0 && !hasDirectGuns;
         const hasMelta = allRanged.some((w) => w.melta > 0);
         const hasConversion = allRanged.some((w) => w.conversion);
-        const wantsMelee = u.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.strength >= 7));
+        const wantsMelee = u.unit.meleeReliant;
+        const canAdvAndCharge = advChargeAny || u.unit.advanceAndCharge;
 
         // Helper: check if stepping into firing lane from candidate pos reveals any legal direct-fire enemy target
         const hasVisibleTargetFromPos = (candPos: number): boolean => {
@@ -1982,14 +2168,19 @@ function simulateFourRoundMatch(
 
         const shouldAdvance =
           (advShootAny && !wantsMelee && maxGunRng <= 24) ||
-          (advChargeAny && wantsMelee && curDist > effM + 5) ||
-          (wantsMelee && !hasDirectGuns && curDist > effM + 12);
+          (u.passengers.length > 0 && curDist > effM + 10) ||
+          (canAdvAndCharge && wantsMelee && curDist > effM + 3) ||
+          (wantsMelee &&
+            !canAdvAndCharge &&
+            curDist > effM + 10 &&
+            !u.unit.hasEffectiveLongRangeShooting &&
+            (curDist - effM > maxGunRng || maxGunRng <= 12));
 
         if (shouldAdvance) {
-          u.pos = stepToward(u.pos, enemyFrontPos, effM + d6(), 2);
+          u.pos = stepToward(u.pos, enemyFrontPos, effM + d6(), 2.01);
           u.advanced = true;
         } else {
-          u.pos = stepToward(u.pos, enemyFrontPos, effM, wantsMelee ? 2 : 8);
+          u.pos = stepToward(u.pos, enemyFrontPos, effM, wantsMelee ? 2.01 : 8);
         }
 
         if (settings.coverMode === 'standard' && u.outOfLos) {
@@ -2061,7 +2252,7 @@ function simulateFourRoundMatch(
           !att.unit.shootWhileHidden &&
           isUnitHidden(att, turnSeq, settings.coverMode)
         ) {
-          const attWantsMelee = att.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.strength >= 7));
+          const attWantsMelee = att.unit.meleeReliant;
           const maxAttRng = Math.max(0, ...att.unit.rangedGroups.flatMap((gr) => gr.map((w) => w.range)));
           const nearestE = getClosestEnemy(att.pos);
           const distToNearest = nearestE ? unitDistance(att, nearestE) : 99;
@@ -2184,15 +2375,15 @@ function simulateFourRoundMatch(
       // 4. Charge & Fight Phase
       let turnMeleeW = 0;
       let usedCrushingThisPhase = false;
-      const chargeBonus =
+      const baseChargeBonus =
         (activeMeta.blessingsOfKhorne ? 1 : 0) + (activeMeta.aiAdj?.plusChargeRoll || 0);
       for (const att of active) {
         if (!isLiveAlive(att) || att.embarkedInId || att.inReserve || att.engaged || att.unit.isAircraft) continue;
-        if (att.advanced && !advChargeAny) continue;
+        if (att.advanced && !advChargeAny && !att.unit.advanceAndCharge) continue;
         const wantsCharge =
+          att.unit.meleeReliant ||
           att.unit.hammerOfWrath4Plus ||
           att.unit.freeCrushingImpact ||
-          att.unit.meleeGroups.some((gr) => gr.some((w) => w.ap >= 2 && w.strength >= 7)) ||
           att.unit.meleeGroups.some((gr) => gr.some((w) => w.attacks.avg * w.count >= 12));
         if (!wantsCharge) continue;
 
@@ -2202,10 +2393,13 @@ function simulateFourRoundMatch(
         if (legalChargeTargets.length === 0) continue;
 
         const cTgt = legalChargeTargets[0];
-        const chargeNeed = Math.ceil(unitDistance(att, cTgt));
+        const chargeNeed = Math.max(3, Math.ceil(unitDistance(att, cTgt)));
+        const chargeBonus = baseChargeBonus + att.unit.plusChargeBonus;
 
         let cRoll = d6() + d6() + chargeBonus;
-        if (cRoll < chargeNeed && cp > 0 && att.unit.pts >= 250) {
+        if (cRoll < chargeNeed && att.unit.rerollCharges) {
+          cRoll = d6() + d6() + chargeBonus;
+        } else if (cRoll < chargeNeed && cp > 0 && (att.unit.pts >= 150 || att.unit.meleeReliant) && chargeNeed <= 10) {
           cp--;
           cRoll = d6() + d6() + chargeBonus;
         }
@@ -2446,6 +2640,25 @@ function simulateFourRoundMatch(
   };
 }
 
+function averageTrajectories(trajectories: RoundTrajectoryPoint[][]): RoundTrajectoryPoint[] {
+  if (trajectories.length === 0) return [];
+  if (trajectories.length === 1) return trajectories[0];
+  const n = trajectories.length;
+  return trajectories[0].map((pt, idx) => ({
+    round: pt.round,
+    aShootW: trajectories.reduce((s, tr) => s + tr[idx].aShootW, 0) / n,
+    aMeleeW: trajectories.reduce((s, tr) => s + tr[idx].aMeleeW, 0) / n,
+    bShootW: trajectories.reduce((s, tr) => s + tr[idx].bShootW, 0) / n,
+    bMeleeW: trajectories.reduce((s, tr) => s + tr[idx].bMeleeW, 0) / n,
+    aPtsLeft: Math.round(trajectories.reduce((s, tr) => s + tr[idx].aPtsLeft, 0) / n),
+    bPtsLeft: Math.round(trajectories.reduce((s, tr) => s + tr[idx].bPtsLeft, 0) / n),
+    aWoundsPct: Math.round(trajectories.reduce((s, tr) => s + tr[idx].aWoundsPct, 0) / n),
+    bWoundsPct: Math.round(trajectories.reduce((s, tr) => s + tr[idx].bWoundsPct, 0) / n),
+    aCumWinPct: Number((trajectories.reduce((s, tr) => s + tr[idx].aCumWinPct, 0) / n).toFixed(1)),
+    bCumWinPct: Number((trajectories.reduce((s, tr) => s + tr[idx].bCumWinPct, 0) / n).toFixed(1))
+  }));
+}
+
 export function runMatchupSimulation(
   rosterA: ArmyRoster,
   rosterB: ArmyRoster,
@@ -2459,40 +2672,119 @@ export function runMatchupSimulation(
   const builtA = buildSimArmy(rosterA, factionDataA, aiAdjA);
   const builtB = buildSimArmy(rosterB, factionDataB, aiAdjB);
 
-  const gamesPerOrder = Math.max(250, Math.floor((settings.trials || 1200) / 2));
-  const alphaTrials = Math.max(400, Math.floor((settings.trials || 1200) * 0.6));
+  const deploymentMode: DeploymentMode =
+    settings.deploymentMode || (settings.startingGap === 18 ? 'long_edge' : 'short_edge');
+
+  const scenarios: { key: 'short_edge' | 'long_edge'; label: string; subLabel: string; gap: number }[] =
+    deploymentMode === 'both'
+      ? [
+          {
+            key: 'short_edge',
+            label: 'Short Edge (Long Board)',
+            subLabel: '28" Gap • Favors Long-Range Shooting',
+            gap: 28
+          },
+          {
+            key: 'long_edge',
+            label: 'Long Edge (Short Board)',
+            subLabel: '18" Gap • Favors Charging, Melee & Melta',
+            gap: 18
+          }
+        ]
+      : deploymentMode === 'short_edge'
+      ? [
+          {
+            key: 'short_edge',
+            label: 'Short Edge (Long Board)',
+            subLabel: '28" Gap • Favors Long-Range Shooting',
+            gap: 28
+          }
+        ]
+      : [
+          {
+            key: 'long_edge',
+            label: 'Long Edge (Short Board)',
+            subLabel: '18" Gap • Favors Charging, Melee & Melta',
+            gap: 18
+          }
+        ];
+
+  const totalTrials = settings.trials || 1200;
+  const gamesPerScenarioOrder = Math.max(150, Math.floor(totalTrials / (scenarios.length * 2)));
+  const alphaTrials = Math.max(400, Math.floor(totalTrials * 0.6));
   const useCover = settings.coverMode === 'standard';
 
-  const resAFirst = simulateFourRoundMatch(
-    builtA.units,
-    builtA.meta,
-    builtB.units,
-    builtB.meta,
-    true,
-    settings,
-    gamesPerOrder
-  );
-  const resBFirst = simulateFourRoundMatch(
-    builtA.units,
-    builtA.meta,
-    builtB.units,
-    builtB.meta,
-    false,
-    settings,
-    gamesPerOrder
-  );
+  const scenarioRuns = scenarios.map((sc) => {
+    const resAFirst = simulateFourRoundMatch(
+      builtA.units,
+      builtA.meta,
+      builtB.units,
+      builtB.meta,
+      true,
+      settings,
+      sc.gap,
+      gamesPerScenarioOrder
+    );
+    const resBFirst = simulateFourRoundMatch(
+      builtA.units,
+      builtA.meta,
+      builtB.units,
+      builtB.meta,
+      false,
+      settings,
+      sc.gap,
+      gamesPerScenarioOrder
+    );
+    const winA = Number(((resAFirst.winAPct + resBFirst.winAPct) / 2).toFixed(1));
+    const winB = Number(((resAFirst.winBPct + resBFirst.winBPct) / 2).toFixed(1));
+    const draw = Number(Math.max(0, 100 - winA - winB).toFixed(1));
+    return {
+      sc,
+      resAFirst,
+      resBFirst,
+      breakdown: {
+        key: sc.key,
+        label: sc.label,
+        subLabel: sc.subLabel,
+        gap: sc.gap,
+        winA,
+        winB,
+        draw,
+        aFirstWinA: Number(resAFirst.winAPct.toFixed(1)),
+        bFirstWinB: Number(resBFirst.winBPct.toFixed(1)),
+        trajectoryAFirst: resAFirst.trajectory,
+        trajectoryBFirst: resBFirst.trajectory
+      } as DeploymentScenarioResult
+    };
+  });
 
-  const overallWinA = Number(((resAFirst.winAPct + resBFirst.winAPct) / 2).toFixed(1));
-  const overallWinB = Number(((resAFirst.winBPct + resBFirst.winBPct) / 2).toFixed(1));
+  const aFirstWinA = Number(
+    (scenarioRuns.reduce((s, r) => s + r.resAFirst.winAPct, 0) / scenarioRuns.length).toFixed(1)
+  );
+  const aFirstWinB = Number(
+    (scenarioRuns.reduce((s, r) => s + r.resAFirst.winBPct, 0) / scenarioRuns.length).toFixed(1)
+  );
+  const bFirstWinA = Number(
+    (scenarioRuns.reduce((s, r) => s + r.resBFirst.winAPct, 0) / scenarioRuns.length).toFixed(1)
+  );
+  const bFirstWinB = Number(
+    (scenarioRuns.reduce((s, r) => s + r.resBFirst.winBPct, 0) / scenarioRuns.length).toFixed(1)
+  );
+  const overallWinA = Number(((aFirstWinA + bFirstWinA) / 2).toFixed(1));
+  const overallWinB = Number(((aFirstWinB + bFirstWinB) / 2).toFixed(1));
   const overallDraw = Number(Math.max(0, 100 - overallWinA - overallWinB).toFixed(1));
-  const firstTurnSwing = Number(Math.abs(resAFirst.winAPct - resBFirst.winAPct).toFixed(1));
+  const firstTurnSwing = Number(Math.abs(aFirstWinA - bFirstWinA).toFixed(1));
+
+  const trajectoryAFirst = averageTrajectories(scenarioRuns.map((r) => r.resAFirst.trajectory));
+  const trajectoryBFirst = averageTrajectories(scenarioRuns.map((r) => r.resBFirst.trajectory));
+  const deploymentBreakdown = scenarioRuns.map((r) => r.breakdown);
 
   // Range Bracket Alpha Strike Matrix
   const bracketDefs: { key: RangeBracketResult['key']; label: string; subLabel: string; dist: number; melee: boolean; cover: boolean }[] = [
     { key: 'long', label: 'Long Range (>24")', subLabel: 'Turn 1 Opening Salvos (30")', dist: 30, melee: false, cover: useCover },
     { key: 'mid', label: 'Mid Range (18")', subLabel: '24" Guns Active, Outside Melta', dist: 18, melee: false, cover: useCover },
     { key: 'close', label: 'Point-Blank / Melta (<=9")', subLabel: 'All Melta & Rapid Fire Active', dist: 9, melee: false, cover: false },
-    { key: 'combined', label: 'Full Combined Arms', subLabel: 'Point-Blank Shooting + Melee Charges', dist: 9, melee: true, cover: false }
+    { key: 'combined', label: 'Full Combined Arms (12" Charge)', subLabel: 'Move M + Melta/RF Shooting + 2D6 Charge Roll', dist: 12, melee: true, cover: false }
   ];
 
   const rangeBrackets: RangeBracketResult[] = bracketDefs.map((bd) => {
@@ -2511,21 +2803,29 @@ export function runMatchupSimulation(
     };
   });
 
-  // Combine MVP stats across both turn orders
-  const totalGames = gamesPerOrder * 2;
+  // Combine MVP stats across all scenarios and turn orders
+  const totalGames = gamesPerScenarioOrder * 2 * scenarioRuns.length;
   const buildMvpList = (
     units: SimUnit[],
-    acc1: Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>,
-    acc2: Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>
+    accs: Map<string, { shootW: number; meleeW: number; ptsKilled: number; survived: number }>[]
   ): UnitMvpEntry[] => {
     return units
       .map((u) => {
-        const s1 = acc1.get(u.id)!;
-        const s2 = acc2.get(u.id)!;
-        const avgShoot = (s1.shootW + s2.shootW) / totalGames;
-        const avgMelee = (s1.meleeW + s2.meleeW) / totalGames;
-        const avgPts = (s1.ptsKilled + s2.ptsKilled) / totalGames;
-        const surv = ((s1.survived + s2.survived) / totalGames) * 100;
+        let shootSum = 0;
+        let meleeSum = 0;
+        let ptsSum = 0;
+        let survSum = 0;
+        for (const acc of accs) {
+          const s = acc.get(u.id)!;
+          shootSum += s.shootW;
+          meleeSum += s.meleeW;
+          ptsSum += s.ptsKilled;
+          survSum += s.survived;
+        }
+        const avgShoot = shootSum / totalGames;
+        const avgMelee = meleeSum / totalGames;
+        const avgPts = ptsSum / totalGames;
+        const surv = (survSum / totalGames) * 100;
         return {
           id: u.id,
           name: u.name,
@@ -2543,8 +2843,14 @@ export function runMatchupSimulation(
       .sort((a, b) => b.avgPtsDestroyed - a.avgPtsDestroyed || b.avgTotalWoundsDealt - a.avgTotalWoundsDealt);
   };
 
-  const mvpA = buildMvpList(builtA.units, resAFirst.mvpAccA, resBFirst.mvpAccA);
-  const mvpB = buildMvpList(builtB.units, resAFirst.mvpAccB, resBFirst.mvpAccB);
+  const mvpA = buildMvpList(
+    builtA.units,
+    scenarioRuns.flatMap((r) => [r.resAFirst.mvpAccA, r.resBFirst.mvpAccA])
+  );
+  const mvpB = buildMvpList(
+    builtB.units,
+    scenarioRuns.flatMap((r) => [r.resAFirst.mvpAccB, r.resBFirst.mvpAccB])
+  );
 
   const armyAPts = builtA.units.reduce((s, u) => s + u.pts, 0);
   const armyBPts = builtB.units.reduce((s, u) => s + u.pts, 0);
@@ -2573,13 +2879,15 @@ export function runMatchupSimulation(
     overallWinA,
     overallWinB,
     overallDraw,
-    aFirstWinA: Number(resAFirst.winAPct.toFixed(1)),
-    aFirstWinB: Number(resAFirst.winBPct.toFixed(1)),
-    bFirstWinA: Number(resBFirst.winAPct.toFixed(1)),
-    bFirstWinB: Number(resBFirst.winBPct.toFixed(1)),
+    aFirstWinA,
+    aFirstWinB,
+    bFirstWinA,
+    bFirstWinB,
     firstTurnSwing,
-    trajectoryAFirst: resAFirst.trajectory,
-    trajectoryBFirst: resBFirst.trajectory,
+    trajectoryAFirst,
+    trajectoryBFirst,
+    deploymentMode,
+    deploymentBreakdown,
     rangeBrackets,
     mvpA,
     mvpB,
