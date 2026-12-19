@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
-import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount, getEffectiveGroupMaxCount, clampSelectedOptionsForModelCount } from './types/roster';
+import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, hasHoundpackLance, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount, getEffectiveGroupMaxCount, clampSelectedOptionsForModelCount } from './types/roster';
 import { FactionDetail, FactionSummary } from './types/faction';
 import factionsIndexData from './data/factions_index.json';
 import { clearShareImportFromUrl, decodeShareCodeToRoster, extractShareCodeFromInput } from './utils/rosterShareCodec';
@@ -655,15 +655,27 @@ export const App: React.FC = () => {
       }
     }
 
-    // Remove any equipped enhancements whose detachment is no longer selected,
+    // Remove Houndpack Lance character designation if detachment is no longer selected,
+    // remove any equipped enhancements whose detachment is no longer selected,
     // and auto-apply mandatory enhancements for newly active detachments
+    const houndpackStillActive = hasHoundpackLance(newDetachments);
     const updatedUnits = activeRoster.units.map(u => {
       let nextUnit = u;
+      if (!houndpackStillActive && nextUnit.isHoundpackCharacter) {
+        const isNativeChar = Boolean(
+          nextUnit.isCharacter || nextUnit.datasheet?.isCharacter || nextUnit.datasheet?.hasCharacterModel
+        );
+        nextUnit = {
+          ...nextUnit,
+          isHoundpackCharacter: false,
+          ...(isNativeChar ? {} : { isWarlord: false })
+        };
+      }
       if (nextUnit.enhancement) {
         if (nextUnit.enhancement.detachment) {
           const enhDetNorm = normalizeDetachmentName(nextUnit.enhancement.detachment);
           const stillHasDet = newDetachments.some(d => normalizeDetachmentName(d.name) === enhDetNorm);
-          if (!stillHasDet) {
+          if (!stillHasDet || !isEnhancementEligibleForUnit(nextUnit, nextUnit.enhancement, newDetachments)) {
             const { enhancement, ...rest } = nextUnit;
             nextUnit = { ...rest, enhancement: undefined };
           }
@@ -969,6 +981,10 @@ export const App: React.FC = () => {
       ...unit,
       instanceId: `unit-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
       isWarlord: false,
+      isHoundpackCharacter: undefined,
+      ...(unit.isHoundpackCharacter && unit.enhancement && !unit.enhancement.isUpgrade
+        ? { enhancement: undefined }
+        : {}),
       attachedToBodyguardId: undefined,
       attachedLeaderId: undefined,
       attachedSupportId: undefined,
