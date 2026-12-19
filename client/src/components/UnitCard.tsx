@@ -220,6 +220,11 @@ export const UnitCard: React.FC<UnitCardProps> = ({
     isPlayMode && !isDestroyedCard && onPatchUnitPlayState
   );
 
+  const isHoundpackWarDog = !isPlayMode && isWarDogUnit(unit) && hasHoundpackLance(selectedDetachments);
+  const houndpackDesignatedCount = isHoundpackWarDog
+    ? allUnitsInRoster.filter((u) => isWarDogUnit(u) && u.isHoundpackCharacter).length
+    : 0;
+
   return (
     <>
       {/* Sleek, Elevated Unit Card */}
@@ -257,7 +262,7 @@ export const UnitCard: React.FC<UnitCardProps> = ({
                 </span>
               )}
 
-              {unit.isHoundpackCharacter && isWarDogUnit(unit) && hasHoundpackLance(selectedDetachments) && (
+              {isPlayMode && unit.isHoundpackCharacter && isWarDogUnit(unit) && hasHoundpackLance(selectedDetachments) && (
                 <span
                   title="Houndpack Lance: Designated CHARACTER (gains Strategic Commander)"
                   className="shrink-0 mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/50 font-mono tracking-wider"
@@ -297,6 +302,42 @@ export const UnitCard: React.FC<UnitCardProps> = ({
               <span className="font-medium">
                 {unit.modelsCount} {unit.modelsCount === 1 ? 'Model' : 'Models'}
               </span>
+
+              {isHoundpackWarDog && (unit.isHoundpackCharacter || houndpackDesignatedCount < 3) && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const nextVal = !unit.isHoundpackCharacter;
+                    onUpdateUnit({
+                      ...unit,
+                      isHoundpackCharacter: nextVal,
+                      ...(nextVal
+                        ? {}
+                        : {
+                            isWarlord: false,
+                            enhancement: unit.enhancement?.isUpgrade ? unit.enhancement : undefined
+                          })
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold transition-colors ${
+                    unit.isHoundpackCharacter
+                      ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 hover:bg-amber-500/30'
+                      : 'bg-theme-surface border-theme-border-subtle text-theme-text-secondary hover:border-amber-400/60 hover:text-amber-200'
+                  }`}
+                  title={
+                    unit.isHoundpackCharacter
+                      ? 'Houndpack Lance: Designated CHARACTER (click to unmark)'
+                      : 'Houndpack Lance: Mark this War Dog as CHARACTER (gains Strategic Commander & Enhancement/Warlord eligibility)'
+                  }
+                >
+                  <span>
+                    {unit.isHoundpackCharacter
+                      ? `Character (${houndpackDesignatedCount}/3)`
+                      : `+ Make Character (${houndpackDesignatedCount}/3)`}
+                  </span>
+                </button>
+              )}
 
               {unit.enhancement && (
                 <span className="text-amber-300/95 font-medium truncate max-w-[260px]">

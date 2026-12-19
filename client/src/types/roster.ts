@@ -385,7 +385,7 @@ export function getUnitRole(unit: Datasheet | SelectedUnit, context?: UnitContex
   
   if (isUnitEffectivelyAllied(d, context)) return 'Allied Units';
   if (d.isEpicHero) return 'Epic Hero';
-  if (d.isCharacter) return 'Character';
+  if (isUnitEffectivelyCharacter(unit, context?.detachments ?? undefined)) return 'Character';
   if (isUnitEffectivelyBattleline(d, context)) return 'Battleline';
   if (d.isDedicatedTransport) return 'Dedicated Transport';
 

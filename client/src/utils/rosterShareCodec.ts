@@ -50,6 +50,7 @@ interface CompactUnitV1 {
   d: string; // datasheetId (or name fallback)
   m?: number; // modelsCount (omitted when === minModels)
   w?: 1; // isWarlord
+  hc?: 1; // isHoundpackCharacter
   e?: string; // enhancement id (or name fallback)
   o?: [number, number[]][]; // non-default [groupIndex, optionIndices[]]
   oId?: Record<string, string[]>; // fallback by groupId/optionId
@@ -269,6 +270,7 @@ export async function encodeRosterToShareCode(roster: ArmyRoster): Promise<strin
       cu.m = u.modelsCount;
     }
     if (u.isWarlord) cu.w = 1;
+    if (u.isHoundpackCharacter) cu.hc = 1;
     if (u.enhancement) {
       cu.e = u.enhancement.id || u.enhancement.name;
     }
@@ -593,6 +595,7 @@ export async function decodeShareCodeToRoster(
       isLeader: ds.isLeader,
       isSupport: ds.isSupport,
       isWarlord: Boolean(cu.w),
+      ...(cu.hc ? { isHoundpackCharacter: true } : {}),
       enhancement,
       selectedOptions,
       datasheet: ds

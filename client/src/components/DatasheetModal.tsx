@@ -297,8 +297,8 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   const displayUnitName = isShowingAttachedUnit && attachedPrimaryMember ? attachedPrimaryMember.name : unit.name;
   const displayPrimaryCategory =
     isShowingAttachedUnit && attachedPrimaryMember
-      ? getUnitRole(attachedPrimaryMember.datasheet, unitContext)
-      : getUnitRole(unit, unitContext);
+      ? getUnitRole(attachedPrimaryMember, unitContext)
+      : getUnitRole(selectedUnit || unit, unitContext);
   const displayCurrentCost = isShowingAttachedUnit
     ? attachedUnitMembers.reduce((sum, m) => sum + getUnitTotalPts(m, allUnitsInRoster), 0)
     : currentCost;
@@ -591,6 +591,21 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
           name: ab.name,
           description: ab.description,
           sourceInfo,
+          ownerName: dm.name,
+          ownerRole: dm.role
+        });
+      }
+      if (
+        dm.selectedUnit?.isHoundpackCharacter &&
+        isWarDogUnit(dm.datasheet) &&
+        hasHoundpackLance(selectedDetachments) &&
+        !dm.equipped.equippedAbilities.some((a) => a.name.trim().toLowerCase() === 'strategic commander')
+      ) {
+        list.push({
+          name: 'Strategic Commander',
+          description:
+            'Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.',
+          sourceInfo: { label: 'Detachment: Houndpack Lance', type: 'ability' },
           ownerName: dm.name,
           ownerRole: dm.role
         });
