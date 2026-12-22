@@ -10,7 +10,7 @@ export type DeploymentMode = 'both' | 'short_edge' | 'long_edge';
 
 export interface SimSettings {
   coverMode: 'standard' | 'open'; // standard = cover >12", open = no cover
-  deploymentMode: DeploymentMode; // 'both' = runs both Short Edge (28" Long Board) and Long Edge (18" Short Board)
+  deploymentMode?: DeploymentMode; // defaults to 'both' (Short Edge 28" Long Board & Long Edge 18" Short Board)
   startingGap?: 28 | 18; // optional legacy override when deploymentMode is single
   smartTactics: boolean; // auto-embark transports & use strategic reserves when advantageous
   trials?: number; // default 1200 for instant UI responsiveness
@@ -185,9 +185,15 @@ export interface DeploymentScenarioResult {
   winB: number;
   draw: number;
   aFirstWinA: number;
+  aFirstWinB: number;
+  aFirstDraw: number;
+  bFirstWinA: number;
   bFirstWinB: number;
+  bFirstDraw: number;
+  firstTurnSwing: number;
   trajectoryAFirst: RoundTrajectoryPoint[];
   trajectoryBFirst: RoundTrajectoryPoint[];
+  trajectoryCombined: RoundTrajectoryPoint[];
 }
 
 export interface RangeBracketResult {
@@ -249,12 +255,15 @@ export interface SimulationReport {
   overallDraw: number;
   aFirstWinA: number;
   aFirstWinB: number;
+  aFirstDraw: number;
   bFirstWinA: number;
   bFirstWinB: number;
+  bFirstDraw: number;
   firstTurnSwing: number;
   // Trajectories
   trajectoryAFirst: RoundTrajectoryPoint[];
   trajectoryBFirst: RoundTrajectoryPoint[];
+  trajectoryCombined: RoundTrajectoryPoint[];
   // Deployment breakdown (Short Edge 28" Long Board vs Long Edge 18" Short Board)
   deploymentMode: DeploymentMode;
   deploymentBreakdown: DeploymentScenarioResult[];
@@ -2673,7 +2682,8 @@ export function runMatchupSimulation(
   const builtB = buildSimArmy(rosterB, factionDataB, aiAdjB);
 
   const deploymentMode: DeploymentMode =
-    settings.deploymentMode || (settings.startingGap === 18 ? 'long_edge' : 'short_edge');
+    settings.deploymentMode ||
+    (settings.startingGap === 18 ? 'long_edge' : settings.startingGap === 28 ? 'short_edge' : 'both');
 
   const scenarios: { key: 'short_edge' | 'long_edge'; label: string; subLabel: string; gap: number }[] =
     deploymentMode === 'both'
@@ -2735,9 +2745,16 @@ export function runMatchupSimulation(
       sc.gap,
       gamesPerScenarioOrder
     );
+    const aFirstWinA = Number(resAFirst.winAPct.toFixed(1));
+    const aFirstWinB = Number(resAFirst.winBPct.toFixed(1));
+    const aFirstDraw = Number(Math.max(0, 100 - aFirstWinA - aFirstWinB).toFixed(1));
+    const bFirstWinA = Number(resBFirst.winAPct.toFixed(1));
+    const bFirstWinB = Number(resBFirst.winBPct.toFixed(1));
+    const bFirstDraw = Number(Math.max(0, 100 - bFirstWinA - bFirstWinB).toFixed(1));
     const winA = Number(((resAFirst.winAPct + resBFirst.winAPct) / 2).toFixed(1));
     const winB = Number(((resAFirst.winBPct + resBFirst.winBPct) / 2).toFixed(1));
     const draw = Number(Math.max(0, 100 - winA - winB).toFixed(1));
+    const firstTurnSwing = Number(Math.abs(aFirstWinA - bFirstWinA).toFixed(1));
     return {
       sc,
       resAFirst,
@@ -2750,10 +2767,16 @@ export function runMatchupSimulation(
         winA,
         winB,
         draw,
-        aFirstWinA: Number(resAFirst.winAPct.toFixed(1)),
-        bFirstWinB: Number(resBFirst.winBPct.toFixed(1)),
+        aFirstWinA,
+        aFirstWinB,
+        aFirstDraw,
+        bFirstWinA,
+        bFirstWinB,
+        bFirstDraw,
+        firstTurnSwing,
         trajectoryAFirst: resAFirst.trajectory,
-        trajectoryBFirst: resBFirst.trajectory
+        trajectoryBFirst: resBFirst.trajectory,
+        trajectoryCombined: averageTrajectories([resAFirst.trajectory, resBFirst.trajectory])
       } as DeploymentScenarioResult
     };
   });
@@ -2764,12 +2787,14 @@ export function runMatchupSimulation(
   const aFirstWinB = Number(
     (scenarioRuns.reduce((s, r) => s + r.resAFirst.winBPct, 0) / scenarioRuns.length).toFixed(1)
   );
+  const aFirstDraw = Number(Math.max(0, 100 - aFirstWinA - aFirstWinB).toFixed(1));
   const bFirstWinA = Number(
     (scenarioRuns.reduce((s, r) => s + r.resBFirst.winAPct, 0) / scenarioRuns.length).toFixed(1)
   );
   const bFirstWinB = Number(
     (scenarioRuns.reduce((s, r) => s + r.resBFirst.winBPct, 0) / scenarioRuns.length).toFixed(1)
   );
+  const bFirstDraw = Number(Math.max(0, 100 - bFirstWinA - bFirstWinB).toFixed(1));
   const overallWinA = Number(((aFirstWinA + bFirstWinA) / 2).toFixed(1));
   const overallWinB = Number(((aFirstWinB + bFirstWinB) / 2).toFixed(1));
   const overallDraw = Number(Math.max(0, 100 - overallWinA - overallWinB).toFixed(1));
@@ -2777,6 +2802,7 @@ export function runMatchupSimulation(
 
   const trajectoryAFirst = averageTrajectories(scenarioRuns.map((r) => r.resAFirst.trajectory));
   const trajectoryBFirst = averageTrajectories(scenarioRuns.map((r) => r.resBFirst.trajectory));
+  const trajectoryCombined = averageTrajectories([trajectoryAFirst, trajectoryBFirst]);
   const deploymentBreakdown = scenarioRuns.map((r) => r.breakdown);
 
   // Range Bracket Alpha Strike Matrix
@@ -2881,11 +2907,14 @@ export function runMatchupSimulation(
     overallDraw,
     aFirstWinA,
     aFirstWinB,
+    aFirstDraw,
     bFirstWinA,
     bFirstWinB,
+    bFirstDraw,
     firstTurnSwing,
     trajectoryAFirst,
     trajectoryBFirst,
+    trajectoryCombined,
     deploymentMode,
     deploymentBreakdown,
     rangeBrackets,
