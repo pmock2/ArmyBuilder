@@ -222,6 +222,23 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     }
   }, [unit?.id, unit?.name, selectedUnit?.instanceId, isOpen, isShowingAttachedUnit, attachedMemberNamesKey]);
 
+  const primaryPlayUnit =
+    isOpen && unit
+      ? (isShowingAttachedUnit ? attachedUnitMembers[0] : selectedUnit) || null
+      : null;
+
+  const primaryLivingChildren = useMemo(() => {
+    if (!isPlayMode || !primaryPlayUnit) return [];
+    return getAttachedChildrenForBodyguard(primaryPlayUnit, allUnitsInRoster).filter(
+      (c) => !isUnitDestroyedInPlay(c.unit, playState, allUnitsInRoster)
+    );
+  }, [isPlayMode, primaryPlayUnit, allUnitsInRoster, playState]);
+
+  const modalOncePerBattleItems = useMemo(() => {
+    if (!isPlayMode || !primaryPlayUnit) return [];
+    return extractOncePerBattleTrackers(primaryPlayUnit, primaryLivingChildren, allUnitsInRoster);
+  }, [isPlayMode, primaryPlayUnit, primaryLivingChildren, allUnitsInRoster]);
+
   if (!isOpen || !unit) return null;
 
   const detachmentGroups = getDetachmentStratagems(selectedDetachments);
@@ -687,19 +704,6 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
         (!selectedUnit.isLeader && !selectedUnit.isSupport && (canUnitBeLed || canUnitHaveSupport || canUnitHaveRetinue)) ||
         selectedUnit.attachedToBodyguardId)
   );
-
-  const primaryPlayUnit = displayMembers[0]?.selectedUnit || selectedUnit || null;
-  const primaryLivingChildren = useMemo(() => {
-    if (!isPlayMode || !primaryPlayUnit) return [];
-    return getAttachedChildrenForBodyguard(primaryPlayUnit, allUnitsInRoster).filter(
-      (c) => !isUnitDestroyedInPlay(c.unit, playState, allUnitsInRoster)
-    );
-  }, [isPlayMode, primaryPlayUnit, allUnitsInRoster, playState]);
-
-  const modalOncePerBattleItems = useMemo(() => {
-    if (!isPlayMode || !primaryPlayUnit) return [];
-    return extractOncePerBattleTrackers(primaryPlayUnit, primaryLivingChildren, allUnitsInRoster);
-  }, [isPlayMode, primaryPlayUnit, primaryLivingChildren, allUnitsInRoster]);
 
   const primaryPlayEntry = primaryPlayUnit ? playState[primaryPlayUnit.instanceId] : undefined;
   const primaryBattleShocked = Boolean(primaryPlayEntry?.battleShocked);
