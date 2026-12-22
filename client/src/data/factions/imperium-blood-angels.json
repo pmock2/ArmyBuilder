@@ -5829,19 +5829,23 @@
       "transportCapacity": null,
       "wargearGroups": [
         {
-          "id": "2bf2-4cf5-a4f3-9867",
-          "name": "Death Company Marine — Pistol Weapon",
+          "id": "2bf2-4cf5-a4f3-9867-squad-options",
+          "name": "Death Company Marines with Jump Packs — Pistol Weapon",
           "min": 1,
-          "max": 1,
-          "isExclusive": true,
+          "max": 10,
+          "isExclusive": false,
           "defaultOptionIds": [
+            "807b-c7cb-b04b-4194",
+            "807b-c7cb-b04b-4194",
+            "807b-c7cb-b04b-4194",
+            "807b-c7cb-b04b-4194",
             "807b-c7cb-b04b-4194"
           ],
           "options": [
             {
               "id": "807b-c7cb-b04b-4194",
               "name": "Heavy Bolt Pistol",
-              "maxCount": 1,
+              "maxCount": 10,
               "profiles": [
                 {
                   "name": "Heavy Bolt Pistol",
@@ -5865,7 +5869,7 @@
             {
               "id": "38be-33ce-c35a-b96c",
               "name": "Plasma pistol",
-              "maxCount": 1,
+              "maxCount": 4,
               "profiles": [
                 {
                   "name": "➤ Plasma pistol (Supercharge)",
@@ -5906,7 +5910,7 @@
             {
               "id": "2f6f-1dd8-9d13-e471",
               "name": "Hand flamer",
-              "maxCount": 1,
+              "maxCount": 2,
               "profiles": [
                 {
                   "name": "Hand flamer",
@@ -5935,7 +5939,7 @@
             {
               "id": "c219-5e50-5d8d-4930",
               "name": "Inferno Pistol",
-              "maxCount": 1,
+              "maxCount": 2,
               "profiles": [
                 {
                   "name": "Inferno Pistol",
@@ -5961,23 +5965,45 @@
                 }
               ]
             }
-          ],
-          "perModel": true
+          ]
         },
         {
-          "id": "9068-ef9c-8583-ceb2",
-          "name": "Death Company Marine — Melee Weapon",
+          "id": "9068-ef9c-8583-ceb2-squad-options",
+          "name": "Death Company Marines with Jump Packs — Melee Weapon",
           "min": 1,
-          "max": 1,
-          "isExclusive": true,
+          "max": 10,
+          "isExclusive": false,
           "defaultOptionIds": [
+            "0dfe-06f1-349f-8d28",
+            "0dfe-06f1-349f-8d28",
+            "0dfe-06f1-349f-8d28",
+            "0dfe-06f1-349f-8d28",
             "0dfe-06f1-349f-8d28"
           ],
           "options": [
             {
+              "id": "0dfe-06f1-349f-8d28",
+              "name": "Chainsword",
+              "maxCount": 10,
+              "profiles": [
+                {
+                  "name": "Chainsword",
+                  "type": "melee",
+                  "count": 1,
+                  "range": "Melee",
+                  "A": "4",
+                  "WS": "3+",
+                  "S": "5",
+                  "AP": "-1",
+                  "D": "1",
+                  "keywords": ""
+                }
+              ]
+            },
+            {
               "id": "bead-7f68-bd5c-5f80",
               "name": "Power weapon",
-              "maxCount": 1,
+              "maxCount": 4,
               "profiles": [
                 {
                   "name": "Power weapon",
@@ -5996,7 +6022,7 @@
             {
               "id": "c317-53c8-0d9e-c321",
               "name": "Power fist",
-              "maxCount": 1,
+              "maxCount": 2,
               "profiles": [
                 {
                   "name": "Power fist",
@@ -6015,7 +6041,7 @@
             {
               "id": "801d-80dc-3e31-0d5a",
               "name": "Eviscerator",
-              "maxCount": 1,
+              "maxCount": 2,
               "profiles": [
                 {
                   "name": "Eviscerator",
@@ -6035,28 +6061,8 @@
                   "description": "This ability always takes the form **[CLEAVE X]**. Each time you gather **attack dice** for a **[CLEAVE]** weapon, if you only selected one target for all of that weapon’s attacks, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down). \n***Example: If a **[CLEAVE 1]** weapon with an **A** characteristic of 3 targets one unit containing 16 models, you would gather three additional **attack dice** for that weapon (for a total of six for that weapon).*"
                 }
               ]
-            },
-            {
-              "id": "0dfe-06f1-349f-8d28",
-              "name": "Chainsword",
-              "maxCount": 1,
-              "profiles": [
-                {
-                  "name": "Chainsword",
-                  "type": "melee",
-                  "count": 1,
-                  "range": "Melee",
-                  "A": "4",
-                  "WS": "3+",
-                  "S": "5",
-                  "AP": "-1",
-                  "D": "1",
-                  "keywords": ""
-                }
-              ]
             }
-          ],
-          "perModel": true
+          ]
         }
       ],
       "baseProfileNames": [

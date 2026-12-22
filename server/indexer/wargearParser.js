@@ -209,7 +209,7 @@ function createWargearParser({
     const rootAncestors = new Set();
     addNodeAncestorIds(unitEntry, rootAncestors);
 
-    function processContainer(container, contextLabel, parentModelOptional = false, modelScopeMax = 1, ancestorIds = rootAncestors) {
+    function processContainer(container, contextLabel, parentModelOptional = false, modelScopeMax = 1, ancestorIds = rootAncestors, modelScopeMin = 1) {
       if (!container) return;
       const currentAncestors = new Set(ancestorIds);
       addNodeAncestorIds(container, currentAncestors);
@@ -352,8 +352,10 @@ function createWargearParser({
             addNodeAncestorIds(e, modelAncestors);
             addNodeAncestorIds(res, modelAncestors);
 
+            const { min: groupMinModels } = getWargearMinMax(rawG, g, groupAncestors);
+            const singleModelScopeMin = gEntries.length === 1 ? Math.max(1, groupMinModels || mMin || 1) : Math.max(1, mMin || 1);
             const groupsBefore = groups.length;
-            processContainer(res, e.name || res.name, parentModelOptional || isOptionalModel, mMax || 1, modelAncestors);
+            processContainer(res, e.name || res.name, parentModelOptional || isOptionalModel, mMax || 1, modelAncestors, singleModelScopeMin);
             const addedGroups = groups.slice(groupsBefore);
             const addedSubGroups = addedGroups.length > 0;
 
@@ -490,7 +492,50 @@ function createWargearParser({
           const groupName = rawG.name || g.name;
           const effectiveMax = gMax !== null ? gMax : options.length;
           const effectiveMin = parentModelOptional ? 0 : (gMin || 0);
-          const isExclusive = effectiveMax === 1 && options.length > 1;
+          let isExclusive = effectiveMax === 1 && options.length > 1;
+
+          // Detect per-model 1-of-N weapon choice where some options have unit-scoped max limits
+          // (e.g. Death Company Marines with Jump Packs: 5-10 models, max 1 Eviscerator / Power fist per 5 models)
+          const unitScopedMaxByOptId = new Map();
+          if (modelScopeMax > 1 && effectiveMax === 1 && effectiveMin >= 1 && !parentModelOptional && options.length > 1) {
+            for (const opt of gEntries) {
+              if (shouldSkipWargearNode(opt)) continue;
+              const resOpt = opt.targetId ? allEntriesById.get(opt.targetId) : opt;
+              const allC = [
+                ...(opt.constraints || []),
+                ...(resOpt && resOpt !== opt && resOpt.constraints ? resOpt.constraints : [])
+              ];
+              const unitMaxC = allC.find(c => c.type === 'max' && c.field === 'selections' && c.scope === 'unit');
+              if (unitMaxC && Number(unitMaxC.value) > 0 && Number(unitMaxC.value) < modelScopeMax) {
+                unitScopedMaxByOptId.set(opt.id, Number(unitMaxC.value));
+              }
+            }
+          }
+
+          if (unitScopedMaxByOptId.size > 0) {
+            for (const o of options) {
+              o.maxCount = unitScopedMaxByOptId.get(o.id) || modelScopeMax;
+            }
+            const defId = rawG.defaultSelectionEntryId || g.defaultSelectionEntryId;
+            const firstFree = options.find(o => !o.pts);
+            const foundDef = defId && options.find(o => o.id === defId);
+            const defaultOpt = (foundDef && !foundDef.pts) ? foundDef : (firstFree || options[0]);
+            const defaultCount = Math.max(1, Math.min(modelScopeMax, modelScopeMin || 1));
+            const squadChoiceGroupId = `${uniqueGroupId}-squad-options`;
+            visitedGroups.add(squadChoiceGroupId);
+            groups.push({
+              id: squadChoiceGroupId,
+              name: unitEntry.name && !groupName.toLowerCase().includes(unitEntry.name.toLowerCase())
+                ? `${unitEntry.name} — ${groupName}`
+                : groupName,
+              min: 1,
+              max: modelScopeMax,
+              isExclusive: false,
+              defaultOptionIds: Array(defaultCount).fill(defaultOpt.id),
+              options
+            });
+            continue;
+          }
 
           let defaultOptionIds = [];
           const defId = rawG.defaultSelectionEntryId || g.defaultSelectionEntryId;
@@ -574,7 +619,7 @@ function createWargearParser({
         }
 
         if (hasSubGroups) {
-          processContainer(g, contextLabel, parentModelOptional, modelScopeMax, groupAncestors);
+          processContainer(g, contextLabel, parentModelOptional, modelScopeMax, groupAncestors, modelScopeMin);
         }
       }
 
@@ -584,7 +629,7 @@ function createWargearParser({
         const childAncestors = new Set(currentAncestors);
         addNodeAncestorIds(cm.item, childAncestors);
         addNodeAncestorIds(cm.resolved, childAncestors);
-        processContainer(cm.resolved, cm.item.name || cm.resolved.name, parentModelOptional || isOpt, cm.max || 1, childAncestors);
+        processContainer(cm.resolved, cm.item.name || cm.resolved.name, parentModelOptional || isOpt, cm.max || 1, childAncestors, Math.max(1, cm.min || 1));
       }
     }
 
