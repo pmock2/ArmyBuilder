@@ -53,8 +53,8 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
 
   const [report, setReport] = useState<SimulationReport | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
-  const [turnOrderTab, setTurnOrderTab] = useState<'A_FIRST' | 'B_FIRST'>('A_FIRST');
-  const [trajectoryDeploymentTab, setTrajectoryDeploymentTab] = useState<'all' | 'short_edge' | 'long_edge'>('all');
+  const [turnOrderTab, setTurnOrderTab] = useState<'all' | 'A_FIRST' | 'B_FIRST'>('all');
+  const [deploymentTab, setDeploymentTab] = useState<'all' | 'short_edge' | 'long_edge'>('all');
 
   const [aiAnalysis, setAiAnalysis] = useState<AiMatchupAnalysis | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -207,18 +207,75 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
   const valA = rosterA ? validateClientRoster(rosterA) : null;
   const valB = rosterB ? validateClientRoster(rosterB) : null;
   const activeDeploymentScenario =
-    report && trajectoryDeploymentTab !== 'all'
-      ? report.deploymentBreakdown.find((d) => d.key === trajectoryDeploymentTab) || null
+    report && deploymentTab !== 'all'
+      ? report.deploymentBreakdown.find((d) => d.key === deploymentTab) || null
       : null;
-  const activeTrajectory = report
-    ? activeDeploymentScenario
-      ? turnOrderTab === 'A_FIRST'
-        ? activeDeploymentScenario.trajectoryAFirst
-        : activeDeploymentScenario.trajectoryBFirst
-      : turnOrderTab === 'A_FIRST'
-      ? report.trajectoryAFirst
-      : report.trajectoryBFirst
-    : [];
+
+  const activeWinStats = report
+    ? (() => {
+        if (activeDeploymentScenario) {
+          if (turnOrderTab === 'A_FIRST') {
+            return {
+              winA: activeDeploymentScenario.aFirstWinA,
+              winB: activeDeploymentScenario.aFirstWinB,
+              draw: activeDeploymentScenario.aFirstDraw,
+              swing: activeDeploymentScenario.firstTurnSwing,
+              trajectory: activeDeploymentScenario.trajectoryAFirst,
+              edgeLabel: `${activeDeploymentScenario.label} • ${activeDeploymentScenario.subLabel}`
+            };
+          }
+          if (turnOrderTab === 'B_FIRST') {
+            return {
+              winA: activeDeploymentScenario.bFirstWinA,
+              winB: activeDeploymentScenario.bFirstWinB,
+              draw: activeDeploymentScenario.bFirstDraw,
+              swing: activeDeploymentScenario.firstTurnSwing,
+              trajectory: activeDeploymentScenario.trajectoryBFirst,
+              edgeLabel: `${activeDeploymentScenario.label} • ${activeDeploymentScenario.subLabel}`
+            };
+          }
+          return {
+            winA: activeDeploymentScenario.winA,
+            winB: activeDeploymentScenario.winB,
+            draw: activeDeploymentScenario.draw,
+            swing: activeDeploymentScenario.firstTurnSwing,
+            trajectory: activeDeploymentScenario.trajectoryCombined,
+            edgeLabel: `${activeDeploymentScenario.label} • ${activeDeploymentScenario.subLabel}`
+          };
+        }
+
+        if (turnOrderTab === 'A_FIRST') {
+          return {
+            winA: report.aFirstWinA,
+            winB: report.aFirstWinB,
+            draw: report.aFirstDraw,
+            swing: report.firstTurnSwing,
+            trajectory: report.trajectoryAFirst,
+            edgeLabel: 'Combined • 28" Short Edge & 18" Long Edge'
+          };
+        }
+        if (turnOrderTab === 'B_FIRST') {
+          return {
+            winA: report.bFirstWinA,
+            winB: report.bFirstWinB,
+            draw: report.bFirstDraw,
+            swing: report.firstTurnSwing,
+            trajectory: report.trajectoryBFirst,
+            edgeLabel: 'Combined • 28" Short Edge & 18" Long Edge'
+          };
+        }
+        return {
+          winA: report.overallWinA,
+          winB: report.overallWinB,
+          draw: report.overallDraw,
+          swing: report.firstTurnSwing,
+          trajectory: report.trajectoryCombined,
+          edgeLabel: 'Combined • 28" Short Edge & 18" Long Edge'
+        };
+      })()
+    : null;
+
+  const activeTrajectory = activeWinStats ? activeWinStats.trajectory : [];
 
   return (
     <div className="space-y-4 sm:space-y-5 pb-10">
@@ -395,63 +452,6 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
               </button>
             </div>
 
-            {/* Deployment Edge Mode */}
-            <div
-              className="inline-flex flex-wrap rounded-xl bg-theme-bg/70 p-1 border border-theme-border-subtle text-xs"
-              title="Simulate across both Short Edge (28&quot; Long Board) and Long Edge (18&quot; Short Board) deployments, or isolate one"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  const next: SimSettings = { ...settings, deploymentMode: 'both' };
-                  setSettings(next);
-                  setTrajectoryDeploymentTab('all');
-                  if (report) executeSimulation(false, next);
-                }}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  settings.deploymentMode === 'both'
-                    ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
-                    : 'text-theme-text-secondary hover:text-theme-text'
-                }`}
-              >
-                Both Edges
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const next: SimSettings = { ...settings, deploymentMode: 'short_edge' };
-                  setSettings(next);
-                  setTrajectoryDeploymentTab('all');
-                  if (report) executeSimulation(false, next);
-                }}
-                title="Short Edge Deployment (60&quot; Long Board, 28&quot; Gap) — favors long-range shooting"
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  settings.deploymentMode === 'short_edge'
-                    ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
-                    : 'text-theme-text-secondary hover:text-theme-text'
-                }`}
-              >
-                Short Edge (28&quot;)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const next: SimSettings = { ...settings, deploymentMode: 'long_edge' };
-                  setSettings(next);
-                  setTrajectoryDeploymentTab('all');
-                  if (report) executeSimulation(false, next);
-                }}
-                title="Long Edge Deployment (44&quot; Short Board, 18&quot; Gap) — favors charging, melee &amp; melta"
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  settings.deploymentMode === 'long_edge'
-                    ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
-                    : 'text-theme-text-secondary hover:text-theme-text'
-                }`}
-              >
-                Long Edge (18&quot;)
-              </button>
-            </div>
-
             {/* Smart Transports & Reserves */}
             <button
               type="button"
@@ -493,9 +493,9 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
       </div>
 
       {/* Results Dashboard */}
-      {report && (
+      {report && activeWinStats && (
         <div className="space-y-4 sm:space-y-5">
-          {/* 1. Overall Win Probability & First-Turn Roll-Off Swing */}
+          {/* 1. Overall Win Probability & Scenario Toggles */}
           <div className="card-theme p-4 sm:p-5 rounded-2xl space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text flex items-center gap-2">
@@ -510,167 +510,179 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
               )}
             </div>
 
+            {/* Scenario Toggles: Who Goes First & Deployment Edge */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
+              {/* Who Goes First Toggle */}
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">
+                  First Turn
+                </span>
+                <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs max-w-full">
+                  <button
+                    type="button"
+                    onClick={() => setTurnOrderTab('all')}
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                      turnOrderTab === 'all'
+                        ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    50/50
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTurnOrderTab('A_FIRST')}
+                    title={`${report.armyAName} Goes First`}
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
+                      turnOrderTab === 'A_FIRST'
+                        ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    {report.armyAName} 1st
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTurnOrderTab('B_FIRST')}
+                    title={`${report.armyBName} Goes First`}
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
+                      turnOrderTab === 'B_FIRST'
+                        ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    {report.armyBName} 1st
+                  </button>
+                </div>
+              </div>
+
+              {/* Short Edge vs Long Edge Toggle */}
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">
+                  Deployment
+                </span>
+                <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs max-w-full">
+                  <button
+                    type="button"
+                    onClick={() => setDeploymentTab('all')}
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                      deploymentTab === 'all'
+                        ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    Both Edges
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeploymentTab('short_edge')}
+                    title="Short Edge Deployment (60&quot; Long Board, 28&quot; Gap) — favors long-range shooting"
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                      deploymentTab === 'short_edge'
+                        ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    Short Edge (28&quot;)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeploymentTab('long_edge')}
+                    title="Long Edge Deployment (44&quot; Short Board, 18&quot; Gap) — favors charging, melee &amp; melta"
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                      deploymentTab === 'long_edge'
+                        ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    Long Edge (18&quot;)
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* Tug of War Win Bar */}
             <div>
               <div className="flex items-baseline justify-between text-xs sm:text-sm font-bold mb-1.5">
                 <span className="text-sky-300 truncate max-w-[45%]">
-                  {report.armyAName}: <span className="font-mono text-base sm:text-lg">{report.overallWinA}%</span>
+                  {report.armyAName}: <span className="font-mono text-base sm:text-lg">{activeWinStats.winA}%</span>
                 </span>
-                {report.overallDraw > 0.5 && (
+                {activeWinStats.draw > 0.5 && (
                   <span className="text-[11px] font-mono text-theme-text-muted">
-                    Close/Draw {report.overallDraw}%
+                    Close/Draw {activeWinStats.draw}%
                   </span>
                 )}
                 <span className="text-rose-300 truncate max-w-[45%] text-right">
-                  <span className="font-mono text-base sm:text-lg">{report.overallWinB}%</span> :{report.armyBName}
+                  <span className="font-mono text-base sm:text-lg">{activeWinStats.winB}%</span> :{report.armyBName}
                 </span>
               </div>
 
               <div className="h-4 w-full rounded-full overflow-hidden bg-theme-bg border border-theme-border-subtle flex">
                 <div
                   className="bg-gradient-to-r from-sky-600 to-sky-400 h-full transition-all duration-500"
-                  style={{ width: `${report.overallWinA}%` }}
+                  style={{ width: `${activeWinStats.winA}%` }}
                 />
-                {report.overallDraw > 0 && (
+                {activeWinStats.draw > 0 && (
                   <div
                     className="bg-slate-600/60 h-full transition-all duration-500"
-                    style={{ width: `${report.overallDraw}%` }}
+                    style={{ width: `${activeWinStats.draw}%` }}
                   />
                 )}
                 <div
                   className="bg-gradient-to-l from-rose-600 to-rose-400 h-full transition-all duration-500"
-                  style={{ width: `${report.overallWinB}%` }}
+                  style={{ width: `${activeWinStats.winB}%` }}
                 />
               </div>
             </div>
 
-            {/* Going First vs Going Second Breakdown Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="rounded-xl p-3 bg-sky-950/20 border border-sky-500/30">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1">
-                  If {report.armyAName} Goes First
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-lg sm:text-xl font-extrabold text-sky-200">
-                    {report.aFirstWinA}% <span className="text-xs font-normal text-sky-300/80">Win</span>
+            {/* Contextual Scenario Summary Strip */}
+            <div className="rounded-xl p-3 bg-theme-bg/60 border border-theme-border-subtle flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="text-[11px] text-theme-text-secondary">
+                  {activeWinStats.edgeLabel}
+                </span>
+                {activeWinStats.winA > activeWinStats.winB + 2 ? (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-sky-500/15 border-sky-500/35 text-sky-200 truncate max-w-[200px]">
+                    Favors {report.armyAName}
                   </span>
-                  <span className="font-mono text-xs text-rose-300/90">
-                    vs {report.aFirstWinB}% B
+                ) : activeWinStats.winB > activeWinStats.winA + 2 ? (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-rose-500/15 border-rose-500/35 text-rose-200 truncate max-w-[200px]">
+                    Favors {report.armyBName}
                   </span>
-                </div>
-                <div className="text-[11px] text-theme-text-secondary mt-1">
-                  End R4 Avg Alive: <span className="font-mono text-sky-300">{report.trajectoryAFirst[3]?.aPtsLeft ?? 0} pts</span> vs{' '}
-                  <span className="font-mono text-rose-300">{report.trajectoryAFirst[3]?.bPtsLeft ?? 0} pts</span>
-                </div>
+                ) : (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-theme-surface border-theme-border-subtle text-theme-text-secondary">
+                    Even Matchup
+                  </span>
+                )}
               </div>
 
-              <div className="rounded-xl p-3 bg-rose-950/20 border border-rose-500/30">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300 mb-1">
-                  If {report.armyBName} Goes First
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-lg sm:text-xl font-extrabold text-rose-200">
-                    {report.bFirstWinB}% <span className="text-xs font-normal text-rose-300/80">Win</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-theme-text-secondary">
+                <span>
+                  End R4 Alive:{' '}
+                  <span className="font-mono text-sky-300 font-semibold">
+                    {activeTrajectory[3]?.aPtsLeft ?? 0} pts
+                  </span>{' '}
+                  vs{' '}
+                  <span className="font-mono text-rose-300 font-semibold">
+                    {activeTrajectory[3]?.bPtsLeft ?? 0} pts
                   </span>
-                  <span className="font-mono text-xs text-sky-300/90">
-                    vs {report.bFirstWinA}% A
+                </span>
+                <span
+                  title={
+                    activeWinStats.swing >= 25
+                      ? 'High roll-off sensitivity — hiding & Strategic Reserves are critical going 2nd.'
+                      : activeWinStats.swing >= 12
+                      ? 'Moderate roll-off advantage — staging Turn 1 matters.'
+                      : 'Resilient matchup — low sensitivity to the Turn 1 roll-off.'
+                  }
+                >
+                  Roll-Off Swing:{' '}
+                  <span className="font-mono font-bold text-amber-300">
+                    ±{activeWinStats.swing}%
                   </span>
-                </div>
-                <div className="text-[11px] text-theme-text-secondary mt-1">
-                  End R4 Avg Alive: <span className="font-mono text-sky-300">{report.trajectoryBFirst[3]?.aPtsLeft ?? 0} pts</span> vs{' '}
-                  <span className="font-mono text-rose-300">{report.trajectoryBFirst[3]?.bPtsLeft ?? 0} pts</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl p-3 bg-theme-bg/60 border border-theme-border-subtle">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">
-                  First-Turn Roll-Off Swing
-                </div>
-                <div className="font-mono text-lg sm:text-xl font-extrabold text-theme-text">
-                  ±{report.firstTurnSwing}%
-                </div>
-                <div className="text-[11px] text-theme-text-secondary mt-1">
-                  {report.firstTurnSwing >= 25
-                    ? 'High roll-off sensitivity — hiding & Strategic Reserves are critical going 2nd.'
-                    : report.firstTurnSwing >= 12
-                    ? 'Moderate roll-off advantage — staging Turn 1 matters.'
-                    : 'Resilient matchup — low sensitivity to the Turn 1 roll-off.'}
-                </div>
+                </span>
               </div>
             </div>
-
-            {/* Long vs Short Edge Deployment Comparison */}
-            {report.deploymentBreakdown.length > 1 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                {report.deploymentBreakdown.map((dep) => {
-                  const favoredName =
-                    dep.winA > dep.winB + 2
-                      ? report.armyAName
-                      : dep.winB > dep.winA + 2
-                      ? report.armyBName
-                      : null;
-                  return (
-                    <div
-                      key={dep.key}
-                      className="rounded-xl p-3 bg-theme-bg/60 border border-theme-border-subtle space-y-2"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-bold text-theme-text">
-                            {dep.label}
-                          </div>
-                          <div className="text-[11px] text-theme-text-muted">
-                            {dep.subLabel}
-                          </div>
-                        </div>
-                        {favoredName && (
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${
-                              dep.winA > dep.winB
-                                ? 'bg-sky-500/15 border-sky-500/35 text-sky-200'
-                                : 'bg-rose-500/15 border-rose-500/35 text-rose-200'
-                            }`}
-                          >
-                            Favors {favoredName}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-baseline justify-between text-xs font-mono">
-                        <span className="text-sky-300 font-bold">
-                          A: {dep.winA}%
-                        </span>
-                        {dep.draw > 0.5 && (
-                          <span className="text-[10px] text-theme-text-muted">
-                            Draw {dep.draw}%
-                          </span>
-                        )}
-                        <span className="text-rose-300 font-bold">
-                          B: {dep.winB}%
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full overflow-hidden bg-theme-surface border border-theme-border-subtle flex">
-                        <div
-                          className="bg-sky-400 h-full transition-all duration-500"
-                          style={{ width: `${dep.winA}%` }}
-                        />
-                        {dep.draw > 0 && (
-                          <div
-                            className="bg-slate-600/60 h-full transition-all duration-500"
-                            style={{ width: `${dep.draw}%` }}
-                          />
-                        )}
-                        <div
-                          className="bg-rose-400 h-full transition-all duration-500"
-                          style={{ width: `${dep.winB}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
 
             {/* Active Modeled Rules Pills */}
             {(report.armyADetectedRules.length > 0 || report.armyBDetectedRules.length > 0) && (
@@ -855,65 +867,76 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
 
               <div className="flex flex-wrap items-center gap-2">
                 {report.deploymentBreakdown.length > 1 && (
-                  <div className="inline-flex rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs">
+                  <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs">
                     <button
                       type="button"
-                      onClick={() => setTrajectoryDeploymentTab('all')}
+                      onClick={() => setDeploymentTab('all')}
                       className={`px-2 py-1 rounded-lg font-semibold transition-colors ${
-                        trajectoryDeploymentTab === 'all'
+                        deploymentTab === 'all'
                           ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                           : 'text-theme-text-secondary hover:text-theme-text'
                       }`}
                     >
-                      Combined
+                      Both Edges
                     </button>
                     <button
                       type="button"
-                      onClick={() => setTrajectoryDeploymentTab('short_edge')}
+                      onClick={() => setDeploymentTab('short_edge')}
                       className={`px-2 py-1 rounded-lg font-semibold transition-colors ${
-                        trajectoryDeploymentTab === 'short_edge'
+                        deploymentTab === 'short_edge'
                           ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                           : 'text-theme-text-secondary hover:text-theme-text'
                       }`}
                     >
-                      28&quot; Long
+                      Short Edge (28&quot;)
                     </button>
                     <button
                       type="button"
-                      onClick={() => setTrajectoryDeploymentTab('long_edge')}
+                      onClick={() => setDeploymentTab('long_edge')}
                       className={`px-2 py-1 rounded-lg font-semibold transition-colors ${
-                        trajectoryDeploymentTab === 'long_edge'
+                        deploymentTab === 'long_edge'
                           ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                           : 'text-theme-text-secondary hover:text-theme-text'
                       }`}
                     >
-                      18&quot; Short
+                      Long Edge (18&quot;)
                     </button>
                   </div>
                 )}
 
-                <div className="inline-flex rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs">
+                <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setTurnOrderTab('all')}
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                      turnOrderTab === 'all'
+                        ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
+                        : 'text-theme-text-secondary hover:text-theme-text'
+                    }`}
+                  >
+                    50/50
+                  </button>
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('A_FIRST')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
                       turnOrderTab === 'A_FIRST'
                         ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    {report.armyAName} First
+                    {report.armyAName} 1st
                   </button>
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('B_FIRST')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
                       turnOrderTab === 'B_FIRST'
                         ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    {report.armyBName} First
+                    {report.armyBName} 1st
                   </button>
                 </div>
               </div>
