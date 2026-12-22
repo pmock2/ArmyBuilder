@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { X, Shield, Swords, Crosshair, Sparkles, Tag, Users, Star, Eye, Check, ChevronDown, ChevronRight, Plus, Minus, Zap, Camera } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { X, Shield, Swords, Crosshair, Sparkles, Tag, Users, Star, Eye, Check, ChevronDown, ChevronRight, Plus, Minus, Zap, Camera, AlertTriangle, Crown } from 'lucide-react';
 import {
+  ArmyRoster,
   Datasheet,
   SelectedUnit,
   Enhancement,
@@ -22,19 +23,26 @@ import {
   isRetinueUnit,
   hasAttachedCryptek,
   getAttachedCryptekForBodyguard,
-  canRetinueAttachToBodyguard
+  canRetinueAttachToBodyguard,
+  isWarDogUnit,
+  hasHoundpackLance,
+  isUnitEffectivelyCharacter
 } from '../types/roster';
 import { computeUnitEquippedData, computeModifiedStat } from '../utils/equippedStats';
 import {
   RosterPlayState,
+  UnitPlayState,
+  getAttachedChildrenForBodyguard,
   getUnitPlayStatus,
-  isUnitDestroyedInPlay
+  isUnitDestroyedInPlay,
+  extractOncePerBattleTrackers
 } from '../utils/playTracking';
 import { useBackNavigation } from '../utils/backNavigation';
 import { buildUnitGoogleImagesUrl, buildUnitImageSearchQuery } from '../utils/unitImageSearch';
 import { KeywordTooltip } from './KeywordTooltip';
 import { FormattedText } from './FormattedText';
 import { PlayTrackerRow } from './PlayTrackerRow';
+import { PlayMathHammerPanel, OpponentRosterEntry } from './PlayMathHammerPanel';
 import {
   Stratagem,
   CORE_STRATAGEMS,
@@ -45,6 +53,8 @@ import {
 interface DatasheetModalProps {
   unit: Datasheet | null;
   selectedUnit?: SelectedUnit | null;
+  activeRoster?: ArmyRoster | null;
+  opponentRosters?: OpponentRosterEntry[];
   allUnitsInRoster?: SelectedUnit[];
   availableEnhancements?: Enhancement[];
   selectedDetachments?: SelectedDetachment[];
@@ -55,6 +65,8 @@ interface DatasheetModalProps {
   playState?: RosterPlayState;
   onStepPlayRemaining?: (unit: SelectedUnit, delta: number) => void;
   onSetPlayRemaining?: (unit: SelectedUnit, nextValue: number) => void;
+  onPatchUnitPlayState?: (unitId: string, patch: Partial<UnitPlayState>) => void;
+  onQuickSwapToRoster?: (roster: ArmyRoster) => void;
   onUpdateUnit?: (updated: SelectedUnit) => void;
   onSetWarlord?: (instanceId: string) => void;
   isOpen: boolean;
@@ -64,6 +76,8 @@ interface DatasheetModalProps {
 export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   unit,
   selectedUnit,
+  activeRoster = null,
+  opponentRosters = [],
   allUnitsInRoster = [],
   availableEnhancements = [],
   selectedDetachments = [],
@@ -74,6 +88,8 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   playState = {},
   onStepPlayRemaining,
   onSetPlayRemaining,
+  onPatchUnitPlayState,
+  onQuickSwapToRoster,
   onUpdateUnit,
   onSetWarlord,
   isOpen,
@@ -206,6 +222,23 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     }
   }, [unit?.id, unit?.name, selectedUnit?.instanceId, isOpen, isShowingAttachedUnit, attachedMemberNamesKey]);
 
+  const primaryPlayUnit =
+    isOpen && unit
+      ? (isShowingAttachedUnit ? attachedUnitMembers[0] : selectedUnit) || null
+      : null;
+
+  const primaryLivingChildren = useMemo(() => {
+    if (!isPlayMode || !primaryPlayUnit) return [];
+    return getAttachedChildrenForBodyguard(primaryPlayUnit, allUnitsInRoster).filter(
+      (c) => !isUnitDestroyedInPlay(c.unit, playState, allUnitsInRoster)
+    );
+  }, [isPlayMode, primaryPlayUnit, allUnitsInRoster, playState]);
+
+  const modalOncePerBattleItems = useMemo(() => {
+    if (!isPlayMode || !primaryPlayUnit) return [];
+    return extractOncePerBattleTrackers(primaryPlayUnit, primaryLivingChildren, allUnitsInRoster);
+  }, [isPlayMode, primaryPlayUnit, primaryLivingChildren, allUnitsInRoster]);
+
   if (!isOpen || !unit) return null;
 
   const detachmentGroups = getDetachmentStratagems(selectedDetachments);
@@ -281,8 +314,8 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
   const displayUnitName = isShowingAttachedUnit && attachedPrimaryMember ? attachedPrimaryMember.name : unit.name;
   const displayPrimaryCategory =
     isShowingAttachedUnit && attachedPrimaryMember
-      ? getUnitRole(attachedPrimaryMember.datasheet, unitContext)
-      : getUnitRole(unit, unitContext);
+      ? getUnitRole(attachedPrimaryMember, unitContext)
+      : getUnitRole(selectedUnit || unit, unitContext);
   const displayCurrentCost = isShowingAttachedUnit
     ? attachedUnitMembers.reduce((sum, m) => sum + getUnitTotalPts(m, allUnitsInRoster), 0)
     : currentCost;
@@ -579,6 +612,21 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
           ownerRole: dm.role
         });
       }
+      if (
+        dm.selectedUnit?.isHoundpackCharacter &&
+        isWarDogUnit(dm.datasheet) &&
+        hasHoundpackLance(selectedDetachments) &&
+        !dm.equipped.equippedAbilities.some((a) => a.name.trim().toLowerCase() === 'strategic commander')
+      ) {
+        list.push({
+          name: 'Strategic Commander',
+          description:
+            'Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.\n\nAt the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.',
+          sourceInfo: { label: 'Detachment: Houndpack Lance', type: 'ability' },
+          ownerName: dm.name,
+          ownerRole: dm.role
+        });
+      }
     }
     return list;
   })();
@@ -635,16 +683,31 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
       (eligibleEnhancements.length > 0 || Boolean(selectedUnit.enhancement)) &&
       (!selectedUnit.isEpicHero || eligibleEnhancements.some((e) => e.isUpgrade) || Boolean(selectedUnit.enhancement?.isUpgrade))
   );
+  const isHoundpackWarDogEligible = Boolean(
+    selectedUnit && isWarDogUnit(selectedUnit) && hasHoundpackLance(selectedDetachments)
+  );
+  const houndpackDesignatedCount = allUnitsInRoster.filter(
+    (u) => isWarDogUnit(u) && u.isHoundpackCharacter
+  ).length;
+  const isEffectiveChar = Boolean(
+    selectedUnit && isUnitEffectivelyCharacter(selectedUnit, selectedDetachments)
+  );
+
   const hasAnyLoadoutConfig = Boolean(
     selectedUnit &&
       onUpdateUnit &&
-      (selectedUnit.isCharacter ||
+      (isEffectiveChar ||
+        isHoundpackWarDogEligible ||
         hasEnhancementChoices ||
         unitIsRetinue ||
         hasSquadSizeChoices ||
         (!selectedUnit.isLeader && !selectedUnit.isSupport && (canUnitBeLed || canUnitHaveSupport || canUnitHaveRetinue)) ||
         selectedUnit.attachedToBodyguardId)
   );
+
+  const primaryPlayEntry = primaryPlayUnit ? playState[primaryPlayUnit.instanceId] : undefined;
+  const primaryBattleShocked = Boolean(primaryPlayEntry?.battleShocked);
+  const primaryUsedOnceIds = primaryPlayEntry?.oncePerBattleUsed || [];
 
   // Format keyword pills inside text or lists (with optional added keywords from modifiers)
   const renderKeywordsWithTooltips = (keywordsStr: string, addedKeywords: { kw: string; source: string }[] = []) => {
@@ -929,7 +992,94 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                     Bodyguard destroyed — surviving attached unit(s) now operate independently.
                   </p>
                 )}
+
+              {/* Battle-shock & Once-Per-Battle / [ONE SHOT] Trackers inside Modal */}
+              {primaryPlayUnit && onPatchUnitPlayState && (
+                <div className="pt-2 border-t border-slate-700/70 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onPatchUnitPlayState(primaryPlayUnit.instanceId, {
+                          battleShocked: !primaryBattleShocked
+                        })
+                      }
+                      className={`min-h-[30px] px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                        primaryBattleShocked
+                          ? 'bg-fuchsia-500/25 border-fuchsia-400/70 text-fuchsia-200 hover:bg-fuchsia-500/35'
+                          : 'bg-slate-800 border-slate-600 text-slate-300 hover:border-fuchsia-400/60 hover:text-white'
+                      }`}
+                    >
+                      <AlertTriangle className={`w-3.5 h-3.5 ${primaryBattleShocked ? 'text-fuchsia-300' : 'text-slate-400'}`} />
+                      <span>{primaryBattleShocked ? 'Battle-shocked (OC 0) — Tap to Clear' : 'Mark Battle-shocked'}</span>
+                    </button>
+                  </div>
+
+                  {modalOncePerBattleItems.length > 0 && (
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                        Once-Per-Battle &amp; One-Shot Trackers
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {modalOncePerBattleItems.map((item) => {
+                          const used = primaryUsedOnceIds.includes(item.id);
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                const next = used
+                                  ? primaryUsedOnceIds.filter((id) => id !== item.id)
+                                  : [...primaryUsedOnceIds, item.id];
+                                onPatchUnitPlayState(primaryPlayUnit.instanceId, {
+                                  oncePerBattleUsed: next
+                                });
+                              }}
+                              className={`min-h-[28px] px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition-colors ${
+                                used
+                                  ? 'bg-slate-900/70 border-slate-700 text-slate-500 line-through'
+                                  : item.kind === 'one-shot'
+                                  ? 'bg-orange-500/20 border-orange-500/60 text-orange-200 hover:bg-orange-500/30'
+                                  : item.kind === 'enhancement'
+                                  ? 'bg-amber-500/20 border-amber-500/60 text-amber-200 hover:bg-amber-500/30'
+                                  : 'bg-sky-500/20 border-sky-500/60 text-sky-200 hover:bg-sky-500/30'
+                              }`}
+                            >
+                              {item.kind === 'one-shot' ? (
+                                <Crosshair className="w-3 h-3 shrink-0" />
+                              ) : (
+                                <Zap className="w-3 h-3 shrink-0" />
+                              )}
+                              <span>{item.label}</span>
+                              {item.ownerName && (
+                                <span className="text-[10px] opacity-75">({item.ownerName})</span>
+                              )}
+                              <span className="font-mono text-[10px] opacity-80">
+                                {used ? 'USED' : item.kind === 'one-shot' ? '1-SHOT' : '1×'}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
+          )}
+
+          {/* Play Mode MathHammer Panel (Targets Opponent Roster(s) in Singles & Doubles, or Generic Presets) */}
+          {isPlayMode && primaryPlayUnit && activeRoster && (
+            <PlayMathHammerPanel
+              selectedUnit={primaryPlayUnit}
+              activeRoster={activeRoster}
+              activePlayState={playState}
+              opponentRosters={opponentRosters}
+              onQuickSwapToRoster={(targetRoster) => {
+                onClose();
+                onQuickSwapToRoster?.(targetRoster);
+              }}
+            />
           )}
 
           {/* Loadout & Squad Configuration (when selected in roster and not in Play Mode) */}
@@ -941,21 +1091,59 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                   <span>Unit Loadout & Configuration</span>
                 </span>
 
-                {/* Character Warlord Button */}
-                {selectedUnit.isCharacter && onSetWarlord && (
-                  <button
-                    type="button"
-                    onClick={() => onSetWarlord(selectedUnit.instanceId)}
-                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all shadow-md active:translate-y-[1px] active:shadow-sm ${
-                      selectedUnit.isWarlord
-                        ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-indigo-950/60 border border-indigo-400/60 border-t-indigo-300/60'
-                        : 'bg-gradient-to-b from-slate-750 to-slate-800 hover:from-slate-700 hover:to-slate-750 text-slate-200 hover:text-white border border-slate-650/80 border-t-slate-500/50 shadow-slate-950/40'
-                    }`}
-                  >
-                    <Star className={`w-3.5 h-3.5 ${selectedUnit.isWarlord ? 'fill-white' : ''}`} />
-                    <span>{selectedUnit.isWarlord ? 'Supreme Commander (Warlord)' : 'Appoint as Warlord'}</span>
-                  </button>
-                )}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {/* Chaos Knights Houndpack Lance: Designate up to 3 War Dogs as CHARACTER */}
+                  {isHoundpackWarDogEligible && (
+                    <button
+                      type="button"
+                      disabled={!selectedUnit.isHoundpackCharacter && houndpackDesignatedCount >= 3}
+                      onClick={() => {
+                        const nextVal = !selectedUnit.isHoundpackCharacter;
+                        onUpdateUnit({
+                          ...selectedUnit,
+                          isHoundpackCharacter: nextVal,
+                          ...(nextVal
+                            ? {}
+                            : {
+                                isWarlord: false,
+                                enhancement: selectedUnit.enhancement?.isUpgrade ? selectedUnit.enhancement : undefined
+                              })
+                        });
+                      }}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all border ${
+                        selectedUnit.isHoundpackCharacter
+                          ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 hover:bg-amber-500/30'
+                          : houndpackDesignatedCount >= 3
+                          ? 'bg-slate-800/50 border-slate-700 text-slate-500 cursor-not-allowed'
+                          : 'bg-slate-800 border-slate-600 text-slate-200 hover:border-amber-400/60 hover:text-amber-200'
+                      }`}
+                      title="Houndpack Lance: Select up to 3 War Dog units to gain the CHARACTER keyword and Strategic Commander ability."
+                    >
+                      <Crown className={`w-3.5 h-3.5 ${selectedUnit.isHoundpackCharacter ? 'text-amber-300' : ''}`} />
+                      <span>
+                        {selectedUnit.isHoundpackCharacter
+                          ? `Houndpack Character (${houndpackDesignatedCount}/3)`
+                          : `Make Character (${houndpackDesignatedCount}/3)`}
+                      </span>
+                    </button>
+                  )}
+
+                  {/* Character Warlord Button */}
+                  {isEffectiveChar && onSetWarlord && (
+                    <button
+                      type="button"
+                      onClick={() => onSetWarlord(selectedUnit.instanceId)}
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all shadow-md active:translate-y-[1px] active:shadow-sm ${
+                        selectedUnit.isWarlord
+                          ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-indigo-950/60 border border-indigo-400/60 border-t-indigo-300/60'
+                          : 'bg-gradient-to-b from-slate-750 to-slate-800 hover:from-slate-700 hover:to-slate-750 text-slate-200 hover:text-white border border-slate-650/80 border-t-slate-500/50 shadow-slate-950/40'
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${selectedUnit.isWarlord ? 'fill-white' : ''}`} />
+                      <span>{selectedUnit.isWarlord ? 'Supreme Commander (Warlord)' : 'Appoint as Warlord'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Squad Size Selector & Stepper */}

@@ -1,12 +1,29 @@
 import { SelectedUnit, isRetinueUnit } from '../types/roster';
 import { computeUnitEquippedData } from './equippedStats';
 
+export interface UnitSplitState {
+  groupAModels: number;
+  groupBModels: number;
+  groupABattleShocked?: boolean;
+  groupBBattleShocked?: boolean;
+}
+
+export interface OncePerBattleTrackerItem {
+  id: string;
+  label: string;
+  kind: 'ability' | 'enhancement' | 'one-shot';
+  ownerName?: string;
+}
+
 export interface UnitPlayState {
   modelsRemaining?: number;
   woundsRemaining?: number;
   kaTahUsed?: boolean;
   activeOrder?: string | null;
   riledUp?: boolean;
+  battleShocked?: boolean;
+  oncePerBattleUsed?: string[];
+  split?: UnitSplitState | null;
 }
 
 export type RosterPlayState = Record<string, UnitPlayState>;
@@ -170,6 +187,18 @@ function cleanUnitPlayEntry(entry: UnitPlayState): UnitPlayState | null {
   if (entry.kaTahUsed) cleaned.kaTahUsed = true;
   if (entry.activeOrder) cleaned.activeOrder = entry.activeOrder;
   if (entry.riledUp) cleaned.riledUp = true;
+  if (entry.battleShocked) cleaned.battleShocked = true;
+  if (Array.isArray(entry.oncePerBattleUsed) && entry.oncePerBattleUsed.length > 0) {
+    cleaned.oncePerBattleUsed = Array.from(new Set(entry.oncePerBattleUsed));
+  }
+  if (entry.split && typeof entry.split.groupAModels === 'number' && typeof entry.split.groupBModels === 'number') {
+    cleaned.split = {
+      groupAModels: Math.max(0, Math.round(entry.split.groupAModels)),
+      groupBModels: Math.max(0, Math.round(entry.split.groupBModels)),
+      ...(entry.split.groupABattleShocked ? { groupABattleShocked: true } : {}),
+      ...(entry.split.groupBBattleShocked ? { groupBBattleShocked: true } : {})
+    };
+  }
   return Object.keys(cleaned).length > 0 ? cleaned : null;
 }
 
@@ -214,6 +243,133 @@ export function clearAllRiledUpInPlayState(playState: RosterPlayState): RosterPl
     if (cleaned) nextState[id] = cleaned;
   }
   return nextState;
+}
+
+export function clearAllBattleShockInPlayState(playState: RosterPlayState): RosterPlayState {
+  const nextState: RosterPlayState = {};
+  for (const [id, entry] of Object.entries(playState)) {
+    const nextSplit = entry.split
+      ? {
+          ...entry.split,
+          groupABattleShocked: undefined,
+          groupBBattleShocked: undefined
+        }
+      : entry.split;
+    const cleaned = cleanUnitPlayEntry({
+      ...entry,
+      battleShocked: undefined,
+      split: nextSplit
+    });
+    if (cleaned) nextState[id] = cleaned;
+  }
+  return nextState;
+}
+
+export function countBattleShockedUnitsInPlayState(playState: RosterPlayState): number {
+  let count = 0;
+  for (const entry of Object.values(playState)) {
+    if (entry.battleShocked || entry.split?.groupABattleShocked || entry.split?.groupBBattleShocked) {
+      count++;
+    }
+  }
+  return count;
+}
+
+export function canSplitUnitInPlay(unit: SelectedUnit): boolean {
+  return getUnitMaxModels(unit) >= 2;
+}
+
+export function initUnitSplitState(
+  unit: SelectedUnit,
+  playState: RosterPlayState,
+  allUnitsInRoster: SelectedUnit[] = []
+): UnitSplitState {
+  const status = getUnitPlayStatus(unit, playState, allUnitsInRoster);
+  const total = Math.max(0, status.current);
+  const groupAModels = Math.ceil(total / 2);
+  const groupBModels = Math.floor(total / 2);
+  return { groupAModels, groupBModels };
+}
+
+const ONCE_PER_BATTLE_RE = /\bonce per battle\b(?!\s+round)/i;
+const ONE_SHOT_RE = /\bone[- ]?shot\b/i;
+
+/**
+ * Extracts all Once-Per-Battle abilities, Once-Per-Battle Enhancements,
+ * and [ONE SHOT] weapons for a unit (and any living attached Leader/Support/Retinue).
+ */
+export function extractOncePerBattleTrackers(
+  unit: SelectedUnit,
+  livingChildren: AttachedChildMember[] = [],
+  allUnitsInRoster: SelectedUnit[] = []
+): OncePerBattleTrackerItem[] {
+  const items: OncePerBattleTrackerItem[] = [];
+  const seen = new Set<string>();
+
+  const scanMember = (member: SelectedUnit, includeOwner: boolean) => {
+    const ownerName = includeOwner ? member.name : undefined;
+
+    // 1. Datasheet abilities mentioning "once per battle" (excluding "once per battle round")
+    for (const ab of member.datasheet?.abilities || []) {
+      if (!ab.name || !ab.description) continue;
+      if (ONCE_PER_BATTLE_RE.test(ab.description)) {
+        const id = `ab:${member.instanceId}:${ab.name.trim().toLowerCase()}`;
+        if (!seen.has(id)) {
+          seen.add(id);
+          items.push({ id, label: ab.name.trim(), kind: 'ability', ownerName });
+        }
+      }
+    }
+
+    // 2. Equipped enhancement mentioning "once per battle"
+    if (member.enhancement?.name) {
+      const enhText = member.enhancement.description || member.enhancement.profiles?.[0]?.description || '';
+      if (ONCE_PER_BATTLE_RE.test(enhText)) {
+        const id = `enh:${member.instanceId}:${member.enhancement.name.trim().toLowerCase()}`;
+        if (!seen.has(id)) {
+          seen.add(id);
+          items.push({ id, label: member.enhancement.name.trim(), kind: 'enhancement', ownerName });
+        }
+      }
+    }
+
+    // 3. Equipped [ONE SHOT] weapons
+    if (member.datasheet) {
+      try {
+        const equipped = computeUnitEquippedData(member.datasheet, member, undefined, allUnitsInRoster);
+        const allWeapons = [...(equipped.equippedRangedWeapons || []), ...(equipped.equippedMeleeWeapons || [])];
+        for (const w of allWeapons) {
+          if (ONE_SHOT_RE.test(w.keywords || '')) {
+            const cleanName = w.name.replace(/^➤\s*/, '').trim();
+            const id = `os:${member.instanceId}:${cleanName.toLowerCase()}`;
+            if (!seen.has(id)) {
+              seen.add(id);
+              items.push({ id, label: cleanName, kind: 'one-shot', ownerName });
+            }
+          }
+        }
+      } catch {
+        // Fallback to raw datasheet weapons if equipped computation fails
+        for (const w of [...(member.datasheet.rangedWeapons || []), ...(member.datasheet.meleeWeapons || [])]) {
+          if (ONE_SHOT_RE.test(w.keywords || '')) {
+            const cleanName = w.name.replace(/^➤\s*/, '').trim();
+            const id = `os:${member.instanceId}:${cleanName.toLowerCase()}`;
+            if (!seen.has(id)) {
+              seen.add(id);
+              items.push({ id, label: cleanName, kind: 'one-shot', ownerName });
+            }
+          }
+        }
+      }
+    }
+  };
+
+  scanMember(unit, false);
+  for (const child of livingChildren) {
+    scanMember(child.unit, true);
+  }
+
+  return items;
 }
 
 export function getUnitMaxModels(unit: SelectedUnit): number {

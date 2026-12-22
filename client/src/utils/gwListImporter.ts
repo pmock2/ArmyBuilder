@@ -6,8 +6,10 @@ import {
   SelectedDetachment,
   SelectedUnit,
   getUnitBaseCostForModelCount,
+  hasHoundpackLance,
   isSpecialUnit,
   isUnitAllowedForChapter,
+  isWarDogUnit,
   normalizeDetachmentName
 } from '../types/roster';
 import { FactionDetail, FactionSummary } from '../types/faction';
@@ -608,6 +610,8 @@ export async function parseGwTextRoster(
   const selectedUnits: SelectedUnit[] = [];
   const blockUnitPairs: { block: ParsedUnitBlock; unit: SelectedUnit }[] = [];
   let hasWarlord = false;
+  const isHoundpackRoster = hasHoundpackLance(matchedDetachments);
+  let houndpackCharCount = 0;
 
   const specialUnits = getSpecialUnitsForFaction({
     factionId: factionData.faction.id,
@@ -641,6 +645,15 @@ export async function parseGwTextRoster(
 
     if (block.isWarlord) hasWarlord = true;
 
+    const shouldMarkHoundpackChar =
+      isHoundpackRoster &&
+      isWarDogUnit(ds) &&
+      houndpackCharCount < 3 &&
+      (block.isWarlord || Boolean(enhancement));
+    if (shouldMarkHoundpackChar) {
+      houndpackCharCount += 1;
+    }
+
     const unitObj: SelectedUnit = {
       instanceId: `unit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       datasheetId: ds.id,
@@ -648,6 +661,7 @@ export async function parseGwTextRoster(
       modelsCount,
       cost,
       isWarlord: block.isWarlord,
+      ...(shouldMarkHoundpackChar ? { isHoundpackCharacter: true } : {}),
       isCharacter: ds.isCharacter,
       isEpicHero: ds.isEpicHero,
       isBattleline: ds.isBattleline,

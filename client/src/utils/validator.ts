@@ -16,6 +16,7 @@ import {
   getDatasheetEffectiveMaxPerArmy,
   isArmigerUnit,
   isWarDogUnit,
+  isUnitEffectivelyCharacter,
   isTitanicUnit,
   isCrucibleUnit,
   isImperialKnightUnit,
@@ -403,6 +404,7 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
   }
 
   // 6. Warlord Check
+  const factionIdLower = (roster.factionId || '').toLowerCase();
   const warlords = units.filter(u => u.isWarlord);
   if (warlords.length === 0) {
     issues.push({
@@ -418,6 +420,22 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
       title: 'Multiple Warlords',
       message: `You have appointed ${warlords.length} Warlords (${warlords.map(w => w.name).join(', ')}). Exactly one is allowed.`
     });
+  }
+  const allowNonCharWarlord =
+    factionIdLower === 'chaos-titanicus-traitoris' ||
+    factionIdLower === 'imperium-adeptus-titanicus';
+  if (!allowNonCharWarlord) {
+    for (const w of warlords) {
+      if (!isUnitEffectivelyCharacter(w, detachments) && !w.datasheet?.hasCharacterModel) {
+        issues.push({
+          id: `non-character-warlord-${w.instanceId}`,
+          severity: 'error',
+          title: `Invalid Warlord: ${w.name}`,
+          message: `'${w.name}' cannot be your Warlord because it does not have the CHARACTER keyword.`,
+          unitInstanceId: w.instanceId
+        });
+      }
+    }
   }
 
   // 6. Datasheet Duplication Limits
@@ -578,7 +596,7 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
           });
         }
         const requiresCharacter = !enh.requiredKeywords || enh.requiredKeywords.some(k => k.toLowerCase() === 'character');
-        if (requiresCharacter && !u.isCharacter && !u.datasheet?.hasCharacterModel) {
+        if (requiresCharacter && !isUnitEffectivelyCharacter(u, detachments) && !u.datasheet?.hasCharacterModel) {
           issues.push({
             id: `non-character-enhancement-${u.name}`,
             severity: 'error',
@@ -656,7 +674,6 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
   }
 
   // 13. Keyword, Allied Quota & Detachment Unit Restrictions
-  const factionIdLower = (roster.factionId || '').toLowerCase();
   const detNames = detachments.map(d => normalizeDetachmentName(d.name));
 
   // 13a. Onslaught-only Fortifications
@@ -847,6 +864,22 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
           severity: 'error',
           title: 'Houndpack Lance Minimum War Dogs',
           message: `Houndpack Lance requires at least 3 WAR DOG units (currently ${warDogUnits}).`
+        });
+      }
+      const houndpackChars = units.filter(u => isWarDogUnit(u) && u.isHoundpackCharacter);
+      if (houndpackChars.length < 3) {
+        issues.push({
+          id: 'houndpack-lance-min-characters',
+          severity: 'error',
+          title: 'Houndpack Lance Characters Required',
+          message: `Houndpack Lance requires marking 3 WAR DOG units as CHARACTER (currently ${houndpackChars.length}/3).`
+        });
+      } else if (houndpackChars.length > 3) {
+        issues.push({
+          id: 'houndpack-lance-max-characters',
+          severity: 'error',
+          title: 'Houndpack Lance Character Limit Exceeded',
+          message: `Houndpack Lance allows designating at most 3 WAR DOG units as CHARACTER (currently ${houndpackChars.length}).`
         });
       }
     }
