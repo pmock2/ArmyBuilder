@@ -536,8 +536,21 @@ export function getEffectiveOptionMaxCount(
 
   // Scale allowed count based on squad size thresholds up to maxSquadAllowed:
   // e.g. Intercessors (5-10 models, maxCount 2): 1 per 5 models -> 1 at 5-9 models, 2 at 10 models.
+  // e.g. Death Company w/ Jump Packs (5-10 models, maxCount 4): 2 per 5 models -> 2 at 5-9 models, 4 at 10 models.
   // e.g. Eradicators (3-6 models, maxCount 2): 1 per 3 models -> 1 at 3-5 models, 2 at 6 models.
-  const scaled = Math.floor((currentModelsCount / maxModels) * maxSquadAllowed);
+  let scaled: number;
+  if (
+    maxModels > minModels &&
+    maxModels % minModels === 0 &&
+    maxSquadAllowed < maxModels - 1 &&
+    maxSquadAllowed % (maxModels / minModels) === 0
+  ) {
+    const tiers = maxModels / minModels;
+    const perTier = maxSquadAllowed / tiers;
+    scaled = Math.floor(currentModelsCount / minModels) * perTier;
+  } else {
+    scaled = Math.floor((currentModelsCount / maxModels) * maxSquadAllowed);
+  }
   const effective = Math.min(maxSquadAllowed, scaled);
 
   return Math.min(effective, availableRoomInSquad);
@@ -618,6 +631,56 @@ export function clampSelectedOptionsForModelCount(
     selectedOptions: optionsChanged ? nextOptMap : selectedOptions,
     changed: optionsChanged
   };
+}
+
+export function adjustSelectedOptionsForModelCount(
+  datasheet: Datasheet,
+  selectedOptions: Record<string, string[]> | undefined,
+  prevModelsCount: number,
+  nextModelsCount: number
+): Record<string, string[]> | undefined {
+  const clamped = clampSelectedOptionsForModelCount(datasheet, selectedOptions, nextModelsCount);
+  let nextOptMap = clamped.selectedOptions;
+
+  if (nextModelsCount > prevModelsCount && datasheet.wargearGroups && nextOptMap) {
+    let grown = false;
+    const updatedMap: Record<string, string[]> = { ...nextOptMap };
+    for (const group of datasheet.wargearGroups) {
+      const isUniformSquadLoadout =
+        group.id.endsWith('-squad-options') &&
+        group.min >= 1 &&
+        !group.isExclusive &&
+        group.defaultOptionIds.length > 0 &&
+        group.defaultOptionIds.every((id) => id === group.defaultOptionIds[0]);
+      if (!isUniformSquadLoadout) continue;
+
+      const defaultId = group.defaultOptionIds[0];
+      const defaultOpt = group.options.find((o) => o.id === defaultId);
+      if (!defaultOpt) continue;
+
+      const prevEffMax = getEffectiveGroupMaxCount(group, datasheet, prevModelsCount);
+      const nextEffMax = getEffectiveGroupMaxCount(group, datasheet, nextModelsCount);
+      const curList = updatedMap[group.id] || [];
+
+      if (nextEffMax > prevEffMax && curList.length >= prevEffMax && curList.length < nextEffMax) {
+        const effOptMax = getEffectiveOptionMaxCount(defaultOpt, datasheet, nextModelsCount, group);
+        let curDefaultCount = curList.filter((id) => id === defaultId).length;
+        const needed = nextEffMax - curList.length;
+        const additions: string[] = [];
+        for (let i = 0; i < needed && curDefaultCount < effOptMax; i++) {
+          additions.push(defaultId);
+          curDefaultCount++;
+        }
+        if (additions.length > 0) {
+          updatedMap[group.id] = [...curList, ...additions];
+          grown = true;
+        }
+      }
+    }
+    if (grown) nextOptMap = updatedMap;
+  }
+
+  return nextOptMap;
 }
 
 export function getUnitWargearPts(
