@@ -29,6 +29,7 @@ import { AiArmyCreatorModal } from './components/AiArmyCreatorModal';
 import { AiRulesAssistant } from './components/AiRulesAssistant';
 import { AiListEvaluatorModal } from './components/AiListEvaluatorModal';
 import { FeedbackModal } from './components/FeedbackModal';
+import { loadUserTickets } from './utils/userTickets';
 import { StagingBanner } from './components/StagingBanner';
 import { InstallPromptBanner } from './components/InstallPromptBanner';
 import { useBackNavigation } from './utils/backNavigation';
@@ -132,6 +133,7 @@ export const App: React.FC = () => {
   const [isAiRulesAssistantOpen, setIsAiRulesAssistantOpen] = useState(false);
   const [isAiEvaluatorOpen, setIsAiEvaluatorOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [trackedTicketsCount, setTrackedTicketsCount] = useState<number>(() => loadUserTickets().length);
   const [pendingAiFeature, setPendingAiFeature] = useState<'creator' | 'rules' | 'evaluator' | null>(null);
   const [returnToPlayNow, setReturnToPlayNow] = useState(false);
   const [landingInitialNav, setLandingInitialNav] = useState<'armies' | 'play'>('armies');
@@ -1560,6 +1562,7 @@ export const App: React.FC = () => {
           onOpenAiRules={handleOpenAiRules}
           onOpenAiSettings={() => setIsAiSettingsModalOpen(true)}
           onOpenFeedback={() => setIsFeedbackOpen(true)}
+          trackedTicketsCount={trackedTicketsCount}
           initialNav={landingInitialNav}
           autoResumePlayNow={autoResumePlayNow}
           onOpenArmyInPlayMode={handleOpenArmyFromPlayNow}
@@ -1575,11 +1578,6 @@ export const App: React.FC = () => {
           onClose={handleCloseAiSettings}
           onKeySaved={handleAiKeySaved}
         />
-        <FeedbackModal
-        isOpen={isFeedbackOpen}
-        onClose={() => setIsFeedbackOpen(false)}
-        activeRoster={activeRoster}
-      />
 
       <InstallPromptBanner />
         <AiArmyCreatorModal
@@ -1606,6 +1604,7 @@ export const App: React.FC = () => {
           isOpen={isFeedbackOpen}
           onClose={() => setIsFeedbackOpen(false)}
           activeRoster={null}
+          onTicketsCountChange={setTrackedTicketsCount}
         />
         <StagingBanner />
       </>
@@ -2378,6 +2377,7 @@ export const App: React.FC = () => {
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
         activeRoster={activeRoster}
+        onTicketsCountChange={setTrackedTicketsCount}
       />
 
       <InstallPromptBanner />

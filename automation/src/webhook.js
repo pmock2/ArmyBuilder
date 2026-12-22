@@ -265,6 +265,203 @@ async function handleCreateIssue(req, res) {
   }
 }
 
+async function handleGetIssuesStatus(req, res) {
+  let urlObj;
+  try {
+    urlObj = new URL(req.url, 'http://localhost');
+  } catch {
+    sendJson(res, 400, { error: 'Invalid URL' });
+    return;
+  }
+
+  const rawNumbers = (urlObj.searchParams.get('numbers') || '').trim();
+  const numbers = Array.from(
+    new Set(
+      rawNumbers
+        .split(',')
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isInteger(n) && n > 0 && n < 1000000)
+    )
+  ).slice(0, 20);
+
+  if (numbers.length === 0) {
+    sendJson(res, 200, { tickets: {} });
+    return;
+  }
+
+  try {
+    const [commitsRes, runsRes] = await Promise.all([
+      ghApi(`/repos/${GITHUB_REPO}/commits?sha=staging&per_page=25`),
+      ghApi(`/repos/${GITHUB_REPO}/actions/workflows/deploy.yml/runs?branch=staging&per_page=10`)
+    ]);
+
+    const stagingCommits = commitsRes.ok && Array.isArray(commitsRes.data) ? commitsRes.data : [];
+    const stagingRuns =
+      runsRes.ok && Array.isArray(runsRes.data?.workflow_runs) ? runsRes.data.workflow_runs : [];
+
+    const tickets = {};
+    await Promise.all(
+      numbers.map(async (num) => {
+        const [issueRes, commentsRes] = await Promise.all([
+          ghApi(`/repos/${GITHUB_REPO}/issues/${num}`),
+          ghApi(`/repos/${GITHUB_REPO}/issues/${num}/comments?per_page=30`)
+        ]);
+        if (!issueRes.ok || !issueRes.data) return;
+
+        const issue = issueRes.data;
+        const comments = commentsRes.ok && Array.isArray(commentsRes.data) ? commentsRes.data : [];
+        const labels = (issue.labels || []).map((l) => String(l.name || '').trim()).filter(Boolean);
+        const hasTriggerLabel = labels.includes(TRIGGER_LABEL) || labels.includes('ai-fix-pro');
+        const hasInProgressLabel = labels.includes(IN_PROGRESS_LABEL);
+        const hasThreadLabel = labels.includes(THREAD_LABEL);
+
+        const botComments = comments.filter((c) => String(c.body || '').trim().startsWith(BOT_COMMENT_PREFIX));
+        const latestBot = botComments.length > 0 ? botComments[botComments.length - 1] : null;
+        const latestBotBody = String(latestBot?.body || '');
+
+        const mergedBotComment = [...botComments]
+          .reverse()
+          .find((c) => /Fixed and auto-merged into\s+`?staging`?/i.test(String(c.body || '')));
+        const prCreatedBotComment = [...botComments]
+          .reverse()
+          .find((c) => /Created PR targeting\s+`?staging`?/i.test(String(c.body || '')));
+        const prMatch = (mergedBotComment?.body || prCreatedBotComment?.body || '').match(
+          /https:\/\/github\.com\/[^\s)]+\/pull\/\d+/
+        );
+        const prUrl = prMatch ? prMatch[0] : null;
+
+        const issueRefRe = new RegExp(`#${issue.number}\\b`);
+        const matchingCommit = stagingCommits.find((c) => issueRefRe.test(String(c.commit?.message || '')));
+        const matchingCommitDate =
+          matchingCommit?.commit?.committer?.date || matchingCommit?.commit?.author?.date || null;
+
+        const workCompletedAt =
+          mergedBotComment?.created_at ||
+          matchingCommitDate ||
+          (issue.state === 'closed' ? issue.closed_at || issue.updated_at || null : null);
+        const isWorkComplete = Boolean(mergedBotComment || matchingCommit || issue.state === 'closed');
+
+        const isFailureBot =
+          !hasInProgressLabel &&
+          !isWorkComplete &&
+          latestBot &&
+          /encountered an error|production build failed|reached its time limit|did not produce any file changes/i.test(
+            latestBotBody
+          );
+
+        const completedMs = workCompletedAt ? Date.parse(workCompletedAt) : 0;
+        const relevantRuns = stagingRuns.filter((r) => {
+          const rMs = Date.parse(r.created_at || r.updated_at || '');
+          return Number.isFinite(rMs) && completedMs > 0 && rMs >= completedMs - 15000;
+        });
+
+        const latestRelevantRun = relevantRuns[0] || null;
+        const successfulDeployRun = relevantRuns.find(
+          (r) => r.status === 'completed' && r.conclusion === 'success'
+        );
+        const inProgressDeployRun = relevantRuns.find(
+          (r) => r.status === 'queued' || r.status === 'in_progress' || r.status === 'waiting'
+        );
+        const failedDeployRun =
+          !successfulDeployRun && !inProgressDeployRun
+            ? relevantRuns.find(
+                (r) =>
+                  r.status === 'completed' &&
+                  r.conclusion &&
+                  r.conclusion !== 'success' &&
+                  r.conclusion !== 'cancelled'
+              )
+            : null;
+
+        let stage = 'opened';
+        let stageLabel = 'Ticket Opened';
+        let detail = 'Waiting for triage or AI agent pickup.';
+
+        if (hasInProgressLabel) {
+          stage = 'in_progress';
+          stageLabel = 'Work in Progress';
+          detail = 'AI agent is actively implementing and verifying the fix.';
+        } else if (isWorkComplete) {
+          if (successfulDeployRun) {
+            stage = 'staging_ready';
+            stageLabel = 'Staging Build Complete';
+            detail = 'Fix is live on staging and ready for you to test!';
+          } else if (inProgressDeployRun) {
+            stage = 'work_complete';
+            stageLabel = 'Work Complete — Building Staging';
+            detail = 'Fix merged to staging. GitHub Pages is currently building the staging preview (~1–2 min).';
+          } else if (failedDeployRun) {
+            stage = 'work_complete';
+            stageLabel = 'Work Complete (Staging Deploy Failed)';
+            detail = 'Fix merged to staging, but the GitHub Pages deploy workflow failed.';
+          } else if (issue.state === 'closed' && !mergedBotComment && !matchingCommit) {
+            const latestSuccessAny = stagingRuns.find(
+              (r) => r.status === 'completed' && r.conclusion === 'success'
+            );
+            if (latestSuccessAny && completedMs > 0 && Date.parse(latestSuccessAny.updated_at || '') >= completedMs - 15000) {
+              stage = 'staging_ready';
+              stageLabel = 'Staging Build Complete';
+              detail = 'Issue resolved and staging build is up to date.';
+            } else {
+              stage = 'work_complete';
+              stageLabel = 'Work Complete';
+              detail = 'Issue marked closed. Waiting for the next staging build to finish.';
+            }
+          } else {
+            stage = 'work_complete';
+            stageLabel = 'Work Complete — Queuing Staging Build';
+            detail = 'Fix merged to staging. Waiting for GitHub Pages deploy workflow to start.';
+          }
+        } else if (isFailureBot) {
+          stage = 'failed';
+          stageLabel = 'Needs Attention';
+          if (/production build failed/i.test(latestBotBody)) {
+            detail = 'AI agent attempted a fix, but the production build failed. Check GitHub comments.';
+          } else if (/time limit/i.test(latestBotBody)) {
+            detail = 'AI agent hit its time limit before finishing. Comment /AI on GitHub to retry.';
+          } else if (/did not produce any file changes/i.test(latestBotBody)) {
+            detail = 'AI agent inspected the issue and left notes without changing files.';
+          } else {
+            detail = 'AI agent encountered an error while working on this ticket.';
+          }
+        } else if (prCreatedBotComment) {
+          stage = 'work_complete';
+          stageLabel = 'PR Ready (Manual Merge Needed)';
+          detail = 'AI agent opened a pull request targeting staging, awaiting merge.';
+        } else if (hasTriggerLabel || hasThreadLabel) {
+          stage = 'picked_up';
+          stageLabel = 'Picked Up by Agent';
+          detail = 'Tagged for AI Auto-Fix — Cloud Run agent is spinning up to work on this ticket.';
+        }
+
+        tickets[num] = {
+          number: issue.number,
+          title: issue.title,
+          url: issue.html_url,
+          state: issue.state,
+          labels,
+          stage,
+          stageLabel,
+          detail,
+          prUrl,
+          stagingRunUrl: successfulDeployRun?.html_url || latestRelevantRun?.html_url || null,
+          stagingRunStatus: successfulDeployRun
+            ? 'success'
+            : inProgressDeployRun?.status || failedDeployRun?.conclusion || null,
+          workCompletedAt,
+          stagingDeployedAt: successfulDeployRun?.updated_at || null,
+          updatedAt: issue.updated_at || new Date().toISOString()
+        };
+      })
+    );
+
+    sendJson(res, 200, { tickets });
+  } catch (err) {
+    console.error('Issue status error:', err);
+    sendJson(res, 500, { error: err.message });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   setCorsHeaders(req, res);
 
@@ -346,6 +543,11 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && req.url === '/issues') {
     await handleCreateIssue(req, res);
+    return;
+  }
+
+  if (req.method === 'GET' && req.url && req.url.startsWith('/issues/status')) {
+    await handleGetIssuesStatus(req, res);
     return;
   }
 
