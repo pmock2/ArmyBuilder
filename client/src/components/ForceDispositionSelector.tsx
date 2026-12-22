@@ -4,6 +4,8 @@ import { SelectedDetachment } from '../types/roster';
 
 interface ForceDispositionSelectorProps {
   selectedDetachments: SelectedDetachment[];
+  partnerDetachments?: SelectedDetachment[];
+  partnerRosterName?: string | null;
   currentDisposition?: string | null;
   onSelectDisposition: (disposition: string | null) => void;
 }
@@ -19,6 +21,8 @@ export interface DispositionMeta {
 export interface UnlockedDisposition {
   meta: DispositionMeta;
   sourceDetachments: string[];
+  fromPartnerOnly?: boolean;
+  fromBoth?: boolean;
 }
 
 export const KNOWN_DISPOSITIONS: DispositionMeta[] = [
@@ -56,40 +60,67 @@ export const KNOWN_DISPOSITIONS: DispositionMeta[] = [
 ];
 
 export function getUnlockedDispositions(
-  selectedDetachments: SelectedDetachment[]
+  selectedDetachments: SelectedDetachment[],
+  partnerDetachments?: SelectedDetachment[] | null,
+  partnerRosterName?: string | null
 ): UnlockedDisposition[] {
-  const unlockedMap = new Map<string, string[]>();
+  const unlockedMap = new Map<string, { sources: string[]; hasSelf: boolean; hasPartner: boolean }>();
 
-  for (const det of selectedDetachments) {
-    const tags = det.tags || [];
-    for (const disp of KNOWN_DISPOSITIONS) {
-      if (
-        tags.some((t) => {
-          const up = t.toUpperCase();
-          return up === disp.tag || (disp.altTags && disp.altTags.includes(up));
-        })
-      ) {
-        const existing = unlockedMap.get(disp.key) || [];
-        if (!existing.includes(det.name)) {
-          existing.push(det.name);
+  const registerDetachments = (dets: SelectedDetachment[], isPartner: boolean) => {
+    for (const det of dets) {
+      const tags = det.tags || [];
+      for (const disp of KNOWN_DISPOSITIONS) {
+        if (
+          tags.some((t) => {
+            const up = t.toUpperCase();
+            return up === disp.tag || (disp.altTags && disp.altTags.includes(up));
+          })
+        ) {
+          const entry = unlockedMap.get(disp.key) || { sources: [], hasSelf: false, hasPartner: false };
+          const label = isPartner
+            ? `${det.name} (${partnerRosterName ? `Partner: ${partnerRosterName}` : 'Partner'})`
+            : det.name;
+          if (!entry.sources.includes(label)) {
+            entry.sources.push(label);
+          }
+          if (isPartner) entry.hasPartner = true;
+          else entry.hasSelf = true;
+          unlockedMap.set(disp.key, entry);
         }
-        unlockedMap.set(disp.key, existing);
       }
     }
+  };
+
+  registerDetachments(selectedDetachments || [], false);
+  if (partnerDetachments && partnerDetachments.length > 0) {
+    registerDetachments(partnerDetachments, true);
   }
 
-  return KNOWN_DISPOSITIONS.filter((d) => unlockedMap.has(d.key)).map((meta) => ({
-    meta,
-    sourceDetachments: unlockedMap.get(meta.key) || []
-  }));
+  return KNOWN_DISPOSITIONS.filter((d) => unlockedMap.has(d.key)).map((meta) => {
+    const entry = unlockedMap.get(meta.key)!;
+    return {
+      meta,
+      sourceDetachments: entry.sources,
+      fromPartnerOnly: entry.hasPartner && !entry.hasSelf,
+      fromBoth: entry.hasPartner && entry.hasSelf
+    };
+  });
 }
 
 export const ForceDispositionSelector: React.FC<ForceDispositionSelectorProps> = ({
   selectedDetachments,
+  partnerDetachments,
+  partnerRosterName,
   currentDisposition,
   onSelectDisposition
 }) => {
-  const unlockedDispositions = getUnlockedDispositions(selectedDetachments);
+  const unlockedDispositions = getUnlockedDispositions(
+    selectedDetachments,
+    partnerDetachments,
+    partnerRosterName
+  );
+  const hasAnyDetachments =
+    selectedDetachments.length > 0 || Boolean(partnerDetachments && partnerDetachments.length > 0);
 
   return (
     <div className="bg-slate-850/80 border border-slate-750 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm">
@@ -128,7 +159,7 @@ export const ForceDispositionSelector: React.FC<ForceDispositionSelectorProps> =
       </div>
 
       {/* Body: Touch-friendly Options */}
-      {selectedDetachments.length === 0 ? (
+      {!hasAnyDetachments ? (
         <div className="p-4 rounded-xl border border-dashed border-slate-750 text-center">
           <p className="text-xs sm:text-sm text-slate-400 font-medium">
             Select detachments above to unlock Force Dispositions for your army.

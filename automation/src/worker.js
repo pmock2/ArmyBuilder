@@ -21,7 +21,7 @@ const LOCATION = process.env.VERTEX_LOCATION || 'global';
 if (!GITHUB_TOKEN) throw new Error('Missing GITHUB_TOKEN environment variable.');
 if (!PROJECT_ID) throw new Error('Missing GOOGLE_CLOUD_PROJECT environment variable.');
 
-const MODEL_CALL_TIMEOUT_MS = Number(process.env.MODEL_CALL_TIMEOUT_MS || 90000);
+const MODEL_CALL_TIMEOUT_MS = Number(process.env.MODEL_CALL_TIMEOUT_MS || 240000);
 
 const ai = new GoogleGenAI({
   vertexai: true,
@@ -29,6 +29,47 @@ const ai = new GoogleGenAI({
   location: LOCATION,
   httpOptions: { timeout: MODEL_CALL_TIMEOUT_MS }
 });
+
+function compactHistoryIfBloated(contents, issueNumber, turn) {
+  // Keep recent turns intact while compacting bulky older read_file/search_code payloads
+  // so long investigations do not blow past Vertex AI per-turn latency limits.
+  const KEEP_RECENT_MESSAGES = 10;
+  if (contents.length <= KEEP_RECENT_MESSAGES + 2) return;
+  const approxSize = JSON.stringify(contents).length;
+  if (approxSize < 160000) return;
+
+  let compactedCount = 0;
+  const cutoff = contents.length - KEEP_RECENT_MESSAGES;
+  for (let i = 1; i < cutoff; i++) {
+    const msg = contents[i];
+    if (msg?.role !== 'user' || !Array.isArray(msg.parts)) continue;
+    for (const part of msg.parts) {
+      const fr = part?.functionResponse;
+      if (!fr || !fr.response?.result) continue;
+      if (fr.name === 'read_file' && typeof fr.response.result.content === 'string' && fr.response.result.content.length > 1200) {
+        const r = fr.response.result;
+        fr.response.result = {
+          totalLines: r.totalLines,
+          startLine: r.startLine,
+          endLine: r.endLine,
+          compacted: true,
+          note: `[Compacted earlier read_file output (${r.content.length} chars) to keep latency low. Re-read only the specific line range you need to edit.]`
+        };
+        compactedCount++;
+      } else if (fr.name === 'search_code' && Array.isArray(fr.response.result.matches) && fr.response.result.matches.length > 20) {
+        fr.response.result = {
+          matches: fr.response.result.matches.slice(0, 15),
+          compacted: true,
+          note: `[Compacted ${fr.response.result.matches.length - 15} older search matches.]`
+        };
+        compactedCount++;
+      }
+    }
+  }
+  if (compactedCount > 0) {
+    console.log(`[Issue #${issueNumber}] Turn ${turn + 1}: Compacted ${compactedCount} older tool outputs (context was ${Math.round(approxSize / 1024)}KB).`);
+  }
+}
 
 async function generateWithRetry(params, issueNumber, turn) {
   const maxAttempts = 3;
@@ -45,16 +86,16 @@ async function generateWithRetry(params, issueNumber, turn) {
     } catch (err) {
       lastErr = err;
       const msg = err?.message || String(err);
-      const status = err?.status;
+      const status = err?.status ?? err?.code;
       const retryable =
         err?.name === 'TimeoutError' ||
         err?.name === 'AbortError' ||
         status === 429 ||
         (typeof status === 'number' && status >= 500) ||
-        /timeout|aborted|ECONNRESET|ETIMEDOUT|fetch failed/i.test(msg);
+        /timeout|aborted|ECONNRESET|ETIMEDOUT|fetch failed|DEADLINE_EXCEEDED|UNAVAILABLE|\b504\b|\b503\b/i.test(msg);
       console.warn(`[Issue #${issueNumber}] Turn ${turn + 1} attempt ${attempt}/${maxAttempts} failed: ${msg}`);
       if (!retryable || attempt === maxAttempts) break;
-      await new Promise((r) => setTimeout(r, attempt * 2000));
+      await new Promise((r) => setTimeout(r, attempt * 3000));
     }
   }
   throw lastErr;
@@ -486,6 +527,7 @@ async function processIssue(issue) {
       'You are an autonomous software engineer collaborating with the repository owner on a GitHub issue in the Warhammer 40k 11th Edition Army Builder repository.',
       `You have a budget of ${MAX_TURNS} turns total. Work efficiently: batch multiple search_code, query_faction_data, read_file, or edit_file calls in parallel within a single turn whenever possible, and avoid reading unrelated files.`,
       'IMPORTANT: Never read large faction JSON files (client/src/data/factions/*.json) line-by-line with read_file. Always use query_faction_data to inspect faction army rules, detachments, units, keywords, abilities, or maxPerArmy limits in a single fast call.',
+      'IMPORTANT: For large TypeScript/TSX files (>800 lines, e.g. battleSimulator.ts or App.tsx), use search_code with contextLines first to pinpoint the relevant functions, and read ONLY those targeted line ranges instead of dumping the entire file into context.',
       'If an Issue Comment Thread is present, treat the latest user comment(s) as follow-up feedback, refinements, or questions building on prior work and commits.',
       'If the user is only asking a question or requesting clarification that does not require code changes, inspect any relevant code and reply clearly without modifying files.',
       'Otherwise, locate relevant files using search_code and read_file, make minimal and accurate edits with edit_file/write_file promptly once you have enough context, and always run run_build before finishing.',
@@ -507,6 +549,7 @@ async function processIssue(issue) {
     let finalSummary = '';
     let hitTurnLimit = true;
     for (let turn = 0; turn < MAX_TURNS; turn++) {
+      compactHistoryIfBloated(contents, issueNumber, turn);
       console.log(`[Issue #${issueNumber}] Requesting model turn ${turn + 1}/${MAX_TURNS}...`);
       const response = await generateWithRetry(
         {

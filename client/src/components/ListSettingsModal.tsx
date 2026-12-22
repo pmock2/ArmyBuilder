@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check, Star, Users, Upload, ChevronDown } from 'lucide-react';
-import { BattleSize, ArmyRoster } from '../types/roster';
+import { X, Settings, Pencil, Coins, RotateCcw, Palette, Check, Star, Users, Upload, ChevronDown, Radio, Copy, RefreshCw, Unlink, QrCode, Loader2, Wifi, WifiOff } from 'lucide-react';
+import { BattleSize, ArmyRoster, DoublesSyncConfig } from '../types/roster';
 import { getAllThemes, AppTheme } from '../utils/themeStorage';
 import { PlayNowRosterPickerModal } from './playNow/PlayNowRosterPickerModal';
 import { ImportRosterModal } from './ImportRosterModal';
+import { generateQRCode, qrToSvgDataUrl } from '../utils/qrCode';
+import { formatDoublesPairQrPayload, normalizeDoublesPairCode } from '../utils/doublesLiveSync';
 
 interface ListSettingsModalProps {
   isOpen: boolean;
@@ -29,6 +31,13 @@ interface ListSettingsModalProps {
   partnerRosterId?: string | null;
   onSetPartnerRosterId?: (rosterId: string | null) => void;
   onImportPartnerRoster?: (roster: ArmyRoster) => void;
+  doublesSync?: DoublesSyncConfig | null;
+  doublesSyncStatus?: 'connecting' | 'connected' | 'waiting' | 'offline' | null;
+  onCreateDoublesSync?: () => Promise<void>;
+  onJoinDoublesSync?: (pairCode: string) => Promise<void>;
+  onToggleDoublesSyncEnabled?: (enabled: boolean) => void;
+  onSyncDoublesNow?: () => Promise<void>;
+  onDisconnectDoublesSync?: () => void;
 }
 
 export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
@@ -54,7 +63,14 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
   onToggleDoubles,
   partnerRosterId = null,
   onSetPartnerRosterId,
-  onImportPartnerRoster
+  onImportPartnerRoster,
+  doublesSync = null,
+  doublesSyncStatus = null,
+  onCreateDoublesSync,
+  onJoinDoublesSync,
+  onToggleDoublesSyncEnabled,
+  onSyncDoublesNow,
+  onDisconnectDoublesSync
 }) => {
   const [nameDraft, setNameDraft] = useState(rosterName);
   const [pointsDraft, setPointsDraft] = useState<string>(
@@ -69,6 +85,37 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
   }, [availableThemes, customTheme]);
   const [partnerPickerOpen, setPartnerPickerOpen] = useState(false);
   const [partnerImportOpen, setPartnerImportOpen] = useState(false);
+  const [syncJoinInput, setSyncJoinInput] = useState('');
+  const [syncBusy, setSyncBusy] = useState<'create' | 'join' | 'push' | null>(null);
+  const [syncError, setSyncError] = useState('');
+  const [syncCopied, setSyncCopied] = useState(false);
+  const [showSyncQr, setShowSyncQr] = useState(false);
+
+  const doublesSyncQrUrl = useMemo(() => {
+    if (!doublesSync?.pairCode) return '';
+    try {
+      const qr = generateQRCode(formatDoublesPairQrPayload(doublesSync.pairCode), 'M');
+      return qrToSvgDataUrl(qr, 3);
+    } catch {
+      return '';
+    }
+  }, [doublesSync?.pairCode]);
+
+  const handleCopySyncCode = async () => {
+    if (!doublesSync?.pairCode) return;
+    try {
+      await navigator.clipboard.writeText(doublesSync.pairCode);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = doublesSync.pairCode;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setSyncCopied(true);
+    setTimeout(() => setSyncCopied(false), 1800);
+  };
 
   const eligiblePartnerRosters = allRosters.filter((r) => r.id !== currentRosterId);
   const partnerRoster = partnerRosterId
@@ -370,6 +417,239 @@ export const ListSettingsModal: React.FC<ListSettingsModalProps> = ({
                       <Upload className="w-3.5 h-3.5" />
                       <span>Import Partner&apos;s List (Paste / QR / JSON)</span>
                     </button>
+                  )}
+
+                  {/* Live Cloud Sync for Shared Doubles Lists */}
+                  {onCreateDoublesSync && onJoinDoublesSync && (
+                    <div className="mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <Radio
+                            className={`w-3.5 h-3.5 ${
+                              doublesSync?.pairCode && doublesSync.enabled
+                                ? doublesSyncStatus === 'offline'
+                                  ? 'text-amber-400'
+                                  : 'text-emerald-400 animate-pulse'
+                                : 'text-sky-400'
+                            }`}
+                          />
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+                            Live Shared Doubles Sync
+                          </span>
+                        </div>
+                        {doublesSync?.pairCode && onToggleDoublesSyncEnabled && (
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={doublesSync.enabled}
+                            onClick={() => onToggleDoublesSyncEnabled(!doublesSync.enabled)}
+                            title={doublesSync.enabled ? 'Pause automatic live updates' : 'Resume automatic live updates'}
+                            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out items-center p-0.5 ${
+                              doublesSync.enabled ? 'bg-emerald-500' : 'bg-slate-700'
+                            }`}
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ${
+                                doublesSync.enabled ? 'translate-x-5' : 'translate-x-0 bg-slate-300'
+                              }`}
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {doublesSync?.pairCode ? (
+                        <div className="rounded-xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <div className="flex items-center gap-1.5">
+                              {doublesSyncStatus === 'offline' ? (
+                                <WifiOff className="w-3.5 h-3.5 text-amber-400" />
+                              ) : (
+                                <Wifi
+                                  className={`w-3.5 h-3.5 ${
+                                    !doublesSync.enabled
+                                      ? 'text-slate-500'
+                                      : doublesSyncStatus === 'connected'
+                                      ? 'text-emerald-400'
+                                      : 'text-sky-400'
+                                  }`}
+                                />
+                              )}
+                              <span className="font-semibold text-slate-200">
+                                {!doublesSync.enabled
+                                  ? 'Live updates paused'
+                                  : doublesSyncStatus === 'offline'
+                                  ? 'Offline (will sync on reconnect)'
+                                  : doublesSyncStatus === 'connected'
+                                  ? 'Synced live with partner'
+                                  : 'Waiting for partner to join...'}
+                              </span>
+                            </div>
+                            <span className="font-mono text-[10px] uppercase text-slate-400">
+                              Slot {doublesSync.slot}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-800">
+                            <div>
+                              <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                                Shared Pair Code
+                              </div>
+                              <div className="font-mono text-lg font-black tracking-[0.2em] text-emerald-300">
+                                {doublesSync.pairCode}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={handleCopySyncCode}
+                                className="btn-theme-secondary px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1"
+                              >
+                                {syncCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                                <span>{syncCopied ? 'Copied' : 'Copy'}</span>
+                              </button>
+                              {doublesSyncQrUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowSyncQr((v) => !v)}
+                                  className="btn-theme-secondary px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1"
+                                  title="Show/Hide Pair QR Code"
+                                >
+                                  <QrCode className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {showSyncQr && doublesSyncQrUrl && (
+                            <div className="flex flex-col items-center gap-1.5 pt-1">
+                              <div className="p-2 rounded-xl bg-white">
+                                <img src={doublesSyncQrUrl} alt={`Doubles Sync ${doublesSync.pairCode} QR`} className="w-36 h-36 block" />
+                              </div>
+                              <p className="text-[10px] text-slate-400 text-center">
+                                Partner enters code <strong>{doublesSync.pairCode}</strong> in their List Settings → Doubles Mode.
+                              </p>
+                            </div>
+                          )}
+
+                          {syncError && (
+                            <p className="text-[11px] text-red-400 bg-red-950/40 border border-red-500/40 rounded-lg px-2.5 py-1.5">
+                              {syncError}
+                            </p>
+                          )}
+
+                          <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                            <span className="text-slate-400 truncate">
+                              {doublesSync.lastSyncedAt
+                                ? `Updated ${new Date(doublesSync.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                                : 'Auto-syncs on every edit'}
+                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              {onSyncDoublesNow && (
+                                <button
+                                  type="button"
+                                  disabled={syncBusy !== null}
+                                  onClick={async () => {
+                                    setSyncBusy('push');
+                                    setSyncError('');
+                                    try {
+                                      await onSyncDoublesNow();
+                                    } catch (err) {
+                                      setSyncError(err instanceof Error ? err.message : 'Sync failed.');
+                                    } finally {
+                                      setSyncBusy(null);
+                                    }
+                                  }}
+                                  className="text-sky-300 hover:text-sky-200 font-semibold flex items-center gap-1 disabled:opacity-50"
+                                >
+                                  <RefreshCw className={`w-3 h-3 ${syncBusy === 'push' ? 'animate-spin' : ''}`} />
+                                  <span>Sync Now</span>
+                                </button>
+                              )}
+                              {onDisconnectDoublesSync && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setShowSyncQr(false);
+                                    setSyncError('');
+                                    onDisconnectDoublesSync();
+                                  }}
+                                  className="text-red-400 hover:text-red-300 font-semibold flex items-center gap-1"
+                                >
+                                  <Unlink className="w-3 h-3" />
+                                  <span>Unlink</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2.5">
+                          <p className="text-[11px] text-slate-400 leading-relaxed">
+                            Sync both players&apos; lists automatically via cloud so roster tweaks update in real time without re-importing.
+                          </p>
+
+                          <button
+                            type="button"
+                            disabled={syncBusy !== null}
+                            onClick={async () => {
+                              setSyncBusy('create');
+                              setSyncError('');
+                              try {
+                                await onCreateDoublesSync();
+                              } catch (err) {
+                                setSyncError(err instanceof Error ? err.message : 'Could not create live sync pair.');
+                              } finally {
+                                setSyncBusy(null);
+                              }
+                            }}
+                            className="btn-theme-primary w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                          >
+                            {syncBusy === 'create' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Radio className="w-3.5 h-3.5" />}
+                            <span>{syncBusy === 'create' ? 'Creating Pair Code...' : 'Enable Live Sync (Create Pair Code)'}</span>
+                          </button>
+
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={syncJoinInput}
+                              onChange={(e) => {
+                                setSyncJoinInput(normalizeDoublesPairCode(e.target.value));
+                                if (syncError) setSyncError('');
+                              }}
+                              maxLength={6}
+                              placeholder="Partner code (e.g. K7M9P2)"
+                              className="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-widest uppercase text-slate-100 placeholder:tracking-normal placeholder:font-sans placeholder:font-normal placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                            />
+                            <button
+                              type="button"
+                              disabled={syncBusy !== null || syncJoinInput.length !== 6}
+                              onClick={async () => {
+                                setSyncBusy('join');
+                                setSyncError('');
+                                try {
+                                  await onJoinDoublesSync(syncJoinInput);
+                                  setSyncJoinInput('');
+                                } catch (err) {
+                                  setSyncError(err instanceof Error ? err.message : 'Could not join Doubles Sync pair.');
+                                } finally {
+                                  setSyncBusy(null);
+                                }
+                              }}
+                              className="btn-theme-secondary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-40"
+                            >
+                              {syncBusy === 'join' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                              <span>{syncBusy === 'join' ? 'Joining...' : 'Join'}</span>
+                            </button>
+                          </div>
+
+                          {syncError && (
+                            <p className="text-[11px] text-red-400 bg-red-950/40 border border-red-500/40 rounded-lg px-2.5 py-1.5">
+                              {syncError}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

@@ -22,6 +22,8 @@ interface DetachmentSelectorProps {
   subFactionName?: string | null;
   subFactionId?: string | null;
   rosterUnits?: SelectedUnit[];
+  partnerDetachments?: SelectedDetachment[];
+  partnerRosterName?: string | null;
   currentDisposition?: string | null;
   isPlayMode?: boolean;
   battleSize?: BattleSize;
@@ -45,6 +47,8 @@ export const DetachmentSelector: React.FC<DetachmentSelectorProps> = ({
   subFactionName,
   subFactionId,
   rosterUnits = [],
+  partnerDetachments,
+  partnerRosterName = null,
   currentDisposition,
   isPlayMode = false,
   battleSize = 'strike-force',
@@ -69,7 +73,12 @@ export const DetachmentSelector: React.FC<DetachmentSelectorProps> = ({
   useBackNavigation(isArmyRuleOpen, () => setIsArmyRuleOpen(false));
 
   const hasDetachments = selectedDetachments.length > 0;
-  const unlockedDispositions = getUnlockedDispositions(selectedDetachments);
+  const hasPartnerDetachments = Boolean(partnerDetachments && partnerDetachments.length > 0);
+  const unlockedDispositions = getUnlockedDispositions(
+    selectedDetachments,
+    partnerDetachments,
+    partnerRosterName
+  );
   const trackableRuleType = detectTrackableArmyRule(armyRules);
   const showPlayTracker = Boolean(isPlayMode && trackableRuleType && onChangeArmyRuleState);
 
@@ -229,7 +238,7 @@ export const DetachmentSelector: React.FC<DetachmentSelectorProps> = ({
         )}
 
         {/* Force Disposition Selector (Compact in Play Mode, Interactive Grid in Build Mode) */}
-        {hasDetachments && (
+        {(hasDetachments || hasPartnerDetachments) && (
           isPlayMode ? (
             <div className="mt-2 pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -252,11 +261,16 @@ export const DetachmentSelector: React.FC<DetachmentSelectorProps> = ({
           ) : (
             <div className="mt-2.5 pt-2.5 border-t border-amber-500/20 space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
                   <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span className="ledger-theme-label">
                     Force Disposition
                   </span>
+                  {hasPartnerDetachments && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-semibold">
+                      Doubles • Either List
+                    </span>
+                  )}
                   {currentDisposition ? (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-theme-accent/20 border border-theme-accent/50 text-theme-accent-soft font-semibold font-mono truncate">
                       {currentDisposition}
@@ -285,7 +299,7 @@ export const DetachmentSelector: React.FC<DetachmentSelectorProps> = ({
                 </p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {unlockedDispositions.map(({ meta: disp, sourceDetachments }) => {
+                  {unlockedDispositions.map(({ meta: disp, sourceDetachments, fromPartnerOnly, fromBoth }) => {
                     const isSelected = currentDisposition === disp.key;
                     return (
                       <button
@@ -304,9 +318,21 @@ export const DetachmentSelector: React.FC<DetachmentSelectorProps> = ({
                             {disp.icon}
                           </span>
                           <div className="min-w-0">
-                            <span className="font-warhammer text-xs sm:text-sm font-bold text-theme-text block truncate">
-                              {disp.name}
-                            </span>
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="font-warhammer text-xs sm:text-sm font-bold text-theme-text block truncate">
+                                {disp.name}
+                              </span>
+                              {hasPartnerDetachments && fromPartnerOnly && (
+                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-semibold shrink-0">
+                                  Partner
+                                </span>
+                              )}
+                              {hasPartnerDetachments && fromBoth && (
+                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-semibold shrink-0">
+                                  Both
+                                </span>
+                              )}
+                            </div>
                             <span className="text-[10px] text-theme-text-muted block truncate">
                               Via {sourceDetachments.join(', ')}
                             </span>

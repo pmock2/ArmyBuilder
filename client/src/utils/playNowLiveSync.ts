@@ -23,7 +23,7 @@ const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // omits 0/O/1/I
 
 let cachedDb: Firestore | null = null;
 
-function getDb(): Firestore {
+export function getFirestoreDb(): Firestore {
   if (cachedDb) return cachedDb;
   const app = getApps().length > 0 ? getApp() : initializeApp({ projectId: FIREBASE_PROJECT_ID });
   try {
@@ -35,6 +35,10 @@ function getDb(): Firestore {
     cachedDb = getFirestore(app);
   }
   return cachedDb;
+}
+
+function getDb(): Firestore {
+  return getFirestoreDb();
 }
 
 export function getLiveDeviceId(): string {
@@ -91,8 +95,8 @@ function sanitizeGameForCloud(game: SavedGame): SavedGame {
   return stripUndefined({
     ...rest,
     photos: [],
-    player: { ...rest.player, rosterSnapshot: null },
-    opponent: { ...rest.opponent, rosterSnapshot: null },
+    player: { ...rest.player, rosterId: null, partnerRosterId: null, rosterSnapshot: null },
+    opponent: { ...rest.opponent, rosterId: null, partnerRosterId: null, rosterSnapshot: null },
     finalScores: computeGameTotals(rest)
   });
 }
@@ -118,11 +122,13 @@ function fromHostPerspective(
     player: {
       ...oriented.player,
       rosterId: localBase ? localBase.player.rosterId : oriented.player.rosterId,
+      partnerRosterId: localBase ? localBase.player.partnerRosterId : oriented.player.partnerRosterId,
       rosterSnapshot: localBase?.player.rosterSnapshot ?? null
     },
     opponent: {
       ...oriented.opponent,
       rosterId: localBase ? localBase.opponent.rosterId : oriented.opponent.rosterId,
+      partnerRosterId: localBase ? localBase.opponent.partnerRosterId : oriented.opponent.partnerRosterId,
       rosterSnapshot: localBase?.opponent.rosterSnapshot ?? null
     }
   };
@@ -136,6 +142,8 @@ export interface LiveParticipant {
   deviceId: string;
   team: 'host' | 'guest';
   joinedAt: string;
+  rosterName?: string;
+  factionName?: string;
 }
 
 export interface LiveRoomDoc {
@@ -158,16 +166,38 @@ export interface LiveRoomPreview {
   team1Faction: string;
   team2Name: string;
   team2Faction: string;
+  team1Connected: number;
+  team2Connected: number;
+  maxPerTeam: number;
   connectedCount: number;
   maxPlayers: number;
   existingTeam: 'host' | 'guest' | null;
 }
 
-function getConnectedCount(data: LiveRoomDoc): number {
+function getParticipantSummary(data: LiveRoomDoc): {
+  participants: LiveParticipant[];
+  connectedCount: number;
+  team1Connected: number;
+  team2Connected: number;
+} {
   if (data.participants && Object.keys(data.participants).length > 0) {
-    return Object.keys(data.participants).length;
+    const list = Object.values(data.participants);
+    const team1Connected = list.filter((p) => p.team === 'host').length;
+    const team2Connected = list.filter((p) => p.team === 'guest').length;
+    return {
+      participants: list,
+      connectedCount: list.length,
+      team1Connected,
+      team2Connected
+    };
   }
-  return data.guestDeviceId ? 2 : 1;
+  const hasGuest = Boolean(data.guestDeviceId);
+  return {
+    participants: [],
+    connectedCount: hasGuest ? 2 : 1,
+    team1Connected: 1,
+    team2Connected: hasGuest ? 1 : 0
+  };
 }
 
 /**
@@ -192,7 +222,13 @@ export async function createLiveGameRoom(localGame: SavedGame): Promise<string> 
       guestDeviceId: null,
       guestConnectedAt: null,
       participants: {
-        [deviceId]: { deviceId, team: 'host', joinedAt: nowIso }
+        [deviceId]: {
+          deviceId,
+          team: 'host',
+          joinedAt: nowIso,
+          ...(localGame.player.rosterName ? { rosterName: localGame.player.rosterName } : {}),
+          ...(localGame.player.factionName ? { factionName: localGame.player.factionName } : {})
+        }
       },
       maxPlayers,
       game: hostGame,
@@ -222,7 +258,11 @@ export async function peekLiveGameRoom(rawCode: string): Promise<LiveRoomPreview
     throw new Error(`Room "${roomCode}" was not found. Check the code and try again.`);
   }
 
-  const data = snap.data() as LiveRoomDoc;
+  const rawData = snap.data() as Record<string, unknown>;
+  if (rawData.kind === 'doublesSync' || !rawData.game) {
+    throw new Error(`Code "${roomCode}" is a Live Doubles Roster Sync code, not a Play Now battle room.`);
+  }
+  const data = rawData as unknown as LiveRoomDoc;
   const deviceId = getLiveDeviceId();
   const existingPart = data.participants?.[deviceId];
   const existingTeam: 'host' | 'guest' | null = existingPart
@@ -233,6 +273,10 @@ export async function peekLiveGameRoom(rawCode: string): Promise<LiveRoomPreview
     ? 'guest'
     : null;
 
+  const summary = getParticipantSummary(data);
+  const maxPlayers = data.maxPlayers || (data.game.isDoubles ? 4 : 2);
+  const maxPerTeam = data.game.isDoubles ? 2 : 1;
+
   return {
     roomCode,
     isDoubles: Boolean(data.game.isDoubles),
@@ -240,8 +284,11 @@ export async function peekLiveGameRoom(rawCode: string): Promise<LiveRoomPreview
     team1Faction: data.game.player.factionName,
     team2Name: data.game.opponent.name,
     team2Faction: data.game.opponent.factionName,
-    connectedCount: getConnectedCount(data),
-    maxPlayers: data.maxPlayers || (data.game.isDoubles ? 4 : 2),
+    team1Connected: summary.team1Connected,
+    team2Connected: summary.team2Connected,
+    maxPerTeam,
+    connectedCount: summary.connectedCount,
+    maxPlayers,
     existingTeam
   };
 }
@@ -266,13 +313,18 @@ export async function joinLiveGameRoom(
     throw new Error(`Room "${roomCode}" was not found. Check the code and try again.`);
   }
 
-  const data = snap.data() as LiveRoomDoc;
+  const rawData = snap.data() as Record<string, unknown>;
+  if (rawData.kind === 'doublesSync' || !rawData.game) {
+    throw new Error(`Code "${roomCode}" is a Live Doubles Roster Sync code, not a Play Now battle room.`);
+  }
+  const data = rawData as unknown as LiveRoomDoc;
   const deviceId = getLiveDeviceId();
   const existingParticipants = data.participants || {
     [data.hostDeviceId]: { deviceId: data.hostDeviceId, team: 'host' as const, joinedAt: data.updatedAt }
   };
   const alreadyJoined = Boolean(existingParticipants[deviceId]);
   const maxPlayers = data.maxPlayers || (data.game.isDoubles ? 4 : 2);
+  const maxPerTeam = data.game.isDoubles ? 2 : 1;
 
   if (!alreadyJoined && Object.keys(existingParticipants).length >= maxPlayers) {
     throw new Error(`Room "${roomCode}" is full (${maxPlayers}/${maxPlayers} players connected).`);
@@ -282,12 +334,26 @@ export async function joinLiveGameRoom(
   const role: 'host' | 'guest' =
     chosenTeam || (isOriginalHost ? 'host' : existingParticipants[deviceId]?.team || 'guest');
 
+  // Enforce per-team capacity (2 per team in Doubles, 1 per team in Singles)
+  const otherTeamMembers = Object.values(existingParticipants).filter(
+    (p) => p.team === role && p.deviceId !== deviceId
+  ).length;
+  if (otherTeamMembers >= maxPerTeam) {
+    const teamLabel = role === 'host' ? data.game.player.name : data.game.opponent.name;
+    throw new Error(`Team "${teamLabel}" already has ${maxPerTeam}/${maxPerTeam} players connected.`);
+  }
+
+  const selectedFaction = selectedRoster
+    ? selectedRoster.subFactionName || selectedRoster.factionName
+    : '';
+
   const nowIso = new Date().toISOString();
   const patch: Record<string, unknown> = {
     [`participants.${deviceId}`]: {
       deviceId,
       team: role,
-      joinedAt: nowIso
+      joinedAt: nowIso,
+      ...(selectedRoster ? { rosterName: selectedRoster.name, factionName: selectedFaction } : {})
     },
     expiresAt: makeExpiresAt()
   };
@@ -296,10 +362,6 @@ export async function joinLiveGameRoom(
     patch['guestDeviceId'] = deviceId;
     patch['guestConnectedAt'] = nowIso;
   }
-
-  const selectedFaction = selectedRoster
-    ? selectedRoster.subFactionName || selectedRoster.factionName
-    : '';
 
   if (selectedRoster && !data.game.isDoubles) {
     const cloudSide = role === 'guest' ? 'opponent' : 'player';
@@ -312,11 +374,16 @@ export async function joinLiveGameRoom(
   const joined = fromHostPerspective(data.game, role, null, roomCode);
 
   if (selectedRoster) {
+    const linkedPartnerId =
+      joined.isDoubles && selectedRoster.doublesEnabled && selectedRoster.partnerRosterId
+        ? selectedRoster.partnerRosterId
+        : null;
     return {
       ...joined,
       player: {
         ...joined.player,
         rosterId: selectedRoster.id,
+        partnerRosterId: linkedPartnerId,
         rosterSnapshot: selectedRoster,
         ...(!joined.isDoubles
           ? {
@@ -330,6 +397,7 @@ export async function joinLiveGameRoom(
         : {
             ...joined.opponent,
             rosterId: null,
+            partnerRosterId: null,
             rosterSnapshot: null
           }
     };
@@ -341,11 +409,13 @@ export async function joinLiveGameRoom(
       player: {
         ...joined.player,
         rosterId: null,
+        partnerRosterId: null,
         rosterSnapshot: null
       },
       opponent: {
         ...joined.opponent,
         rosterId: null,
+        partnerRosterId: null,
         rosterSnapshot: null
       }
     };
@@ -399,25 +469,52 @@ export async function pushLiveGameUpdate(
       patch['game.endedEarlyRound'] = nextHost.endedEarlyRound;
       hasSyncedChanges = true;
     }
-    if (JSON.stringify(nextHost.player) !== JSON.stringify(prevHost.player)) {
-      patch['game.player'] = nextHost.player;
-      hasSyncedChanges = true;
-    }
-    if (JSON.stringify(nextHost.opponent) !== JSON.stringify(prevHost.opponent)) {
-      patch['game.opponent'] = nextHost.opponent;
-      hasSyncedChanges = true;
-    }
+    // Field-level dotted diffs for player/opponent & per-round scores so up to 4 Doubles players
+    // can edit CP, primary, and secondaries simultaneously without clobbering each other.
+    const diffObjectFields = (
+      prefix: string,
+      nextObj: Record<string, unknown>,
+      prevObj: Record<string, unknown> | undefined
+    ) => {
+      const keys = new Set([...Object.keys(nextObj || {}), ...Object.keys(prevObj || {})]);
+      for (const k of keys) {
+        if (JSON.stringify(nextObj?.[k]) !== JSON.stringify(prevObj?.[k])) {
+          if (nextObj?.[k] !== undefined) {
+            patch[`${prefix}.${k}`] = nextObj[k];
+            hasSyncedChanges = true;
+          }
+        }
+      }
+    };
+
+    diffObjectFields(
+      'game.player',
+      nextHost.player as unknown as Record<string, unknown>,
+      prevHost.player as unknown as Record<string, unknown>
+    );
+    diffObjectFields(
+      'game.opponent',
+      nextHost.opponent as unknown as Record<string, unknown>,
+      prevHost.opponent as unknown as Record<string, unknown>
+    );
+
     for (let r = 1; r <= 5; r++) {
       const nextRd = nextHost.rounds[r];
       const prevRd = prevHost.rounds[r];
       if (!nextRd) continue;
       if (JSON.stringify(nextRd.player) !== JSON.stringify(prevRd?.player)) {
-        patch[`game.rounds.${r}.player`] = nextRd.player;
-        hasSyncedChanges = true;
+        diffObjectFields(
+          `game.rounds.${r}.player`,
+          nextRd.player as unknown as Record<string, unknown>,
+          prevRd?.player as unknown as Record<string, unknown> | undefined
+        );
       }
       if (JSON.stringify(nextRd.opponent) !== JSON.stringify(prevRd?.opponent)) {
-        patch[`game.rounds.${r}.opponent`] = nextRd.opponent;
-        hasSyncedChanges = true;
+        diffObjectFields(
+          `game.rounds.${r}.opponent`,
+          nextRd.opponent as unknown as Record<string, unknown>,
+          prevRd?.opponent as unknown as Record<string, unknown> | undefined
+        );
       }
     }
     if (!hasSyncedChanges) {
@@ -431,7 +528,15 @@ export async function pushLiveGameUpdate(
 export interface LiveSyncCallbacks {
   onRemoteGame: (
     remoteLocalGame: SavedGame,
-    meta: { opponentConnected: boolean; connectedCount: number; maxPlayers: number; fromCache: boolean }
+    meta: {
+      opponentConnected: boolean;
+      connectedCount: number;
+      maxPlayers: number;
+      team1Connected: number;
+      team2Connected: number;
+      participants: LiveParticipant[];
+      fromCache: boolean;
+    }
   ) => void;
   onStatusChange?: (status: 'connecting' | 'connected' | 'offline') => void;
   onError?: (err: Error) => void;
@@ -466,10 +571,26 @@ export function subscribeLiveGameRoom(
       const fromCache = snap.metadata.fromCache;
       callbacks.onStatusChange?.(fromCache && !navigator.onLine ? 'offline' : 'connected');
 
-      const data = snap.data() as LiveRoomDoc;
-      const connectedCount = getConnectedCount(data);
+      const rawData = snap.data() as Record<string, unknown>;
+      if (rawData.kind === 'doublesSync' || !rawData.game) {
+        return;
+      }
+      const data = rawData as unknown as LiveRoomDoc;
+      const summary = getParticipantSummary(data);
+      const connectedCount = summary.connectedCount;
       const maxPlayers = data.maxPlayers || (data.game.isDoubles ? 4 : 2);
       const opponentConnected = Boolean(data.guestDeviceId) || connectedCount > 1;
+      const team1Connected = role === 'guest' ? summary.team2Connected : summary.team1Connected;
+      const team2Connected = role === 'guest' ? summary.team1Connected : summary.team2Connected;
+      const meta = {
+        opponentConnected,
+        connectedCount,
+        maxPlayers,
+        team1Connected,
+        team2Connected,
+        participants: summary.participants,
+        fromCache
+      };
 
       // Ignore local echo from our own pending writes, still report opponentConnected
       if (snap.metadata.hasPendingWrites) {
@@ -481,11 +602,11 @@ export function subscribeLiveGameRoom(
 
       // Avoid clobbering if this snapshot is our own write echoing back
       if (data.updatedBy === deviceId && localBase && localBase.updatedAt === oriented.updatedAt) {
-        callbacks.onRemoteGame(localBase, { opponentConnected, connectedCount, maxPlayers, fromCache });
+        callbacks.onRemoteGame(localBase, meta);
         return;
       }
 
-      callbacks.onRemoteGame(oriented, { opponentConnected, connectedCount, maxPlayers, fromCache });
+      callbacks.onRemoteGame(oriented, meta);
     },
     (err) => {
       callbacks.onStatusChange?.('offline');

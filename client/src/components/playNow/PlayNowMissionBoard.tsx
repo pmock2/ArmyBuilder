@@ -57,6 +57,8 @@ interface PlayNowMissionBoardProps {
   liveOpponentConnected?: boolean;
   liveConnectedCount?: number;
   liveMaxPlayers?: number;
+  liveTeam1Connected?: number;
+  liveTeam2Connected?: number;
   onRoomCreated?: (roomCode: string) => void;
   onUnlinkRoom?: () => void;
 }
@@ -83,6 +85,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   liveOpponentConnected = false,
   liveConnectedCount = 1,
   liveMaxPlayers,
+  liveTeam1Connected,
+  liveTeam2Connected,
   onRoomCreated,
   onUnlinkRoom
 }) => {
@@ -104,11 +108,16 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
   const handleSelectMyRoster = (rosterId: string, openAfterSelect = false) => {
     const picked = rosters.find((r) => r.id === rosterId);
     if (!picked) return;
+    const linkedPartnerId =
+      game.isDoubles && picked.doublesEnabled && picked.partnerRosterId
+        ? picked.partnerRosterId
+        : game.player.partnerRosterId ?? null;
     const nextGame: SavedGame = {
       ...game,
       player: {
         ...game.player,
         rosterId: picked.id,
+        partnerRosterId: linkedPartnerId,
         rosterSnapshot: picked,
         ...(!game.isDoubles
           ? {
@@ -1045,10 +1054,21 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
                       : 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
                     : 'btn-theme-secondary font-semibold'
                 }`}
-                title={game.liveSync ? `Live Room ${game.liveSync.roomCode}` : 'Link opponent for live scoring'}
+                title={
+                  game.liveSync
+                    ? `Live Room ${game.liveSync.roomCode} (${liveConnectedCount}/${liveMaxPlayers || (game.isDoubles ? 4 : 2)} players)`
+                    : game.isDoubles
+                    ? 'Link up to 4 players for live Doubles scoring'
+                    : 'Link opponent for live scoring'
+                }
               >
                 <Radio className={`w-3.5 h-3.5 ${game.liveSync ? (liveSyncStatus === 'offline' ? 'text-amber-400' : 'text-emerald-400 animate-pulse') : 'text-sky-400'}`} />
                 <span className="hidden sm:inline">{game.liveSync ? game.liveSync.roomCode : 'Link'}</span>
+                {game.liveSync && game.isDoubles && (
+                  <span className="text-[10px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-200">
+                    {liveConnectedCount}/{liveMaxPlayers || 4}
+                  </span>
+                )}
               </button>
             )}
             {onOpenMyArmyPlayMode && (linkedRoster || rosters.length > 0) && (
@@ -1250,6 +1270,8 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           opponentConnected={liveOpponentConnected}
           connectedCount={liveConnectedCount}
           maxPlayers={liveMaxPlayers}
+          team1Connected={liveTeam1Connected}
+          team2Connected={liveTeam2Connected}
           onRoomCreated={onRoomCreated}
           onUnlinkRoom={onUnlinkRoom}
           onSelectMyRoster={(id) => handleSelectMyRoster(id, false)}
