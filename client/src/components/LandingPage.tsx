@@ -61,6 +61,7 @@ interface LandingPageProps {
   onOpenAiRules?: () => void;
   onOpenAiSettings?: () => void;
   onOpenFeedback?: () => void;
+  trackedTicketsCount?: number;
   initialNav?: 'armies' | 'play' | 'sim' | 'owned' | 'settings';
   autoResumePlayNow?: boolean;
   onOpenArmyInPlayMode?: (rosterId: string) => void;
@@ -78,6 +79,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenAiRules,
   onOpenAiSettings,
   onOpenFeedback,
+  trackedTicketsCount = 0,
   initialNav = 'armies',
   autoResumePlayNow = false,
   onOpenArmyInPlayMode
@@ -406,11 +408,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenFeedback}
-                  title="Send Feedback / Report Issue"
-                  aria-label="Send Feedback"
-                  className="flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium text-emerald-300 hover:text-emerald-200 hover:bg-theme-surface-hover transition-colors"
+                  title={
+                    trackedTicketsCount > 0
+                      ? `Feedback & My Tickets (${trackedTicketsCount} tracked)`
+                      : 'Send Feedback / Track My Tickets'
+                  }
+                  aria-label="Feedback and My Tickets"
+                  className="relative flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium text-emerald-300 hover:text-emerald-200 hover:bg-theme-surface-hover transition-colors"
                 >
                   <MessageSquarePlus className="w-5 h-5 shrink-0 text-emerald-400" />
+                  {trackedTicketsCount > 0 && (
+                    <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-emerald-500 text-slate-950 text-[9px] font-mono font-extrabold flex items-center justify-center leading-none shadow">
+                      {trackedTicketsCount > 9 ? '9+' : trackedTicketsCount}
+                    </span>
+                  )}
                 </button>
               )}
 
