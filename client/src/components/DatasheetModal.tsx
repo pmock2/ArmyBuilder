@@ -16,7 +16,7 @@ import {
   getUnitBaseCostForModelCount,
   getEffectiveOptionMaxCount,
   getEffectiveGroupMaxCount,
-  clampSelectedOptionsForModelCount,
+  adjustSelectedOptionsForModelCount,
   getEffectiveUnitAddedKeywords,
   getEffectiveCanLead,
   canUnitLeadBodyguard,
@@ -386,10 +386,11 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
 
     const newBaseCost = getUnitBaseCostForModelCount(unit, nextCount);
 
-    // If models decreased, clamp any special options or squad loadout totals that exceed effective max for the new model count
-    const { selectedOptions: updatedSelectedOptions } = clampSelectedOptionsForModelCount(
+    // Adjust special options and squad loadout totals for the new model count
+    const updatedSelectedOptions = adjustSelectedOptionsForModelCount(
       unit,
       selectedUnit.selectedOptions,
+      baseCurrent,
       nextCount
     );
 
@@ -406,7 +407,9 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     optionId: string,
     delta: number,
     effectiveMax: number,
-    defaultIds: string[]
+    defaultIds: string[],
+    effectiveGroupMax = 0,
+    swappableDefaultId: string | null = null
   ) => {
     const currentSelected = getGroupSelectedIds(groupId, defaultIds);
     const curCount = currentSelected.filter((id) => id === optionId).length;
@@ -415,7 +418,19 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
 
     let nextSelected: string[];
     if (delta > 0) {
-      nextSelected = [...currentSelected, optionId];
+      nextSelected = [...currentSelected];
+      if (
+        effectiveGroupMax > 0 &&
+        nextSelected.length >= effectiveGroupMax &&
+        swappableDefaultId &&
+        optionId !== swappableDefaultId
+      ) {
+        const swapIdx = nextSelected.indexOf(swappableDefaultId);
+        if (swapIdx >= 0) {
+          nextSelected.splice(swapIdx, 1);
+        }
+      }
+      nextSelected.push(optionId);
     } else {
       const idx = currentSelected.indexOf(optionId);
       if (idx >= 0) {
@@ -1212,9 +1227,10 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                           type="button"
                           onClick={() => {
                             const newBaseCost = getUnitBaseCostForModelCount(unit, tier.models);
-                            const { selectedOptions: updatedSelectedOptions } = clampSelectedOptionsForModelCount(
+                            const updatedSelectedOptions = adjustSelectedOptionsForModelCount(
                               unit,
                               selectedUnit.selectedOptions,
+                              currentModelsCount,
                               tier.models
                             );
                             onUpdateUnit({
@@ -1539,7 +1555,20 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                     const selectedIds = getGroupSelectedIds(group.id, group.defaultOptionIds);
                     const canToggle = true;
                     const effectiveGroupMax = getEffectiveGroupMaxCount(group, unit, currentModelsCount);
-                    const effectiveGroupMin = group.requiresOption && group.isExclusive ? 1 : group.min;
+                    const isSquadLoadoutGroup =
+                      group.id.endsWith('-squad-options') && group.min >= 1 && !group.isExclusive;
+                    const effectiveGroupMin =
+                      group.requiresOption && group.isExclusive
+                        ? 1
+                        : isSquadLoadoutGroup && effectiveGroupMax > 0
+                        ? effectiveGroupMax
+                        : group.min;
+                    const swappableDefaultId =
+                      isSquadLoadoutGroup &&
+                      group.defaultOptionIds.length > 0 &&
+                      group.defaultOptionIds.every((id) => id === group.defaultOptionIds[0])
+                        ? group.defaultOptionIds[0]
+                        : null;
 
                     return (
                       <div key={group.id} className="space-y-1.5">
@@ -1572,8 +1601,12 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                             const isSelected = currentCount > 0;
                             const exceedsAllowance = currentCount >= effectiveMaxCurrent;
                             const groupHasRoom = !effectiveGroupMax || effectiveGroupMax <= 0 || selectedIds.length < effectiveGroupMax;
+                            const canSwapFromDefault =
+                              Boolean(swappableDefaultId) &&
+                              opt.id !== swappableDefaultId &&
+                              selectedIds.includes(swappableDefaultId!);
 
-                            const canAddOption = !exceedsAllowance && groupHasRoom;
+                            const canAddOption = !exceedsAllowance && (groupHasRoom || canSwapFromDefault);
 
                             return (
                               <div
@@ -1668,14 +1701,16 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                                             opt.id,
                                             1,
                                             effectiveMaxCurrent,
-                                            group.defaultOptionIds
+                                            group.defaultOptionIds,
+                                            effectiveGroupMax,
+                                            swappableDefaultId
                                           )
                                         }
                                         className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-750 disabled:opacity-25 disabled:pointer-events-none transition-colors"
                                         title={
                                           exceedsAllowance
                                             ? `Limit reached (${effectiveMaxCurrent} allowed)`
-                                            : !groupHasRoom
+                                            : !groupHasRoom && !canSwapFromDefault
                                             ? `Group limit reached`
                                             : `Add 1 ${opt.name}`
                                         }
