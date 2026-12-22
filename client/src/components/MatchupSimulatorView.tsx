@@ -496,32 +496,32 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
       {report && activeWinStats && (
         <div className="space-y-4 sm:space-y-5">
           {/* 1. Overall Win Probability & Scenario Toggles */}
-          <div className="card-theme p-4 sm:p-5 rounded-2xl space-y-4">
+          <div className="card-theme p-3.5 sm:p-5 rounded-2xl space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-theme-accent-soft" />
+                <TrendingUp className="w-4 h-4 text-theme-accent-soft shrink-0" />
                 <span>Projected Win Probability (4-Round Matchup)</span>
               </h3>
               {aiRefinedRulesApplied && (
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
+                  <Sparkles className="w-3 h-3 shrink-0" />
                   <span>AI-Refined Faction Rules Applied</span>
                 </span>
               )}
             </div>
 
             {/* Scenario Toggles: Who Goes First & Deployment Edge */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
               {/* Who Goes First Toggle */}
-              <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex flex-col gap-1 min-w-0 w-full lg:w-auto">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">
                   First Turn
                 </span>
-                <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs max-w-full">
+                <div className="grid grid-cols-3 w-full sm:inline-flex sm:w-auto rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-[11px] sm:text-xs gap-0.5 sm:gap-0">
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('all')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center min-w-0 ${
                       turnOrderTab === 'all'
                         ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                         : 'text-theme-text-secondary hover:text-theme-text'
@@ -533,39 +533,41 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                     type="button"
                     onClick={() => setTurnOrderTab('A_FIRST')}
                     title={`${report.armyAName} Goes First`}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1 min-w-0 sm:max-w-[175px] ${
                       turnOrderTab === 'A_FIRST'
                         ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    {report.armyAName} 1st
+                    <span className="truncate">{report.armyAName}</span>
+                    <span className="shrink-0">1st</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('B_FIRST')}
                     title={`${report.armyBName} Goes First`}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1 min-w-0 sm:max-w-[175px] ${
                       turnOrderTab === 'B_FIRST'
                         ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    {report.armyBName} 1st
+                    <span className="truncate">{report.armyBName}</span>
+                    <span className="shrink-0">1st</span>
                   </button>
                 </div>
               </div>
 
               {/* Short Edge vs Long Edge Toggle */}
-              <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex flex-col gap-1 min-w-0 w-full lg:w-auto">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">
                   Deployment
                 </span>
-                <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs max-w-full">
+                <div className="grid grid-cols-3 w-full sm:inline-flex sm:w-auto rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-[11px] sm:text-xs gap-0.5 sm:gap-0">
                   <button
                     type="button"
                     onClick={() => setDeploymentTab('all')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center whitespace-nowrap min-w-0 ${
                       deploymentTab === 'all'
                         ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                         : 'text-theme-text-secondary hover:text-theme-text'
@@ -577,25 +579,27 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                     type="button"
                     onClick={() => setDeploymentTab('short_edge')}
                     title="Short Edge Deployment (60&quot; Long Board, 28&quot; Gap) — favors long-range shooting"
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center whitespace-nowrap min-w-0 ${
                       deploymentTab === 'short_edge'
                         ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    Short Edge (28&quot;)
+                    <span className="sm:hidden">Short (28&quot;)</span>
+                    <span className="hidden sm:inline">Short Edge (28&quot;)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeploymentTab('long_edge')}
                     title="Long Edge Deployment (44&quot; Short Board, 18&quot; Gap) — favors charging, melee &amp; melta"
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center whitespace-nowrap min-w-0 ${
                       deploymentTab === 'long_edge'
                         ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    Long Edge (18&quot;)
+                    <span className="sm:hidden">Long (18&quot;)</span>
+                    <span className="hidden sm:inline">Long Edge (18&quot;)</span>
                   </button>
                 </div>
               </div>
@@ -603,18 +607,30 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
 
             {/* Tug of War Win Bar */}
             <div>
-              <div className="flex items-baseline justify-between text-xs sm:text-sm font-bold mb-1.5">
-                <span className="text-sky-300 truncate max-w-[45%]">
-                  {report.armyAName}: <span className="font-mono text-base sm:text-lg">{activeWinStats.winA}%</span>
-                </span>
+              <div className="grid grid-cols-2 sm:flex sm:items-baseline sm:justify-between gap-2 mb-2 sm:mb-1.5">
+                <div className="min-w-0 sm:flex-1 flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+                  <span className="text-xs sm:text-sm font-bold text-sky-300 truncate">
+                    {report.armyAName}
+                  </span>
+                  <span className="font-mono text-lg font-extrabold text-sky-300 leading-tight shrink-0">
+                    {activeWinStats.winA}%
+                  </span>
+                </div>
+
                 {activeWinStats.draw > 0.5 && (
-                  <span className="text-[11px] font-mono text-theme-text-muted">
+                  <span className="hidden sm:inline-block text-[11px] font-mono text-theme-text-muted shrink-0 px-1">
                     Close/Draw {activeWinStats.draw}%
                   </span>
                 )}
-                <span className="text-rose-300 truncate max-w-[45%] text-right">
-                  <span className="font-mono text-base sm:text-lg">{activeWinStats.winB}%</span> :{report.armyBName}
-                </span>
+
+                <div className="min-w-0 sm:flex-1 flex flex-col sm:flex-row-reverse sm:items-baseline sm:gap-1.5 text-right">
+                  <span className="text-xs sm:text-sm font-bold text-rose-300 truncate">
+                    {report.armyBName}
+                  </span>
+                  <span className="font-mono text-lg font-extrabold text-rose-300 leading-tight shrink-0">
+                    {activeWinStats.winB}%
+                  </span>
+                </div>
               </div>
 
               <div className="h-4 w-full rounded-full overflow-hidden bg-theme-bg border border-theme-border-subtle flex">
@@ -633,41 +649,52 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                   style={{ width: `${activeWinStats.winB}%` }}
                 />
               </div>
+
+              {activeWinStats.draw > 0.5 && (
+                <div className="sm:hidden mt-1.5 text-center text-[11px] font-mono text-theme-text-muted">
+                  Close / Draw: {activeWinStats.draw}%
+                </div>
+              )}
             </div>
 
             {/* Contextual Scenario Summary Strip */}
-            <div className="rounded-xl p-3 bg-theme-bg/60 border border-theme-border-subtle flex flex-wrap items-center justify-between gap-2.5 text-xs">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="rounded-xl p-3 bg-theme-bg/60 border border-theme-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 min-w-0">
                 <span className="text-[11px] text-theme-text-secondary">
                   {activeWinStats.edgeLabel}
                 </span>
                 {activeWinStats.winA > activeWinStats.winB + 2 ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-sky-500/15 border-sky-500/35 text-sky-200 truncate max-w-[200px]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-sky-500/15 border-sky-500/35 text-sky-200 truncate max-w-full sm:max-w-[200px]">
                     Favors {report.armyAName}
                   </span>
                 ) : activeWinStats.winB > activeWinStats.winA + 2 ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-rose-500/15 border-rose-500/35 text-rose-200 truncate max-w-[200px]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-rose-500/15 border-rose-500/35 text-rose-200 truncate max-w-full sm:max-w-[200px]">
                     Favors {report.armyBName}
                   </span>
                 ) : (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-theme-surface border-theme-border-subtle text-theme-text-secondary">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-theme-surface border-theme-border-subtle text-theme-text-secondary shrink-0">
                     Even Matchup
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-theme-text-secondary">
-                <span>
-                  End R4 Alive:{' '}
-                  <span className="font-mono text-sky-300 font-semibold">
-                    {activeTrajectory[3]?.aPtsLeft ?? 0} pts
-                  </span>{' '}
-                  vs{' '}
-                  <span className="font-mono text-rose-300 font-semibold">
-                    {activeTrajectory[3]?.bPtsLeft ?? 0} pts
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-theme-border-subtle/60 sm:border-t-0 sm:pt-0 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1 text-[11px] text-theme-text-secondary shrink-0">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1">
+                  <span className="text-[10px] sm:text-[11px] text-theme-text-muted sm:text-theme-text-secondary uppercase sm:normal-case tracking-wider sm:tracking-normal">
+                    End R4 Alive<span className="hidden sm:inline">:</span>
                   </span>
-                </span>
-                <span
+                  <span className="whitespace-nowrap">
+                    <span className="font-mono text-sky-300 font-semibold">
+                      {activeTrajectory[3]?.aPtsLeft ?? 0} pts
+                    </span>{' '}
+                    <span className="text-theme-text-muted">vs</span>{' '}
+                    <span className="font-mono text-rose-300 font-semibold">
+                      {activeTrajectory[3]?.bPtsLeft ?? 0} pts
+                    </span>
+                  </span>
+                </div>
+                <div
+                  className="flex flex-col sm:flex-row sm:items-center sm:gap-1 text-right sm:text-left"
                   title={
                     activeWinStats.swing >= 25
                       ? 'High roll-off sensitivity — hiding & Strategic Reserves are critical going 2nd.'
@@ -676,11 +703,13 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                       : 'Resilient matchup — low sensitivity to the Turn 1 roll-off.'
                   }
                 >
-                  Roll-Off Swing:{' '}
-                  <span className="font-mono font-bold text-amber-300">
+                  <span className="text-[10px] sm:text-[11px] text-theme-text-muted sm:text-theme-text-secondary uppercase sm:normal-case tracking-wider sm:tracking-normal">
+                    Roll-Off Swing<span className="hidden sm:inline">:</span>
+                  </span>
+                  <span className="font-mono font-bold text-amber-300 whitespace-nowrap">
                     ±{activeWinStats.swing}%
                   </span>
-                </span>
+                </div>
               </div>
             </div>
 
@@ -842,8 +871,8 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
           </div>
 
           {/* 3. Turn-by-Turn Battle Attrition (Round 1 -> Round 4) */}
-          <div className="card-theme p-4 sm:p-5 rounded-2xl space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="card-theme p-3.5 sm:p-5 rounded-2xl space-y-3.5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <h3 className="font-warhammer text-sm sm:text-base font-bold text-theme-text">
                   Turn-by-Turn Battle Attrition (Rounds 1–4)
@@ -865,13 +894,13 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 {report.deploymentBreakdown.length > 1 && (
-                  <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs">
+                  <div className="grid grid-cols-3 w-full sm:inline-flex sm:w-auto rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-[11px] sm:text-xs gap-0.5 sm:gap-0">
                     <button
                       type="button"
                       onClick={() => setDeploymentTab('all')}
-                      className={`px-2 py-1 rounded-lg font-semibold transition-colors ${
+                      className={`px-1.5 sm:px-2 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center whitespace-nowrap min-w-0 ${
                         deploymentTab === 'all'
                           ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                           : 'text-theme-text-secondary hover:text-theme-text'
@@ -882,33 +911,35 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeploymentTab('short_edge')}
-                      className={`px-2 py-1 rounded-lg font-semibold transition-colors ${
+                      className={`px-1.5 sm:px-2 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center whitespace-nowrap min-w-0 ${
                         deploymentTab === 'short_edge'
                           ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                           : 'text-theme-text-secondary hover:text-theme-text'
                       }`}
                     >
-                      Short Edge (28&quot;)
+                      <span className="sm:hidden">Short (28&quot;)</span>
+                      <span className="hidden sm:inline">Short Edge (28&quot;)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeploymentTab('long_edge')}
-                      className={`px-2 py-1 rounded-lg font-semibold transition-colors ${
+                      className={`px-1.5 sm:px-2 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center whitespace-nowrap min-w-0 ${
                         deploymentTab === 'long_edge'
                           ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                           : 'text-theme-text-secondary hover:text-theme-text'
                       }`}
                     >
-                      Long Edge (18&quot;)
+                      <span className="sm:hidden">Long (18&quot;)</span>
+                      <span className="hidden sm:inline">Long Edge (18&quot;)</span>
                     </button>
                   </div>
                 )}
 
-                <div className="inline-flex flex-wrap rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-xs">
+                <div className="grid grid-cols-3 w-full sm:inline-flex sm:w-auto rounded-xl bg-theme-bg/80 p-1 border border-theme-border-subtle text-[11px] sm:text-xs gap-0.5 sm:gap-0">
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('all')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center min-w-0 ${
                       turnOrderTab === 'all'
                         ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
                         : 'text-theme-text-secondary hover:text-theme-text'
@@ -919,24 +950,26 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('A_FIRST')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1 min-w-0 sm:max-w-[170px] ${
                       turnOrderTab === 'A_FIRST'
                         ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    {report.armyAName} 1st
+                    <span className="truncate">{report.armyAName}</span>
+                    <span className="shrink-0">1st</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTurnOrderTab('B_FIRST')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors truncate max-w-[130px] sm:max-w-[170px] ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1 min-w-0 sm:max-w-[170px] ${
                       turnOrderTab === 'B_FIRST'
                         ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
                         : 'text-theme-text-secondary hover:text-theme-text'
                     }`}
                   >
-                    {report.armyBName} 1st
+                    <span className="truncate">{report.armyBName}</span>
+                    <span className="shrink-0">1st</span>
                   </button>
                 </div>
               </div>
