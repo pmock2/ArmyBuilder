@@ -23,6 +23,8 @@ interface PlayNowLinkModalProps {
   opponentConnected: boolean;
   connectedCount?: number;
   maxPlayers?: number;
+  team1Connected?: number;
+  team2Connected?: number;
   onRoomCreated: (roomCode: string) => void;
   onUnlinkRoom: () => void;
   onSelectMyRoster?: (rosterId: string) => void;
@@ -37,6 +39,8 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
   opponentConnected,
   connectedCount = 1,
   maxPlayers,
+  team1Connected,
+  team2Connected,
   onRoomCreated,
   onUnlinkRoom,
   onSelectMyRoster
@@ -169,9 +173,27 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
                   </span>
                 </div>
                 <span className="text-[10px] font-mono uppercase text-theme-text-muted">
-                  {game.liveSync?.role}
+                  {game.isDoubles ? (game.liveSync?.role === 'host' ? 'Team 1' : 'Team 2') : game.liveSync?.role}
                 </span>
               </div>
+
+              {/* Doubles Per-Team Connection Breakdown (4 Players) */}
+              {game.isDoubles && (
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="px-2.5 py-1.5 rounded-xl bg-sky-950/35 border border-sky-500/35 flex items-center justify-between gap-1">
+                    <span className="font-semibold text-sky-200 truncate">{game.player.name}</span>
+                    <span className="font-mono font-bold text-sky-300 shrink-0">
+                      {team1Connected ?? 1}/2
+                    </span>
+                  </div>
+                  <div className="px-2.5 py-1.5 rounded-xl bg-rose-950/35 border border-rose-500/35 flex items-center justify-between gap-1">
+                    <span className="font-semibold text-rose-200 truncate">{game.opponent.name}</span>
+                    <span className="font-mono font-bold text-rose-300 shrink-0">
+                      {team2Connected ?? 0}/2
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Room Code + Copy */}
               <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-theme-card border border-theme-border">
@@ -200,7 +222,9 @@ export const PlayNowLinkModal: React.FC<PlayNowLinkModalProps> = ({
                     <img src={qrDataUrl} alt={`Room ${roomCode} QR`} className="w-44 h-44 block" />
                   </div>
                   <p className="text-[11px] text-theme-text-muted text-center">
-                    Opponent taps <strong>Join Live</strong> in Play Now and scans this QR or enters the code.
+                    {game.isDoubles
+                      ? 'Your partner and opponents tap Join Live in Play Now and scan this QR or enter the code (up to 4 devices).'
+                      : 'Opponent taps Join Live in Play Now and scans this QR or enters the code.'}
                   </p>
                 </div>
               )}
@@ -351,7 +375,11 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
     setError('');
     try {
       const preview = await peekLiveGameRoom(clean);
-      const defaultTeam = preview.existingTeam || 'guest';
+      const defaultTeam: 'host' | 'guest' =
+        preview.existingTeam ||
+        (preview.isDoubles && preview.team2Connected >= preview.maxPerTeam && preview.team1Connected < preview.maxPerTeam
+          ? 'host'
+          : 'guest');
       setRoomPreview(preview);
       setSelectedTeam(defaultTeam);
       if (!manualRosterPick) {
@@ -471,48 +499,70 @@ export const PlayNowJoinLiveModal: React.FC<PlayNowJoinLiveModalProps> = ({
                     Choose which team you&apos;re playing on so the scoreboard matches your perspective:
                   </p>
                   <div className="space-y-2">
-                    <button
-                      type="button"
-                      disabled={joining}
-                      onClick={() => {
-                        setSelectedTeam('host');
-                        if (!manualRosterPick) {
-                          setSelectedRosterId(findSuggestedRosterId(rosters, roomPreview, 'host'));
-                        }
-                      }}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 disabled:opacity-50 ${
-                        selectedTeam === 'host'
-                          ? 'border-sky-400 bg-sky-950/55'
-                          : 'border-sky-500/40 bg-sky-950/25 hover:bg-sky-950/45'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-sky-200 truncate">{roomPreview.team1Name}</div>
-                        <div className="text-[11px] text-theme-text-muted truncate">{roomPreview.team1Faction}</div>
-                      </div>
-                      {selectedTeam === 'host' && <Check className="w-4 h-4 text-sky-300 shrink-0" />}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={joining}
-                      onClick={() => {
-                        setSelectedTeam('guest');
-                        if (!manualRosterPick) {
-                          setSelectedRosterId(findSuggestedRosterId(rosters, roomPreview, 'guest'));
-                        }
-                      }}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 disabled:opacity-50 ${
-                        selectedTeam === 'guest'
-                          ? 'border-rose-400 bg-rose-950/55'
-                          : 'border-rose-500/40 bg-rose-950/25 hover:bg-rose-950/45'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-rose-200 truncate">{roomPreview.team2Name}</div>
-                        <div className="text-[11px] text-theme-text-muted truncate">{roomPreview.team2Faction}</div>
-                      </div>
-                      {selectedTeam === 'guest' && <Check className="w-4 h-4 text-rose-300 shrink-0" />}
-                    </button>
+                    {(() => {
+                      const team1Full =
+                        roomPreview.team1Connected >= roomPreview.maxPerTeam &&
+                        roomPreview.existingTeam !== 'host';
+                      const team2Full =
+                        roomPreview.team2Connected >= roomPreview.maxPerTeam &&
+                        roomPreview.existingTeam !== 'guest';
+                      return (
+                        <>
+                          <button
+                            type="button"
+                            disabled={joining || team1Full}
+                            onClick={() => {
+                              setSelectedTeam('host');
+                              if (!manualRosterPick) {
+                                setSelectedRosterId(findSuggestedRosterId(rosters, roomPreview, 'host'));
+                              }
+                            }}
+                            className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 disabled:opacity-50 ${
+                              selectedTeam === 'host'
+                                ? 'border-sky-400 bg-sky-950/55'
+                                : 'border-sky-500/40 bg-sky-950/25 hover:bg-sky-950/45'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-sky-200 truncate">{roomPreview.team1Name}</div>
+                              <div className="text-[11px] text-theme-text-muted truncate">{roomPreview.team1Faction}</div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/35 text-sky-300">
+                                {roomPreview.team1Connected}/{roomPreview.maxPerTeam}{team1Full ? ' Full' : ''}
+                              </span>
+                              {selectedTeam === 'host' && <Check className="w-4 h-4 text-sky-300 shrink-0" />}
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={joining || team2Full}
+                            onClick={() => {
+                              setSelectedTeam('guest');
+                              if (!manualRosterPick) {
+                                setSelectedRosterId(findSuggestedRosterId(rosters, roomPreview, 'guest'));
+                              }
+                            }}
+                            className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 disabled:opacity-50 ${
+                              selectedTeam === 'guest'
+                                ? 'border-rose-400 bg-rose-950/55'
+                                : 'border-rose-500/40 bg-rose-950/25 hover:bg-rose-950/45'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-rose-200 truncate">{roomPreview.team2Name}</div>
+                              <div className="text-[11px] text-theme-text-muted truncate">{roomPreview.team2Faction}</div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-rose-300">
+                                {roomPreview.team2Connected}/{roomPreview.maxPerTeam}{team2Full ? ' Full' : ''}
+                              </span>
+                              {selectedTeam === 'guest' && <Check className="w-4 h-4 text-rose-300 shrink-0" />}
+                            </div>
+                          </button>
+                        </>
+                      );
+                    })()}
                   </div>
                 </>
               ) : (

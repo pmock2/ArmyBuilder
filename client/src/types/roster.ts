@@ -1195,6 +1195,15 @@ export interface ValidationResult {
   issues: ValidationIssue[];
 }
 
+export interface DoublesSyncConfig {
+  pairCode: string;
+  slot: 'A' | 'B';
+  collection?: 'doublesSync' | 'liveGames';
+  enabled: boolean;
+  lastSyncedAt?: string;
+  lastPartnerRevision?: number;
+}
+
 export interface ArmyRoster {
   id: string;
   name: string;
@@ -1214,6 +1223,7 @@ export interface ArmyRoster {
   customTheme?: AppTheme | null;
   doublesEnabled?: boolean;
   partnerRosterId?: string | null;
+  doublesSync?: DoublesSyncConfig | null;
   units: SelectedUnit[];
   notes?: string;
   createdAt: string;

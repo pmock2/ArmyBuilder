@@ -1,5 +1,11 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { ArmyRoster, BattleSize, Datasheet, SelectedUnit, SelectedDetachment, getUnitRole, isLegendsUnit, isSpecialUnit, isUnitAllowedForChapter, isEnhancementEligibleForUnit, getMandatoryEnhancementForUnit, normalizeDetachmentName, hasHoundpackLance, isRetinueUnit, hasAttachedCryptek, getUnitBaseCostForModelCount, getEffectiveGroupMaxCount, clampSelectedOptionsForModelCount } from './types/roster';
+import {
+  createDoublesSyncPair,
+  joinDoublesSyncPair,
+  pushDoublesRosterSlot,
+  subscribeDoublesPair
+} from './utils/doublesLiveSync';
 import { FactionDetail, FactionSummary } from './types/faction';
 import factionsIndexData from './data/factions_index.json';
 import { clearShareImportFromUrl, decodeShareCodeToRoster, extractShareCodeFromInput } from './utils/rosterShareCodec';
@@ -131,6 +137,8 @@ export const App: React.FC = () => {
   const [landingInitialNav, setLandingInitialNav] = useState<'armies' | 'play'>('armies');
   const [autoResumePlayNow, setAutoResumePlayNow] = useState(false);
   const [doublesAnchorId, setDoublesAnchorId] = useState<string | null>(null);
+  const [doublesSyncStatuses, setDoublesSyncStatuses] = useState<Record<string, 'connecting' | 'connected' | 'waiting' | 'offline'>>({});
+  const lastPushedDoublesFingerprintRef = useRef<Record<string, string>>({});
   const [playHomeAnchorId, setPlayHomeAnchorId] = useState<string | null>(null);
   const [playOpponentRosterIds, setPlayOpponentRosterIds] = useState<[string | null, string | null]>(() => {
     try {
@@ -173,6 +181,150 @@ export const App: React.FC = () => {
   useBackNavigation(isAiRulesAssistantOpen, () => setIsAiRulesAssistantOpen(false));
   useBackNavigation(isAiEvaluatorOpen, () => setIsAiEvaluatorOpen(false));
   useBackNavigation(isFeedbackOpen, () => setIsFeedbackOpen(false));
+
+  // Background Live Doubles Sync subscriptions (auto-updates partner lists in real time!)
+  const syncedDoublesKey = rosters
+    .filter((r) => r.doublesEnabled && r.doublesSync?.enabled && r.doublesSync.pairCode)
+    .map((r) => `${r.id}:${r.doublesSync!.pairCode}:${r.doublesSync!.slot}:${r.doublesSync!.collection || 'doublesSync'}`)
+    .sort()
+    .join('|');
+
+  useEffect(() => {
+    const allCurrent = loadAllRosters();
+    const syncedRosters = allCurrent.filter(
+      (r) => r.doublesEnabled && r.doublesSync?.enabled && r.doublesSync.pairCode
+    );
+    if (syncedRosters.length === 0) return;
+
+    const unsubs = syncedRosters.map((host) => {
+      const cfg = host.doublesSync!;
+      return subscribeDoublesPair(cfg, factionsIndexData as FactionSummary[], {
+        onStatusChange: (status) => {
+          setDoublesSyncStatuses((prev) =>
+            prev[host.id] === status ? prev : { ...prev, [host.id]: status }
+          );
+        },
+        onPartnerSlotChanged: (decodedPartner, meta) => {
+          const latestAll = loadAllRosters();
+          const freshHost = latestAll.find((r) => r.id === host.id);
+          if (!freshHost || !freshHost.doublesSync?.enabled) return;
+
+          const existingPartner = freshHost.partnerRosterId
+            ? latestAll.find((r) => r.id === freshHost.partnerRosterId) || null
+            : null;
+          const preservedId = existingPartner ? existingPartner.id : decodedPartner.id;
+
+          const mergedPartner: ArmyRoster = {
+            ...decodedPartner,
+            id: preservedId,
+            createdAt: existingPartner?.createdAt || decodedPartner.createdAt,
+            updatedAt: meta.updatedAt || new Date().toISOString()
+          };
+          saveRoster(mergedPartner);
+
+          const updatedHost: ArmyRoster = {
+            ...freshHost,
+            doublesEnabled: true,
+            partnerRosterId: preservedId,
+            doublesSync: {
+              ...freshHost.doublesSync,
+              lastSyncedAt: meta.updatedAt || new Date().toISOString(),
+              lastPartnerRevision: meta.revision
+            }
+          };
+          saveRoster(updatedHost);
+
+          const refreshedAll = loadAllRosters();
+          setRosters(refreshedAll);
+          setActiveRoster((prev) => {
+            if (!prev) return prev;
+            if (prev.id === preservedId) return mergedPartner;
+            if (prev.id === updatedHost.id) {
+              return {
+                ...prev,
+                partnerRosterId: preservedId,
+                doublesSync: updatedHost.doublesSync
+              };
+            }
+            return prev;
+          });
+        },
+        onError: (err) => {
+          console.warn('Doubles live sync error:', err);
+        }
+      });
+    });
+
+    return () => {
+      unsubs.forEach((fn) => fn());
+    };
+  }, [syncedDoublesKey]);
+
+  // Debounced auto-push whenever the active roster with live Doubles Sync is edited
+  useEffect(() => {
+    if (!activeRoster?.doublesEnabled || !activeRoster.doublesSync?.enabled || !activeRoster.doublesSync.pairCode) {
+      return;
+    }
+    const fingerprint = JSON.stringify({
+      n: activeRoster.name,
+      f: activeRoster.factionId,
+      sf: activeRoster.subFactionId,
+      sfn: activeRoster.subFactionName,
+      bs: activeRoster.battleSize,
+      cp: activeRoster.customPointsLimit,
+      d: activeRoster.detachments.map((d) => d.id || d.name),
+      fd: activeRoster.forceDisposition,
+      lg: activeRoster.includeLegends,
+      sp: activeRoster.includeSpecialUnits,
+      nt: activeRoster.notes,
+      u: activeRoster.units.map((u) => ({
+        id: u.datasheetId,
+        m: u.modelsCount,
+        w: u.isWarlord,
+        hc: u.isHoundpackCharacter,
+        e: u.enhancement?.id || u.enhancement?.name,
+        o: u.selectedOptions,
+        al: u.attachedLeaderId,
+        as: u.attachedSupportId,
+        ar: u.attachedRetinueId,
+        em: u.embarkedUnitIds
+      }))
+    });
+
+    const prevFp = lastPushedDoublesFingerprintRef.current[activeRoster.id];
+    if (prevFp === undefined) {
+      // Seed initial fingerprint when opening the list; avoid spurious push on open
+      lastPushedDoublesFingerprintRef.current[activeRoster.id] = fingerprint;
+      return;
+    }
+    if (prevFp === fingerprint) return;
+
+    const targetRoster = activeRoster;
+    const syncCfg = activeRoster.doublesSync;
+    const timer = window.setTimeout(() => {
+      pushDoublesRosterSlot(syncCfg, targetRoster)
+        .then((syncedAt) => {
+          lastPushedDoublesFingerprintRef.current[targetRoster.id] = fingerprint;
+          const fresh = loadAllRosters().find((r) => r.id === targetRoster.id);
+          if (fresh && fresh.doublesSync) {
+            const stamped: ArmyRoster = {
+              ...fresh,
+              doublesSync: { ...fresh.doublesSync, lastSyncedAt: syncedAt }
+            };
+            saveRoster(stamped);
+            setRosters(loadAllRosters());
+            setActiveRoster((prev) =>
+              prev && prev.id === targetRoster.id && prev.doublesSync
+                ? { ...prev, doublesSync: { ...prev.doublesSync, lastSyncedAt: syncedAt } }
+                : prev
+            );
+          }
+        })
+        .catch((err) => console.warn('Failed to push live doubles roster update:', err));
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [activeRoster]);
 
   // 1. Persist Active Roster ID & Play Mode across mobile browser reloads / sleep wakeups
   useEffect(() => {
@@ -635,6 +787,15 @@ export const App: React.FC = () => {
   };
 
   // Detachment Toggle
+  const getLinkedDoublesPartner = (roster: ArmyRoster | null): ArmyRoster | null => {
+    if (!roster) return null;
+    if (roster.doublesEnabled && roster.partnerRosterId) {
+      const direct = rosters.find((r) => r.id === roster.partnerRosterId);
+      if (direct) return direct;
+    }
+    return rosters.find((r) => r.doublesEnabled && r.partnerRosterId === roster.id) || null;
+  };
+
   const handleToggleDetachment = (detachment: SelectedDetachment) => {
     if (!activeRoster) return;
     const exists = activeRoster.detachments.some(d => d.name === detachment.name);
@@ -646,10 +807,11 @@ export const App: React.FC = () => {
       newDetachments = [...activeRoster.detachments, detachment];
     }
 
-    // Check if current force disposition is still supported by the new detachments
+    // Check if current force disposition is still supported by the new detachments (or linked Doubles partner)
+    const partnerForDisp = getLinkedDoublesPartner(activeRoster);
     let newDisposition = activeRoster.forceDisposition;
     if (newDisposition) {
-      const unlocked = getUnlockedDispositions(newDetachments);
+      const unlocked = getUnlockedDispositions(newDetachments, partnerForDisp?.detachments);
       if (!unlocked.some((d) => d.meta.key === newDisposition)) {
         newDisposition = null;
       }
@@ -1207,6 +1369,92 @@ export const App: React.FC = () => {
     setActiveRoster(updated);
     setRosters(loadAllRosters());
     setDoublesAnchorId(updated.id);
+  };
+
+  const handleCreateDoublesSync = async () => {
+    if (!activeRoster) return;
+    const existingPartner = activeRoster.partnerRosterId
+      ? rosters.find((r) => r.id === activeRoster.partnerRosterId) || null
+      : null;
+    const syncConfig = await createDoublesSyncPair(activeRoster, existingPartner);
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesEnabled: true,
+      doublesSync: syncConfig,
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+  };
+
+  const handleJoinDoublesSync = async (pairCode: string) => {
+    if (!activeRoster) return;
+    const { syncConfig, partnerRoster } = await joinDoublesSyncPair(
+      pairCode,
+      activeRoster,
+      factionsIndexData as FactionSummary[]
+    );
+    let nextPartnerId = activeRoster.partnerRosterId || null;
+    if (partnerRoster) {
+      const existingPartner = nextPartnerId
+        ? rosters.find((r) => r.id === nextPartnerId) || null
+        : null;
+      const mergedPartner: ArmyRoster = {
+        ...partnerRoster,
+        id: existingPartner ? existingPartner.id : partnerRoster.id,
+        createdAt: existingPartner?.createdAt || partnerRoster.createdAt
+      };
+      saveRoster(mergedPartner);
+      nextPartnerId = mergedPartner.id;
+    }
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesEnabled: true,
+      partnerRosterId: nextPartnerId,
+      doublesSync: syncConfig,
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+    if (nextPartnerId) setDoublesAnchorId(updated.id);
+  };
+
+  const handleToggleDoublesSyncEnabled = (enabled: boolean) => {
+    if (!activeRoster || !activeRoster.doublesSync) return;
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesSync: { ...activeRoster.doublesSync, enabled },
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+  };
+
+  const handleSyncDoublesNow = async () => {
+    if (!activeRoster || !activeRoster.doublesSync) return;
+    const syncedAt = await pushDoublesRosterSlot(activeRoster.doublesSync, activeRoster);
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesSync: { ...activeRoster.doublesSync, lastSyncedAt: syncedAt }
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
+  };
+
+  const handleDisconnectDoublesSync = () => {
+    if (!activeRoster) return;
+    const updated: ArmyRoster = {
+      ...activeRoster,
+      doublesSync: null,
+      updatedAt: new Date().toISOString()
+    };
+    saveRoster(updated);
+    setActiveRoster(updated);
+    setRosters(loadAllRosters());
   };
 
   const handleDismissUrlImportError = () => {
@@ -1770,6 +2018,9 @@ export const App: React.FC = () => {
         {factionData && (
           <>
             {/* 1. Detachments & Force Disposition (Unified Compact Header) */}
+            {(() => {
+              const linkedPartner = getLinkedDoublesPartner(activeRoster);
+              return (
             <DetachmentSelector
               armyRules={factionData.armyRules}
               availableDetachments={factionData.detachments}
@@ -1780,6 +2031,8 @@ export const App: React.FC = () => {
               subFactionName={activeRoster.subFactionName}
               subFactionId={activeRoster.subFactionId}
               rosterUnits={activeRoster.units}
+              partnerDetachments={linkedPartner?.detachments}
+              partnerRosterName={linkedPartner?.name || null}
               currentDisposition={activeRoster.forceDisposition}
               isPlayMode={isPlayMode}
               battleSize={activeRoster.battleSize}
@@ -1792,6 +2045,8 @@ export const App: React.FC = () => {
               onClearAllOrders={handleClearAllOrders}
               onClearAllRiledUp={handleClearAllRiledUp}
             />
+              );
+            })()}
 
             {/* 2. Battlefield Role Unit Sections */}
             {isPlayMode && (activeRoster.units.length > 0 || hasAnyPlayTrackingChanges) && (() => {
@@ -2054,6 +2309,13 @@ export const App: React.FC = () => {
         partnerRosterId={activeRoster.partnerRosterId || null}
         onSetPartnerRosterId={handleSetPartnerRosterId}
         onImportPartnerRoster={handleImportPartnerRoster}
+        doublesSync={activeRoster.doublesSync || null}
+        doublesSyncStatus={doublesSyncStatuses[activeRoster.id] || null}
+        onCreateDoublesSync={handleCreateDoublesSync}
+        onJoinDoublesSync={handleJoinDoublesSync}
+        onToggleDoublesSyncEnabled={handleToggleDoublesSyncEnabled}
+        onSyncDoublesNow={handleSyncDoublesNow}
+        onDisconnectDoublesSync={handleDisconnectDoublesSync}
       />
 
       {/* Floating Rules AI Assistant Pill in Play Mode */}

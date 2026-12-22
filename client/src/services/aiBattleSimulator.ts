@@ -117,6 +117,10 @@ function summarizeRosterForSimAi(
     const hasIndirect = (u.datasheet.rangedWeapons || []).some((w) =>
       /indirect\s+fire/i.test(w.keywords || '')
     );
+    const hasDeepStrike =
+      kwUpper.has('DEEP STRIKE') ||
+      (u.datasheet.abilities || []).some((a) => /\bDeep Strike\b/i.test(`${a.name} ${a.description}`)) ||
+      Boolean(u.enhancement && /Mysterious Guardian/i.test(u.enhancement.name));
     const enh = u.enhancement ? ` [Enhancement: ${u.enhancement.name}]` : '';
     const abs = (u.datasheet.abilities || [])
       .filter((a) => a.name && a.description && a.description.length < 260)
@@ -125,6 +129,7 @@ function summarizeRosterForSimAi(
       .join(', ');
     const extraTags = [
       deployTag,
+      hasDeepStrike ? 'Deep Strike (8" R2/R3)' : '',
       hasIndirect ? 'Indirect Fire' : '',
       abs
     ]
@@ -188,9 +193,10 @@ You are given two exact 11th Edition army rosters (including their Army Rules, D
 
 Critical 11th Edition Rules Context you MUST incorporate into your analysis:
 1. Hidden Rule (13.09 / 13.11.01): INFANTRY, BEASTS, and SWARM units in terrain are Hidden if they did not make ranged attacks in the current or previous turn (true on Turn 1). Hidden units are only visible within 15" detection range, or 12" if Gone to Ground behind dense terrain. Units will deploy Hidden whenever eligible, and melee/staging units hold fire to stay Hidden until committing. (Only special rules that explicitly state attacks do not prevent being hidden keep Hidden after shooting.)
-2. Out-of-LoS Deployment & Obscuring (13.10): VEHICLE, MONSTER, and MOUNTED units cannot be Hidden and are assumed to deploy out of line of sight behind Obscuring terrain ruins on standard boards, stepping into firing lanes only when targets are visible or in Turn 2+ midboard trades.
-3. Benefit of Cover (13.08 & 24.33): Worsens the attacking ranged BS characteristic by 1 (NOT +1 armor save). Stealth grants Benefit of Cover and cannot be bypassed by [IGNORES COVER] (v1.7).
-4. Army Rules & Detachment Rules: Explicitly account for BOTH armies' Army Rules (e.g. Combat Doctrines, Waaagh! Riled Up 5++/Assault/Adv+Charge, Reanimation Protocols, For The Greater Good, Nurgle's Gift, Blessings of Khorne, Dark Pacts, Martial Ka'tah, Doctrina Imperatives, Voice of Command, Battle Focus, Power from Pain, Code Chivalric, etc.) and Detachment Rules in your verdict, breakpoints, and playbooks.
+2. Out-of-LoS Deployment & Obscuring (13.10): VEHICLE, MONSTER, and MOUNTED units cannot be Hidden and deploy completely behind Obscuring terrain ruins on Round 1 (blocking cross-table LoS), staging behind midfield cover on Turn 1 rather than exposing themselves to full-army alpha strikes until Turn 2+ trades.
+3. Deep Strike Reserves (11e — >8" Arrival): Both armies can deploy eligible Deep Strike units in Reserves (up to 50% points/units) to avoid Round 1 fire and drop in Round 2 or Round 3 more than 8" from enemy models (giving an 8" charge roll and putting 18" Melta/Rapid Fire guns in half-range).
+4. Benefit of Cover (13.08 & 24.33): Worsens the attacking ranged BS characteristic by 1 (NOT +1 armor save). Stealth grants Benefit of Cover and cannot be bypassed by [IGNORES COVER] (v1.7).
+5. Army Rules & Detachment Rules: Explicitly account for BOTH armies' Army Rules (e.g. Combat Doctrines, Waaagh! Riled Up 5++/Assault/Adv+Charge, Reanimation Protocols, For The Greater Good, Nurgle's Gift, Blessings of Khorne, Dark Pacts, Martial Ka'tah, Doctrina Imperatives, Voice of Command, Battle Focus, Power from Pain, Code Chivalric, etc.) and Detachment Rules in your verdict, breakpoints, and playbooks.
 
 Never invent units or rules that are not in the provided rosters/detachments. Reference the actual simulated win percentages, range brackets, and top MVP units cleanly.
 Return strictly valid JSON matching the requested schema.`;

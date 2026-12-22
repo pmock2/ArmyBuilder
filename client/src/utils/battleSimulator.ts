@@ -851,7 +851,10 @@ export function buildSimArmy(
         plusChargeBonus = Math.max(plusChargeBonus, parseInt(chgBonusM[1], 10));
         badges.add(`+${chgBonusM[1]}" Charge`);
       }
-      if (/\bDeep Strike\b/i.test(abText) || kwSet.has('DEEP STRIKE')) hasDeepStrike = true;
+      if (/\bDeep Strike\b/i.test(abText) || kwSet.has('DEEP STRIKE')) {
+        hasDeepStrike = true;
+        badges.add('Deep Strike 8"');
+      }
       if (/\bInfiltrators\b/i.test(abText) || kwSet.has('INFILTRATORS')) infiltrators = true;
       if (/do not prevent (?:this|that) unit from being (?:\*\*)?hidden|shoot and remain hidden/i.test(abText)) {
         shootWhileHidden = true;
@@ -1157,6 +1160,8 @@ interface LiveUnitState {
   embarkedInId: string | null;
   passengers: string[];
   inReserve: boolean;
+  reserveType: 'none' | 'deep_strike' | 'strategic';
+  reserveArrivalRound: number;
   usedMysteriousGuardian: boolean;
   screened4Plus: boolean;
   shootWoundsDealt: number;
@@ -1203,7 +1208,8 @@ function canUnitSeeTarget(
   att: LiveUnitState,
   tgt: LiveUnitState,
   turnSeq: number,
-  coverMode: SimSettings['coverMode']
+  coverMode: SimSettings['coverMode'],
+  round = 2
 ): { visible: boolean; allowIndirect: boolean } {
   if (!isLiveAlive(tgt) || tgt.embarkedInId || tgt.inReserve) {
     return { visible: false, allowIndirect: false };
@@ -1215,8 +1221,10 @@ function canUnitSeeTarget(
   if (coverMode === 'open') {
     return { visible: true, allowIndirect: true };
   }
-  // 13.10 Obscuring: units staged outOfLos behind ruins aren't visible until flanked (<=12")
-  if (tgt.outOfLos && dist > 12) {
+  // 13.10 Obscuring: units deployed/staged behind solid obscuring ruins are completely out of LoS
+  // until the attacker genuinely flanks around the ruin footprint (<=6" in Round 1, <=9" in Round 2+)
+  const flankDist = round <= 1 ? 6 : 9;
+  if (tgt.outOfLos && dist > flankDist) {
     return { visible: false, allowIndirect: true };
   }
   // 13.09 Hidden: INFANTRY / BEASTS / SWARM in terrain are only visible within detection range (12" Gone to Ground / 15" base)
@@ -1611,17 +1619,19 @@ function makeFreshLiveSide(
       ...u.rangedGroups.flatMap((g) => g.map((w) => w.range))
     );
     const isBackline = !u.meleeReliant && maxRange >= 36;
+    const isValuableAsset = (u.isVehicle || u.isMonster) && !u.meleeReliant && coverMode === 'standard';
     const infOffset = u.infiltrators && coverMode === 'standard' ? 3 : 0;
+    const assetBackstep = isValuableAsset && !isBackline ? 2 : 0;
     const startPos = isSideA
       ? isBackline
         ? 0
-        : dzDepth + infOffset
+        : Math.max(0, dzDepth - assetBackstep) + infOffset
       : isBackline
       ? dzDepth * 2 + startingGap
-      : dzDepth + startingGap - infOffset;
+      : dzDepth + startingGap + assetBackstep - infOffset;
 
     // 11e Deployment: Vehicles/Monsters/Mounted (non-Hidden units) deploy out of LoS behind obscuring ruins;
-    // INFANTRY/BEASTS/SWARM deploy inside terrain Hidden (12" Gone-to-Ground detection range)
+    // INFANTRY/BEASTS/SWARM deploy inside terrain Hidden (12" Gone-to-Ground / 15" base detection range)
     const deploysOutOfLos = coverMode === 'standard' && !u.canBeHidden && !u.isFortification;
 
     return {
@@ -1643,6 +1653,8 @@ function makeFreshLiveSide(
       embarkedInId: null,
       passengers: [],
       inReserve: u.isAircraft, // 23.01: Aircraft always start in Strategic Reserves
+      reserveType: u.isAircraft ? 'strategic' : 'none',
+      reserveArrivalRound: 2,
       usedMysteriousGuardian: false,
       screened4Plus: false,
       shootWoundsDealt: 0,
@@ -1958,35 +1970,87 @@ function simulateFourRoundMatch(
     const mapB = new Map(sideB.map((s) => [s.unit.id, s]));
     let turnSeq = 0;
 
-    // Smart Strategic Reserves when Going Second against heavy long-range shooting!
-    const setupSecondTurnReserves = (goingSecondSide: LiveUnitState[], totalPts: number) => {
-      if (!settings.smartTactics || goingSecondSide.length <= 1) return;
-      const cap = totalPts * 0.5;
-      let resPts = goingSecondSide.filter((s) => s.inReserve).reduce((sum, s) => sum + s.unit.pts, 0);
-      // Prioritize high-value short-range / melee units not already embarked
-      // On shorter boards (18" gap) with terrain cover, fast non-Deep Strike melee units (M>=10") prefer deploying behind ruins for a 6" charge instead of a 9" reserve charge
-      const cands = goingSecondSide
-        .filter((s) => !s.inReserve && !s.embarkedInId && s.passengers.length === 0 && !s.unit.defenderShield4Plus && !s.unit.isFortification)
+    // 11e Reserves & Deep Strike (8" arrival in Round 2/3):
+    // Both players deploy eligible Deep Strike threats in Reserves (up to 50% pts & 50% units cap);
+    // Going Second also stages vulnerable non-Deep Strike short-range/melee units in Strategic Reserves.
+    const setupReservesAndDeepStrike = (
+      side: LiveUnitState[],
+      totalPts: number,
+      isGoingSecond: boolean
+    ) => {
+      if (!settings.smartTactics || side.length <= 1) return;
+      const ptsCap = totalPts * 0.5;
+      const unitCap = Math.max(1, Math.floor(side.length / 2));
+      let resPts = side.filter((s) => s.inReserve).reduce((sum, s) => sum + s.unit.pts, 0);
+      let resCount = side.filter((s) => s.inReserve).length;
+
+      // 1. Deep Strike units (both Going First & Going Second): arrive Round 2/3 more than 8" from enemies
+      const dsCands = side
+        .filter(
+          (s) =>
+            !s.inReserve &&
+            !s.embarkedInId &&
+            s.passengers.length === 0 &&
+            !s.unit.defenderShield4Plus &&
+            !s.unit.isFortification &&
+            s.unit.hasDeepStrike
+        )
         .filter((s) => {
           const maxRng = Math.max(0, ...s.unit.rangedGroups.flatMap((gr) => gr.map((w) => w.range)));
-          if (startingGap <= 20 && settings.coverMode === 'standard' && s.unit.meleeReliant && s.unit.M >= 10 && !s.unit.hasDeepStrike) {
-            return false;
-          }
-          return s.unit.hasDeepStrike || maxRng <= 24 || s.unit.meleeReliant;
+          // Keep pure long-range 36"+ fire-support units on board unless going second; deep strike melee/short-range/elites
+          return isGoingSecond || s.unit.meleeReliant || maxRng <= 24 || s.unit.isTerminator || s.unit.isJumpPack || s.unit.hasMysteriousGuardian;
         })
         .sort((a, b) => b.unit.pts - a.unit.pts);
 
-      for (const c of cands) {
-        // Always leave at least 50% of points on the battlefield
-        if (resPts + c.unit.pts <= cap) {
+      let deepStrikePlaced = 0;
+      for (const c of dsCands) {
+        if (resCount >= unitCap) break;
+        if (resPts + c.unit.pts <= ptsCap) {
           c.inReserve = true;
+          c.reserveType = 'deep_strike';
+          // Primary wave drops Round 2; stagger 3rd+ deep strike unit to Round 3 for counter-drop pressure
+          c.reserveArrivalRound = deepStrikePlaced >= 2 && !isGoingSecond ? 3 : 2;
+          deepStrikePlaced++;
           resPts += c.unit.pts;
+          resCount++;
+        }
+      }
+
+      // 2. Going Second Strategic Reserves for vulnerable non-Deep Strike short-range / melee units
+      if (!isGoingSecond) return;
+      const stratCands = side
+        .filter(
+          (s) =>
+            !s.inReserve &&
+            !s.embarkedInId &&
+            s.passengers.length === 0 &&
+            !s.unit.defenderShield4Plus &&
+            !s.unit.isFortification &&
+            !s.unit.hasDeepStrike
+        )
+        .filter((s) => {
+          const maxRng = Math.max(0, ...s.unit.rangedGroups.flatMap((gr) => gr.map((w) => w.range)));
+          if (startingGap <= 20 && settings.coverMode === 'standard' && s.unit.meleeReliant && s.unit.M >= 10) {
+            return false;
+          }
+          return maxRng <= 24 || s.unit.meleeReliant;
+        })
+        .sort((a, b) => b.unit.pts - a.unit.pts);
+
+      for (const c of stratCands) {
+        if (resCount >= unitCap) break;
+        if (resPts + c.unit.pts <= ptsCap) {
+          c.inReserve = true;
+          c.reserveType = 'strategic';
+          c.reserveArrivalRound = 2;
+          resPts += c.unit.pts;
+          resCount++;
         }
       }
     };
 
-    if (firstIsA) setupSecondTurnReserves(sideB, totalPtsB);
-    else setupSecondTurnReserves(sideA, totalPtsA);
+    setupReservesAndDeepStrike(sideA, totalPtsA, !firstIsA);
+    setupReservesAndDeepStrike(sideB, totalPtsB, firstIsA);
 
     const runPlayerTurn = (
       active: LiveUnitState[],
@@ -2076,10 +2140,17 @@ function simulateFourRoundMatch(
         const enemyFrontPos = nearestE ? nearestE.pos : isSideA ? dzDepth + startingGap : dzDepth;
 
         if (u.inReserve) {
-          if (round >= 2 || u.usedMysteriousGuardian) {
+          const readyToArrive = round >= u.reserveArrivalRound || u.usedMysteriousGuardian;
+          if (readyToArrive) {
+            const isDeepStrikeArrival =
+              u.reserveType === 'deep_strike' || u.unit.hasDeepStrike || u.usedMysteriousGuardian;
             u.inReserve = false;
+            u.reserveType = 'none';
             u.outOfLos = false;
-            u.pos = enemyFrontPos - dir * 9; // Arrive >9" away from enemy frontline (also reveals Hidden units within 12")
+            // 11e Deep Strike arrives >8" away (8" charge roll needed & puts 18" melta/RF in half-range);
+            // standard Strategic Reserves walk on from board edges (~9" away)
+            const arrivalGap = isDeepStrikeArrival ? 8 : 9;
+            u.pos = enemyFrontPos - dir * arrivalGap;
           }
           continue;
         }
@@ -2099,6 +2170,7 @@ function simulateFourRoundMatch(
         const canAdvAndCharge = advChargeAny || u.unit.advanceAndCharge;
 
         // Helper: check if stepping into firing lane from candidate pos reveals any legal direct-fire enemy target
+        const flankDistHere = round <= 1 ? 6 : 9;
         const hasVisibleTargetFromPos = (candPos: number): boolean => {
           if (!hasDirectGuns) return false;
           for (const e of enemy) {
@@ -2107,7 +2179,7 @@ function simulateFourRoundMatch(
             if (d > maxGunRng) continue;
             if (e.unit.loneOperativeRange > 0 && d > e.unit.loneOperativeRange) continue;
             if (settings.coverMode === 'standard') {
-              if (e.outOfLos && d > 12) continue;
+              if (e.outOfLos && d > flankDistHere) continue;
               if (isUnitHidden(e, turnSeq, settings.coverMode)) {
                 const gone = isUnitGoneToGround(e, turnSeq, settings.coverMode);
                 if (d > (gone ? 12 : 15) + u.unit.detectionBonus) continue;
@@ -2119,9 +2191,19 @@ function simulateFourRoundMatch(
         };
 
         // Transport Disembark logic
-        if (u.passengers.length > 0 && curDist <= 21) {
+        // On Round 1 with standard terrain, transports stage behind midfield obscuring ruins rather than
+        // dumping fragile squads into open fire lanes unless a visible enemy is already within <=15"
+        const transportShouldDisembarkNow =
+          u.passengers.length > 0 &&
+          (round >= 2
+            ? curDist <= 21
+            : settings.coverMode === 'open'
+            ? curDist <= 21
+            : curDist <= 15 && hasVisibleTargetFromPos(stepToward(u.pos, enemyFrontPos, effM, 5)));
+
+        if (transportShouldDisembarkNow) {
           u.pos = stepToward(u.pos, enemyFrontPos, effM, 5);
-          u.outOfLos = settings.coverMode === 'standard' && !hasVisibleTargetFromPos(u.pos) && curDist > 12;
+          u.outOfLos = settings.coverMode === 'standard' && !hasVisibleTargetFromPos(u.pos) && curDist > flankDistHere;
           for (const pid of u.passengers) {
             const pass = activeMap.get(pid);
             if (pass && pass.embarkedInId === u.unit.id) {
@@ -2131,6 +2213,15 @@ function simulateFourRoundMatch(
             }
           }
           u.passengers = [];
+          continue;
+        }
+
+        // Round 1 transport staging behind midfield cover
+        if (u.passengers.length > 0 && round === 1 && settings.coverMode === 'standard' && settings.smartTactics) {
+          const stageStep = curDist > effM + 14 ? effM + d6() : effM;
+          u.pos = stepToward(u.pos, enemyFrontPos, stageStep, 13);
+          if (stageStep > effM) u.advanced = true;
+          u.outOfLos = true;
           continue;
         }
 
@@ -2164,7 +2255,7 @@ function simulateFourRoundMatch(
             u.outOfLos = false;
             continue;
           }
-          // Round 1: If all enemies are hidden/out of LoS, don't walk long-range tanks into the open for nothing
+          // Round 1: If all enemies are hidden/out of LoS behind ruins, keep valuable long-range assets safely out of LoS
           if (round === 1 && settings.coverMode === 'standard' && settings.smartTactics && u.outOfLos) {
             u.stationary = true;
             continue;
@@ -2173,6 +2264,35 @@ function simulateFourRoundMatch(
           u.pos = stepToward(u.pos, enemyFrontPos, Math.min(effM, 6), 12);
           u.outOfLos = false;
           continue;
+        }
+
+        // Round 1 Tactical Staging on 11e Terrain Boards:
+        // Vehicles, Monsters, and mid-range/melee assets stage behind midfield obscuring ruins instead of
+        // walking into open cross-table shooting lanes when no target is visible or realistically chargeable.
+        if (round === 1 && settings.coverMode === 'standard' && settings.smartTactics) {
+          const maxAdvMove = effM + 3.5;
+          const canThreatenT1Charge =
+            wantsMelee &&
+            ((canAdvAndCharge && curDist - maxAdvMove <= 9) || (!canAdvAndCharge && curDist - effM <= 9));
+
+          if (!canThreatenT1Charge) {
+            const candidatePos = stepToward(u.pos, enemyFrontPos, wantsMelee ? effM : Math.min(effM, 6), 13);
+            const seesAfterStage = hasVisibleTargetFromPos(candidatePos);
+            if (!seesAfterStage) {
+              // Stage safely behind midfield terrain (Vehicles/Monsters stay outOfLos; Infantry stays Hidden >12"/15")
+              u.pos = candidatePos;
+              if (!u.unit.canBeHidden) {
+                u.outOfLos = true;
+              }
+              continue;
+            }
+            // Valuable non-melee Vehicles/Monsters only step into the open if a worthwhile visible target is exposed
+            if (!wantsMelee && (u.unit.isVehicle || u.unit.isMonster) && u.outOfLos) {
+              u.pos = candidatePos;
+              u.outOfLos = false;
+              continue;
+            }
+          }
         }
 
         const shouldAdvance =
@@ -2193,7 +2313,7 @@ function simulateFourRoundMatch(
         }
 
         if (settings.coverMode === 'standard' && u.outOfLos) {
-          const closeToCharge = wantsMelee && Math.abs(enemyFrontPos - u.pos) <= 11;
+          const closeToCharge = wantsMelee && Math.abs(enemyFrontPos - u.pos) <= 10;
           const seesTarget = hasVisibleTargetFromPos(u.pos);
           if (closeToCharge || seesTarget || (round >= 2 && hasDirectGuns && !wantsMelee)) {
             u.outOfLos = false;
@@ -2244,10 +2364,15 @@ function simulateFourRoundMatch(
                   isLiveAlive(e) &&
                   !e.embarkedInId &&
                   !e.inReserve &&
-                  onBoardAllies.some((ally) => canUnitSeeTarget(ally, e, turnSeq, settings.coverMode).visible)
+                  onBoardAllies.some((ally) => canUnitSeeTarget(ally, e, turnSeq, settings.coverMode, round).visible)
               )
               .sort((a, b) => b.unit.pts - a.unit.pts)[0]?.unit.id || null
           : null;
+
+      // On Round 1 with 11e tournament terrain, narrow cross-board firing lanes limit how many units
+      // can simultaneously draw direct LoS >18" across midfield ruin footprints.
+      let r1LongFiringLanesUsed = 0;
+      const r1MaxLongLanes = startingGap >= 24 ? 2 : 3;
 
       for (const att of active) {
         if (!isLiveAlive(att) || att.embarkedInId || att.inReserve) continue;
@@ -2282,6 +2407,7 @@ function simulateFourRoundMatch(
 
         let attDidShoot = false;
         let attUsedDirectLoS = false;
+        let attClaimedR1LongLane = false;
 
         for (const grp of sortedGroups) {
           if (att.advanced && !advShootAny && !grp.some((w) => w.assault)) continue;
@@ -2290,8 +2416,15 @@ function simulateFourRoundMatch(
           const legalTargets = enemy.filter((e) => {
             if (!isLiveAlive(e) || e.embarkedInId || e.inReserve) return false;
             if (e.engaged && !grp.every((w) => w.blast === 0)) return false;
-            const vis = canUnitSeeTarget(att, e, turnSeq, settings.coverMode);
-            return vis.visible || (grpHasIndirect && vis.allowIndirect);
+            const vis = canUnitSeeTarget(att, e, turnSeq, settings.coverMode, round);
+            if (!vis.visible) return grpHasIndirect && vis.allowIndirect;
+            // Round 1 cross-table firing lane cap (>18" direct LoS across midfield ruins)
+            if (round === 1 && settings.coverMode === 'standard' && unitDistance(att, e) > 18) {
+              if (!attClaimedR1LongLane && r1LongFiringLanesUsed >= r1MaxLongLanes) {
+                return grpHasIndirect && vis.allowIndirect;
+              }
+            }
+            return true;
           });
           if (legalTargets.length === 0) continue;
 
@@ -2303,10 +2436,17 @@ function simulateFourRoundMatch(
             const dCheck = unitDistance(att, candTgt);
             const coverHere = settings.coverMode === 'standard' && dCheck > 12;
             const valPerW = candTgt.unit.pts / Math.max(1, candTgt.unit.totalStartingWounds);
-            const vis = canUnitSeeTarget(att, candTgt, turnSeq, settings.coverMode);
+            const rawVis = canUnitSeeTarget(att, candTgt, turnSeq, settings.coverMode, round);
+            const laneBlocked =
+              round === 1 &&
+              settings.coverMode === 'standard' &&
+              dCheck > 18 &&
+              !attClaimedR1LongLane &&
+              r1LongFiringLanesUsed >= r1MaxLongLanes;
+            const visVisible = rawVis.visible && !laneBlocked;
             for (const candW of grp) {
-              if (!vis.visible && !candW.indirectFire) continue;
-              const indUnseen = !vis.visible && candW.indirectFire;
+              if (!visVisible && !candW.indirectFire) continue;
+              const indUnseen = !visVisible && candW.indirectFire;
               const ev = estimateWeaponEv(candW, att, candTgt, dCheck, coverHere, false, indUnseen) * valPerW;
               if (ev > bestScore) {
                 bestScore = ev;
@@ -2319,7 +2459,18 @@ function simulateFourRoundMatch(
           if (bestScore <= 0) continue;
 
           attDidShoot = true;
-          if (!bestW.indirectFire) attUsedDirectLoS = true;
+          if (!bestW.indirectFire) {
+            attUsedDirectLoS = true;
+            if (
+              round === 1 &&
+              settings.coverMode === 'standard' &&
+              !attClaimedR1LongLane &&
+              unitDistance(att, bestTgt) > 18
+            ) {
+              attClaimedR1LongLane = true;
+              r1LongFiringLanesUsed++;
+            }
+          }
 
           const dActual = unitDistance(att, bestTgt);
           const coverActual = settings.coverMode === 'standard' && dActual > 12;
@@ -2330,7 +2481,7 @@ function simulateFourRoundMatch(
                   isLiveAlive(ally) &&
                   !ally.embarkedInId &&
                   !ally.inReserve &&
-                  canUnitSeeTarget(ally, bestTgt, turnSeq, settings.coverMode).visible
+                  canUnitSeeTarget(ally, bestTgt, turnSeq, settings.coverMode, round).visible
               )
             : false;
 

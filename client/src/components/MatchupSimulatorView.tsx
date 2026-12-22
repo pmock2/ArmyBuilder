@@ -426,7 +426,7 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                   setSettings(next);
                   if (report) executeSimulation(false, next);
                 }}
-                title="Models 11e Hidden (12&quot; Gone to Ground / 15&quot; detection), Out-of-LoS deployment for Vehicles/Monsters, and Benefit of Cover (-1 BS)"
+                title="Models 11e Hidden (12&quot; Gone to Ground / 15&quot; detection), Out-of-LoS Round 1 deployment &amp; midfield staging behind Obscuring ruins, and Benefit of Cover (-1 BS)"
                 className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                   settings.coverMode === 'standard'
                     ? 'bg-theme-accent/25 text-theme-accent-soft border border-theme-accent/40'
@@ -465,9 +465,9 @@ export const MatchupSimulatorView: React.FC<MatchupSimulatorViewProps> = ({
                   ? 'bg-emerald-950/40 border-emerald-500/45 text-emerald-300'
                   : 'bg-theme-bg/70 border-theme-border-subtle text-theme-text-secondary'
               }`}
-              title="Automatically embark eligible short-range squads in Transports and use Strategic Reserves when going second"
+              title="Automatically embark short-range squads in Transports, deploy Deep Strike units in Reserves (8&quot; arrival R2/R3) for both sides, and stage behind Round 1 ruins"
             >
-              Transports &amp; Reserves: {settings.smartTactics ? 'Smart' : 'Off'}
+              Deep Strike &amp; Tactics: {settings.smartTactics ? 'Smart' : 'Off'}
             </button>
           </div>
 

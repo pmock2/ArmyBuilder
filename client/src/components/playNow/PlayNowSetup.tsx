@@ -90,7 +90,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [oppFactionId, setOppFactionId] = useState<string>('');
   const [oppSubFactionId, setOppSubFactionId] = useState<string>('');
   const [oppDetachmentName, setOppDetachmentName] = useState<string>('');
-  const [oppDetachments, setOppDetachments] = useState<{ id: string; name: string }[]>([]);
+  const [oppDetachments, setOppDetachments] = useState<{ id: string; name: string; tags?: string[] }[]>([]);
   const [oppImportTab, setOppImportTab] = useState<'paste' | 'qr' | null>(null);
 
   // Player Partner (Doubles mode — Manual or Saved)
@@ -101,7 +101,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [playerPartnerFactionId, setPlayerPartnerFactionId] = useState<string>('');
   const [playerPartnerSubFactionId, setPlayerPartnerSubFactionId] = useState<string>('');
   const [playerPartnerDetachmentName, setPlayerPartnerDetachmentName] = useState<string>('');
-  const [playerPartnerDetachments, setPlayerPartnerDetachments] = useState<{ id: string; name: string }[]>([]);
+  const [playerPartnerDetachments, setPlayerPartnerDetachments] = useState<{ id: string; name: string; tags?: string[] }[]>([]);
 
   // Opponent Partner (Doubles mode)
   const [oppPartnerSourceMode, setOppPartnerSourceMode] = useState<'manual' | 'roster'>('manual');
@@ -109,7 +109,7 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
   const [oppPartnerFactionId, setOppPartnerFactionId] = useState<string>('');
   const [oppPartnerSubFactionId, setOppPartnerSubFactionId] = useState<string>('');
   const [oppPartnerDetachmentName, setOppPartnerDetachmentName] = useState<string>('');
-  const [oppPartnerDetachments, setOppPartnerDetachments] = useState<{ id: string; name: string }[]>([]);
+  const [oppPartnerDetachments, setOppPartnerDetachments] = useState<{ id: string; name: string; tags?: string[] }[]>([]);
 
   const allFactions = factionsIndexData as FactionSummary[];
   const oppAvailableFactions = useMemo(
@@ -172,9 +172,13 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
-        const list: { id: string; name: string }[] = Array.isArray(data?.detachments)
+        const list: { id: string; name: string; tags?: string[] }[] = Array.isArray(data?.detachments)
           ? data.detachments
-              .map((d: { id?: string; name?: string }) => ({ id: String(d.id || d.name || ''), name: String(d.name || '') }))
+              .map((d: { id?: string; name?: string; tags?: string[] }) => ({
+                id: String(d.id || d.name || ''),
+                name: String(d.name || ''),
+                tags: Array.isArray(d.tags) ? d.tags : []
+              }))
               .filter((d: { name: string }) => d.name)
               .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name))
           : [];
@@ -227,9 +231,13 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
-        const list: { id: string; name: string }[] = Array.isArray(data?.detachments)
+        const list: { id: string; name: string; tags?: string[] }[] = Array.isArray(data?.detachments)
           ? data.detachments
-              .map((d: { id?: string; name?: string }) => ({ id: String(d.id || d.name || ''), name: String(d.name || '') }))
+              .map((d: { id?: string; name?: string; tags?: string[] }) => ({
+                id: String(d.id || d.name || ''),
+                name: String(d.name || ''),
+                tags: Array.isArray(d.tags) ? d.tags : []
+              }))
               .filter((d: { name: string }) => d.name)
               .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name))
           : [];
@@ -259,9 +267,13 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
-        const list: { id: string; name: string }[] = Array.isArray(data?.detachments)
+        const list: { id: string; name: string; tags?: string[] }[] = Array.isArray(data?.detachments)
           ? data.detachments
-              .map((d: { id?: string; name?: string }) => ({ id: String(d.id || d.name || ''), name: String(d.name || '') }))
+              .map((d: { id?: string; name?: string; tags?: string[] }) => ({
+                id: String(d.id || d.name || ''),
+                name: String(d.name || ''),
+                tags: Array.isArray(d.tags) ? d.tags : []
+              }))
               .filter((d: { name: string }) => d.name)
               .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name))
           : [];
@@ -346,23 +358,75 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
     [rosters, oppPartnerRosterId]
   );
 
-  // Auto-fill player disposition when selecting a roster
-  useEffect(() => {
-    if (!playerRoster) return;
-    const fromRoster =
-      normalizeDispositionId(playerRoster.forceDisposition) ||
-      normalizeDispositionId(playerRoster.forceDispositions?.[0]);
-    if (fromRoster) setPlayerDisposition(fromRoster);
-  }, [playerRoster?.id]);
+  // Helper: extract ForceDispositionIds unlocked by a list of detachments (or raw tag arrays)
+  const extractDispositionIdsFromTags = (tagArrays: (string[] | undefined)[]): Set<ForceDispositionId> => {
+    const out = new Set<ForceDispositionId>();
+    for (const tags of tagArrays) {
+      for (const raw of tags || []) {
+        const norm = normalizeDispositionId(raw);
+        if (norm) out.add(norm);
+      }
+    }
+    return out;
+  };
 
-  // Auto-fill opponent disposition from selected roster
+  // Unlocked Force Dispositions per player & partner (allows choosing from either list in Doubles!)
+  const playerP1UnlockedDispositions = useMemo(() => {
+    if (!playerRoster) return new Set<ForceDispositionId>();
+    return extractDispositionIdsFromTags((playerRoster.detachments || []).map((d) => d.tags));
+  }, [playerRoster]);
+
+  const playerP2UnlockedDispositions = useMemo(() => {
+    if (!isDoubles) return new Set<ForceDispositionId>();
+    if (playerPartnerSourceMode === 'roster' && playerPartnerRoster) {
+      return extractDispositionIdsFromTags((playerPartnerRoster.detachments || []).map((d) => d.tags));
+    }
+    const manualDet = playerPartnerDetachments.find((d) => d.name === playerPartnerDetachmentName);
+    return extractDispositionIdsFromTags([manualDet?.tags]);
+  }, [isDoubles, playerPartnerSourceMode, playerPartnerRoster, playerPartnerDetachments, playerPartnerDetachmentName]);
+
+  const oppP1UnlockedDispositions = useMemo(() => {
+    if (oppSourceMode === 'roster' && opponentRoster) {
+      return extractDispositionIdsFromTags((opponentRoster.detachments || []).map((d) => d.tags));
+    }
+    const manualDet = oppDetachments.find((d) => d.name === oppDetachmentName);
+    return extractDispositionIdsFromTags([manualDet?.tags]);
+  }, [oppSourceMode, opponentRoster, oppDetachments, oppDetachmentName]);
+
+  const oppP2UnlockedDispositions = useMemo(() => {
+    if (!isDoubles) return new Set<ForceDispositionId>();
+    if (oppPartnerSourceMode === 'roster' && oppPartnerRoster) {
+      return extractDispositionIdsFromTags((oppPartnerRoster.detachments || []).map((d) => d.tags));
+    }
+    const manualDet = oppPartnerDetachments.find((d) => d.name === oppPartnerDetachmentName);
+    return extractDispositionIdsFromTags([manualDet?.tags]);
+  }, [isDoubles, oppPartnerSourceMode, oppPartnerRoster, oppPartnerDetachments, oppPartnerDetachmentName]);
+
+  // Auto-fill player disposition when selecting a roster (falls back to partner roster in Doubles)
   useEffect(() => {
-    if (!opponentRoster) return;
-    const fromRoster =
-      normalizeDispositionId(opponentRoster.forceDisposition) ||
-      normalizeDispositionId(opponentRoster.forceDispositions?.[0]);
-    if (fromRoster) setOpponentDisposition(fromRoster);
-  }, [opponentRoster?.id]);
+    const fromP1 =
+      normalizeDispositionId(playerRoster?.forceDisposition) ||
+      normalizeDispositionId(playerRoster?.forceDispositions?.[0]);
+    const fromP2 = isDoubles
+      ? normalizeDispositionId(playerPartnerRoster?.forceDisposition) ||
+        normalizeDispositionId(playerPartnerRoster?.forceDispositions?.[0])
+      : null;
+    if (fromP1) setPlayerDisposition(fromP1);
+    else if (fromP2) setPlayerDisposition(fromP2);
+  }, [playerRoster?.id, isDoubles, playerPartnerRoster?.id]);
+
+  // Auto-fill opponent disposition from selected roster (falls back to opponent partner in Doubles)
+  useEffect(() => {
+    const fromO1 =
+      normalizeDispositionId(opponentRoster?.forceDisposition) ||
+      normalizeDispositionId(opponentRoster?.forceDispositions?.[0]);
+    const fromO2 = isDoubles
+      ? normalizeDispositionId(oppPartnerRoster?.forceDisposition) ||
+        normalizeDispositionId(oppPartnerRoster?.forceDispositions?.[0])
+      : null;
+    if (fromO1) setOpponentDisposition(fromO1);
+    else if (fromO2) setOpponentDisposition(fromO2);
+  }, [opponentRoster?.id, isDoubles, oppPartnerRoster?.id]);
 
   // Recommended missions & deployment & 3 layouts from disposition pair
   const recommendedPlayerMission = useMemo(() => {
@@ -845,12 +909,22 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1.5">
-                  Force Disposition <span className="text-red-400">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">
+                    Force Disposition <span className="text-red-400">*</span>
+                  </label>
+                  {isDoubles && (
+                    <span className="text-[10px] font-semibold text-sky-300">
+                      1 shared • Unlocked by either list
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {deck.dispositions.map((d) => {
                     const selected = playerDisposition === d.id;
+                    const inP1 = playerP1UnlockedDispositions.has(d.id);
+                    const inP2 = isDoubles && playerP2UnlockedDispositions.has(d.id);
+                    const badgeLabel = inP1 && inP2 ? 'Both' : inP1 ? (isDoubles ? 'P1' : 'List') : inP2 ? 'Partner' : null;
                     return (
                       <button
                         key={d.id}
@@ -860,18 +934,27 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                           setMissionManualOverride(false);
                           setDeploymentManualOverride(false);
                         }}
-                        className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left text-xs transition-all ${
+                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-left text-xs transition-all ${
                           selected
                             ? 'bg-sky-500/20 border-sky-400 text-theme-text font-bold'
+                            : badgeLabel
+                            ? 'bg-theme-card border-sky-500/35 text-theme-text hover:border-sky-400/70'
                             : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
                         }`}
                       >
-                        <img
-                          src={`${import.meta.env.BASE_URL}data/mission_maps/icons/${d.icon}`}
-                          alt={d.name}
-                          className="w-5 h-5 object-contain shrink-0"
-                        />
-                        <span className="truncate">{d.name}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img
+                            src={`${import.meta.env.BASE_URL}data/mission_maps/icons/${d.icon}`}
+                            alt={d.name}
+                            className="w-5 h-5 object-contain shrink-0"
+                          />
+                          <span className="truncate">{d.name}</span>
+                        </div>
+                        {badgeLabel && (
+                          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/35 shrink-0">
+                            {badgeLabel}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -1200,12 +1283,22 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1.5">
-                  Force Disposition <span className="text-red-400">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">
+                    Force Disposition <span className="text-red-400">*</span>
+                  </label>
+                  {isDoubles && (
+                    <span className="text-[10px] font-semibold text-rose-300">
+                      1 shared • Unlocked by either list
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {deck.dispositions.map((d) => {
                     const selected = opponentDisposition === d.id;
+                    const inO1 = oppP1UnlockedDispositions.has(d.id);
+                    const inO2 = isDoubles && oppP2UnlockedDispositions.has(d.id);
+                    const badgeLabel = inO1 && inO2 ? 'Both' : inO1 ? (isDoubles ? 'Opp 1' : 'List') : inO2 ? 'Partner' : null;
                     return (
                       <button
                         key={d.id}
@@ -1215,18 +1308,27 @@ export const PlayNowSetup: React.FC<PlayNowSetupProps> = ({
                           setMissionManualOverride(false);
                           setDeploymentManualOverride(false);
                         }}
-                        className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left text-xs transition-all ${
+                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-left text-xs transition-all ${
                           selected
                             ? 'bg-rose-500/20 border-rose-400 text-theme-text font-bold'
+                            : badgeLabel
+                            ? 'bg-theme-card border-rose-500/35 text-theme-text hover:border-rose-400/70'
                             : 'bg-theme-card border-theme-border-subtle text-theme-text-secondary hover:border-theme-border'
                         }`}
                       >
-                        <img
-                          src={`${import.meta.env.BASE_URL}data/mission_maps/icons/${d.icon}`}
-                          alt={d.name}
-                          className="w-5 h-5 object-contain shrink-0"
-                        />
-                        <span className="truncate">{d.name}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img
+                            src={`${import.meta.env.BASE_URL}data/mission_maps/icons/${d.icon}`}
+                            alt={d.name}
+                            className="w-5 h-5 object-contain shrink-0"
+                          />
+                          <span className="truncate">{d.name}</span>
+                        </div>
+                        {badgeLabel && (
+                          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/35 shrink-0">
+                            {badgeLabel}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
