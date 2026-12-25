@@ -1312,6 +1312,7 @@ export const App: React.FC = () => {
     const found = viewed || all.find((r) => r.id === rosterId);
     if (!found) return;
     setReturnToPlayNow(true);
+    setPlayHomeAnchorId(found.id);
     setDoublesAnchorId(found.doublesEnabled && found.partnerRosterId ? found.id : null);
     setActiveRoster(found);
     setIsPlayMode(true);
@@ -1321,6 +1322,7 @@ export const App: React.FC = () => {
     setIsPlayMode(false);
     setReturnToPlayNow(false);
     setDoublesAnchorId(null);
+    setPlayHomeAnchorId(null);
     setLandingInitialNav('play');
     setAutoResumePlayNow(true);
     setRosters(loadAllRosters());
@@ -1339,8 +1341,12 @@ export const App: React.FC = () => {
     setRosters(loadAllRosters());
     if (enabled && updated.partnerRosterId) {
       setDoublesAnchorId(updated.id);
+      setPlayHomeAnchorId(updated.id);
     } else if (!enabled && doublesAnchorId === updated.id) {
       setDoublesAnchorId(null);
+      if (playHomeAnchorId === updated.id) {
+        setPlayHomeAnchorId(null);
+      }
     }
   };
 
@@ -1355,7 +1361,9 @@ export const App: React.FC = () => {
     saveRoster(updated);
     setActiveRoster(updated);
     setRosters(loadAllRosters());
-    setDoublesAnchorId(updated.doublesEnabled && partnerId ? updated.id : null);
+    const nextAnchorId = updated.doublesEnabled && partnerId ? updated.id : null;
+    setDoublesAnchorId(nextAnchorId);
+    setPlayHomeAnchorId(nextAnchorId);
   };
 
   const handleImportPartnerRoster = (imported: ArmyRoster) => {
@@ -1371,6 +1379,7 @@ export const App: React.FC = () => {
     setActiveRoster(updated);
     setRosters(loadAllRosters());
     setDoublesAnchorId(updated.id);
+    setPlayHomeAnchorId(updated.id);
   };
 
   const handleCreateDoublesSync = async () => {
@@ -1706,13 +1715,30 @@ export const App: React.FC = () => {
         roster={activeRoster}
         validation={validation}
         isPlayMode={isPlayMode}
-        onTogglePlayMode={() => setIsPlayMode(prev => !prev)}
+        onTogglePlayMode={() => {
+          if (!isPlayMode) {
+            const latestAll = loadAllRosters();
+            setRosters(latestAll);
+            const latestActive = latestAll.find((r) => r.id === activeRoster.id) || activeRoster;
+            setActiveRoster(latestActive);
+            setPlayHomeAnchorId(null);
+            setDoublesAnchorId(
+              latestActive.doublesEnabled && latestActive.partnerRosterId ? latestActive.id : null
+            );
+            setIsPlayMode(true);
+          } else {
+            setPlayHomeAnchorId(null);
+            setIsPlayMode(false);
+          }
+        }}
         onUpdateBattleSize={handleUpdateBattleSize}
         onSave={handleSaveActiveRoster}
         onExport={() => setIsExportModalOpen(true)}
         onBackToDashboard={() => {
           setIsPlayMode(false);
           setReturnToPlayNow(false);
+          setDoublesAnchorId(null);
+          setPlayHomeAnchorId(null);
           setLandingInitialNav('armies');
           setAutoResumePlayNow(false);
           setUrlImportWarnings([]);
@@ -1787,9 +1813,6 @@ export const App: React.FC = () => {
         };
 
         // Determine Team 1 ("Your Side") anchor & optional Doubles partner
-        const gamePlayer1 = activeGame
-          ? findRosterByIdOrSnap(activeGame.player.rosterId, activeGame.player.rosterSnapshot)
-          : null;
         const gamePlayer2 =
           activeGame?.isDoubles && activeGame.player.partnerRosterId
             ? findRosterByIdOrSnap(activeGame.player.partnerRosterId, null)
@@ -1802,11 +1825,11 @@ export const App: React.FC = () => {
             ? findRosterByIdOrSnap(activeGame.opponent.partnerRosterId, null)
             : null;
 
+        const activeRosterFresh = rosters.find((r) => r.id === activeRoster.id) || activeRoster;
         const storedAnchor =
           (doublesAnchorId ? rosters.find((r) => r.id === doublesAnchorId) : null) ||
           (playHomeAnchorId ? rosters.find((r) => r.id === playHomeAnchorId) : null) ||
-          gamePlayer1 ||
-          activeRoster;
+          activeRosterFresh;
 
         const isDoublesSession = Boolean(
           activeGame?.isDoubles ||
@@ -1814,11 +1837,11 @@ export const App: React.FC = () => {
         );
 
         const team1Primary = storedAnchor;
-        const team1Partner =
-          gamePlayer2 ||
-          (storedAnchor.doublesEnabled && storedAnchor.partnerRosterId
+        const linkedPartnerFromRoster =
+          storedAnchor.doublesEnabled && storedAnchor.partnerRosterId
             ? rosters.find((r) => r.id === storedAnchor.partnerRosterId) || null
-            : null);
+            : null;
+        const team1Partner = linkedPartnerFromRoster || gamePlayer2;
 
         const team2Opp1 =
           gameOpp1 ||
@@ -2179,18 +2202,20 @@ export const App: React.FC = () => {
             }
             return snap || null;
           };
+          const activeRosterFresh = rosters.find((r) => r.id === activeRoster.id) || activeRoster;
           const homeAnchor =
             (doublesAnchorId ? rosters.find((r) => r.id === doublesAnchorId) : null) ||
             (playHomeAnchorId ? rosters.find((r) => r.id === playHomeAnchorId) : null) ||
-            (activeGame ? resolveR(activeGame.player.rosterId, activeGame.player.rosterSnapshot) : null) ||
-            activeRoster;
+            activeRosterFresh;
 
           const t1: OpponentRosterEntry[] = [{ roster: homeAnchor, label: 'Your List' }];
-          const t1Partner =
-            (activeGame?.isDoubles ? resolveR(activeGame.player.partnerRosterId, null) : null) ||
-            (homeAnchor.doublesEnabled && homeAnchor.partnerRosterId
+          const linkedT1Partner =
+            homeAnchor.doublesEnabled && homeAnchor.partnerRosterId
               ? rosters.find((r) => r.id === homeAnchor.partnerRosterId) || null
-              : null);
+              : null;
+          const t1Partner =
+            linkedT1Partner ||
+            (activeGame?.isDoubles ? resolveR(activeGame.player.partnerRosterId, null) : null);
           if (t1Partner && t1Partner.id !== homeAnchor.id) {
             t1.push({ roster: t1Partner, label: 'Partner' });
           }
