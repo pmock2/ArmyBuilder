@@ -78,8 +78,19 @@ export interface WargearOption {
   name: string;
   maxCount?: number;
   pts?: number;
+  unitMax?: {
+    key: string;
+    max: number;
+  };
   profiles: WargearProfile[];
   statModifiers?: StatModifier[];
+}
+
+export interface WargearSubGroupLimit {
+  id: string;
+  name: string;
+  max: number;
+  optionIds: string[];
 }
 
 export interface WargearGroup {
@@ -93,6 +104,7 @@ export interface WargearGroup {
     groupId: string;
     optionId: string;
   };
+  subGroupLimits?: WargearSubGroupLimit[];
   defaultOptionIds: string[];
   options: WargearOption[];
 }

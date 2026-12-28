@@ -1584,6 +1584,17 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                               : effectiveGroupMax > 0
                               ? `${selectedIds.length}/${effectiveGroupMax} selected`
                               : `${selectedIds.length} selected`}
+                            {(group.subGroupLimits || []).map((limit) => {
+                              const subCount = selectedIds.filter((id) => limit.optionIds.includes(id)).length;
+                              return (
+                                <span
+                                  key={limit.id}
+                                  className={`ml-2 ${subCount >= limit.max ? 'text-sky-400' : 'text-slate-400'}`}
+                                >
+                                  ({limit.name}: {subCount}/{limit.max})
+                                </span>
+                              );
+                            })}
                             {!group.isExclusive && effectiveGroupMin > 0 && selectedIds.length < effectiveGroupMin && (
                               <span className="text-amber-400 ml-1">
                                 (min {effectiveGroupMin})
@@ -1599,7 +1610,23 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
 
                             const currentCount = selectedIds.filter((id) => id === opt.id).length;
                             const isSelected = currentCount > 0;
-                            const exceedsAllowance = currentCount >= effectiveMaxCurrent;
+                            const subGroupAtCap = (group.subGroupLimits || []).some(
+                              (limit) =>
+                                limit.optionIds.includes(opt.id) &&
+                                selectedIds.filter((id) => limit.optionIds.includes(id)).length >= limit.max
+                            );
+                            const unitMaxAtCap = opt.unitMax
+                              ? wargearGroups.reduce((sum, wg) => {
+                                  const wgSelIds = getGroupSelectedIds(wg.id, wg.defaultOptionIds);
+                                  return (
+                                    sum +
+                                    wg.options
+                                      .filter((o) => o.unitMax?.key === opt.unitMax!.key)
+                                      .reduce((s, o) => s + wgSelIds.filter((id) => id === o.id).length, 0)
+                                  );
+                                }, 0) >= opt.unitMax.max
+                              : false;
+                            const exceedsAllowance = currentCount >= effectiveMaxCurrent || subGroupAtCap || unitMaxAtCap;
                             const groupHasRoom = !effectiveGroupMax || effectiveGroupMax <= 0 || selectedIds.length < effectiveGroupMax;
                             const canSwapFromDefault =
                               Boolean(swappableDefaultId) &&
