@@ -7006,16 +7006,6 @@
           "keywords": "Assault, Twin-linked"
         },
         {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
-        },
-        {
           "name": "Drone burst cannon",
           "range": "18\"",
           "A": "4",
@@ -7064,10 +7054,6 @@
           "description": "Add 1 to the bearer’s Wounds characteristic."
         },
         {
-          "name": "Guardian Drone",
-          "description": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll."
-        },
-        {
           "name": "Grav-inhibitor Drone",
           "description": "Each time an enemy unit selects the bearer's unit as the target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
         },
@@ -7084,45 +7070,83 @@
       "wargearGroups": [
         {
           "id": "60bc-2143-2514-bae5-squad-options",
-          "name": "Pathfinders — Optional Wargear",
+          "name": "Pathfinders — Special Weapons (0-3)",
           "min": 0,
-          "max": 9,
+          "max": 3,
           "isExclusive": false,
           "defaultOptionIds": [],
           "options": [
             {
-              "id": "f1ca-59d2-49db-849f",
-              "name": "Pathfinders w/ pulse carbine and grenade launcher",
-              "maxCount": 1,
+              "id": "d8a1-4c2e-8b3a-1001",
+              "name": "Pathfinder w/ ion rifle",
+              "maxCount": 3,
               "profiles": [
                 {
-                  "name": "➤ Semi-automatic grenade launcher - EMP",
+                  "name": "➤ Ion rifle - standard",
                   "type": "ranged",
                   "count": 1,
-                  "range": "18\"",
+                  "range": "30\"",
+                  "A": "3",
+                  "BS": "5+",
+                  "S": "7",
+                  "AP": "-1",
+                  "D": "1",
+                  "keywords": "Heavy"
+                },
+                {
+                  "name": "➤ Ion rifle - overcharge",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "30\"",
+                  "A": "3",
+                  "BS": "5+",
+                  "S": "8",
+                  "AP": "-2",
+                  "D": "2",
+                  "keywords": "Hazardous, Heavy"
+                },
+                {
+                  "name": "Pulse pistol",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "12\"",
                   "A": "1",
                   "BS": "4+",
+                  "S": "5",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": "Pistol"
+                },
+                {
+                  "name": "Close combat weapon",
+                  "type": "melee",
+                  "count": 1,
+                  "range": "Melee",
+                  "A": "1",
+                  "WS": "5+",
                   "S": "3",
                   "AP": "0",
                   "D": "1",
-                  "keywords": "Anti-Vehicle 4+, Devastating Wounds"
-                },
+                  "keywords": ""
+                }
+              ]
+            },
+            {
+              "id": "d8a1-4c2e-8b3a-1002",
+              "name": "Pathfinder w/ rail rifle",
+              "maxCount": 3,
+              "profiles": [
                 {
-                  "name": "➤ Semi-automatic grenade launcher - fusion",
+                  "name": "Rail rifle",
                   "type": "ranged",
                   "count": 1,
-                  "range": "18\"",
+                  "range": "30\"",
                   "A": "1",
-                  "BS": "4+",
-                  "S": "6",
-                  "AP": "-1",
+                  "BS": "5+",
+                  "S": "10",
+                  "AP": "-4",
                   "D": "3",
-                  "keywords": ""
-                },
-                {
-                  "name": "Anti",
-                  "type": "ability",
-                  "description": "This ability always takes the form **[ANTI-X Y+]**. Each time an attack is made with an **[ANTI]** weapon, if the target unit has the keyword denoted by **X**, an unmodified **wound roll** of **Y+** is a **critical wound**.\n***Example:** An attack made with an **[ANTI-VEHICLE 4+]** weapon against a ^^**Vehicle**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 4+, while an attack made with an **[ANTI-PSYKER 2+]** weapon against a ^^**Psyker**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 2+.*"
+                  "keywords": "Devastating Wounds, Heavy"
                 },
                 {
                   "name": "Devastating Wounds",
@@ -7152,18 +7176,6 @@
                   "AP": "0",
                   "D": "1",
                   "keywords": ""
-                },
-                {
-                  "name": "Pulse carbine",
-                  "type": "ranged",
-                  "count": 1,
-                  "range": "20\"",
-                  "A": "2",
-                  "BS": "4+",
-                  "S": "5",
-                  "AP": "0",
-                  "D": "1",
-                  "keywords": ""
                 }
               ]
             }
@@ -7171,13 +7183,11 @@
         },
         {
           "id": "3fcf-5576-c034-13b4-optional-wargear",
-          "name": "Pathfinder Shas'ui — Optional Wargear",
+          "name": "Pathfinders — Optional Wargear",
           "min": 0,
           "max": 1,
           "isExclusive": false,
-          "defaultOptionIds": [
-            "44be-4a7e-5a8b-cabc"
-          ],
+          "defaultOptionIds": [],
           "options": [
             {
               "id": "44be-4a7e-5a8b-cabc",
