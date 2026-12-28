@@ -28,7 +28,6 @@ import {
   fetchDeviceScenes,
   getActiveRevertInfo,
   getDefaultRevertMs,
-  getDeviceRateLimitStatus,
   getGoveeApiKeySource,
   getSelectedGoveeDevices,
   hasGoveeApiKey,
@@ -39,7 +38,6 @@ import {
   loadSelectedGoveeDeviceIds,
   revertToAmbientNow,
   saveAmbientGoveeState,
-  saveSelectedGoveeDeviceIds,
   setDefaultRevertMs,
   setGoveeApiKeyOverride,
   triggerDramaticEffect
@@ -218,18 +216,6 @@ export const GoveeLightsModal: React.FC<GoveeLightsModalProps> = ({ isOpen, onCl
     setErrorMsg(null);
   };
 
-  const handleToggleDevice = (deviceId: string) => {
-    const cur = new Set(selectedIds);
-    if (cur.has(deviceId)) {
-      cur.delete(deviceId);
-    } else {
-      cur.add(deviceId);
-    }
-    const next = Array.from(cur);
-    saveSelectedGoveeDeviceIds(next);
-    setSelectedIds(next);
-  };
-
   const handleRefreshScenes = async () => {
     if (targetDevices.length === 0) {
       setErrorMsg('Select at least one light first.');
@@ -364,7 +350,7 @@ export const GoveeLightsModal: React.FC<GoveeLightsModalProps> = ({ isOpen, onCl
             </div>
             <div className="min-w-0">
               <h2 className="font-warhammer text-sm sm:text-base font-extrabold text-theme-text truncate">
-                Tabletop Govee Lights
+                Lighting Studio
               </h2>
               <p className="text-[11px] text-theme-text-muted truncate">
                 Direct Cloud OpenAPI • {targetDevices.length} target{targetDevices.length === 1 ? '' : 's'} active
@@ -483,67 +469,12 @@ export const GoveeLightsModal: React.FC<GoveeLightsModalProps> = ({ isOpen, onCl
 
           {hasKey && (
             <>
-              {/* Device Selection */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">
-                    Target Fixtures
-                  </span>
-                  <button
-                    type="button"
-                    disabled={isDiscovering}
-                    onClick={() => void handleDiscover()}
-                    className="text-[11px] font-semibold text-sky-300 hover:text-sky-200 flex items-center gap-1"
-                  >
-                    <RefreshCw className={`w-3 h-3 ${isDiscovering ? 'animate-spin' : ''}`} />
-                    <span>Refresh Devices</span>
-                  </button>
-                </div>
-
-                {devices.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-theme-border p-3 text-center text-xs text-theme-text-muted">
-                    No devices cached yet. Tap <strong>Refresh Devices</strong> to discover Workstation Lamp &amp; Workshop Ceiling.
-                  </div>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {devices.map((d) => {
-                      const active = targetDevices.some((t) => t.device === d.device);
-                      const rl = getDeviceRateLimitStatus(d.device);
-                      return (
-                        <button
-                          key={d.device}
-                          type="button"
-                          onClick={() => handleToggleDevice(d.device)}
-                          className={`px-3 py-1.5 rounded-xl border text-left transition-all ${
-                            active
-                              ? 'bg-amber-500/20 border-amber-400/70 text-theme-text'
-                              : 'bg-theme-card border-theme-border-subtle text-theme-text-muted hover:text-theme-text'
-                          }`}
-                        >
-                          <div className="text-xs font-bold flex items-center gap-1.5">
-                            <span
-                              className={`w-2 h-2 rounded-full ${
-                                active ? 'bg-emerald-400' : 'bg-theme-border'
-                              }`}
-                            />
-                            <span>{d.deviceName}</span>
-                          </div>
-                          <div className="text-[10px] font-mono text-theme-text-muted">
-                            {d.sku} • {rl.remaining}/{rl.maxPerMin} cmds/m
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* 40k Dramatic Triggers (with auto-revert) */}
+              {/* Quick Lighting Events (Unit Destroyed, Game Start, Turn Start, Game End) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5 text-orange-400" />
-                    <span>Match Triggers (Auto-Revert)</span>
+                    <span>Quick Lighting Events (Auto-Revert)</span>
                   </span>
                   <div className="inline-flex items-center gap-1 bg-theme-bg border border-theme-border-subtle rounded-lg p-0.5">
                     {REVERT_CHOICES.map((c) => (
@@ -566,25 +497,47 @@ export const GoveeLightsModal: React.FC<GoveeLightsModalProps> = ({ isOpen, onCl
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {GOVEE_TABLETOP_PRESETS.filter((p) => p.category === 'trigger').map((p) => (
+                {/* Primary 2x2 Quick Match Event Buttons */}
+                <div className="grid grid-cols-2 gap-2">
+                  {GOVEE_TABLETOP_PRESETS.filter((p) => p.id.startsWith('event-')).map((p) => (
                     <button
                       key={p.id}
                       type="button"
                       disabled={isSending}
                       onClick={() => handlePresetClick(p)}
-                      className="rounded-xl border border-theme-border-subtle bg-theme-card hover:border-amber-400/60 p-2.5 text-left transition-all active:scale-[0.98] disabled:opacity-50"
+                      className="rounded-xl border border-theme-border bg-theme-card hover:border-amber-400/70 p-3 text-left transition-all active:scale-[0.98] disabled:opacity-50 shadow-sm"
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          className="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/10"
                           style={{ backgroundColor: p.colorHex }}
                         />
-                        <span className="text-xs font-bold text-theme-text truncate">{p.label}</span>
+                        <span className="text-xs sm:text-sm font-extrabold text-theme-text truncate">{p.label}</span>
                       </div>
                       <span className="text-[10px] text-theme-text-muted block truncate mt-0.5">
                         {p.shortDesc}
                       </span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Extra Dramatic 40k Triggers */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {GOVEE_TABLETOP_PRESETS.filter((p) => p.category === 'trigger' && !p.id.startsWith('event-')).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={isSending}
+                      onClick={() => handlePresetClick(p)}
+                      className="rounded-lg border border-theme-border-subtle bg-theme-bg/70 hover:border-amber-400/50 px-2.5 py-2 text-left transition-all active:scale-[0.98] disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: p.colorHex }}
+                        />
+                        <span className="text-[11px] font-bold text-theme-text truncate">{p.label}</span>
+                      </div>
                     </button>
                   ))}
                 </div>

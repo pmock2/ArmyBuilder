@@ -1574,6 +1574,7 @@ export const App: React.FC = () => {
           onOpenAiRules={handleOpenAiRules}
           onOpenAiSettings={() => setIsAiSettingsModalOpen(true)}
           onOpenFeedback={() => setIsFeedbackOpen(true)}
+          onOpenLightingStudio={() => setIsGoveeModalOpen(true)}
           trackedTicketsCount={trackedTicketsCount}
           initialNav={landingInitialNav}
           autoResumePlayNow={autoResumePlayNow}
@@ -1617,6 +1618,10 @@ export const App: React.FC = () => {
           onClose={() => setIsFeedbackOpen(false)}
           activeRoster={null}
           onTicketsCountChange={setTrackedTicketsCount}
+        />
+        <GoveeLightsModal
+          isOpen={isGoveeModalOpen}
+          onClose={() => setIsGoveeModalOpen(false)}
         />
         <StagingBanner />
       </>

@@ -94,7 +94,48 @@ export const GOVEE_TABLETOP_PRESETS: GoveePreset[] = [
     brightness: 1,
     power: false
   },
-  // Temporary dramatic 40k triggers (auto-revert to ambient state)
+  // Quick Match Events (exact 4 tabletop milestones requested for Lighting Studio)
+  {
+    id: 'event-game-start',
+    label: 'Game Start',
+    shortDesc: 'Dramatic battle opener',
+    category: 'trigger',
+    colorHex: '#38BDF8',
+    brightness: 100,
+    sceneKeywords: ['aurora', 'sunset', 'game', 'thunderstorm'],
+    defaultDurationMs: 10000
+  },
+  {
+    id: 'event-turn-start',
+    label: 'Turn Start',
+    shortDesc: 'Command phase pulse',
+    category: 'trigger',
+    colorHex: '#6366F1',
+    brightness: 95,
+    sceneKeywords: ['technology', 'meteor', 'aurora'],
+    defaultDurationMs: 5000
+  },
+  {
+    id: 'event-unit-destroyed',
+    label: 'Unit Destroyed',
+    shortDesc: 'Crimson casualty alert',
+    category: 'trigger',
+    colorHex: '#EF4444',
+    brightness: 95,
+    sceneKeywords: ['alarm', 'lava', 'fire', 'blood'],
+    defaultDurationMs: 6000
+  },
+  {
+    id: 'event-game-end',
+    label: 'Game End',
+    shortDesc: 'Victory / finale burst',
+    category: 'trigger',
+    colorHex: '#FACC15',
+    brightness: 100,
+    sceneKeywords: ['fireworks', 'dance party', 'party', 'sunset'],
+    defaultDurationMs: 12000
+  },
+  // Extra temporary dramatic 40k triggers (auto-revert to ambient state)
   {
     id: 'trigger-battleshock',
     label: 'Battle-shock',
@@ -134,26 +175,6 @@ export const GOVEE_TABLETOP_PRESETS: GoveePreset[] = [
     brightness: 95,
     sceneKeywords: ['thunderstorm', 'aurora', 'lightning', 'storm'],
     defaultDurationMs: 10000
-  },
-  {
-    id: 'trigger-destroyed',
-    label: 'Unit Destroyed',
-    shortDesc: 'Crimson warning',
-    category: 'trigger',
-    colorHex: '#EF4444',
-    brightness: 95,
-    sceneKeywords: ['alarm', 'lava', 'fire', 'blood'],
-    defaultDurationMs: 6000
-  },
-  {
-    id: 'trigger-victory',
-    label: 'Victory!',
-    shortDesc: 'Imperial fireworks / gold',
-    category: 'trigger',
-    colorHex: '#FACC15',
-    brightness: 100,
-    sceneKeywords: ['fireworks', 'dance party', 'party', 'sunset'],
-    defaultDurationMs: 12000
   }
 ];
 
