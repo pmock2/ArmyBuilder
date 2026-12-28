@@ -29,6 +29,7 @@ import { AiArmyCreatorModal } from './components/AiArmyCreatorModal';
 import { AiRulesAssistant } from './components/AiRulesAssistant';
 import { AiListEvaluatorModal } from './components/AiListEvaluatorModal';
 import { FeedbackModal } from './components/FeedbackModal';
+import { GoveeLightsModal } from './components/GoveeLightsModal';
 import { loadUserTickets } from './utils/userTickets';
 import { StagingBanner } from './components/StagingBanner';
 import { InstallPromptBanner } from './components/InstallPromptBanner';
@@ -133,6 +134,7 @@ export const App: React.FC = () => {
   const [isAiRulesAssistantOpen, setIsAiRulesAssistantOpen] = useState(false);
   const [isAiEvaluatorOpen, setIsAiEvaluatorOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isGoveeModalOpen, setIsGoveeModalOpen] = useState(false);
   const [trackedTicketsCount, setTrackedTicketsCount] = useState<number>(() => loadUserTickets().length);
   const [pendingAiFeature, setPendingAiFeature] = useState<'creator' | 'rules' | 'evaluator' | null>(null);
   const [returnToPlayNow, setReturnToPlayNow] = useState(false);
@@ -183,6 +185,7 @@ export const App: React.FC = () => {
   useBackNavigation(isAiRulesAssistantOpen, () => setIsAiRulesAssistantOpen(false));
   useBackNavigation(isAiEvaluatorOpen, () => setIsAiEvaluatorOpen(false));
   useBackNavigation(isFeedbackOpen, () => setIsFeedbackOpen(false));
+  useBackNavigation(isGoveeModalOpen, () => setIsGoveeModalOpen(false));
 
   // Background Live Doubles Sync subscriptions (auto-updates partner lists in real time!)
   const syncedDoublesKey = rosters
@@ -1749,6 +1752,7 @@ export const App: React.FC = () => {
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onOpenAiRules={handleOpenAiRules}
         onOpenAiEvaluate={handleOpenAiEvaluate}
+        onOpenGoveeLights={() => setIsGoveeModalOpen(true)}
       />
 
       {/* Shared Link Import Notes */}
@@ -2403,6 +2407,11 @@ export const App: React.FC = () => {
         onClose={() => setIsFeedbackOpen(false)}
         activeRoster={activeRoster}
         onTicketsCountChange={setTrackedTicketsCount}
+      />
+
+      <GoveeLightsModal
+        isOpen={isGoveeModalOpen}
+        onClose={() => setIsGoveeModalOpen(false)}
       />
 
       <InstallPromptBanner />

@@ -15,7 +15,8 @@ import {
   Zap,
   Shield,
   Radio,
-  Clock
+  Clock,
+  Lightbulb
 } from 'lucide-react';
 import { ArmyRoster } from '../../types/roster';
 import {
@@ -43,6 +44,7 @@ import { MissionRuleCardBody } from './MissionRuleCardBody';
 import { PlayNowLinkModal } from './PlayNowLiveModal';
 import { PlayNowRosterPickerModal } from './PlayNowRosterPickerModal';
 import { PlayNowSelect } from './PlayNowSelect';
+import { GoveeLightsModal } from '../GoveeLightsModal';
 
 interface PlayNowMissionBoardProps {
   game: SavedGame;
@@ -92,6 +94,7 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
 }) => {
   const [infoModal, setInfoModal] = useState<{ title: string; subtitle?: string; body: string; fluff?: string } | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [goveeModalOpen, setGoveeModalOpen] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [rosterPickerOpen, setRosterPickerOpen] = useState(false);
   const [earlyFinishConfirmOpen, setEarlyFinishConfirmOpen] = useState(false);
@@ -1043,6 +1046,16 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           </div>
 
           <div className="flex items-center justify-end gap-1 sm:gap-1.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setGoveeModalOpen(true)}
+              className="btn-theme-secondary px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 text-amber-300"
+              title="Tabletop Govee Lights"
+              aria-label="Tabletop Govee Lights"
+            >
+              <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden sm:inline">Lights</span>
+            </button>
             {liveSyncEnabled && onRoomCreated && onUnlinkRoom && (
               <button
                 type="button"
@@ -1323,6 +1336,10 @@ export const PlayNowMissionBoard: React.FC<PlayNowMissionBoardProps> = ({
           </div>
         </div>
       )}
+      <GoveeLightsModal
+        isOpen={goveeModalOpen}
+        onClose={() => setGoveeModalOpen(false)}
+      />
     </div>
   );
 };

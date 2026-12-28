@@ -49,6 +49,8 @@ jobs:
           node-version: 20
 
       - name: Install & build production (master)
+        env:
+          VITE_GOVEE_API_KEY: ${{ secrets.GOVEE_API_KEY }}
         run: |
           npm ci --prefix prod/client
           npm run build --prefix prod/client
@@ -57,6 +59,7 @@ jobs:
         if: steps.check-staging.outputs.exists == 'true'
         env:
           VITE_APP_ENV: staging
+          VITE_GOVEE_API_KEY: ${{ secrets.GOVEE_API_KEY }}
         run: |
           npm ci --prefix staging/client
           npm run build --prefix staging/client

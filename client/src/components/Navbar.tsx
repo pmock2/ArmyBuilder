@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { AlertTriangle, Save, Printer, ArrowLeft, Settings, Swords, BookOpen, MoreVertical, Sparkles } from 'lucide-react';
+import { AlertTriangle, Save, Printer, ArrowLeft, Settings, Swords, BookOpen, MoreVertical, Sparkles, Lightbulb } from 'lucide-react';
 import { ArmyRoster, BattleSize, ValidationResult } from '../types/roster';
 
 interface NavbarProps {
@@ -15,6 +15,7 @@ interface NavbarProps {
   onOpenSettings: () => void;
   onOpenAiRules?: () => void;
   onOpenAiEvaluate?: () => void;
+  onOpenGoveeLights?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -29,7 +30,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleValidationDrawer,
   onOpenSettings,
   onOpenAiRules,
-  onOpenAiEvaluate
+  onOpenAiEvaluate,
+  onOpenGoveeLights
 }) => {
   // Points color
   let pointsColor = 'text-theme-text';
@@ -178,6 +180,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span>Evaluate List (AI)</span>
                     </button>
                   )}
+                  {onOpenGoveeLights && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onOpenGoveeLights();
+                      }}
+                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-amber-200 hover:bg-theme-elevated flex items-center gap-2.5"
+                    >
+                      <Lightbulb className="w-4 h-4 text-amber-400" />
+                      <span>Room Lights</span>
+                    </button>
+                  )}
                   {onOpenAiRules && (
                     <button
                       type="button"
@@ -267,6 +282,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Sparkles className="w-3.5 h-3.5 text-sky-400" />
                 <span>Evaluate AI</span>
+              </button>
+            )}
+
+            {onOpenGoveeLights && (
+              <button
+                type="button"
+                onClick={onOpenGoveeLights}
+                className="btn-theme-icon min-h-[34px] min-w-[34px] rounded-xl text-amber-300 hover:text-amber-200"
+                title="Tabletop Govee Lights"
+                aria-label="Tabletop Govee Lights"
+              >
+                <Lightbulb className="w-4 h-4 stroke-[2]" />
               </button>
             )}
 

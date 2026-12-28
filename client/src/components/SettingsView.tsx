@@ -16,9 +16,12 @@ import {
   Package,
   Layers,
   Key,
-  Smartphone
+  Smartphone,
+  Lightbulb
 } from 'lucide-react';
 import { hasApiKey, setStoredApiKey } from '../services/geminiService';
+import { hasGoveeApiKey, getGoveeApiKeySource } from '../services/goveeService';
+import { GoveeLightsModal } from './GoveeLightsModal';
 import { generateThemeWithAi } from '../services/aiThemeGenerator';
 import {
   isHapticsEnabled,
@@ -97,15 +100,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   // Data Manager State
   const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [hasGeminiKey, setHasGeminiKey] = useState<boolean>(() => hasApiKey());
+  const [hasGoveeKey, setHasGoveeKey] = useState<boolean>(() => hasGoveeApiKey());
+  const [goveeKeySource, setGoveeKeySource] = useState<'local' | 'env' | 'none'>(() => getGoveeApiKeySource());
+  const [isGoveeModalOpen, setIsGoveeModalOpen] = useState(false);
   const [hapticsOn, setHapticsOn] = useState<boolean>(() => isHapticsEnabled());
   const vibrationSupported = isVibrationSupported();
 
   useEffect(() => {
-    const syncKeyStatus = () => setHasGeminiKey(hasApiKey());
+    const syncKeyStatus = () => {
+      setHasGeminiKey(hasApiKey());
+      setHasGoveeKey(hasGoveeApiKey());
+      setGoveeKeySource(getGoveeApiKeySource());
+    };
     window.addEventListener('wh40k-ai-key-updated', syncKeyStatus);
+    window.addEventListener('wh40k-govee-updated', syncKeyStatus);
     window.addEventListener('storage', syncKeyStatus);
     return () => {
       window.removeEventListener('wh40k-ai-key-updated', syncKeyStatus);
+      window.removeEventListener('wh40k-govee-updated', syncKeyStatus);
       window.removeEventListener('storage', syncKeyStatus);
     };
   }, []);
@@ -947,8 +959,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </section>
           </div>
+
+          {/* Govee Tabletop Lighting */}
+          <section className="panel-theme-section flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-theme-text flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-amber-400" />
+                <span>Govee Tabletop Lights</span>
+              </h3>
+              <p className="text-xs text-theme-text-muted">
+                {hasGoveeKey
+                  ? `Connected via ${goveeKeySource === 'local' ? 'device override key' : 'build secret'}. Targets Workstation Lamp & Workshop Ceiling.`
+                  : 'Enter your Govee API key to control room lighting from your phone during matches.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsGoveeModalOpen(true)}
+              className="btn-theme-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0"
+            >
+              {hasGoveeKey ? 'Controls / Key' : 'Connect'}
+            </button>
+          </section>
         </div>
       )}
+
+      <GoveeLightsModal
+        isOpen={isGoveeModalOpen}
+        onClose={() => setIsGoveeModalOpen(false)}
+      />
     </div>
   );
 };
