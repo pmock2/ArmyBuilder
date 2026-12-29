@@ -3991,16 +3991,6 @@
           "AP": "0",
           "D": "1",
           "keywords": "Assault, Twin-linked"
-        },
-        {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
         }
       ],
       "meleeWeapons": [
@@ -4384,16 +4374,6 @@
           "AP": "0",
           "D": "1",
           "keywords": "Assault, Twin-linked"
-        },
-        {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
         }
       ],
       "meleeWeapons": [
@@ -5991,16 +5971,6 @@
           "AP": "0",
           "D": "1",
           "keywords": "Assault, Twin-linked"
-        },
-        {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
         },
         {
           "name": "Pulse pistol",
@@ -15946,16 +15916,6 @@
           "keywords": "Assault, Twin-linked"
         },
         {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
-        },
-        {
           "name": "Fusion blaster",
           "range": "12\"",
           "A": "1",
@@ -16673,16 +16633,6 @@
           "AP": "0",
           "D": "1",
           "keywords": "Assault, Twin-linked"
-        },
-        {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
         },
         {
           "name": "Burst cannon",
