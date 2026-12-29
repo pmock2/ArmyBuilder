@@ -7006,16 +7006,6 @@
           "keywords": "Assault, Twin-linked"
         },
         {
-          "name": "Missile pod",
-          "range": "30\"",
-          "A": "2",
-          "BS": "5+",
-          "S": "7",
-          "AP": "-1",
-          "D": "2",
-          "keywords": ""
-        },
-        {
           "name": "Drone burst cannon",
           "range": "18\"",
           "A": "4",
@@ -7064,10 +7054,6 @@
           "description": "Add 1 to the bearer’s Wounds characteristic."
         },
         {
-          "name": "Guardian Drone",
-          "description": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll."
-        },
-        {
           "name": "Grav-inhibitor Drone",
           "description": "Each time an enemy unit selects the bearer's unit as the target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
         },
@@ -7084,16 +7070,84 @@
       "wargearGroups": [
         {
           "id": "60bc-2143-2514-bae5-squad-options",
-          "name": "Pathfinders — Optional Wargear",
-          "min": 0,
+          "name": "Pathfinders — Loadout Options",
+          "min": 9,
           "max": 9,
           "isExclusive": false,
-          "defaultOptionIds": [],
+          "subGroupLimits": [
+            {
+              "id": "164e-67ca-e0bb-4c42",
+              "name": "Special Weapons",
+              "max": 3,
+              "optionIds": [
+                "bad1-a6d1-a65e-943b",
+                "68d2-39b6-1033-f3a"
+              ]
+            }
+          ],
+          "defaultOptionIds": [
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e",
+            "ad87-9bfe-ad76-481e"
+          ],
           "options": [
+            {
+              "id": "ad87-9bfe-ad76-481e",
+              "name": "Pathfinders w/ pulse carbine",
+              "maxCount": 9,
+              "profiles": [
+                {
+                  "name": "Pulse carbine",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "20\"",
+                  "A": "2",
+                  "BS": "4+",
+                  "S": "5",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": ""
+                },
+                {
+                  "name": "Pulse pistol",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "12\"",
+                  "A": "1",
+                  "BS": "4+",
+                  "S": "5",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": "Pistol"
+                },
+                {
+                  "name": "Close combat weapon",
+                  "type": "melee",
+                  "count": 1,
+                  "range": "Melee",
+                  "A": "1",
+                  "WS": "5+",
+                  "S": "3",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": ""
+                }
+              ]
+            },
             {
               "id": "f1ca-59d2-49db-849f",
               "name": "Pathfinders w/ pulse carbine and grenade launcher",
               "maxCount": 1,
+              "unitMax": {
+                "key": "semi-automatic-grenade-launcher",
+                "max": 1
+              },
               "profiles": [
                 {
                   "name": "➤ Semi-automatic grenade launcher - EMP",
@@ -7166,6 +7220,110 @@
                   "keywords": ""
                 }
               ]
+            },
+            {
+              "id": "bad1-a6d1-a65e-943b",
+              "name": "Pathfinders w/ ion rifle",
+              "maxCount": 3,
+              "pts": 5,
+              "profiles": [
+                {
+                  "name": "➤ Ion rifle - standard",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "30\"",
+                  "A": "3",
+                  "BS": "5+",
+                  "S": "7",
+                  "AP": "-1",
+                  "D": "1",
+                  "keywords": "Heavy"
+                },
+                {
+                  "name": "➤ Ion rifle - overcharge",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "30\"",
+                  "A": "3",
+                  "BS": "5+",
+                  "S": "8",
+                  "AP": "-2",
+                  "D": "2",
+                  "keywords": "Hazardous, Heavy"
+                },
+                {
+                  "name": "Pulse pistol",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "12\"",
+                  "A": "1",
+                  "BS": "4+",
+                  "S": "5",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": "Pistol"
+                },
+                {
+                  "name": "Close combat weapon",
+                  "type": "melee",
+                  "count": 1,
+                  "range": "Melee",
+                  "A": "1",
+                  "WS": "5+",
+                  "S": "3",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": ""
+                }
+              ]
+            },
+            {
+              "id": "68d2-39b6-1033-f3a",
+              "name": "Pathfinders w/ rail rifle",
+              "maxCount": 3,
+              "profiles": [
+                {
+                  "name": "Rail rifle",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "30\"",
+                  "A": "1",
+                  "BS": "5+",
+                  "S": "10",
+                  "AP": "-4",
+                  "D": "3",
+                  "keywords": "Devastating Wounds, Heavy"
+                },
+                {
+                  "name": "Devastating Wounds",
+                  "type": "ability",
+                  "description": "Each time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **critical wound**, the attack sequence for that attack ends and the target unit suffers a number of **mortal wounds** equal to the **D** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks. \n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost. \n***Example:** An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts 3 **mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost.*"
+                },
+                {
+                  "name": "Pulse pistol",
+                  "type": "ranged",
+                  "count": 1,
+                  "range": "12\"",
+                  "A": "1",
+                  "BS": "4+",
+                  "S": "5",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": "Pistol"
+                },
+                {
+                  "name": "Close combat weapon",
+                  "type": "melee",
+                  "count": 1,
+                  "range": "Melee",
+                  "A": "1",
+                  "WS": "5+",
+                  "S": "3",
+                  "AP": "0",
+                  "D": "1",
+                  "keywords": ""
+                }
+              ]
             }
           ]
         },
@@ -7175,14 +7333,16 @@
           "min": 0,
           "max": 1,
           "isExclusive": false,
-          "defaultOptionIds": [
-            "44be-4a7e-5a8b-cabc"
-          ],
+          "defaultOptionIds": [],
           "options": [
             {
               "id": "44be-4a7e-5a8b-cabc",
               "name": "Semi-automatic grenade launcher",
               "maxCount": 1,
+              "unitMax": {
+                "key": "semi-automatic-grenade-launcher",
+                "max": 1
+              },
               "profiles": [
                 {
                   "name": "➤ Semi-automatic grenade launcher - EMP",

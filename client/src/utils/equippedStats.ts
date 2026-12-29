@@ -6,7 +6,8 @@ import {
   WargearOption,
   WeaponProfile,
   Ability,
-  isRetinueUnit
+  isRetinueUnit,
+  getUnitPerModelCount
 } from '../types/roster';
 
 export interface SourcedStatModifier {
@@ -786,22 +787,12 @@ export function computeUnitEquippedData(
 
   // Count distinct single-model scopes (e.g. Sergeant, or optional specialist models)
   // so `perModel` exclusive groups (e.g. "Aggressors — Weapon Option") scale to the remaining models.
-  const activeSingleModelPrefixes = new Set<string>();
-  let nonExclusiveSpecialistCount = 0;
-  for (const group of wargearGroups) {
-    if (getGroupRequiredCount(group) === 0) continue;
-    const selIds = getGroupSelectedIds(group.id, group.defaultOptionIds);
-    if (selIds.length === 0) continue;
-    if (!group.perModel && group.name.includes(' — ') && !group.id.endsWith('-squad-options') && !group.requiresOption) {
-      const prefix = group.name.split(' — ')[0].trim();
-      if (prefix.toLowerCase() !== unit.name.toLowerCase()) {
-        activeSingleModelPrefixes.add(prefix);
-      }
-    } else if (!group.isExclusive && group.id.endsWith('-squad-options')) {
-      nonExclusiveSpecialistCount += selIds.length;
-    }
-  }
-  const perModelCount = Math.max(1, currentModels - activeSingleModelPrefixes.size - nonExclusiveSpecialistCount);
+  const perModelCount = getUnitPerModelCount(
+    unit,
+    currentModels,
+    selectedUnit?.selectedOptions,
+    previewSelectedOptions
+  );
   const squadLoadoutWeaponKeys = new Set<string>();
 
   for (const group of wargearGroups) {

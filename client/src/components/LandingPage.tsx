@@ -21,7 +21,8 @@ import {
   RotateCcw,
   Check,
   Swords,
-  Crosshair
+  Crosshair,
+  Lightbulb
 } from 'lucide-react';
 import { ArmyRoster } from '../types/roster';
 import { validateClientRoster } from '../utils/validator';
@@ -61,6 +62,7 @@ interface LandingPageProps {
   onOpenAiRules?: () => void;
   onOpenAiSettings?: () => void;
   onOpenFeedback?: () => void;
+  onOpenLightingStudio?: () => void;
   trackedTicketsCount?: number;
   initialNav?: 'armies' | 'play' | 'sim' | 'owned' | 'settings';
   autoResumePlayNow?: boolean;
@@ -79,6 +81,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenAiRules,
   onOpenAiSettings,
   onOpenFeedback,
+  onOpenLightingStudio,
   trackedTicketsCount = 0,
   initialNav = 'armies',
   autoResumePlayNow = false,
@@ -401,9 +404,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </nav>
           </div>
 
-          {/* Secondary Tools: Feedback, Rules AI & AI Settings */}
-          {(onOpenFeedback || onOpenAiRules || onOpenAiSettings) && (
+          {/* Secondary Tools: Lighting Studio, Feedback, Rules AI & AI Settings */}
+          {(onOpenLightingStudio || onOpenFeedback || onOpenAiRules || onOpenAiSettings) && (
             <div className="flex flex-col gap-1.5 pt-2 border-t border-theme-border-subtle">
+              {onOpenLightingStudio && (
+                <button
+                  type="button"
+                  onClick={onOpenLightingStudio}
+                  title="Lighting Studio — Quick Govee Match Events"
+                  aria-label="Lighting Studio"
+                  className="flex items-center justify-center px-0 h-10 rounded-xl text-sm font-medium text-amber-300 hover:text-amber-200 hover:bg-theme-surface-hover transition-colors"
+                >
+                  <Lightbulb className="w-5 h-5 shrink-0 text-amber-400" />
+                </button>
+              )}
+
               {onOpenFeedback && (
                 <button
                   type="button"
