@@ -1,4 +1,4 @@
-import { ArmyRoster, SelectedUnit, getUnitRole, getUnitTotalPts, getUnitWargearPts } from '../types/roster';
+import { ArmyRoster, SelectedUnit, getUnitRole, getUnitTotalPts, getUnitWargearPts, getUnitPerModelCount } from '../types/roster';
 import { BATTLE_SIZE_CONFIGS } from './validator';
 
 const ROLE_SECTIONS: { key: string; label: string }[] = [
@@ -20,16 +20,28 @@ const ROLE_SECTIONS: { key: string; label: string }[] = [
 function getPaidWargearSelections(u: SelectedUnit): string[] {
   const paid: string[] = [];
   if (!u.datasheet.wargearGroups) return paid;
+  const perModelCount = getUnitPerModelCount(u.datasheet, u.modelsCount, u.selectedOptions);
+  const resolveGroupSelected = (groupId: string, defaultIds: string[]) =>
+    u.selectedOptions && u.selectedOptions[groupId] !== undefined
+      ? u.selectedOptions[groupId]
+      : defaultIds || [];
   for (const g of u.datasheet.wargearGroups) {
-    const selectedIds = (u.selectedOptions && u.selectedOptions[g.id] !== undefined)
-      ? u.selectedOptions[g.id]
-      : (g.defaultOptionIds || []);
+    let requiredMult = 1;
+    if (g.requiresOption) {
+      const reqGroup = u.datasheet.wargearGroups.find(wg => wg.id === g.requiresOption!.groupId);
+      const reqSelected = reqGroup ? resolveGroupSelected(reqGroup.id, reqGroup.defaultOptionIds) : [];
+      requiredMult = reqSelected.filter(id => id === g.requiresOption!.optionId).length;
+      if (requiredMult === 0) continue;
+    }
+    const modelMult = g.perModel && !g.requiresOption ? perModelCount : 1;
+    const selectedIds = resolveGroupSelected(g.id, g.defaultOptionIds);
     for (const opt of g.options) {
       const count = selectedIds.filter(id => id === opt.id).length;
       if (opt.pts && opt.pts > 0 && count > 0) {
+        const effectiveCount = count * requiredMult * modelMult;
         paid.push(
-          count > 1
-            ? `${count}x ${opt.name} (+${opt.pts * count} pts)`
+          effectiveCount > 1
+            ? `${effectiveCount}x ${opt.name} (+${opt.pts * effectiveCount} pts)`
             : `${opt.name} (+${opt.pts} pts)`
         );
       }

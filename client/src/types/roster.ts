@@ -695,10 +695,62 @@ export function adjustSelectedOptionsForModelCount(
   return nextOptMap;
 }
 
+export function getUnitPerModelCount(
+  ds?: Datasheet | null,
+  modelsCount?: number,
+  selectedOptions?: Record<string, string[]>,
+  previewSelectedOptions?: Record<string, string[]>
+): number {
+  if (!ds) return 1;
+  const currentModels = Math.max(ds.minModels || 1, modelsCount || ds.minModels || 1);
+  const wargearGroups = ds.wargearGroups || [];
+
+  const resolveGroupSelected = (group: WargearGroup): string[] => {
+    if (selectedOptions && selectedOptions[group.id] !== undefined) {
+      return selectedOptions[group.id];
+    }
+    if (!selectedOptions && previewSelectedOptions && previewSelectedOptions[group.id] !== undefined) {
+      return previewSelectedOptions[group.id];
+    }
+    return group.defaultOptionIds || [];
+  };
+
+  const getGroupRequiredCount = (group: WargearGroup): number => {
+    if (!group.requiresOption) return 1;
+    const reqGroup = wargearGroups.find((wg) => wg.id === group.requiresOption!.groupId);
+    if (!reqGroup) return 0;
+    return resolveGroupSelected(reqGroup).filter((id) => id === group.requiresOption!.optionId).length;
+  };
+
+  const activeSingleModelPrefixes = new Set<string>();
+  let nonExclusiveSpecialistCount = 0;
+  for (const group of wargearGroups) {
+    if (getGroupRequiredCount(group) === 0) continue;
+    const selIds = resolveGroupSelected(group);
+    if (selIds.length === 0) continue;
+    if (
+      !group.perModel &&
+      group.name.includes(' — ') &&
+      !group.id.endsWith('-squad-options') &&
+      !group.requiresOption
+    ) {
+      const prefix = group.name.split(' — ')[0].trim();
+      if (prefix.toLowerCase() !== ds.name.toLowerCase()) {
+        activeSingleModelPrefixes.add(prefix);
+      }
+    } else if (!group.isExclusive && group.id.endsWith('-squad-options')) {
+      nonExclusiveSpecialistCount += selIds.length;
+    }
+  }
+
+  return Math.max(1, currentModels - activeSingleModelPrefixes.size - nonExclusiveSpecialistCount);
+}
+
 export function getUnitWargearPts(
   unit?: SelectedUnit | null,
   previewSelectedOptions?: Record<string, string[]>,
-  datasheetOverride?: Datasheet | null
+  datasheetOverride?: Datasheet | null,
+  modelsCountOverride?: number
 ): number {
   const ds = datasheetOverride || unit?.datasheet;
   if (!ds || !ds.wargearGroups) return 0;
@@ -713,6 +765,13 @@ export function getUnitWargearPts(
     return group.defaultOptionIds || [];
   };
 
+  const perModelCount = getUnitPerModelCount(
+    ds,
+    modelsCountOverride ?? unit?.modelsCount,
+    unit?.selectedOptions,
+    previewSelectedOptions
+  );
+
   let wargearPts = 0;
   for (const g of ds.wargearGroups) {
     let requiredMult = 1;
@@ -723,11 +782,12 @@ export function getUnitWargearPts(
       if (requiredMult === 0) continue;
     }
 
+    const modelMult = g.perModel && !g.requiresOption ? perModelCount : 1;
     const selectedIds = resolveGroupSelected(g);
     for (const opt of g.options) {
       const count = selectedIds.filter(id => id === opt.id).length;
       if (count > 0 && opt.pts && opt.pts > 0) {
-        wargearPts += Number(opt.pts) * count * requiredMult;
+        wargearPts += Number(opt.pts) * count * requiredMult * modelMult;
       }
     }
   }

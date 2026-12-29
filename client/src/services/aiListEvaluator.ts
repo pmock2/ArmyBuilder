@@ -3,7 +3,8 @@ import {
   SelectedUnit,
   ValidationResult,
   getUnitRole,
-  getUnitTotalPts
+  getUnitTotalPts,
+  getUnitPerModelCount
 } from '../types/roster';
 import { FactionDetail } from '../types/faction';
 import { callGemini } from './geminiService';
@@ -70,11 +71,22 @@ async function getMetaFactionSummary(factionId: string): Promise<string> {
 
 function summarizeSelectedWargear(u: SelectedUnit): string[] {
   const chosen: string[] = [];
-  for (const g of u.datasheet.wargearGroups || []) {
-    const ids =
-      u.selectedOptions && u.selectedOptions[g.id] !== undefined
-        ? u.selectedOptions[g.id]
-        : g.defaultOptionIds || [];
+  const perModelCount = getUnitPerModelCount(u.datasheet, u.modelsCount, u.selectedOptions);
+  const wargearGroups = u.datasheet.wargearGroups || [];
+  const resolveSelected = (groupId: string, defaultIds: string[]) =>
+    u.selectedOptions && u.selectedOptions[groupId] !== undefined
+      ? u.selectedOptions[groupId]
+      : defaultIds || [];
+  for (const g of wargearGroups) {
+    let requiredMult = 1;
+    if (g.requiresOption) {
+      const reqGroup = wargearGroups.find((wg) => wg.id === g.requiresOption!.groupId);
+      const reqSel = reqGroup ? resolveSelected(reqGroup.id, reqGroup.defaultOptionIds) : [];
+      requiredMult = reqSel.filter((id) => id === g.requiresOption!.optionId).length;
+      if (requiredMult === 0) continue;
+    }
+    const modelMult = g.perModel && !g.requiresOption ? perModelCount : 1;
+    const ids = resolveSelected(g.id, g.defaultOptionIds);
     if (!ids || ids.length === 0) continue;
     const counts = new Map<string, number>();
     for (const id of ids) {
@@ -83,8 +95,9 @@ function summarizeSelectedWargear(u: SelectedUnit): string[] {
     for (const [id, count] of counts.entries()) {
       const opt = g.options.find((o) => o.id === id);
       if (!opt) continue;
-      const ptsStr = opt.pts && opt.pts > 0 ? ` (+${opt.pts} pts)` : '';
-      chosen.push(`${count > 1 ? `${count}x ` : ''}${opt.name}${ptsStr}`);
+      const effectiveCount = count * requiredMult * modelMult;
+      const ptsStr = opt.pts && opt.pts > 0 ? ` (+${opt.pts * effectiveCount} pts)` : '';
+      chosen.push(`${effectiveCount > 1 ? `${effectiveCount}x ` : ''}${opt.name}${ptsStr}`);
     }
   }
   return chosen;
