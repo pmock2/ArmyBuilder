@@ -1013,11 +1013,20 @@ export const App: React.FC = () => {
       const oldLeaderId = oldUnit.attachedLeaderId;
       const newLeaderId = updatedUnit.attachedLeaderId;
       updatedUnits = updatedUnits.map(u => {
-        if (oldLeaderId && u.instanceId === oldLeaderId) {
+        if (oldLeaderId && u.instanceId === oldLeaderId && (!u.attachedToBodyguardId || u.attachedToBodyguardId === updatedUnit.instanceId)) {
           return { ...u, attachedToBodyguardId: undefined };
         }
         if (newLeaderId && u.instanceId === newLeaderId) {
           return { ...u, attachedToBodyguardId: updatedUnit.instanceId };
+        }
+        // Clear any other bodyguard that previously pointed to newLeaderId
+        if (newLeaderId && u.instanceId !== updatedUnit.instanceId) {
+          const uCopy = { ...u };
+          let touched = false;
+          if (uCopy.attachedLeaderId === newLeaderId) { uCopy.attachedLeaderId = undefined; touched = true; }
+          if (uCopy.attachedSupportId === newLeaderId) { uCopy.attachedSupportId = undefined; touched = true; }
+          if (uCopy.attachedRetinueId === newLeaderId) { uCopy.attachedRetinueId = undefined; touched = true; }
+          if (touched) return uCopy;
         }
         return u;
       });
@@ -1028,11 +1037,20 @@ export const App: React.FC = () => {
       const oldSupportId = oldUnit.attachedSupportId;
       const newSupportId = updatedUnit.attachedSupportId;
       updatedUnits = updatedUnits.map(u => {
-        if (oldSupportId && u.instanceId === oldSupportId) {
+        if (oldSupportId && u.instanceId === oldSupportId && (!u.attachedToBodyguardId || u.attachedToBodyguardId === updatedUnit.instanceId)) {
           return { ...u, attachedToBodyguardId: undefined };
         }
         if (newSupportId && u.instanceId === newSupportId) {
           return { ...u, attachedToBodyguardId: updatedUnit.instanceId };
+        }
+        // Clear any other bodyguard that previously pointed to newSupportId
+        if (newSupportId && u.instanceId !== updatedUnit.instanceId) {
+          const uCopy = { ...u };
+          let touched = false;
+          if (uCopy.attachedSupportId === newSupportId) { uCopy.attachedSupportId = undefined; touched = true; }
+          if (uCopy.attachedLeaderId === newSupportId) { uCopy.attachedLeaderId = undefined; touched = true; }
+          if (uCopy.attachedRetinueId === newSupportId) { uCopy.attachedRetinueId = undefined; touched = true; }
+          if (touched) return uCopy;
         }
         return u;
       });
@@ -1043,7 +1061,7 @@ export const App: React.FC = () => {
       const oldRetinueId = oldUnit.attachedRetinueId;
       const newRetinueId = updatedUnit.attachedRetinueId;
       updatedUnits = updatedUnits.map(u => {
-        if (oldRetinueId && u.instanceId === oldRetinueId) {
+        if (oldRetinueId && u.instanceId === oldRetinueId && (!u.attachedToBodyguardId || u.attachedToBodyguardId === updatedUnit.instanceId)) {
           return { ...u, attachedToBodyguardId: undefined };
         }
         if (newRetinueId && u.instanceId === newRetinueId) {
@@ -1062,23 +1080,45 @@ export const App: React.FC = () => {
       const oldBgId = oldUnit.attachedToBodyguardId;
       const newBgId = updatedUnit.attachedToBodyguardId;
       const isRet = isRetinueUnit(updatedUnit);
+      const displacedUnitIds = new Set<string>();
       updatedUnits = updatedUnits.map(u => {
-        if (oldBgId && u.instanceId === oldBgId) {
+        if (newBgId && u.instanceId === newBgId) {
+          const uCopy = { ...u };
+          if (isRet) {
+            if (uCopy.attachedRetinueId && uCopy.attachedRetinueId !== updatedUnit.instanceId) {
+              displacedUnitIds.add(uCopy.attachedRetinueId);
+            }
+            uCopy.attachedRetinueId = updatedUnit.instanceId;
+          } else if (updatedUnit.isLeader) {
+            if (uCopy.attachedLeaderId && uCopy.attachedLeaderId !== updatedUnit.instanceId) {
+              displacedUnitIds.add(uCopy.attachedLeaderId);
+            }
+            uCopy.attachedLeaderId = updatedUnit.instanceId;
+          } else if (updatedUnit.isSupport) {
+            if (uCopy.attachedSupportId && uCopy.attachedSupportId !== updatedUnit.instanceId) {
+              displacedUnitIds.add(uCopy.attachedSupportId);
+            }
+            uCopy.attachedSupportId = updatedUnit.instanceId;
+          }
+          return uCopy;
+        }
+        if ((oldBgId && u.instanceId === oldBgId) ||
+            u.attachedLeaderId === updatedUnit.instanceId ||
+            u.attachedSupportId === updatedUnit.instanceId ||
+            u.attachedRetinueId === updatedUnit.instanceId) {
           const uCopy = { ...u };
           if (uCopy.attachedLeaderId === updatedUnit.instanceId) uCopy.attachedLeaderId = undefined;
           if (uCopy.attachedSupportId === updatedUnit.instanceId) uCopy.attachedSupportId = undefined;
           if (uCopy.attachedRetinueId === updatedUnit.instanceId) uCopy.attachedRetinueId = undefined;
           return uCopy;
         }
-        if (newBgId && u.instanceId === newBgId) {
-          const uCopy = { ...u };
-          if (isRet) uCopy.attachedRetinueId = updatedUnit.instanceId;
-          else if (updatedUnit.isLeader) uCopy.attachedLeaderId = updatedUnit.instanceId;
-          else if (updatedUnit.isSupport) uCopy.attachedSupportId = updatedUnit.instanceId;
-          return uCopy;
-        }
         return u;
       });
+      if (displacedUnitIds.size > 0) {
+        updatedUnits = updatedUnits.map(u =>
+          displacedUnitIds.has(u.instanceId) ? { ...u, attachedToBodyguardId: undefined } : u
+        );
+      }
     }
 
     // 5. Ensure any Retinue unit attached to a bodyguard without an active Cryptek is unlinked cleanly
