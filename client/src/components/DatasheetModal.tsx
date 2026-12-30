@@ -560,14 +560,47 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     });
   };
 
+  const isAttachedToAnotherSlotOrUnit = (
+    candidate: SelectedUnit,
+    bodyguard: SelectedUnit,
+    currentSlotUnitId?: string
+  ) => {
+    if (currentSlotUnitId === candidate.instanceId) return false;
+    if (candidate.attachedToBodyguardId) {
+      if (candidate.attachedToBodyguardId !== bodyguard.instanceId) {
+        if (allUnitsInRoster.some((bg) => bg.instanceId === candidate.attachedToBodyguardId)) {
+          return true;
+        }
+      } else {
+        // Already attached to this bodyguard in a different slot
+        return true;
+      }
+    }
+    return allUnitsInRoster.some(
+      (bg) =>
+        bg.instanceId !== bodyguard.instanceId &&
+        (bg.attachedLeaderId === candidate.instanceId ||
+          bg.attachedSupportId === candidate.instanceId ||
+          bg.attachedRetinueId === candidate.instanceId)
+    );
+  };
+
   // Eligible leaders in roster that can attach to this bodyguard (including enhancement-unlocked keywords)
   const eligibleLeaders = allUnitsInRoster.filter(
-    (u) => u.isLeader && Boolean(selectedUnit) && canUnitLeadBodyguard(u, selectedUnit!)
+    (u) =>
+      u.isLeader &&
+      Boolean(selectedUnit) &&
+      canUnitLeadBodyguard(u, selectedUnit!) &&
+      !isAttachedToAnotherSlotOrUnit(u, selectedUnit!, selectedUnit!.attachedLeaderId)
   );
 
   // Eligible supports in roster that can attach to this bodyguard (including enhancement-unlocked keywords)
   const eligibleSupports = allUnitsInRoster.filter(
-    (u) => u.isSupport && Boolean(selectedUnit) && canUnitLeadBodyguard(u, selectedUnit!)
+    (u) =>
+      u.isSupport &&
+      Boolean(selectedUnit) &&
+      canUnitLeadBodyguard(u, selectedUnit!) &&
+      !isAttachedToAnotherSlotOrUnit(u, selectedUnit!, selectedUnit!.attachedSupportId)
   );
 
   const effectiveAddedCategories = (() => {
