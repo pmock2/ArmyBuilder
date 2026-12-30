@@ -4,6 +4,7 @@ import { ArmyRoster } from '../types/roster';
 import { generateShareableText, generateTournamentText } from '../utils/exportText';
 import { exportRosterJSON } from '../utils/storage';
 import { encodeRosterToShareCode, buildShareUrl } from '../utils/rosterShareCodec';
+import { createShortShareLink } from '../utils/shortShareLinks';
 import { generateQRCode, qrToSvgDataUrl, QRCodeResult } from '../utils/qrCode';
 
 export type ExportFormat = 'share' | 'tournament' | 'qr';
@@ -31,6 +32,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [qrSvgUrl, setQrSvgUrl] = useState<string | null>(null);
   const [shareCode, setShareCode] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [isShortLink, setIsShortLink] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -52,9 +54,29 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       try {
         const code = await encodeRosterToShareCode(roster);
         if (cancelled) return;
-        const url = buildShareUrl(code);
+
+        // Try generating a short ~45-char cloud link first; gracefully fall back to full offline URL
+        let url = buildShareUrl(code);
+        let shortOk = false;
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          try {
+            const shortRes = await Promise.race([
+              createShortShareLink(roster, code),
+              new Promise<never>((_, reject) =>
+                window.setTimeout(() => reject(new Error('Short link timeout')), 4500)
+              )
+            ]);
+            if (cancelled) return;
+            url = shortRes.url;
+            shortOk = true;
+          } catch {
+            // Offline or Firestore unavailable — fall back to self-contained URL
+          }
+        }
+
         setShareCode(code);
         setShareUrl(url);
+        setIsShortLink(shortOk);
 
         let qr: QRCodeResult;
         try {
@@ -246,7 +268,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 }`}
               >
                 <QrCode className="w-3.5 h-3.5" />
-                <span>QR Code</span>
+                <span>Share Link / QR</span>
               </button>
             </div>
 
@@ -292,6 +314,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     <p className="text-[11px] text-theme-text-secondary leading-relaxed">
                       Scan this QR code in the Army Builder&apos;s <span className="font-semibold text-theme-text">Import → Scan QR Code</span> tool or with a phone camera to import the full list with all options.
                     </p>
+                    {shareUrl && (
+                      <div className="pt-1.5 flex items-center justify-center gap-1.5">
+                        <code className="px-2.5 py-1 rounded-lg bg-theme-bg border border-theme-border-subtle text-[11px] font-mono text-theme-accent-soft truncate max-w-[280px] sm:max-w-[360px]">
+                          {shareUrl}
+                        </code>
+                        <span
+                          className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border shrink-0 ${
+                            isShortLink
+                              ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                              : 'bg-theme-card border-theme-border text-theme-text-muted'
+                          }`}
+                        >
+                          {isShortLink ? 'Short Link' : 'Offline Link'}
+                        </span>
+                      </div>
+                    )}
                     {qrResult && shareUrl && (
                       <p className="text-[10px] font-mono text-theme-text-muted">
                         QR v{qrResult.version} ({qrResult.size}×{qrResult.size}) • ECC {qrResult.eccLevel} • {shareUrl.length} chars

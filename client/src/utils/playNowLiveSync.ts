@@ -259,8 +259,14 @@ export async function peekLiveGameRoom(rawCode: string): Promise<LiveRoomPreview
   }
 
   const rawData = snap.data() as Record<string, unknown>;
-  if (rawData.kind === 'doublesSync' || !rawData.game) {
+  if (rawData.kind === 'doublesSync') {
     throw new Error(`Code "${roomCode}" is a Live Doubles Roster Sync code, not a Play Now battle room.`);
+  }
+  if (rawData.kind === 'sharedRoster') {
+    throw new Error(`Code "${roomCode}" is a Shared Army List link code, not a Play Now battle room.`);
+  }
+  if (!rawData.game) {
+    throw new Error(`Room "${roomCode}" is not a valid Play Now battle room.`);
   }
   const data = rawData as unknown as LiveRoomDoc;
   const deviceId = getLiveDeviceId();
@@ -314,8 +320,14 @@ export async function joinLiveGameRoom(
   }
 
   const rawData = snap.data() as Record<string, unknown>;
-  if (rawData.kind === 'doublesSync' || !rawData.game) {
+  if (rawData.kind === 'doublesSync') {
     throw new Error(`Code "${roomCode}" is a Live Doubles Roster Sync code, not a Play Now battle room.`);
+  }
+  if (rawData.kind === 'sharedRoster') {
+    throw new Error(`Code "${roomCode}" is a Shared Army List link code, not a Play Now battle room.`);
+  }
+  if (!rawData.game) {
+    throw new Error(`Room "${roomCode}" is not a valid Play Now battle room.`);
   }
   const data = rawData as unknown as LiveRoomDoc;
   const deviceId = getLiveDeviceId();
@@ -572,7 +584,7 @@ export function subscribeLiveGameRoom(
       callbacks.onStatusChange?.(fromCache && !navigator.onLine ? 'offline' : 'connected');
 
       const rawData = snap.data() as Record<string, unknown>;
-      if (rawData.kind === 'doublesSync' || !rawData.game) {
+      if (rawData.kind === 'doublesSync' || rawData.kind === 'sharedRoster' || !rawData.game) {
         return;
       }
       const data = rawData as unknown as LiveRoomDoc;

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { AlertTriangle, Save, Printer, ArrowLeft, Settings, Swords, BookOpen, MoreVertical, Sparkles, Lightbulb } from 'lucide-react';
+import { AlertTriangle, Save, Printer, ArrowLeft, Settings, Swords, BookOpen, MoreVertical, Sparkles, Lightbulb, Share2 } from 'lucide-react';
 import { ArmyRoster, BattleSize, ValidationResult } from '../types/roster';
 
 interface NavbarProps {
@@ -10,6 +10,7 @@ interface NavbarProps {
   onUpdateBattleSize: (size: BattleSize) => void;
   onSave: () => void;
   onExport: () => void;
+  onShare?: () => void;
   onBackToDashboard: () => void;
   onToggleValidationDrawer: () => void;
   onOpenSettings: () => void;
@@ -26,6 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onUpdateBattleSize,
   onSave,
   onExport,
+  onShare,
   onBackToDashboard,
   onToggleValidationDrawer,
   onOpenSettings,
@@ -141,6 +143,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {menuOpen && (
                 <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-theme-surface border border-theme-border shadow-xl py-1.5 z-50">
+                  {onShare && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onShare();
+                      }}
+                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-emerald-300 hover:bg-theme-elevated flex items-center gap-2.5"
+                    >
+                      <Share2 className="w-4 h-4 text-emerald-400" />
+                      <span>Share List</span>
+                    </button>
+                  )}
                   {!isPlayMode && (
                     <>
                       <button

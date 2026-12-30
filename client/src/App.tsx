@@ -22,7 +22,7 @@ import { DestroyedUnitsSection } from './components/DestroyedUnitsSection';
 import { DatasheetModal } from './components/DatasheetModal';
 import { UnitBrowserModal } from './components/UnitBrowserModal';
 import { ValidationDrawer } from './components/ValidationDrawer';
-import { ExportModal } from './components/ExportModal';
+import { ExportModal, ExportFormat } from './components/ExportModal';
 import { ListSettingsModal } from './components/ListSettingsModal';
 import { AiSettingsModal } from './components/AiSettingsModal';
 import { AiArmyCreatorModal } from './components/AiArmyCreatorModal';
@@ -113,6 +113,7 @@ export const App: React.FC = () => {
   const [browserRoleFilter, setBrowserRoleFilter] = useState('All');
   const [isValidationDrawerOpen, setIsValidationDrawerOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportModalFormat, setExportModalFormat] = useState<ExportFormat>('share');
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isPlayMode, setIsPlayMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && extractShareCodeFromInput(window.location.href)) {
@@ -1781,7 +1782,14 @@ export const App: React.FC = () => {
         }}
         onUpdateBattleSize={handleUpdateBattleSize}
         onSave={handleSaveActiveRoster}
-        onExport={() => setIsExportModalOpen(true)}
+        onExport={() => {
+          setExportModalFormat('share');
+          setIsExportModalOpen(true);
+        }}
+        onShare={() => {
+          setExportModalFormat('qr');
+          setIsExportModalOpen(true);
+        }}
         onBackToDashboard={() => {
           setIsPlayMode(false);
           setReturnToPlayNow(false);
@@ -2350,6 +2358,7 @@ export const App: React.FC = () => {
         roster={activeRoster}
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
+        initialFormat={exportModalFormat}
       />
 
       <ListSettingsModal

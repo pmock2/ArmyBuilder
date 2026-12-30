@@ -17,6 +17,7 @@ import {
   getExportableCustomTheme,
   sanitizeAppTheme
 } from './themeStorage';
+import { resolveShortShareCode, SHORT_SHARE_PREFIX } from './shortShareLinks';
 
 const PREFIX_RAW = '40K1:';
 const PREFIX_ZLIB = '40K1Z:';
@@ -391,11 +392,26 @@ export function extractShareCodeFromInput(raw: string): string | null {
     return trimmed;
   }
 
+  const upperTrimmed = trimmed.toUpperCase();
+  if (upperTrimmed.startsWith(SHORT_SHARE_PREFIX)) {
+    const id = upperTrimmed.slice(SHORT_SHARE_PREFIX.length).replace(/[^A-Z0-9]/g, '');
+    if (id.length === 6) return `${SHORT_SHARE_PREFIX}${id}`;
+  }
+  if (upperTrimmed.startsWith('WH40K-SHARE:')) {
+    const id = upperTrimmed.slice('WH40K-SHARE:'.length).replace(/[^A-Z0-9]/g, '');
+    if (id.length === 6) return `${SHORT_SHARE_PREFIX}${id}`;
+  }
+
   try {
     const url = new URL(trimmed);
     const searchCode = url.searchParams.get('import');
     if (searchCode && (searchCode.startsWith(PREFIX_ZLIB) || searchCode.startsWith(PREFIX_RAW))) {
       return searchCode;
+    }
+    const searchShort = url.searchParams.get('s');
+    if (searchShort) {
+      const id = searchShort.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (id.length === 6) return `${SHORT_SHARE_PREFIX}${id}`;
     }
     if (url.hash) {
       const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
@@ -403,13 +419,23 @@ export function extractShareCodeFromInput(raw: string): string | null {
       if (hashCode && (hashCode.startsWith(PREFIX_ZLIB) || hashCode.startsWith(PREFIX_RAW))) {
         return hashCode;
       }
+      const hashShort = hashParams.get('s');
+      if (hashShort) {
+        const id = hashShort.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (id.length === 6) return `${SHORT_SHARE_PREFIX}${id}`;
+      }
     }
   } catch {
     // Not a full URL; fall through to regex match
   }
 
   const match = trimmed.match(/(?:^|[?#&\s])(?:import=)?(40K1Z?:[A-Za-z0-9_-]+)/);
-  return match ? match[1] : null;
+  if (match) return match[1];
+
+  const shortMatch = trimmed.match(/(?:[?#&]s=|40KS:|WH40K-SHARE:)([A-Za-z0-9]{6})(?:\b|$)/i);
+  if (shortMatch) return `${SHORT_SHARE_PREFIX}${shortMatch[1].toUpperCase()}`;
+
+  return null;
 }
 
 export function clearShareImportFromUrl(): void {
@@ -422,16 +448,21 @@ export function clearShareImportFromUrl(): void {
       url.searchParams.delete('import');
       modified = true;
     }
+    if (url.searchParams.has('s')) {
+      url.searchParams.delete('s');
+      modified = true;
+    }
 
     if (url.hash) {
       const rawHash = url.hash.replace(/^#/, '');
       const hashParams = new URLSearchParams(rawHash);
-      if (hashParams.has('import')) {
+      if (hashParams.has('import') || hashParams.has('s')) {
         hashParams.delete('import');
+        hashParams.delete('s');
         const nextHash = hashParams.toString();
         url.hash = nextHash ? `#${nextHash}` : '';
         modified = true;
-      } else if (/import=40K1Z?:/.test(url.hash)) {
+      } else if (/import=40K1Z?:|(?:^|&)s=[A-Za-z0-9]{6}/i.test(url.hash)) {
         url.hash = '';
         modified = true;
       }
@@ -468,9 +499,17 @@ export async function decodeShareCodeToRoster(
   factionsIndex: FactionSummary[],
   loadFaction: (id: string) => Promise<FactionDetail> = defaultLoadFactionDetail
 ): Promise<{ roster: ArmyRoster; warnings: string[] }> {
-  const code = extractShareCodeFromInput(rawInput);
+  let code = extractShareCodeFromInput(rawInput);
   if (!code) {
     throw new Error('Invalid share code or link.');
+  }
+
+  if (code.startsWith(SHORT_SHARE_PREFIX)) {
+    const resolved = await resolveShortShareCode(code.slice(SHORT_SHARE_PREFIX.length));
+    code = extractShareCodeFromInput(resolved);
+    if (!code) {
+      throw new Error('Shared list payload is corrupted.');
+    }
   }
 
   let jsonText: string;
