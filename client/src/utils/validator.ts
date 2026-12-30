@@ -491,9 +491,21 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
 
   // 8. Bodyguard Slot Limits (1 Leader + 1 Support + 1 Retinue max) & Attachment Eligibility
   const bodyguardSlots: Record<string, { leaders: number; supports: number; retinues: number }> = {};
+  const characterBodyguards: Record<string, Set<string>> = {};
+  const recordCharacterAssignment = (charId: string | undefined, bgId: string) => {
+    if (!charId) return;
+    if (!characterBodyguards[charId]) characterBodyguards[charId] = new Set<string>();
+    characterBodyguards[charId].add(bgId);
+  };
+
   for (const u of units) {
+    recordCharacterAssignment(u.attachedLeaderId, u.instanceId);
+    recordCharacterAssignment(u.attachedSupportId, u.instanceId);
+    recordCharacterAssignment(u.attachedRetinueId, u.instanceId);
+
     if (u.attachedToBodyguardId) {
       const bgId = u.attachedToBodyguardId;
+      recordCharacterAssignment(u.instanceId, bgId);
       bodyguardSlots[bgId] = bodyguardSlots[bgId] || { leaders: 0, supports: 0, retinues: 0 };
       const uIsRetinue = isRetinueUnit(u);
       if (uIsRetinue) bodyguardSlots[bgId].retinues += 1;
@@ -519,6 +531,21 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
             unitInstanceId: u.instanceId
           });
         }
+      }
+    }
+  }
+
+  for (const [charId, bgSet] of Object.entries(characterBodyguards)) {
+    if (bgSet.size > 1) {
+      const charUnit = units.find(u => u.instanceId === charId);
+      if (charUnit) {
+        issues.push({
+          id: `multi-attached-${charId}`,
+          severity: 'error',
+          title: `Attached to Multiple Units: ${charUnit.name}`,
+          message: `'${charUnit.name}' is attached to ${bgSet.size} units (maximum 1 permitted).`,
+          unitInstanceId: charId
+        });
       }
     }
   }
