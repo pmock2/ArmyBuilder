@@ -6127,6 +6127,10 @@
               "id": "5429-90b5-398b-9e2d",
               "name": "Stealth Shas'ui w/ fusion blaster",
               "maxCount": 2,
+              "unitMax": {
+                "key": "fusion-blaster",
+                "max": 2
+              },
               "profiles": [
                 {
                   "name": "Battlesuit fists",
@@ -6235,6 +6239,10 @@
               "id": "9c83-dc2b-dcfe-3660",
               "name": "Fusion blaster",
               "maxCount": 1,
+              "unitMax": {
+                "key": "fusion-blaster",
+                "max": 2
+              },
               "profiles": [
                 {
                   "name": "Fusion blaster",

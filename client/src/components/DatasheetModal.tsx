@@ -409,6 +409,19 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     });
   };
 
+  const getUnitMaxSelectedCount = (unitMaxKey: string, excludeGroupId?: string): number => {
+    return wargearGroups.reduce((sum, wg) => {
+      if (excludeGroupId && wg.id === excludeGroupId) return sum;
+      const wgSelIds = getGroupSelectedIds(wg.id, wg.defaultOptionIds);
+      return (
+        sum +
+        wg.options
+          .filter((o) => o.unitMax?.key === unitMaxKey)
+          .reduce((s, o) => s + wgSelIds.filter((id) => id === o.id).length, 0)
+      );
+    }, 0);
+  };
+
   const handleStepOptionCount = (
     groupId: string,
     optionId: string,
@@ -422,6 +435,14 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     const curCount = currentSelected.filter((id) => id === optionId).length;
     const nextCount = Math.max(0, Math.min(curCount + delta, effectiveMax));
     if (nextCount === curCount) return;
+
+    if (delta > 0) {
+      const targetGroup = wargearGroups.find((g) => g.id === groupId);
+      const targetOpt = targetGroup?.options.find((o) => o.id === optionId);
+      if (targetOpt?.unitMax && getUnitMaxSelectedCount(targetOpt.unitMax.key) >= targetOpt.unitMax.max) {
+        return;
+      }
+    }
 
     let nextSelected: string[];
     if (delta > 0) {
@@ -481,12 +502,21 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
     defaultIds: string[]
   ) => {
     const currentSelected = getGroupSelectedIds(groupId, defaultIds);
+    const targetGroup = wargearGroups.find((g) => g.id === groupId);
+    const targetOpt = targetGroup?.options.find((o) => o.id === optionId);
     let nextSelected: string[];
 
     if (isExclusive) {
       if (currentSelected.includes(optionId) && min === 0) {
         nextSelected = [];
       } else {
+        if (
+          targetOpt?.unitMax &&
+          !currentSelected.includes(optionId) &&
+          getUnitMaxSelectedCount(targetOpt.unitMax.key, groupId) >= targetOpt.unitMax.max
+        ) {
+          return;
+        }
         nextSelected = [optionId];
       }
     } else {
@@ -497,6 +527,9 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
         }
         nextSelected = currentSelected.filter((id) => id !== optionId);
       } else {
+        if (targetOpt?.unitMax && getUnitMaxSelectedCount(targetOpt.unitMax.key) >= targetOpt.unitMax.max) {
+          return;
+        }
         if (max > 0 && currentSelected.length >= max) {
           nextSelected = [...currentSelected.slice(1), optionId];
         } else {
@@ -1661,15 +1694,9 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                                 selectedIds.filter((id) => limit.optionIds.includes(id)).length >= limit.max
                             );
                             const unitMaxAtCap = opt.unitMax
-                              ? wargearGroups.reduce((sum, wg) => {
-                                  const wgSelIds = getGroupSelectedIds(wg.id, wg.defaultOptionIds);
-                                  return (
-                                    sum +
-                                    wg.options
-                                      .filter((o) => o.unitMax?.key === opt.unitMax!.key)
-                                      .reduce((s, o) => s + wgSelIds.filter((id) => id === o.id).length, 0)
-                                  );
-                                }, 0) >= opt.unitMax.max
+                              ? (isExclusive
+                                  ? getUnitMaxSelectedCount(opt.unitMax.key, group.id) >= opt.unitMax.max
+                                  : getUnitMaxSelectedCount(opt.unitMax.key) >= opt.unitMax.max)
                               : false;
                             const exceedsAllowance = currentCount >= effectiveMaxCurrent || subGroupAtCap || unitMaxAtCap;
                             const groupHasRoom = !effectiveGroupMax || effectiveGroupMax <= 0 || selectedIds.length < effectiveGroupMax;
@@ -1679,12 +1706,13 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                               selectedIds.includes(swappableDefaultId!);
 
                             const canAddOption = !exceedsAllowance && (groupHasRoom || canSwapFromDefault);
+                            const canSelectExclusive = isExclusive && canToggle && (isSelected || !exceedsAllowance);
 
                             return (
                               <div
                                 key={opt.id}
                                 onClick={() => {
-                                  if (isExclusive && canToggle) {
+                                  if (isExclusive && canSelectExclusive) {
                                     handleToggleOption(
                                       group.id,
                                       opt.id,
@@ -1696,7 +1724,11 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                                   }
                                 }}
                                 className={`flex items-center justify-between gap-3 px-3 py-2 rounded-xl border transition-all ${
-                                  isExclusive && canToggle ? 'cursor-pointer active:scale-[0.99]' : ''
+                                  isExclusive && canSelectExclusive
+                                    ? 'cursor-pointer active:scale-[0.99]'
+                                    : isExclusive && !canSelectExclusive
+                                    ? 'opacity-50 cursor-not-allowed'
+                                    : ''
                                 } ${
                                   isSelected
                                     ? 'bg-slate-800 border-sky-500/60 shadow-sm shadow-sky-950/40'
@@ -1708,10 +1740,10 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                                   {isExclusive ? (
                                     <button
                                       type="button"
-                                      disabled={!canToggle}
+                                      disabled={!canSelectExclusive}
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        if (canToggle) {
+                                        if (canSelectExclusive) {
                                           handleToggleOption(
                                             group.id,
                                             opt.id,
@@ -1722,7 +1754,12 @@ export const DatasheetModal: React.FC<DatasheetModalProps> = ({
                                           );
                                         }
                                       }}
-                                      className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 transition-all border ${
+                                      title={
+                                        !canSelectExclusive && unitMaxAtCap && opt.unitMax
+                                          ? `Unit limit reached (${opt.unitMax.max} allowed)`
+                                          : undefined
+                                      }
+                                      className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 transition-all border disabled:opacity-40 disabled:pointer-events-none ${
                                         isSelected
                                           ? 'bg-gradient-to-b from-blue-500 to-blue-600 border-blue-400 text-white shadow-sm shadow-blue-950/60'
                                           : 'bg-slate-900 border-slate-600 text-transparent hover:border-slate-400'
