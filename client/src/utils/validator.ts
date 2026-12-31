@@ -958,6 +958,36 @@ export function validateClientRoster(roster: ArmyRoster): ValidationResult {
     }
   }
 
+  // Validate cross-group unitMax wargear limits (e.g. max 2 fusion blasters per Stealth unit)
+  for (const u of units) {
+    const groups = u.datasheet?.wargearGroups;
+    if (!groups || groups.length === 0) continue;
+    const unitMaxCounts: Record<string, { count: number; max: number }> = {};
+    for (const g of groups) {
+      const selIds = u.selectedOptions?.[g.id] ?? g.defaultOptionIds ?? [];
+      for (const optId of selIds) {
+        const opt = g.options.find(o => o.id === optId);
+        if (opt?.unitMax) {
+          if (!unitMaxCounts[opt.unitMax.key]) {
+            unitMaxCounts[opt.unitMax.key] = { count: 0, max: opt.unitMax.max };
+          }
+          unitMaxCounts[opt.unitMax.key].count += 1;
+        }
+      }
+    }
+    for (const [key, info] of Object.entries(unitMaxCounts)) {
+      if (info.count > info.max) {
+        issues.push({
+          id: `unit-wargear-max-${u.instanceId}-${key}`,
+          severity: 'error',
+          title: 'Wargear Limit Exceeded',
+          message: `${u.name} has ${info.count} '${key.replace(/-/g, ' ')}' selections, exceeding the unit maximum of ${info.max}.`,
+          unitInstanceId: u.instanceId
+        });
+      }
+    }
+  }
+
   return {
     isValid: issues.filter(i => i.severity === 'error').length === 0,
     errorsCount: issues.filter(i => i.severity === 'error').length,
