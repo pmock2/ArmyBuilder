@@ -639,6 +639,39 @@ export function clampSelectedOptionsForModelCount(
     }
   }
 
+  // Enforce cross-group unitMax limits (e.g., max 2 fusion blasters across Shas'ui & Shas'vre)
+  const unitMaxRunning: Record<string, number> = {};
+  for (const group of datasheet.wargearGroups) {
+    const curList = nextOptMap[group.id];
+    if (!curList || curList.length === 0) continue;
+
+    let exceededUnitMax = false;
+    const filteredList: string[] = [];
+    for (const optId of curList) {
+      const opt = group.options.find((o) => o.id === optId);
+      if (opt?.unitMax) {
+        const used = unitMaxRunning[opt.unitMax.key] || 0;
+        if (used < opt.unitMax.max) {
+          unitMaxRunning[opt.unitMax.key] = used + 1;
+          filteredList.push(optId);
+        } else {
+          exceededUnitMax = true;
+        }
+      } else {
+        filteredList.push(optId);
+      }
+    }
+
+    if (exceededUnitMax) {
+      optionsChanged = true;
+      if (filteredList.length < group.min && group.defaultOptionIds.length > 0) {
+        nextOptMap[group.id] = [...group.defaultOptionIds];
+      } else {
+        nextOptMap[group.id] = filteredList;
+      }
+    }
+  }
+
   return {
     selectedOptions: optionsChanged ? nextOptMap : selectedOptions,
     changed: optionsChanged
